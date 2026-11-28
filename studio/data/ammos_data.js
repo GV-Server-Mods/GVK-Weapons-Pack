@@ -1130,7 +1130,7 @@ const BUNDLED_AMMOS_DATA = {
       "heavyArmor": -1,
       "nonArmor": -1,
       "characters": 0.1,
-      "healthHitModifier": 10,
+      "healthHitModifier": 15,
       "maxIntegrity": 0,
       "falloffDistance": 0,
       "falloffMinMult": 0,
