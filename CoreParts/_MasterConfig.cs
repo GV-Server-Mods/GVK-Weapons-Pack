@@ -78,6 +78,7 @@ namespace Scripts
 							GVK_CycloneCannonTurret,
 							GVK_GriffinMissileLauncher,
 							GVK_AvengerGatlingTurret_Aim,
+							GVK_AvengerGatlingTurret_PodDrive,
 							GVK_AvengerGatlingTurret_L,
 							GVK_AvengerGatlingTurret_R,
 							LargeBlockRailgun_NPC,

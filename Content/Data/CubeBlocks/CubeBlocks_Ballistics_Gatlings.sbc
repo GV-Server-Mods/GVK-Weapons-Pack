@@ -8,7 +8,7 @@
 				<SubtypeId>GVK_AvengerGatlingTurret</SubtypeId>
 			</Id>
 			<DisplayName>*Gatling* Avenger Turret</DisplayName>
-			<Icon>Textures\GUI\Icons\HWK_TwinPointDefense.dds</Icon>
+			<Icon>Textures\GUI\Icons\Cubes\GVK_AvengerTurret.dds</Icon>
 			<Description>When you have ammo to spare and one CIWS isn't enough, you use the Avenger. Made by Consty Designs.
 				[Uses 25mm KE]
 			</Description>
@@ -16,7 +16,7 @@
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="3" y="3" z="3"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\Cubes\Large\GVK_AvengerTest.mwm</Model>
+			<Model>Models\GVK_AvengerTurret\GVK_AvengerTurret.mwm</Model>
 			<Components>
 				<Component Subtype="SteelPlate" Count="140"/>
 				<Component Subtype="PrototechMachinery" Count="6"/>
@@ -38,14 +38,15 @@
 				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\large\HWK_TwinPointDefense_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\large\HWK_TwinPointDefense_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\large\HWK_TwinPointDefense_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.67" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS3.mwm"/>
 			</BuildProgressModels>
 			<BlockPairName>GVK_AvengerGatlingTurret</BlockPairName>
 			<MirroringY>Z</MirroringY>
 			<MirroringZ>Y</MirroringZ>
 			<EdgeType>Light</EdgeType>
+			<EmissiveColorPreset>Default</EmissiveColorPreset>
 			<ResourceSinkGroup>Defense</ResourceSinkGroup>
 			<InventoryMaxVolume>0.144</InventoryMaxVolume>
 			<DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
@@ -732,12 +733,12 @@
 				<SubtypeId>GVK_AvengerGatlingTurret_NPC</SubtypeId>
 			</Id>
 			<DisplayName>*NPC-Gatling* Avenger Turret</DisplayName>
-			<Icon>Textures\GUI\Icons\HWK_TwinPointDefense.dds</Icon>
+			<Icon>Textures\GUI\Icons\Cubes\GVK_AvengerTurret.dds</Icon>
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="3" y="3" z="3"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\Cubes\Large\GVK_AvengerTest.mwm</Model>
+			<Model>Models\GVK_AvengerTurret\GVK_AvengerTurret.mwm</Model>
 			<Components>
 				<Component Subtype="SteelPlate" Count="140"/>
 				<Component Subtype="PrototechMachinery" Count="6"/>
@@ -759,14 +760,15 @@
 				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\large\HWK_TwinPointDefense_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\large\HWK_TwinPointDefense_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\large\HWK_TwinPointDefense_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.67" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS3.mwm"/>
 			</BuildProgressModels>
 			<BlockPairName>GVK_AvengerGatlingTurret_NPC</BlockPairName>
 			<MirroringY>Z</MirroringY>
 			<MirroringZ>Y</MirroringZ>
 			<EdgeType>Light</EdgeType>
+			<EmissiveColorPreset>Default</EmissiveColorPreset>
 			<ResourceSinkGroup>Defense</ResourceSinkGroup>
 			<InventoryMaxVolume>0.144</InventoryMaxVolume>
 			<DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>

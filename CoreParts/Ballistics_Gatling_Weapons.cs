@@ -609,6 +609,23 @@ namespace Scripts
             UseLimitlessPDSolver = false,
         };
 
+        // The pod drive tracks nothing itself: it pitches the pods after the sight's target, like _L/_R.
+        private AiDef Ballistics_Gatlings_Hardpoint_Ai_AvengerPodDrive = new AiDef
+        {
+            TrackTargets = false,
+            TurretAttached = true,
+            TurretController = true,
+            PrimaryTracking = false,
+            LockOnFocus = false,
+            SuppressFire = true,
+            OverrideLeads = false,
+            DefaultLeadGroup = 1,
+            TargetGridCenter = false,
+            PainterUseMaxTargeting = true,
+            UseLimitlessPDSolver = false,
+        };
+
+        // The sight (radome drum) is the non-firing aim weapon the guns are slaved to (owner, 2026-11-29).
         WeaponDefinition GVK_AvengerGatlingTurret_Aim => new WeaponDefinition
         {
             Assignments = new ModelAssignmentsDef
@@ -619,26 +636,26 @@ namespace Scripts
                     {
                         SubtypeId = "GVK_AvengerGatlingTurret",
                         SpinPartId = "",
-                        MuzzlePartId = "AvengerElevCenter",
+                        MuzzlePartId = "AvengerSight",
                         AzimuthPartId = "AvengerAzimuth",
-                        ElevationPartId = "AvengerElevCenter",
+                        ElevationPartId = "AvengerSight",
                         DurabilityMod = 0.5f,
                     },
                     new MountPointDef
                     {
                         SubtypeId = "GVK_AvengerGatlingTurret_NPC",
                         SpinPartId = "",
-                        MuzzlePartId = "AvengerElevCenter",
+                        MuzzlePartId = "AvengerSight",
                         AzimuthPartId = "AvengerAzimuth",
-                        ElevationPartId = "AvengerElevCenter",
+                        ElevationPartId = "AvengerSight",
                         DurabilityMod = 0.5f,
                     },
                 },
                 Muzzles = new[] {
-                    "muzzle_center",
+                    "muzzle_sight",
                 },
                 Ejector = "",
-                Scope = "scope_center",
+                Scope = "scope_sight",
             },
             Targeting = Ballistics_Gatlings_Targeting_Avenger,
             HardPoint = new HardPointDef
@@ -698,6 +715,98 @@ namespace Scripts
             },
         };
 
+        // Hidden: pitches both pods (AvengerElevCenter). One weapon tilts one part, and the sight and the pods
+        // tilt separately. MinAzimuth = MaxAzimuth = 0 makes it elevation-only, so it never writes AvengerAzimuth,
+        // and it measures its tilt against the azimuth body [HARD, WC WeaponController.cs AimBarrel/UpdatePivotPos].
+        WeaponDefinition GVK_AvengerGatlingTurret_PodDrive => new WeaponDefinition
+        {
+            Assignments = new ModelAssignmentsDef
+            {
+                MountPoints = new[]
+                {
+                    new MountPointDef
+                    {
+                        SubtypeId = "GVK_AvengerGatlingTurret",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerElevCenter",
+                        AzimuthPartId = "AvengerAzimuth",
+                        ElevationPartId = "AvengerElevCenter",
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef
+                    {
+                        SubtypeId = "GVK_AvengerGatlingTurret_NPC",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerElevCenter",
+                        AzimuthPartId = "AvengerAzimuth",
+                        ElevationPartId = "AvengerElevCenter",
+                        DurabilityMod = 0.5f,
+                    },
+                },
+                Muzzles = new[] {
+                    "muzzle_center",
+                },
+                Ejector = "",
+                Scope = "scope_center",
+            },
+            Targeting = Ballistics_Gatlings_Targeting_Avenger,
+            HardPoint = new HardPointDef
+            {
+                PartName = "Avenger Pod Drive",
+                DeviateShotAngle = 0f,
+                AimingTolerance = 2f,
+                AimLeadingPrediction = Advanced,
+                DelayCeaseFire = 0,
+                NpcSafe = true,
+                Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
+                Ai = Ballistics_Gatlings_Hardpoint_Ai_AvengerPodDrive,
+                HardWare = new HardwareDef
+                {
+                    RotateRate = 0.03f,
+                    ElevateRate = 0.03f,
+                    MinAzimuth = 0,
+                    MaxAzimuth = 0,
+                    MinElevation = -15,
+                    MaxElevation = 80,
+                    HomeAzimuth = 0,
+                    HomeElevation = 0,
+                    InventorySize = 0.45f,
+                    Type = BlockWeapon,
+                },
+                Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
+                Loading = new LoadingDef
+                {
+                    RateOfFire = 1,
+                    BarrelSpinRate = 0,
+                    BarrelsPerShot = 1,
+                    TrajectilesPerBarrel = 1,
+                    SkipBarrels = 0,
+                    FireFull = false,
+                    ReloadTime = 1,
+                    MagsToLoad = 1,
+                    DelayUntilFire = 0,
+                    SpinFree = false,
+                },
+                Audio = new HardPointAudioDef
+                {
+                    PreFiringSound = "",
+                    FiringSound = "",
+                    FiringSoundPerShot = false,
+                    ReloadSound = "",
+                    NoAmmoSound = "",
+                    HardPointRotationSound = "",
+                    BarrelRotationSound = "",
+                    FireSoundEndDelay = 0,
+                    FireSoundNoBurst = false,
+                },
+                Graphics = new HardPointParticleDef(),
+            },
+            Ammos = new[]
+            {
+                NATO_25x184mm_CenterAim,
+            },
+        };
+
         WeaponDefinition GVK_AvengerGatlingTurret_L => new WeaponDefinition
         {
             Assignments = new ModelAssignmentsDef
@@ -708,18 +817,18 @@ namespace Scripts
                     {
                         SubtypeId = "GVK_AvengerGatlingTurret",
                         SpinPartId = "",
-                        MuzzlePartId = "AvengerElevL",
-                        AzimuthPartId = "AvengerShroudAzL",
-                        ElevationPartId = "AvengerElevL",
+                        MuzzlePartId = "AvengerMantletL",
+                        AzimuthPartId = "AvengerMantletL",   // the pod rides on AvengerElevCenter; only the mantlet toes in
+                        ElevationPartId = "AvengerMantletL", // same part: azimuth-only (WeaponController.UpdatePivotPos)
                         DurabilityMod = 0.5f,
                     },
                     new MountPointDef
                     {
                         SubtypeId = "GVK_AvengerGatlingTurret_NPC",
                         SpinPartId = "",
-                        MuzzlePartId = "AvengerElevL",
-                        AzimuthPartId = "AvengerShroudAzL",
-                        ElevationPartId = "AvengerElevL",
+                        MuzzlePartId = "AvengerMantletL",
+                        AzimuthPartId = "AvengerMantletL",   // the pod rides on AvengerElevCenter; only the mantlet toes in
+                        ElevationPartId = "AvengerMantletL", // same part: azimuth-only (WeaponController.UpdatePivotPos)
                         DurabilityMod = 0.5f,
                     },
                 },
@@ -742,12 +851,15 @@ namespace Scripts
                 Ai = Ballistics_Gatlings_Hardpoint_Ai_SecondaryTurret,
                 HardWare = new HardwareDef
                 {
-                    RotateRate = 0.008f,
-                    ElevateRate = 0.03f,
-                    MinAzimuth = -180,
-                    MaxAzimuth = 180,
-                    MinElevation = -20,
-                    MaxElevation = 85,
+                    // Toe-in only, in the pitched pod's frame. A side gun at its azimuth limit drops the target
+                    // it shares with the centre aim (SessionUpdate AimAi), so the toe rate is slow enough that
+                    // a 180 deg slew swings it at most 8.5 deg; 12 deg clears the radome and plate at every pitch.
+                    RotateRate = 0.0015f,
+                    ElevateRate = 0f,
+                    MinAzimuth = -12,
+                    MaxAzimuth = 12,
+                    MinElevation = 0,
+                    MaxElevation = 0,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
                     InventorySize = 0.45f,
@@ -798,18 +910,18 @@ namespace Scripts
                     {
                         SubtypeId = "GVK_AvengerGatlingTurret",
                         SpinPartId = "",
-                        MuzzlePartId = "AvengerElevR",
-                        AzimuthPartId = "AvengerShroudAzR",
-                        ElevationPartId = "AvengerElevR",
+                        MuzzlePartId = "AvengerMantletR",
+                        AzimuthPartId = "AvengerMantletR",   // the pod rides on AvengerElevCenter; only the mantlet toes in
+                        ElevationPartId = "AvengerMantletR", // same part: azimuth-only (WeaponController.UpdatePivotPos)
                         DurabilityMod = 0.5f,
                     },
                     new MountPointDef
                     {
                         SubtypeId = "GVK_AvengerGatlingTurret_NPC",
                         SpinPartId = "",
-                        MuzzlePartId = "AvengerElevR",
-                        AzimuthPartId = "AvengerShroudAzR",
-                        ElevationPartId = "AvengerElevR",
+                        MuzzlePartId = "AvengerMantletR",
+                        AzimuthPartId = "AvengerMantletR",   // the pod rides on AvengerElevCenter; only the mantlet toes in
+                        ElevationPartId = "AvengerMantletR", // same part: azimuth-only (WeaponController.UpdatePivotPos)
                         DurabilityMod = 0.5f,
                     },
                 },
@@ -832,12 +944,15 @@ namespace Scripts
                 Ai = Ballistics_Gatlings_Hardpoint_Ai_SecondaryTurret,
                 HardWare = new HardwareDef
                 {
-                    RotateRate = 0.008f,
-                    ElevateRate = 0.03f,
-                    MinAzimuth = -180,
-                    MaxAzimuth = 180,
-                    MinElevation = -20,
-                    MaxElevation = 85,
+                    // Toe-in only, in the pitched pod's frame. A side gun at its azimuth limit drops the target
+                    // it shares with the centre aim (SessionUpdate AimAi), so the toe rate is slow enough that
+                    // a 180 deg slew swings it at most 8.5 deg; 12 deg clears the radome and plate at every pitch.
+                    RotateRate = 0.0015f,
+                    ElevateRate = 0f,
+                    MinAzimuth = -12,
+                    MaxAzimuth = 12,
+                    MinElevation = 0,
+                    MaxElevation = 0,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
                     InventorySize = 0.45f,

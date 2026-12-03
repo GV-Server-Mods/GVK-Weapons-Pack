@@ -827,9 +827,8 @@ function buildStudioData(csSources, sbc, curation) {
     base.inventorySize = +totalInv.toFixed(4);
     const aimer = group.find((e) => e._suppressFire);
     if (aimer) {
-      if (aimer.rotateRate > base.rotateRate) base.rotateRate = aimer.rotateRate;
-      base.minElevation = Math.max(base.minElevation, aimer.minElevation);
-      base.maxElevation = Math.min(base.maxElevation, aimer.maxElevation);
+      // The aimer turns the whole turret and pitches the barrel pods; the shooters only toe in on it.
+      for (const k of ['rotateRate', 'elevateRate', 'minAzimuth', 'maxAzimuth', 'minElevation', 'maxElevation']) base[k] = aimer[k];
     }
     delete base._suppressFire;
     delete base._invSize;

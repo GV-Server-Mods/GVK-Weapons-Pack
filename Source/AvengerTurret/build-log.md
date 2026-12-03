@@ -623,3 +623,86 @@ Owner's go to freeze, without the rebuild check.
 - **Not quite repeatable:** that rebuild came out 6 triangles under the one before it (83,503 against 83,509 in the freeze file), with no change to any builder, so somewhere the build depends on run order. The freeze makes it moot: the committed file is the source.
 - **Triangles at the freeze:** 83,503 in the freeze file, 81,996 in the split after the cull (decals 18,575).
 - **Next:** stage 10 on `AvengerTurret.blend`: the buried-face cull, then `build_lods_bs_collision.py`.
+
+## 2026-12-01 — Stage 10: buried-face cull, LODs, build stages, collision
+
+Owner: do stage 10. Four editors on the frozen `AvengerTurret.blend`, each rerunnable; `tools/build_lods_bs_collision.py` (the v2 tool) is superseded.
+
+- **Buried-face cull** (`tools/cull_buried.py`): a face goes when its corners, centre, fan centroids and edge midpoints, nudged 0.5 mm out along its normal, all lie inside one closed solid of the same scene. Decals, glass, highlight meshes and shared meshes are never cut; kept corners keep their normals. 4,422 triangles: base 768 (the whole slew gear, inside the race and turntable), azimuth 2,138, barrel 636 (the bore floors, behind the barrels' end faces), elevation centre 856, sight 24. Renders from 8 sides of each scene before and after: no change. The two parts left with no faces, `Base_SlewGear` and `Barrels_BoreFloors`, are deleted.
+- **GunPod material slots:** `ElL_` / `ElR_GunPod` had 13 faces each on a third material slot the mesh lacked. They now use its last slot, BlackMetal, as Blender drew them.
+- **LODs** (`tools/lods.py`, the Hurricane method at 30 / 90 / 220 m): LOD1 48,460, LOD2 15,811, LOD3 5,900 triangles against 72,294 in the Main meshes. Checked with changed-pixel renders from 16 views at each switch distance, at twice the game's draw size. Decimation leaves 21 to 32 tiny faces per scene with no UV area (PaintedMetal_Darker); the Main meshes have 12 such faces and 8 weld-bead faces from the builders.
+- **Build stages** (`tools/build_stages.py`, run on the freeze file): BS1 20,340, BS2 17,408, BS3 18,763 triangles (head 6,040 / 5,336 / 5,148). The radome's 400-face hull had no face wide enough to frame, so BS1 and BS2 showed it solid: it is now a 16-sided loft through the shell's outer profile (skirt, wall, the seam at z 2.53, two dome bands, a crown cap), framed whole in BS1 and BS2 and above the seam in BS3. BS1's barrels are a framed six-sided cylinder. BS3 decal snap clean. Renders show every stage's outline whole and nothing floating.
+- **Collision** (`tools/collision.py`, Hurricane's method): `Collision_Base` (box, the plinth cell), `Collision_Turntable` (24-sided, r 2.74), `Collision_Body` (r 2.2 to z 0.66, then in to r 1.3 at z 0.90), `Collision_Radome` (the shell's profile, widened to r 1.3 from the plate to z 2.10). The sight's line of sight set them (HANDOFF, "Line of sight from the sight"): the radome piece holds the scope's whole sweep (r 0.96 to 1.26, z 1.60 to 2.04 over −15..80°), and the body stays under every ray from it, so the pods' tops and the radome plate are left out. `check()`: no ray from the scope at −15..80°, in any direction, meets a shape that does not hold its start; the gun scopes never enter a shape; all inside the 3 × 3 × 3 box, with UVs, objects at the origin.
+- **In game:** the radome piece rests on a Havok ray that starts inside a convex shape not hitting it [SOFT]. Check that the sight takes a missile at high and low pitch; if it never does, delete `Collision_Radome` and re-export.
+- **Next:** export every scene, with the owner's go.
+
+## 2026-12-02 — Owner review: build stages
+
+Owner: the stages should show the body legs' X, and the azimuth drive motors and gun pods looked like ugly blobs. The blobs were convex hulls of several parts at once, with corners within 10 cm merged.
+
+- **Own meshes:** the parts' bevels are modifiers in the freeze file, so each base mesh is the part's crisp shape at a few hundred triangles. `build_stages.real()` copies it, optionally only some of its pieces.
+  - The two X-frame legs with their feet and top caps stand in every stage, where a strip-framed box on four corner posts and two side beams stood before.
+  - The azimuth drives: gearbox and motor can from BS2, fins, cowl and caps in BS3.
+  - The gun pods and mantlets from BS2, the pods' armour and fittings in BS3. BS1's pod frames are the pod's own hull, with nothing merged, as a strip frame.
+  - From BS2, every other mechanism too (drums and saddles, power box, Y-split, arm box and plates, side braces, collars and feed plates, the sight drum and bearing). Hulls stay only for the elevation motor's finned frame (2,288 triangles of its own), the rotors, muzzle blocks, clamps and flash hiders.
+- **Triangles:** BS1 20,908, BS2 23,098, BS3 30,865 (head 6,608 / 11,026 / 17,250). BS3 decal snap clean.
+- **Checks:** close renders of each stage beside the finished model from the same views: BS3 reads as the finished turret, the legs' X shows in every stage where the pods do not cover it (as on the model), and nothing floats.
+
+## 2026-12-02 — Export (owner: "Yes, export")
+
+- **Export:** SEUT's export of each of the 7 scenes from a background Blender (se-dev-seut bpy-recipes.md, "From a background Blender"), `export_sbc_type = 'none'`, loose files deleted, into `Content\Models\GVK_AvengerTurret`. The collision collection was shown for the export and hidden again. Every scene ended with I007, no error or warning: 31 `.mwm` (main with LOD1..3, BS1..3 and collision; Azimuth, ElevCenter, MantletL, MantletR, Sight and Barrel with LOD1..3).
+- **Removed:** the 16 `ShroudAz*` and `Elev[LR]` models of the old scenes; nothing in Data or CoreParts names them.
+- **Dummies in the `.mwm`** (`mwm_dummies.py`), as HANDOFF lists them: the main model holds the 5 conveyor and 4 terminal detectors with their `highlight` sections and `subpart_AvengerAzimuth`; Azimuth holds `subpart_AvengerElevCenter` (z 1.55) and `subpart_AvengerSight` (y 0.90, z 2.94); ElevCenter holds both mantlet subparts (x ±1.75, y 0.46, z 0.06), `muzzle_center` and `scope_center`; each mantlet holds its `subpart_Barrels_*` (file `GVK_AvengerTurret_Barrel`), muzzle and scope; Sight holds `muzzle_sight` and `scope_sight` (0.36 m forward). Every dummy faces the scene's +Y. The main model carries its 9 port and keypad sections; the LODs, one merged mesh each, carry none.
+- **SBC:** unchanged; both Avenger entries already name `Models\GVK_AvengerTurret\GVK_AvengerTurret.mwm` and `_BS1..3`.
+
+## 2026-12-02 — Icon (owner: "Yes, render icon", then "why is it blue?")
+
+- **Render:** se-dev-seut's `icon_render_bg.py` in a background Blender, `--subparts --fit 0.85`, 256 × 256, SEUT's saved camera (20° up, 45° around), fill 0.84. Written to `Content\Textures\GUI\Icons\GVK_AvengerTurret.png`, which the SBC already names.
+- **Full colour:** the first render came out blue, because the main scene's `renderColorOverlay` was off and SEUT's icon rig then applies its blue filter, the look of Keen's icons before Warfare III. The owner asked why it was blue; the Hurricane and Heavy Turret Mount icons are full colour (owner's pick for the Hurricane, 2026-11-10). `renderColorOverlay` is now on and saved in `AvengerTurret.blend`, and the icon is the full-colour render, SEUT's rig otherwise as built, as the Hurricane's.
+- **Weapon Studio:** the four Avenger icons in `studio/icons` (`GVK_AvengerGatlingTurret*`, `L__Gatling_Avenger_Turret*`) are the same render at 128 × 128. All Studio test suites pass.
+
+## 2026-12-02 — Export fix: zero normals (owner: Icon Studio drew the plinth frame black, "why would those parts look any different than the heavy turret mount or the structural platforms it was kitbashed from?")
+
+- **Fault:** SE Icon Studio drew the plinth frame near black, while the Heavy Turret Mount's frame, kitbashed from the same parts, is light in its Icon Studio icon. In the exported main model about half the outer frame's vertex normals pointed into the block (`Base_PlinthBody`: 3,211 vertices opposite to the .blend's normals, 1,592 at other angles, 3,478 agreeing). In the .blend every corner normal was right, and a round trip through Blender's FBX exporter with SEUT's settings kept them all.
+- **Cause:** MwmBuilder loads the FBX with Assimp's `FindInvalidData` step [HARD, decompiled `MyModelBuilder.cs`]. One zero-length normal in a material's mesh makes Assimp drop that mesh's normals and rebuild them from the faces. `Base_PlinthBody` had 64 near-zero-area faces in `PaintedMetal_Darker` and a 19-sided face with six zero-length edges whose corners had no normal. Other meshes had them too (azimuth drive cowl, weld beads, LODs, BS3).
+- **Fix:** `tools/drop_degenerate.py` deletes faces under 1e-8 m² and merges the ends of edges under 1 µm in every mesh of the file, keeping every other corner's normal, then saves. Run it before every export. Afterwards no mesh has a zero normal, and the re-export's `Base_PlinthBody` agrees with the .blend on 10,832 vertices (16 opposite, 15 other). All 31 models re-exported and deployed.
+
+## 2026-12-02 — Icon from SE Icon Studio (owner: "that icon looks aweful, do better", then "Run Icon Studio myself")
+
+- **Render:** the owner rendered the icon in Keen's SE Icon Studio from the deployed mod, after the export fix above (the first Icon Studio render showed the frame black). Its camera and lighting, 128 × 128 BC7 DDS, as Keen's Warfare III icons. Every subpart came out in place (barrels, mantlets, sight), though the skill warns Icon Studio can turn extra subparts wrong.
+- **Installed:** `Content\Textures\GUI\Icons\Cubes\GVK_AvengerTurret.dds`, named in the `<Icon>` of both `GVK_AvengerGatlingTurret` and `_NPC`; the Blender PNG (`Textures\GUI\Icons\GVK_AvengerTurret.png`) is gone. The four Studio icons are the same image as PNG. All Studio test suites pass.
+
+## 2026-12-02 — Stage 10 finished: z-fight scan, flush joints, checklist (owner: z-fighting on cylinder ends in game, "why did you suggest exporting when you haven't finished the required steps?", then "yes finish them")
+
+The 12-01 stage 10 ran only the buried-face cull's inside test. This pass ran the rest of se-dev-seut's "Buried faces" recipe (flush joints, whole-model z-fight scan) and the open pre-export checklist items.
+
+- **Cylinder ends in the owner's screenshot:** the drum hatch hinges (`AzB_DrumHatchHardware`). Each knuckle's 16-sided end cap lay 1 mm from the leaf's end face, facing the same way. The 8 leaf ends now stand 2.5 mm past the knuckles.
+- **Scan (`tools/zfight_scan.py`, a checker):** every Main mesh of every scene, assembled at rest, on the game's rounded positions (`--packed`). Each face is probed at its triangles' centres and 15% in from their corners. A probe counts only where it lies straight over the other face, with normals within 3.6°; decal over decal is skipped, since decals write no depth. It reports two kinds: "same" within 0.3 mm, and "flush" within 1.5 mm with decals left out.
+- **Fixer (`tools/fix_zfight.py`, an editor):** deletes a face that a twin face covers completely as built. Otherwise it moves the smaller face, with its island's faces in that plane, to 1.5 mm plus one grid step plus 0.5 mm clear, on the side it was already on. Fixed:
+  - the hinge leaves;
+  - the conduit clamps standing 2.2 mm proud of their brackets;
+  - a motor frame plate 3 mm proud of the frame it lay level with;
+  - eight small quads on the plinth underside sunk 4.9 mm. They were level with the bottom face, and standing out would have left the bounding box.
+  - An earlier pass this day had deleted 6 doubled `SpL_CarrierSteel` faces and the chute mouth's 4 side faces, and moved faces of the pod armour and the sight camera's back 2 mm.
+- **Regression found and undone:** that earlier pass also deleted the 24 pointed T-join tips of the plinth's Atlas4 deck lines (8 on the trench ring, 16 underneath) as "doubled" faces on their cross seams. The mesh was restored from the checkpoint; the scan now skips decal pairs.
+- **Arm struts:** moving the struts' side faces 3.95 mm out cut 14 weld triangles, which the decal snap reported as design faults. That move is undone. The real overlap was each strut's toe dipping 6 mm into the arm box below: the toes now sit on the box top (`AzB_ArmPlates`, 5 vertices).
+- **Checklist:**
+  - 4a (detectors) stands from 11-30.
+  - 4b: the 5 conveyor points sit in their ports' cells, 1.1 m toward the neighbour.
+  - 7: `tools/seam_ends.py` (new) lists square ends on decal strips. With the tips back, close renders of two ends per object show the rest end against parts or edges as built (arm box ribs, drum port, deck parts, radome foot, pod inner edges, the plinth's corner posts), or are the Atlas3 slots' rounded ends.
+  - The decal snap ran last (`tools/snap_decals.py`, new): 0 broken, 0 left, 0 design faults in all 7 scenes.
+- **LODs** rebuilt from the fixed meshes (`tools/lods.py`): 48,304 / 15,741 / 5,875 triangles. `drop_degenerate.py` found nothing.
+- **Export:** all 7 scenes, I007, 31 `.mwm`, deployed. Checks:
+  - the main model's 9 highlight sections are in place, and no LOD section has a `.001` suffix;
+  - `Base_PlinthBody`'s exported normals agree with the .blend on 10,830 vertices (16 opposite, 17 other, as after the zero-normal fix);
+  - the muzzle and subpart dummies are as before.
+- Checkpoints: `AvengerTurret_before_zfight.blend`, `_before_zfight2`, `_before_lods2` (session scratchpad).
+
+## 2026-12-02 — Pod strip hole and sight pitch (owner: screenshot, "I can see inside the gun pod", and "the little sight cylinder in the radome camera doesn't rotate up and down")
+
+- **Pod hole:** each pod's front bevel strip (`ElL_GunPod`/`ElR_GunPod`, a 3.5 x 51 cm face with 12 corners, 8 of them in a line along one edge) reached the `.mwm` as one real triangle and a fan of zero-area ones, so half the strip was missing: a wedge of sky beside the mantlet, widest at the top. Found by reading the exported `.mwm` back against the .blend (scratchpad `mwm_vs_all.py`); the .blend itself always looked right. The cull is not involved: the strip and what lies behind it are the same at the 12-01 freeze.
+- **Fix:** `tools/triangulate.py` (new, in the run order before `drop_degenerate.py`) splits every exported, non-collision face into triangles in Blender, keeping every corner's normal, UVs and material: 126,591 faces to 212,071, normals unchanged against the checkpoint. `drop_degenerate.py` then removed 12 zero-area faces (`Base_PlinthBody`, `BS3`).
+- **Export:** all 7 scenes, 31 `.mwm`, deployed (`dotnet build -c Release`). Read back: no face of any Main model is missing. The LODs, which lost faces before (a 16 m² face on the base's LOD2), now differ from the .blend only where a bent face was split along its other diagonal, all within 5 cm, on the base's LOD1..3 (30/90/220 m).
+- **Sight pitch:** no WeaponCore weapon named `AvengerSight`, so nothing turned it. CoreParts now follow the 11-29 plan: `GVK_AvengerGatlingTurret_Aim` pitches `AvengerSight` from `muzzle_sight`/`scope_sight`, and the new hidden `GVK_AvengerGatlingTurret_PodDrive` (elevation only, `TrackTargets` off) pitches the pods. Build 0 errors; studio tests pass.
+- **Background exports:** an SEUT error popup crashes a background Blender (`popup_menu_end`); the export script now prints SEUT reports instead. Run each export in a fresh Blender.
+- Checkpoint: `AvengerTurret_before_tri.blend` (session scratchpad).
