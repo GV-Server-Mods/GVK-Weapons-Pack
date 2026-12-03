@@ -625,6 +625,24 @@ namespace Scripts
             UseLimitlessPDSolver = false,
         };
 
+        // The sight already checks line of sight for the shared target; the pod drive's own check, from the pods'
+        // front, could hit the turret's body mid-swing and drop the target for every Avenger weapon.
+        private OtherDef Ballistics_Gatlings_Hardpoint_Other_AvengerPodDrive = new OtherDef
+        {
+            ConstructPartCap = 0,
+            RotateBarrelAxis = 0,
+            AllowScopeOutsideObb = false,
+            DisableLosCheck = true,
+            NoVoxelLosCheck = false,
+            Debug = false,
+            RestrictionRadius = 0,
+            CheckInflatedBox = false,
+            CheckForAnyWeapon = false,
+            ProhibitLGTargeting = false,
+            ProhibitSGTargeting = false,
+            ProhibitSubsystemChanges = false,
+        };
+
         // The sight (radome drum) is the non-firing aim weapon the guns are slaved to (owner, 2026-11-29).
         WeaponDefinition GVK_AvengerGatlingTurret_Aim => new WeaponDefinition
         {
@@ -762,7 +780,9 @@ namespace Scripts
                 Ai = Ballistics_Gatlings_Hardpoint_Ai_AvengerPodDrive,
                 HardWare = new HardwareDef
                 {
-                    RotateRate = 0.03f,
+                    // 0: elevation-only gets a +/-AimingTolerance azimuth window; stepping its unused azimuth hit that
+                    // window two ticks into any swing and dropped the shared target (MathFuncs.WeaponLookAt, AimAi).
+                    RotateRate = 0f,
                     ElevateRate = 0.03f,
                     MinAzimuth = 0,
                     MaxAzimuth = 0,
@@ -770,10 +790,13 @@ namespace Scripts
                     MaxElevation = 80,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
+                    // Pitch the pods from the firing barrels' height, not WC's default (the pod model's box centre,
+                    // 7.65 cm higher), so rounds don't land 7.65 cm low (owner, 2026-12-02).
+                    Offset = Vector(x: 0, y: -0.0765, z: 0),
                     InventorySize = 0.45f,
                     Type = BlockWeapon,
                 },
-                Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
+                Other = Ballistics_Gatlings_Hardpoint_Other_AvengerPodDrive,
                 Loading = new LoadingDef
                 {
                     RateOfFire = 1,
@@ -852,12 +875,13 @@ namespace Scripts
                 HardWare = new HardwareDef
                 {
                     // Toe-in only, in the pitched pod's frame. A side gun at its azimuth limit drops the target
-                    // it shares with the centre aim (SessionUpdate AimAi), so the toe rate is slow enough that
-                    // a 180 deg slew swings it at most 8.5 deg; 12 deg clears the radome and plate at every pitch.
-                    RotateRate = 0.0015f,
+                    // it shares with the sight (SessionUpdate AimAi), so the toe rate is slow enough that a
+                    // 180 deg slew swings it at most 16.3 deg. 20 deg (owner, 2026-12-02, for now); past 15 deg
+                    // the barrels pass through the radome at high pitch.
+                    RotateRate = 0.003f,
                     ElevateRate = 0f,
-                    MinAzimuth = -12,
-                    MaxAzimuth = 12,
+                    MinAzimuth = -20,
+                    MaxAzimuth = 20,
                     MinElevation = 0,
                     MaxElevation = 0,
                     HomeAzimuth = 0,
@@ -945,12 +969,13 @@ namespace Scripts
                 HardWare = new HardwareDef
                 {
                     // Toe-in only, in the pitched pod's frame. A side gun at its azimuth limit drops the target
-                    // it shares with the centre aim (SessionUpdate AimAi), so the toe rate is slow enough that
-                    // a 180 deg slew swings it at most 8.5 deg; 12 deg clears the radome and plate at every pitch.
-                    RotateRate = 0.0015f,
+                    // it shares with the sight (SessionUpdate AimAi), so the toe rate is slow enough that a
+                    // 180 deg slew swings it at most 16.3 deg. 20 deg (owner, 2026-12-02, for now); past 15 deg
+                    // the barrels pass through the radome at high pitch.
+                    RotateRate = 0.003f,
                     ElevateRate = 0f,
-                    MinAzimuth = -12,
-                    MaxAzimuth = 12,
+                    MinAzimuth = -20,
+                    MaxAzimuth = 20,
                     MinElevation = 0,
                     MaxElevation = 0,
                     HomeAzimuth = 0,

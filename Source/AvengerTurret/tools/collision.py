@@ -8,14 +8,17 @@ on the azimuth axis, the same at every azimuth:
 - Collision_Body: 24-sided hull, r 2.2 (the pods' outer faces) from the coin top to z 0.66, then in to r 1.3 at z 0.90
 - Collision_Radome: 24-sided hull through the radome's profile, widened to r 1.3 from the plate (z 0.92) to z 2.10
 
-The sight's line of sight sets the shapes [HARD, HANDOFF.md, "Line of sight from the sight"]: WC casts its LOS rays
-from `scope_sight` against the block's collision, and a ray that hits the turret's own grid drops the target. The
-scope swings on a 0.36 m arm about the sight's tilt axis (block y -0.90, z 1.69), so over elevation -15..80 it sits
-at r 0.96 to 1.26, z 1.60 to 2.04, partly out through the radome's front opening. Collision_Radome holds that whole
-sweep at every azimuth, since a Havok ray that starts inside a convex shape does not hit it [SOFT: check in game
-with a missile at high and low pitch; if the sight never takes one, delete Collision_Radome and re-export].
-Collision_Body stays under every ray from the scope at -15 degrees or above, so the pods' tops (z 0.88) and the
-radome plate are left out. The barrels and gun scopes reach past the block and get none.
+The sight's line of sight sets the shapes [HARD, HANDOFF.md, "Line of sight from the sight"; WC AiTargeting.cs]:
+WC casts its LOS rays from `scope_sight` (aiming never uses it), and a ray that starts in or crosses the turret's own
+collision drops the target. The sight sits inside Collision_Radome, under the radome's overhang, so `scope_sight` is
+on the sight 1.22 m ahead of its tilt axis (0.95 m past `muzzle_sight`): the shortest arm that stays 5 cm clear of
+every shape at every pitch. A shorter arm swings into the radome as the sight pitches up (0.75 m from 67 degrees,
+0.5 m from 39). Owner, 2026-12-02: in front of the sight, like a gun's scope past its muzzle. WC turns to a grid
+target before its first LOS ray, so only a missile behind or beside the head waits until it leaves the head's shadow
+or the turret turns, as on any turret. The scope stays inside the block's box, since WC pulls a scope outside it back
+along its direction (EntityRun.cs). check() sweeps the scope over the sight's pitch at every azimuth. The forward rays
+pass over Collision_Body, so the pods' tops (z 0.88) and the radome plate are left out. The barrels and gun scopes
+reach past the block and get none.
 
     blender -b AvengerTurret.blend --python tools/collision.py
 
@@ -30,8 +33,8 @@ from mathutils import Matrix, Vector
 P = "GVK_AvengerTurret"
 DECK, COIN_TOP = -1.25, -1.07
 SIDES = 24
-SIGHT_AXIS = Vector((0.0, -0.90, 1.69))     # block space at rest (HANDOFF.md, subpart hierarchy)
-SCOPE_ARM = 0.36                            # scope_sight, forward of the tilt axis
+SIGHT_AXIS = Vector((0.0, -0.90, 1.69))     # sight tilt axis, block space; the sight looks along -Y at azimuth 0
+SCOPE_ARM = 1.22                            # scope_sight ahead of the tilt axis, on the sight (owner, 2026-12-02)
 EL_PIVOT = Vector((0.0, 0.0, 0.30))         # pods' elevation axis
 GUN_SCOPES = (Vector((1.75, -4.08, 0.205)), Vector((-1.75, -4.08, 0.205)), Vector((0.0, -4.08, 0.205)))
 EL_RANGE = (-15, 80)
@@ -153,33 +156,43 @@ def ray_hits(p, d, pl, t_max):
     return True
 
 
-def scope_sight(el, az):
-    e, a = math.radians(el), math.radians(az)
-    local = SIGHT_AXIS + Vector((0.0, -SCOPE_ARM * math.cos(e), SCOPE_ARM * math.sin(e)))
-    return Matrix.Rotation(a, 3, "Z") @ local
+def sight_dir(az, el):
+    """The sight's forward in block space at a turret azimuth and sight pitch (degrees)."""
+    e = math.radians(el)
+    return Matrix.Rotation(math.radians(az), 3, "Z") @ Vector((0.0, -math.cos(e), math.sin(e)))
+
+
+def scope_at(az, el):
+    return Matrix.Rotation(math.radians(az), 3, "Z") @ SIGHT_AXIS + sight_dir(az, el) * SCOPE_ARM
 
 
 def check(step=5):
-    """Sight LOS: rays from scope_sight (sight elevation over the range, every azimuth) toward every direction at
-    -15..80 degrees, out 12 m; a ray hits a shape that does not hold its start. Gun scopes: inside a shape over the
-    pods' elevation range at every azimuth. Bounds against the block's box; UVs."""
+    """Sight LOS: scope_sight over the sight's pitch at every azimuth, inside a shape or not, its clearance (a lower
+    bound) and whether it is in the block's box; the ray along the sight's forward, out 12 m, against every shape.
+    shadow_pct: rays from the scope at level pitch toward every direction at -15..80 degrees that hit a shape (a missile
+    there waits until it leaves the shadow or the turret turns). Gun scopes: inside a shape over the pods' elevation
+    range at every azimuth. Bounds against the block's box; UVs."""
     sc = bpy.data.scenes[P]
     objs = list(collection(sc).objects)
     pls = {o.name: planes(o) for o in objs}
-    hits, outside = {}, []
-    for se in range(EL_RANGE[0], EL_RANGE[1] + 1, step):
-        for az in range(0, 360, 30):
-            p = scope_sight(se, az)
-            holders = [n for n, pl in pls.items() if inside(p, pl)]
-            if not holders:
-                outside.append((se, az))
-            for rz in range(0, 360, 15):
-                for re in range(EL_RANGE[0], EL_RANGE[1] + 1, step):
-                    e, a = math.radians(re), math.radians(rz)
-                    d = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
-                    for n, pl in pls.items():
-                        if n not in holders and ray_hits(p, d, pl, 12.0):
-                            hits.setdefault(n, []).append((se, az, rz, re))
+    half = Vector((sc.seut.bBox_X, sc.seut.bBox_Y, sc.seut.bBox_Z)) * 1.25
+    hits, held, clear, in_box = {}, [], 99.0, True
+    for az in range(0, 360, step):
+        for el in range(EL_RANGE[0], EL_RANGE[1] + 1):
+            p, d = scope_at(az, el), sight_dir(az, el)
+            held += [(az, el, n) for n, pl in pls.items() if inside(p, pl)]
+            clear = min(clear, min(max((p - c).dot(n) for c, n in pl) for pl in pls.values()))
+            in_box = in_box and all(abs(p[i]) < half[i] for i in range(3))
+            for n, pl in pls.items():
+                if ray_hits(p, d, pl, 12.0):
+                    hits.setdefault(n, []).append((az, el))
+    p0, shadow, rays = scope_at(0, 0), 0, 0
+    for rz in range(0, 360, step):
+        for re in range(EL_RANGE[0], EL_RANGE[1] + 1, step):
+            e, a = math.radians(re), math.radians(rz)
+            d = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
+            rays += 1
+            shadow += any(ray_hits(p0, d, pl, 12.0) for pl in pls.values())
     gun_in = []
     for s in GUN_SCOPES:
         v = s - EL_PIVOT
@@ -188,11 +201,11 @@ def check(step=5):
             for az in range(0, 360, 5):
                 p = Matrix.Rotation(math.radians(az), 3, "Z") @ pe
                 gun_in += [(el, az, n) for n, pl in pls.items() if inside(p, pl)]
-    half = Vector((sc.seut.bBox_X, sc.seut.bBox_Y, sc.seut.bBox_Z)) * 1.25
     out_of_box = [o.name for o in objs if any(abs(v.co[i]) > half[i] + 1e-6 for v in o.data.vertices for i in range(3))]
     uv_ok = all(o.data.uv_layers and not all(abs(d.uv.x) < 1e-6 and abs(d.uv.y) < 1e-6 for d in o.data.uv_layers[0].data)
                 for o in objs)
-    return dict(sight_hits={n: (len(h), h[:3]) for n, h in hits.items()}, scope_outside_radome=outside[:5],
+    return dict(sight_hits={n: (len(h), h[:3]) for n, h in hits.items()}, scope_inside_a_shape=held[:5],
+                scope_clearance_m=round(clear, 3), scope_in_box=in_box, shadow_pct=round(100.0 * shadow / rays, 1),
                 gun_scopes_inside=gun_in[:5], out_of_box=out_of_box, uvs=uv_ok, objects=len(objs),
                 at_origin=all(o.matrix_world == Matrix() for o in objs),
                 faces={o.name: len(o.data.polygons) for o in objs})

@@ -1,20 +1,19 @@
-"""Fix what tools/zfight_scan.py finds, on the game-rounded positions (stage 10; an editor, run before export).
+"""Act on what tools/zfight_scan.py finds, on the game-rounded positions (stage 10; an editor, run before export).
 
-se-dev-seut bpy-recipes.md, "Buried faces" ("Nudge rather than cut when in doubt"):
-- A face that, as built, another face covers completely (every corner and its centre within 0.3 mm of a
-  same-facing face), in the same object, or in the same placed part with the same material (it looks the same
-  either way), is a doubled face: delete it, keeping every other corner's normal (cull_buried._delete).
-- Otherwise the smaller face (the detail sitting on the other) moves along its normal, with every face of its
-  welded island in the same plane, until it stands 1.5 mm plus one step of the game's position grid plus 0.5 mm
-  clear of the other face, on the side it was already on (in front stays in front, behind stays behind; level
-  stands out, unless that leaves the block's bounding box), so the game's rounding cannot bring the two back
-  within reach. An opening's dark face (RECESSED) never moves; the frame round it does. Repeated until the packed
-  scan finds no "same" or "flush" pair.
+se-dev-seut bpy-recipes.md, "Buried faces" and "Fixing a flush pair":
+- A face that, as built, another face covers completely (every corner and probe within 0.3 mm of a same-facing
+  face), in the same object, or in the same placed part with the same material (it looks the same either way), is
+  a doubled face: with --apply it is deleted, keeping every other corner's normal (cull_buried._delete).
+- Every other pair is only reported, as FIX BY HAND, with the move that would clear it: the smaller face (the
+  detail sitting on the other), with its welded island in that plane, standing 1.5 mm plus one step of the game's
+  position grid plus 0.5 mm clear, on the side it is already on. Fix each one after finding the part that really
+  overlaps (owner, 2026-12-02: report only; a bulk mover moved the wrong part and cut weld decals twice).
+  An opening's dark face (RECESSED) never moves; the frame round it does.
 Pairs inside the kitbashed vanilla keypad frames are Keen's own layering and are left alone (KEEP).
 
     blender -b AvengerTurret.blend --python tools/fix_zfight.py -- [--apply]
 
-Without --apply it prints the plan for the first round only.
+Without --apply it prints the first round only.
 """
 import math
 import os
@@ -73,11 +72,13 @@ def twin(a, b):
 
 
 def covered(rbvh, rmeta, i, gone):
-    """Every corner and the centre of face i lie on a twin face facing the same way, as built (not rounded)."""
+    """Every corner and probe of face i lie on a twin face facing the same way, as built (not rounded). The probes
+    are the scan's (each triangle's centre and 15% in from its corners), which stay on a concave face; its centre
+    can lie in its hole (a ring's does)."""
     a = rmeta[i]
     me = bpy.data.objects[a["name"]].data
     M = a["chain"] @ a["Wo"]
-    for q in [M @ me.vertices[v].co for v in me.polygons[a["face"]].vertices] + [a["c"]]:
+    for q in [M @ me.vertices[v].co for v in me.polygons[a["face"]].vertices] + a["probes"]:
         if not any(j != i and j not in gone and twin(a, rmeta[j]) and a["n"].dot(rmeta[j]["n"]) > Z.ALIGN
                    for _, _, j, _ in rbvh.find_nearest_range(q, Z.SAME)):
             return False
@@ -155,15 +156,13 @@ def run(apply):
         raw = Z.build(packed=False)
         bvh, meta = Z.build(packed=True)
         deletes, moves, cache, left = plan(meta, raw, Z.pairs(bvh, meta))
-        print("ROUND", r, "deletes", {k: len(v) for k, v in deletes.items()}, "moves", len(moves))
+        print("ROUND", r, "deletes", {k: len(v) for k, v in deletes.items()}, "to fix by hand", len(moves))
         for (obj, face, why, _, u, _) in sorted(moves.values(), key=lambda m: m[0]):
-            print("  MOVE %s face %d (%.2f mm in front as built) %s" % (obj, face, u * 1e3, why))
+            print("  FIX BY HAND %s face %d (%.2f mm in front as built) %s" % (obj, face, u * 1e3, why))
         for why in left:
             print("  LEFT", why)
-        if not apply or not (deletes or moves):
+        if not apply or not deletes:
             return
-        for (mname, iid, _), (obj, face, why, Wo, u, chain) in moves.items():
-            print("  MOVED", obj, face, "(faces, verts, mm)", nudge(obj, face, cache[mname], Wo, u, chain))
         for mname, faces in deletes.items():
             _delete(bpy.data.meshes[mname], faces)
     print("ROUNDS used up; rescan")
