@@ -98,7 +98,9 @@ Any change to those objects here reaches the Avenger at its next build.
 - Elevation range: -20 to +85 degrees (owner). Slight clipping between subparts at the extreme angles is
   acceptable.
 - Collision: at most 10 shapes per model; plan per subpart at modelling time.
-- LODs: LOD1 near-full, LOD2 simplified, every material of Main kept (lesson from the antenna crate).
+- LODs: `tools/lods.py` (the Hurricane and Avenger method) builds LOD1 to LOD3 at 30 / 90 / 220 m from Main; rerun
+  it after any change to Main, then export. Since 2026-12-02; the first LODs (25 / 60 m, no LOD3) left the LOD1
+  radome faceted with scrambled shading (owner: "looks like broken trash").
 - Build stages: BS1 to BS3 for the main scene.
 
 ## Open questions
