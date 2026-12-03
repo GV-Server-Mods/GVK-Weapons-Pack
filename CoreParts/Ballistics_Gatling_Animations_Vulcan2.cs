@@ -97,7 +97,7 @@ namespace Scripts
             }
         };
 
-        private AnimationDef GVK_AvengerTest_Anim_L => new AnimationDef
+        private AnimationDef GVK_AvengerTurret_Anim_L => new AnimationDef
         {
             AnimationSets = new[]
             {
@@ -141,7 +141,7 @@ namespace Scripts
             }
         };
 
-        private AnimationDef GVK_AvengerTest_Anim_R => new AnimationDef
+        private AnimationDef GVK_AvengerTurret_Anim_R => new AnimationDef
         {
             AnimationSets = new[]
             {

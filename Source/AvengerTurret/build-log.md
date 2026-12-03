@@ -748,3 +748,8 @@ The owner asked whether the pipeline is what a professional hard-surface artist 
 - The turret's traverse and the pods' pitch already match the Sentinel (0.03 rad/tick). Only the guns' own sideways turn was slower than the old model's (0.0015 against 0.008 rad/tick).
 - **Swing sim** (`tools/toe_swing.py`, plain Python: turret and pods step 0.03 rad/tick onto a far target, the gun steps its toe-in in the pitched pod frame; start pitch −15..80, bearing ±180°, target elevation −15..80): worst toe-in and worst time still off target after the turret arrives: 0.0015 → 8.5°, 1.47 s; 0.0025 → 13.8°, 1.40 s; 0.003 → 16.3°, 1.38 s; 0.0035 → 18.6°, 1.32 s; 0.008 → 37.6°, 0.98 s. The first and last match the 11-28 sim.
 - **Set:** `_L`/`_R` `MinAzimuth`/`MaxAzimuth` ±20, `RotateRate` 0.003 (about 10°/s, 3.7° clear of the stop). Close-range convergence follows twice as fast; the time off target after a long swing barely changes, since a faster gun also drifts further. Past 15° the barrels pass through the radome at high pitch (11-28 clearance sweep). Built and deployed.
+
+## 2026-12-02 — Readback axes fixed (found while rebuilding the Sentinel's LODs)
+
+- se-dev-seut `mwm_vs_blend.py` read every model in subpart axes; SEUT exports main scenes a half turn apart (`mwm_dummies.py`, `TO_BLENDER`). Read in their own axes, the base's LODs are complete: the 195 faces "about 1 cm off" (2026-12-02 export) were the mirrored base read against itself.
+- The same read flags one base face: a 5.85 m × 1.3 cm sliver on the plinth's top chamfer (`Base_PlinthBody` face 3410, x −3.75). The `.mwm` holds a triangle with its corners 0.43 mm away, so it is no hole; why the readback misses it was not found.

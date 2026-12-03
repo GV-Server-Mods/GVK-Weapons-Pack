@@ -921,7 +921,7 @@ namespace Scripts
             {
                 NATO_25x184mm,
             },
-            Animations = GVK_AvengerTest_Anim_L,
+            Animations = GVK_AvengerTurret_Anim_L,
         };
 
         WeaponDefinition GVK_AvengerGatlingTurret_R => new WeaponDefinition
@@ -1015,7 +1015,7 @@ namespace Scripts
             {
                 NATO_25x184mm,
             },
-            Animations = GVK_AvengerTest_Anim_R,
+            Animations = GVK_AvengerTurret_Anim_R,
         };
     }
 }
