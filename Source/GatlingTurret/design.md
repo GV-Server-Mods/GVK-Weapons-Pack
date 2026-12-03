@@ -85,6 +85,14 @@ Dummies (owner):
 | Camera window | glass or screen material from the catalog | no |
 | Details | decals before geometry: vents, hazard stripes, panel lines | per decal |
 
+## Shared with the Avenger
+
+The Avenger turret's builder (`Source/AvengerTurret/builders/build_equipment.py`, `build_power_box`) copies the
+power box parts (`Prev_El_ElecBox`, `Prev_El_ElecFins`, converter, lamp and their decals) from this file at x1.15.
+Since 2026-12-01 the box's window is a 5.2 cm recess with a `BlackMetal` floor, the fins running down into it
+(owner: the Avenger's 6 cm divided by 1.15), so the Avenger takes the recess from here and does not cut its own.
+Any change to those objects here reaches the Avenger at its next build.
+
 ## Limits and other plans
 
 - Elevation range: -20 to +85 degrees (owner). Slight clipping between subparts at the extreme angles is
