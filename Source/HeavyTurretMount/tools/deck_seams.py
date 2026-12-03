@@ -9,7 +9,8 @@
   at the deck edge, and the plate gets a fourth bolt at its inner corner like the other three.
 Groove direction: Atlas4 piece 3 is lopsided, so V1 lies towards the inside of each closed outline (the deck centre
 for the ring and outline, the block corner for the corner plates, as vanilla's) and towards +X or +Y on the radials.
-The bottom deck is the top's mirror image (no corner plates or joint lines there, as vanilla's).
+The bottom deck gets the same ring, outline and radials here; mirror_bottom_deck.py then replaces all its decals with
+the top's, corner plates and joint lines included (owner, 2026-11-29).
 
     exec(open(r"<this file>").read()); apply()
 """

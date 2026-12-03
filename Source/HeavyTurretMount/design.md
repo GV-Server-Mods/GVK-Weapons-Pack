@@ -15,9 +15,10 @@
 ## 2. Kitbash & Asset Reuse Plan
 
 - **Conveyor Ports (`×2`)**: Kitbashed `detector_conveyor_section_001` from `<ModSDK>\OriginalContent\Models\Cubes\large\Structural_5_platformConveyor.fbx`:
-  - `PortTop_section_1` at `+Z` (`Z ∈ [+0.9631, +1.2500]`, `X, Y ∈ [-0.6804, +0.6804]`) with `detector_conveyor_1` highlight empty.
-  - `PortBottom_section_2` at `-Z` (`Z ∈ [-1.2500, -0.9631]`, rotated `180°` around `X`) with `detector_conveyor_2` highlight empty.
-  - Materials remapped to clean library `PaintedMetal_Yellow`, `Metal_Dull`, and `Conveyor`. Custom normals preserved.
+  - `PortTop_section_1` at `+Z` (`Z ∈ [+0.9631, +1.2500]`, `X, Y ∈ [-0.6804, +0.6804]`) with conveyor empty `detector_conveyor_1`.
+  - `PortBottom_section_2` at `-Z` (`Z ∈ [-1.2500, -0.9631]`, rotated `180°` around `X`) with conveyor empty `detector_conveyor_2`.
+  - Neither empty links a mesh highlight: the block has no inventory, so a lit port would mislead players.
+  - Materials remapped to clean library `PaintedMetal_Yellow`, `Metal_Dull`, and `Conveyor_Yellow` (the shutter). Custom normals preserved.
 - **Procedural Heavy Structural Hull (`Body`)**:
   - Built in `Main (GVK_HeavyTurretMount_3x3x1)` under root empty `GVK_HeavyTurretMount_3x3x1`.
   - Materials: `PaintedMetal_Colorable` (~55–68% area) and `PaintedMetal_Darker` (~25–35% area).
@@ -69,6 +70,7 @@ This replaces Gemini's side design, kept below as history. The owner picked it f
 **Bracket and gusset decals** (fixed after the owner's markups, 2026-11-07). The first build moved each connected decal piece whole, which broke the stretched frames. One piece of the top-right bracket's frame (side plus chamfer) dropped 127 mm and left a gap under the top line. The gusset's cut ran through its chamfer line, and the vents dropped away from the bracket root. Now:
 - frame lines (`Atlas4`) stretch vertex by vertex, with the plate's own cut: brackets at `|z|` 0.80, gussets at -0.68, just under the chamfer line's foot (-0.670), so each chamfer line moves whole
 - vents and bolts move whole; those by the root (bracket `|z|` > 0.62, gusset z < -0.50) keep vanilla's place, so the vents sit where vanilla's do and the bolts by the free edge follow it
+- the vents stand 3.8 mm off the bracket, not vanilla's 5.3 mm (owner, 2026-11-29). Out at `|x|`, `|y|` = 3.75 the game stores positions on a 2.9 mm grid, so from 5.3 mm the snap left them at 6.7 mm, where they read as floating. `tools/bracket_vents.lower()` moves them, after `install_sides.install()` and before the snap.
 - the builder records line edges the stretch would shear in `SHEARS` (it must stay empty on Main and every LOD)
 
 **Smoothing.** The sides keep Keen's own custom normals, which bend on faces next to bevels as vanilla does. The 130 faces bent 30-53° in Gemini's version are gone from the sides. On the deck, the port moat's 45° slopes (150 mm across) shaded as a gradient from deck to wall; `tools/fix_deck_normals.py` makes them flat and runs the thin strips that continue them into them (96 corners, 2026-11-07). The deck's other 11 mm bevel strips keep Gemini's Keen-style weighting: upper corners take the deck's normal, lower corners the wall's.
@@ -81,7 +83,7 @@ This replaces Gemini's side design, kept below as history. The owner picked it f
 - the panel line (`Atlas4_Colorable`, on the wall 1 mm out) dips to z 0.45-0.475 across the middle as vanilla's does, and its ends rise into the doubler's shadow at |x| 2.75-2.95
 - tabs (`Atlas3_Colorable`) hang from the doubler at bay midpoints: top at x = 0, bottom at x = ±1.75
 
-The doubler's lower edge (0.629) continues vanilla's second line (0.621-0.648) next door. Pipeline, each step rerunnable: `build_sides_optionA.build()`, `build_bay_decals.add_to_side()`, `install_sides.install()` (it also closes the rim slit), `step_tabs.apply("clamp", "Body", "Decals_Atlas3_Colorable", "Decals_Atlas4_Colorable")`, `deck_seams.apply()`, `durability_decals.install()` (section 3.3), `fix_deck_normals.fix()` (on the current model it changes no corner normals), then the decal snap, LODs and build stages (section 5).
+The doubler's lower edge (0.629) continues vanilla's second line (0.621-0.648) next door. Pipeline, each step rerunnable: `build_sides_optionA.build()`, `build_bay_decals.add_to_side()`, `install_sides.install()` (it also closes the rim slit), `step_tabs.apply("clamp", "Body", "Decals_Atlas3_Colorable", "Decals_Atlas4_Colorable")`, `deck_seams.apply()`, `durability_decals.install()`, `mirror_bottom_deck.apply()` (section 3.3), `fix_deck_normals.fix()` (on the current model it changes no corner normals), then the decal snap, LODs and build stages (section 5).
 
 ### 3.2-old Side Faces (Gemini, superseded 2026-11-07) — 3-Bay Heavy Truss & Center Bulkhead (`7.50 m × 2.50 m`)
 
@@ -115,7 +117,9 @@ The owner found the deck cluttered ("shotgun blasted") and picked layout A from 
 
 Atlas4's groove is lopsided, so V1 faces the inside of each outline and +X or +Y on the radials. Decals write no depth, so overlaps follow draw order: the outlines come first in the mesh, and stems sit 1 mm higher.
 
-**Builders.** `durability_decals.install()` makes `Decals_Durability_Atlas3_Colorable` (the tie-downs) in Main, parented to Body, and deletes the old band object if present. Pipeline order after `install_sides.install()`: `step_tabs.apply(...)`, `deck_seams.apply()`, `durability_decals.install()`, then `fix_deck_normals.fix()` and section 5. All are rerunnable.
+**Bottom deck** (owner, 2026-11-29: its seams "are incomplete and don't match the ones on the top"). Until then the bottom kept vanilla's bottom rim: its joint and corner lines sit at `|u|` 1.2 and 2.76, not the top's 1.49 and 3.02. It had no corner plates, its two corner lines stopped short of each other, it had no joint lines through the clamps, and its bolts sat elsewhere. `tools/mirror_bottom_deck.py` now replaces every bottom decal face (all corners at `z` ≤ -1.0) with a mirror copy of the top's, with winding reversed and corner normals mirrored. Body is its own mirror image for `|z|` ≥ 0.95, so each copy sits as far off the bottom as its original sits off the top. `Decals_Atlas2` is left alone, because mirrored signs would read backwards. Afterwards every decal layer matched top to bottom, face for face.
+
+**Builders.** `durability_decals.install()` makes `Decals_Durability_Atlas3_Colorable` (the tie-downs) in Main, parented to Body, and deletes the old band object if present. Pipeline order after `install_sides.install()`: `bracket_vents.lower()`, `step_tabs.apply(...)`, `deck_seams.apply()`, `durability_decals.install()`, `mirror_bottom_deck.apply()`, then `fix_deck_normals.fix()` and section 5. All are rerunnable.
 
 ## 4. Decal Plan (`Atlas4`, `Atlas3`, `Atlas2`), Gemini's (deck partly superseded by 3.3)
 
@@ -138,19 +142,20 @@ All decals sit `1.5 mm` (`0.0015 m`) off their host surfaces (`2.5 mm` for overl
 
 These replace Gemini's LODs and build stages (`build-log.md`, stages 3 to 9), which were made for the old sides. The owner asked for this stage on 2026-11-07. Everything is rebuilt by tools in `tools/`, after the Main pipeline in section 3.2.
 
-**Decal snap.** The skill's `decal_snap.py` runs on Main, then on each LOD and build stage. It moves each decal onto the game's vertex grid (about 2.9 mm at this size), so the game's rounding can't push it into its surface. On Main it fixed 1,184 of the 1,264 triangles the rounding would have broken. The 80 left are all on vanilla's own rim-joint lines, which wrap over the edge bevel within 0.12 mm of the surface (Keen's placement). After the deck rebuild (section 3.3) the snap left 8 on Main, all `Atlas4_Darker`, and 32 on LOD1. Not chased; probably vanilla's bevel wraps again.
+**Decal snap.** The skill's `decal_snap.py` runs on Main, then on each LOD and build stage. It moves each decal onto the game's vertex grid (about 2.9 mm at this size), so the game's rounding can't push it into its surface. On Main it fixed 1,184 of the 1,264 triangles the rounding would have broken. The 80 left are all on vanilla's own rim-joint lines, which wrap over the edge bevel within 0.12 mm of the surface (Keen's placement). After the deck rebuild (section 3.3) the snap left 8 on Main, all `Atlas4_Darker`, and 32 on LOD1. Not chased; probably vanilla's bevel wraps again. After the bottom-deck mirror (2026-11-29, with the skill's fold fix of that day), Main went from 16 to 0, LOD1 from 776 to 32, LOD2 from 160 to 0. `Atlas4_Darker` reports 32 design faults on Main (16 per deck, Keen's rim-joint wraps), and BS3 reports 8. Since the same day every snap runs with `lift=True` (the skill's option that chases design faults too), and LOD1 with 8 passes. Main, every LOD and every build stage now have no triangle within 0.3 mm of its surface, before or after the game's rounding (checked 2026-11-29).
 
 **LODs** (`tools/build_lods.py`; 10 / 45 / 90 m, vanilla's platform distances):
 - The sides come from vanilla's own LOD meshes: `build_sides_optionA.build()` runs on vanilla's `Structural_5_platform_LOD1..3`, imported by SEUT into scenes `KB_LOD1..3`. LOD3's parts carry other names, and its band needs a lower shift cut (`LOD3` settings in the builder).
 - The deck stays at full detail; it is only 232 faces.
 - Decals follow vanilla's levels: LOD1 keeps them all, LOD2 keeps the lines and dark panels plus the bay panel line, and LOD3 has none.
+- LOD1's rim decals are Main's (owner, 2026-11-29), not vanilla's LOD1 ones. Before, at 10 m the corner plates lost most of their outline, the bottom's joint lines jumped to vanilla's places (`|u|` 1.2 and 2.76), and the line through each clamp vanished. Vanilla's LOD1 rim, which LOD1 keeps, is a coarser shape: 3 to 6 mm under Main's, slightly tilted, with sharp outer edges where Main has 9.6 mm bevels. So `_conform` moves each of Main's decal vertices onto it at the same distance off, cut first at the deck edge (LOD1's rim steps 3.4 mm down from the deck there). A face that then cuts through a sharp corner stands off until it clears by 1 mm, and a diagonal bevel piece by 3.5 mm, since the snap can't guard those. They sit 2 to 4 mm off, up to 10 mm at the corners.
 - Ports: Main's at LOD1, and Gemini's reduced LOD2 port (scene `LOD_Parts`) at LOD2 and LOD3. Gemini's LOD3 port stopped 2 cm short of the deck opening.
-- Faces: Main 8,440; LOD1 4,624; LOD2 2,992; LOD3 1,060. Each LOD's deck is closed (a 4 cm ray grid hit everywhere).
+- Faces: Main 8,440; LOD1 4,748; LOD2 2,996; LOD3 1,060 (2026-11-29, after LOD1 took Main's rim decals). Each LOD's deck is closed (a 4 cm ray grid hit everywhere).
 
 **Build stages** (`tools/build_stages.py`; 0.33 / 0.66 / 1.00 in the SBC, unchanged):
 - BS1 and BS2 are vanilla's platform stages (`Structural_5_platformConstruction_1/2`, scenes `KB_BS1`, `KB_BS2`), cut from 5 × 5 cells to 3 × 3. The centre, edge and corner cells stay, and the outer cells move 2.5 m in. Vanilla's scaffold repeats per cell, so its beams meet across the cut. The conveyor platform's stages were tried first and rejected, because they show port frames on the sides.
 - BS3 is Main in `Construction`, with its Atlas4 lines in `Atlas4_Chrome` and the other decals dropped (`Paneling*` too, since 2026-11-07; before then a `Paneling` decal would have become a solid `Construction` quad). That is how vanilla's `Construction_3` is made.
-- Every stage fills the block's full outline. Faces: 12,200 / 10,024 / 7,984.
+- Every stage fills the block's full outline. Faces: 12,200 / 10,024 / 7,980.
 
 **Collision.** Gemini's single box `Collision_Main` (7.5 × 7.5 × 2.5 m) is kept. The export now puts it inside the main `.mwm`, so the separate `.hkt.mwm` is gone.
 
@@ -159,4 +164,6 @@ These replace Gemini's LODs and build stages (`build-log.md`, stages 3 to 9), wh
 - the LOD links read `Models\Cubes\large\..._LODn`
 - each file has the expected materials
 
-`dotnet build -c Release` deployed the files, and the deployed copies are byte-identical. Not tested in game yet. The icon was re-rendered on 2026-11-07 with the scene's saved SEUT settings (full colour), in a background Blender (the skill's `icon_render_bg.py`, then SEUT's texconv preset, BC7 sRGB).
+`dotnet build -c Release` deployed the files, and the deployed copies are byte-identical. Not tested in game yet.
+
+Re-exported on 2026-11-29 after the bottom-deck mirror, from a background Blender (`blender -b`). The file's saved window keeps a 3D viewport, so the same context override works without the UI. The three checks above hold, and all 7 `.mwm` files changed. The icon was re-rendered on 2026-11-07 with the scene's saved SEUT settings (full colour), in a background Blender (the skill's `icon_render_bg.py`, then SEUT's texconv preset, BC7 sRGB).

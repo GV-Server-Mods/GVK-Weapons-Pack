@@ -101,5 +101,5 @@ def build_all(snap=True):
         ds = {"__name__": "decal_snap"}
         exec(open(SNAP).read(), ds)
         for n in (1, 2, 3):
-            out["snap BS%d" % n] = ds["snap"](bpy.data.collections["BS%d (%s)" % (n, SUB)])
+            out["snap BS%d" % n] = ds["snap"](bpy.data.collections["BS%d (%s)" % (n, SUB)], lift=True)
     return out
