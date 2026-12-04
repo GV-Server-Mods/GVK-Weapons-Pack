@@ -9,7 +9,7 @@ new: the vanilla 5x5x1 Structural Platform Conveyor (`Structural_5_platformConve
 
 | | |
 |---|---|
-| Scene | `GVK_HurricaneTurret` and its four subpart scenes (Subparts, below) in `HurricanePlatform.blend` (a copy of `HurricaneTurret.blend`); `GVK_HurricanePlatform` until the split |
+| Scene | `GVK_HurricaneTurret` and its four subpart scenes (Subparts, below) in `HurricanePlatform.blend` (a copy of `HurricaneTurret.blend`, removed 2026-12-03, in git history); `GVK_HurricanePlatform` until the split |
 | Size | 5 x 5 x 3 large cells, the same as the Hurricane. The base is the bottom cell (z -3.75 to -1.25). |
 | Preview block | `CargoContainer/GVK_HurricanePlatformPreview` in the local `GVK_HurricanePreview` mod, look only, with the one-scene model from before the split; removed 2026-11-11 after the server test |
 | Model | `Models\GVK_HurricaneTurret\GVK_HurricaneTurret.mwm` and its subparts, exported 2026-11-10 with LODs (40 / 120 / 300 m), build stages, collision and icon; both Hurricane blocks use it; tested on the server 2026-11-11 (owner) |
@@ -143,7 +143,7 @@ new: the vanilla 5x5x1 Structural Platform Conveyor (`Structural_5_platformConve
   `corner_stems()` (the glacis edge lines' tops), `tools/finish.py` (`decal_dips.py`'s lift, the decal snap,
   `seam_ends.py`'s edge crossings, `deck_seams.py`'s tip lift and U fix, then `roof_seams.py`'s `tips()`),
   `tools/shade_pass.py` (the shading). The turret parts and their decals come from the Hurricane's build scripts
-  (`Source/HurricaneTurret`), which still make the coplanar faces that `overlaps.py` removes. Since the freeze and
+  (`Source/HurricaneTurret`, removed 2026-12-03), which still make the coplanar faces that `overlaps.py` removes. Since the freeze and
   the split (2026-11-09) none of these runs again on the model; `finish.py` `finish_split()` snapped the subpart
   scenes' decals after the split.
 
@@ -202,8 +202,8 @@ distances, the build stage rules and the SBC changes; these steps apply them to 
    every change is now an edit of the .blend, and an edit that moves a surface lays its decals again in the same step.
    The glacis window frame curl stays as it is.
 2. **Real block name.** Done: SubtypeId `GVK_HurricaneTurret`, so the model is
-   `Models\GVK_HurricaneTurret\GVK_HurricaneTurret.mwm`. `HurricaneTurret.blend` stays as history and is not exported
-   again.
+   `Models\GVK_HurricaneTurret\GVK_HurricaneTurret.mwm`. `HurricaneTurret.blend` was not exported again;
+   `Source/HurricaneTurret` was removed on 2026-12-03 and lives on in git history.
 3. **Split into subpart scenes.** Done, see Subparts below. The turret rebuilt from the four subpart scenes matches
    the one-scene model to 2 micrometres, so the sweep, recoil, superfire and sweep radius numbers carry over.
 4. **Buried-face cull and triangle trim, in each scene.** Done (owner's pick, 2026-11-09: cull, then fewer segments
