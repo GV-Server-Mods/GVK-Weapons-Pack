@@ -3,7 +3,7 @@ title: WeaponCore ModAPI discoveries and engine quirks
 covers:
   - CoreParts/*.cs
   - VisualAmmo/*.cs
-checked: 2026-12-02
+checked: 2026-12-04
 ---
 
 # WeaponCore ModAPI discoveries and engine quirks
