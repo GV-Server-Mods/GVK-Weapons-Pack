@@ -1910,7 +1910,7 @@
 			<DynamicMusicAmount>3</DynamicMusicAmount>
 			<Volume>0.5</Volume>
 			<DistantSounds>
-				<DistantSound DistanceCrossFade="10" Distance="200" Sound="MXA_Archer_Travel_Distant"/>
+				<DistantSound DistanceCrossfade="10" Distance="200" Sound="MXA_Archer_Travel_Distant"/>
 			</DistantSounds>
 			<Waves>
 				<Wave Type="D3">
@@ -1955,7 +1955,7 @@
 			<DynamicMusicAmount>3</DynamicMusicAmount>
 			<Volume>2</Volume>
 			<DistantSounds>
-				<DistantSound DistanceCrossFade="100" Distance="500" Sound="Torpedo_launch_Distant"/>
+				<DistantSound DistanceCrossfade="100" Distance="500" Sound="Torpedo_launch_Distant"/>
 			</DistantSounds>
 			<Waves>
 				<Wave Type="D3">
@@ -2031,7 +2031,7 @@
 			<DynamicMusicAmount>3</DynamicMusicAmount>
 			<Volume>1.5</Volume>
 			<DistantSounds>
-				<DistantSound DistanceCrossFade="10" Distance="800" Sound="HeavyCannon_FireDistant"/>
+				<DistantSound DistanceCrossfade="10" Distance="800" Sound="HeavyCannon_FireDistant"/>
 			</DistantSounds>
 			<Waves>
 				<Wave Type="D3">
@@ -2107,7 +2107,7 @@
 			<PitchVariation>20</PitchVariation>
 			<Volume>1</Volume>
 			<DistantSounds>
-				<DistantSound DistanceCrossFade="10" Distance="800" Sound="HeavyCannon_FireDistant"/>
+				<DistantSound DistanceCrossfade="10" Distance="800" Sound="HeavyCannon_FireDistant"/>
 			</DistantSounds>
 			<Waves>
 				<Wave Type="D3">
@@ -2172,7 +2172,7 @@
 			<DynamicMusicAmount>3</DynamicMusicAmount>
 			<Volume>1</Volume>
 			<DistantSounds>
-				<DistantSound DistanceCrossFade="500" Distance="1500" Sound="LongswordMissile_Fire_Distant"/>
+				<DistantSound DistanceCrossfade="500" Distance="1500" Sound="LongswordMissile_Fire_Distant"/>
 			</DistantSounds>
 			<Waves>
 				<Wave Type="D3">
