@@ -9401,7 +9401,7 @@ const BUNDLED_WEAPONS_DATA = [
     "ammoName": "NATO_25x184mm",
     "buildTimeSeconds": 142,
     "pcu": 6,
-    "assignedAnimation": "GVK_AvengerTest_Anim_L",
+    "assignedAnimation": "GVK_AvengerTurret_Anim_L",
     "assignedAmmos": [
       "NATO_25x184mm"
     ],
@@ -9558,7 +9558,7 @@ const BUNDLED_WEAPONS_DATA = [
     "ammoName": "NATO_25x184mm",
     "buildTimeSeconds": 142,
     "pcu": 6,
-    "assignedAnimation": "GVK_AvengerTest_Anim_L",
+    "assignedAnimation": "GVK_AvengerTurret_Anim_L",
     "assignedAmmos": [
       "NATO_25x184mm"
     ],

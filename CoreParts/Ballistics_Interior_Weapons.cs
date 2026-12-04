@@ -31,7 +31,7 @@ namespace Scripts
                         AzimuthPartId = "InteriorTurretBase1",
                         ElevationPartId = "InteriorTurretBase2",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                     new MountPointDef
                     {
@@ -41,7 +41,7 @@ namespace Scripts
                         AzimuthPartId = "InteriorTurretBase1",
                         ElevationPartId = "InteriorTurretBase2",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                 },
                 Muzzles = new []

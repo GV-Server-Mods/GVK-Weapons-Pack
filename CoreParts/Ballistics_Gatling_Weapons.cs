@@ -276,7 +276,7 @@ namespace Scripts
 							AzimuthPartId = "GatlingTurretBase1",
 							ElevationPartId = "GatlingTurretBase2",
 							DurabilityMod = 0.5f,
-							IconName = "TestIcon.dds",
+							IconName = "",
 						},
 						new MountPointDef 
 						{
@@ -286,7 +286,7 @@ namespace Scripts
 							AzimuthPartId = "GatlingTurretBase1",
 							ElevationPartId = "GatlingTurretBase2",
 							DurabilityMod = 0.5f,
-							IconName = "TestIcon.dds",
+							IconName = "",
 						},
 						new MountPointDef 
 						{
@@ -296,7 +296,7 @@ namespace Scripts
 							AzimuthPartId = "GatlingTurretBase1",
 							ElevationPartId = "GatlingTurretBase2",
 							DurabilityMod = 0.5f,
-							IconName = "TestIcon.dds",
+							IconName = "",
 						},
 						new MountPointDef 
 						{
@@ -306,7 +306,7 @@ namespace Scripts
 							AzimuthPartId = "GatlingTurretBase1",
 							ElevationPartId = "GatlingTurretBase2",
 							DurabilityMod = 0.5f,
-							IconName = "TestIcon.dds",
+							IconName = "",
 						},
 					},
 					Muzzles = new []
@@ -334,7 +334,7 @@ namespace Scripts
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                     new MountPointDef
                     {
@@ -344,7 +344,7 @@ namespace Scripts
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                     new MountPointDef
                     {
@@ -354,7 +354,7 @@ namespace Scripts
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                     new MountPointDef
                     {
@@ -364,7 +364,7 @@ namespace Scripts
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                 },
                 Muzzles = new []
@@ -420,7 +420,7 @@ namespace Scripts
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                     new MountPointDef
                     {
@@ -430,7 +430,7 @@ namespace Scripts
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                     new MountPointDef
                     {
@@ -440,7 +440,7 @@ namespace Scripts
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                     new MountPointDef
                     {
@@ -450,7 +450,7 @@ namespace Scripts
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                 },
                 Muzzles = new []
@@ -499,7 +499,7 @@ namespace Scripts
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                     new MountPointDef
                     {
@@ -509,7 +509,7 @@ namespace Scripts
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
                         DurabilityMod = 0.5f,
-                        IconName = "TestIcon.dds",
+                        IconName = "",
                     },
                 },
                 Muzzles = new []

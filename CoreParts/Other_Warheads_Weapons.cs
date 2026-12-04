@@ -30,7 +30,7 @@ namespace Scripts {
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
                         DurabilityMod = 1f,
-                        IconName = "TestIcon.dds"
+                        IconName = ""
                     },
                     new MountPointDef 
 					{
@@ -40,7 +40,7 @@ namespace Scripts {
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
                         DurabilityMod = 1f,
-                        IconName = "TestIcon.dds"
+                        IconName = ""
                     },
                 },
                 Muzzles = new[] 

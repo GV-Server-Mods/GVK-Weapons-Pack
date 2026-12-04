@@ -27,7 +27,7 @@ namespace Scripts
                         MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. 
                         AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
                         ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        IconName = "TestIcon.dds" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
                     },                   
                  },
                 Muzzles = new[] 
