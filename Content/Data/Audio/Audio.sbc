@@ -1456,7 +1456,7 @@
 					<Start>Audio\HWR\Laser_Cannon_Fire_Long_Distant_1.xwm</Start>
 				</Wave>
 				<Wave Type="D3">
-					<Start>Audio\HWR\Laser_Cannon_Fire_Long_Distant_1.xwm</Start>
+					<Start>Audio\HWR\Laser_Cannon_Fire_Long_Distant_2.xwm</Start>
 				</Wave>
 			</Waves>
 		</Sound>
@@ -2241,7 +2241,7 @@
 					<Start>Audio\DOK\sfx_expl_xlrg_lay_body_02.xwm</Start>
 				</Wave>
 				<Wave Type="D3">
-					<Start>Audio\DOK\sfx_expl_xlrg_lay_body_02.xwm</Start>
+					<Start>Audio\DOK\sfx_expl_xlrg_lay_body_03.xwm</Start>
 				</Wave>
 				<Wave Type="D3">
 					<Start>Audio\DOK\sfx_expl_xlrg_lay_body_04.xwm</Start>
@@ -2271,7 +2271,7 @@
 					<Start>Audio\DOK\sfx_expl_xlrg_lay_body_02_dist.xwm</Start>
 				</Wave>
 				<Wave Type="D3">
-					<Start>Audio\DOK\sfx_expl_xlrg_lay_body_02_dist.xwm</Start>
+					<Start>Audio\DOK\sfx_expl_xlrg_lay_body_03_dist.xwm</Start>
 				</Wave>
 				<Wave Type="D3">
 					<Start>Audio\DOK\sfx_expl_xlrg_lay_body_04_dist.xwm</Start>
