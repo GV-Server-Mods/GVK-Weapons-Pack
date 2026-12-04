@@ -2231,7 +2231,8 @@
 			<DynamicMusicAmount>3</DynamicMusicAmount>
 			<Volume>1.5</Volume>
 			<DistantSounds>
-				<DistantSound DistanceCrossFade="10" Distance="800" Sound="HeavyCannon_FireDistant"/>
+				<!-- Vanilla ArcWepLrgWarheadExpl: mid layer from 300 m, far layer from 800 m -->
+				<DistantSound DistanceCrossfade="300" Distance="800" Sound="Cruiser_Explosion_Distant"/>
 			</DistantSounds>
 			<Waves>
 				<Wave Type="D3">
