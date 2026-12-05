@@ -3987,13 +3987,13 @@ const BUNDLED_AMMOS_DATA = {
       }
     }
   },
-  "Basic_Rocket": {
-    "name": "Basic_Rocket",
+  "Missiles_Missile_Handheld": {
+    "name": "Missiles_Missile_Handheld",
     "base_name": null,
     "file": "Handhelds_Launchers_Ammo.cs",
-    "ammoMagazine": "Missile200mm",
-    "ammoRound": "Basic_Rocket",
-    "terminalName": "Basic_Rocket",
+    "ammoMagazine": "Missiles_Missile",
+    "ammoRound": "Griffin HE Handheld",
+    "terminalName": "Griffin HE (Handheld)",
     "isBeam": false,
     "beams": {
       "enable": false,
@@ -4001,521 +4001,15 @@ const BUNDLED_AMMOS_DATA = {
     },
     "baseDamage": 1,
     "baseDamageCutoff": 0,
-    "mass": 0,
-    "health": 5,
-    "backKickForce": 0,
-    "hardPointUsable": true,
-    "npcSafe": true,
-    "noGridOrArmorScaling": false,
-    "hybridRound": false,
-    "energyCost": 0.1,
-    "energyMagazineSize": 1,
-    "decayPerShot": 0,
-    "heatPerShot": 0,
-    "heatModifier": -1,
-    "allowNegativeHeatModifier": false,
-    "heatNeededToFire": 0,
-    "shape": "LineShape",
-    "diameter": -1,
-    "objectsHit": {
-      "maxObjectsHit": 0,
-      "countBlocks": false,
-      "skipBlocksForAOE": false
-    },
-    "ewar": {
-      "enable": false,
-      "type": "AntiSmart",
-      "mode": "Effect",
-      "strength": 0,
-      "radius": 0,
-      "duration": 0,
-      "maxStacks": 0,
-      "stackDuration": false,
-      "deplete": false
-    },
-    "pattern": {
-      "enable": false,
-      "mode": "Never",
-      "patterns": [],
-      "triggerChance": 1,
-      "random": false,
-      "randomMin": 0,
-      "randomMax": 0,
-      "skipParent": false,
-      "patternSteps": 0
-    },
-    "fragment": {
-      "enable": true,
-      "ammoRound": "Rocket_Frag",
-      "fragments": 30,
-      "degrees": 90,
-      "reverse": false,
-      "dropVelocity": true,
-      "ignoreArming": false,
-      "radial": 0,
-      "offset": 0,
-      "maxChildren": 0,
-      "armWhenHit": false,
-      "timedSpawns": {
-        "enable": false,
-        "startTime": 0,
-        "interval": 0,
-        "maxSpawns": 0,
-        "proximity": 0,
-        "parentDies": false,
-        "pointAtTarget": false,
-        "pointType": "Direct",
-        "directAimCone": 0,
-        "groupSize": 0,
-        "groupDelay": 0
-      }
-    },
-    "areaOfDamage": {
-      "enable": true,
-      "byBlockHit": {
-        "enable": false,
-        "damage": 0,
-        "radius": 0,
-        "depth": 0,
-        "maxAbsorb": 0,
-        "falloff": "Legacy",
-        "shape": "Round",
-        "minArmingTime": 0,
-        "armOnlyOnHit": false
-      },
-      "endOfLife": {
-        "enable": true,
-        "damage": 500,
-        "radius": 5,
-        "depth": 1,
-        "maxAbsorb": 0,
-        "falloff": "Linear",
-        "shape": "Diamond",
-        "minArmingTime": 0,
-        "armOnlyOnHit": false
-      },
-      "areaEffect": {
-        "areaEffect": false,
-        "damage": 0,
-        "radius": 0
-      }
-    },
-    "trajectory": {
-      "desiredSpeed": 250,
-      "maxTrajectory": 3000,
-      "maxLifeTime": 1000,
-      "accelPerSec": 2500,
-      "speedVariance": 0,
-      "rangeVariance": 0,
-      "guidance": "None",
-      "steers": false,
-      "desiredElevation": 0
-    },
-    "damageScales": {
-      "shield": {
-        "Modifier": 1,
-        "Type": "Default",
-        "BypassModifier": -1
-      },
-      "armorArmor": -1,
-      "lightArmor": -1,
-      "heavyArmor": -1,
-      "nonArmor": -1,
-      "characters": -1,
-      "healthHitModifier": 0.5,
-      "maxIntegrity": 0,
-      "falloffDistance": 0,
-      "falloffMinMult": 0,
-      "damageType": "Kinetic",
-      "gridLarge": -1,
-      "gridSmall": -1,
-      "cutoffArmorArmor": -1,
-      "cutoffLightArmor": -1,
-      "cutoffHeavyArmor": -1,
-      "cutoffNonArmor": -1,
-      "cutoffGridLarge": -1,
-      "cutoffGridSmall": -1
-    },
-    "approachesRef": null,
-    "audio": {
-      "travelSound": "MissileFlightSound",
-      "hitSound": "",
-      "shieldHitSound": ""
-    },
-    "graphics": {
-      "visualProbability": 1,
-      "tracer": {
-        "enable": true,
-        "length": 0.01,
-        "width": 0.01,
-        "color": {
-          "r": 3,
-          "g": 2,
-          "b": 1,
-          "a": 1
-        }
-      }
-    }
-  },
-  "Advanced_Rocket_Launch": {
-    "name": "Advanced_Rocket_Launch",
-    "base_name": null,
-    "file": "Handhelds_Launchers_Ammo.cs",
-    "ammoMagazine": "Missile200mm",
-    "ammoRound": "Advanced_Rocket_Launch",
-    "terminalName": "Advanced_Rocket_Launch",
-    "isBeam": false,
-    "beams": {
-      "enable": false,
-      "virtualBeams": false
-    },
-    "baseDamage": 1,
-    "baseDamageCutoff": 0,
-    "mass": 0,
-    "health": 5,
-    "backKickForce": 0,
-    "hardPointUsable": true,
-    "npcSafe": true,
-    "noGridOrArmorScaling": true,
-    "hybridRound": false,
-    "energyCost": 0.1,
-    "energyMagazineSize": 1,
-    "decayPerShot": 0,
-    "heatPerShot": 0,
-    "heatModifier": 1,
-    "allowNegativeHeatModifier": false,
-    "heatNeededToFire": 0,
-    "shape": "LineShape",
-    "diameter": -1,
-    "objectsHit": {
-      "maxObjectsHit": 0,
-      "countBlocks": false,
-      "skipBlocksForAOE": false
-    },
-    "ewar": {
-      "enable": false,
-      "type": "AntiSmart",
-      "mode": "Effect",
-      "strength": 0,
-      "radius": 0,
-      "duration": 0,
-      "maxStacks": 0,
-      "stackDuration": false,
-      "deplete": false
-    },
-    "pattern": {
-      "enable": false,
-      "mode": "Never",
-      "patterns": [],
-      "triggerChance": 1,
-      "random": false,
-      "randomMin": 0,
-      "randomMax": 0,
-      "skipParent": false,
-      "patternSteps": 0
-    },
-    "fragment": {
-      "enable": true,
-      "ammoRound": "Advanced_Rocket",
-      "fragments": 1,
-      "degrees": 0,
-      "reverse": false,
-      "dropVelocity": false,
-      "ignoreArming": true,
-      "radial": 0,
-      "offset": 0,
-      "maxChildren": 0,
-      "armWhenHit": false,
-      "timedSpawns": {
-        "enable": false,
-        "startTime": 0,
-        "interval": 0,
-        "maxSpawns": 0,
-        "proximity": 0,
-        "parentDies": false,
-        "pointAtTarget": false,
-        "pointType": "Direct",
-        "directAimCone": 0,
-        "groupSize": 0,
-        "groupDelay": 0
-      }
-    },
-    "areaOfDamage": {
-      "enable": false,
-      "byBlockHit": {
-        "enable": false,
-        "damage": 0,
-        "radius": 0,
-        "depth": 0,
-        "maxAbsorb": 0,
-        "falloff": "Legacy",
-        "shape": "Round",
-        "minArmingTime": 0,
-        "armOnlyOnHit": false
-      },
-      "endOfLife": {
-        "enable": false,
-        "damage": 0,
-        "radius": 0,
-        "depth": 0,
-        "maxAbsorb": 0,
-        "falloff": "Legacy",
-        "shape": "Round",
-        "minArmingTime": 0,
-        "armOnlyOnHit": false
-      },
-      "areaEffect": {
-        "areaEffect": false,
-        "damage": 0,
-        "radius": 0
-      }
-    },
-    "trajectory": {
-      "desiredSpeed": 500,
-      "maxTrajectory": 4000,
-      "maxLifeTime": 35,
-      "accelPerSec": 60,
-      "speedVariance": 0,
-      "rangeVariance": 0,
-      "guidance": "Smart",
-      "steers": false,
-      "desiredElevation": 0
-    },
-    "damageScales": {
-      "shield": 0,
-      "armorArmor": -1,
-      "lightArmor": -1,
-      "heavyArmor": -1,
-      "nonArmor": -1,
-      "characters": 1,
-      "healthHitModifier": 0,
-      "maxIntegrity": 0,
-      "falloffDistance": 0,
-      "falloffMinMult": 0,
-      "damageType": "Kinetic",
-      "gridLarge": -1,
-      "gridSmall": -1,
-      "cutoffArmorArmor": -1,
-      "cutoffLightArmor": -1,
-      "cutoffHeavyArmor": -1,
-      "cutoffNonArmor": -1,
-      "cutoffGridLarge": -1,
-      "cutoffGridSmall": -1
-    },
-    "approachesRef": null,
-    "audio": {
-      "travelSound": "",
-      "hitSound": "",
-      "shieldHitSound": ""
-    },
-    "graphics": {
-      "visualProbability": 1,
-      "tracer": {
-        "enable": true,
-        "length": 0.01,
-        "width": 0.01,
-        "color": {
-          "r": 3,
-          "g": 2,
-          "b": 1,
-          "a": 1
-        }
-      }
-    }
-  },
-  "Advanced_Rocket": {
-    "name": "Advanced_Rocket",
-    "base_name": null,
-    "file": "Handhelds_Launchers_Ammo.cs",
-    "ammoMagazine": "Energy",
-    "ammoRound": "Advanced_Rocket",
-    "terminalName": "Advanced_Rocket",
-    "isBeam": false,
-    "beams": {
-      "enable": false,
-      "virtualBeams": false
-    },
-    "baseDamage": 1,
-    "baseDamageCutoff": 0,
-    "mass": 50,
-    "health": 5,
-    "backKickForce": 0,
-    "hardPointUsable": true,
-    "npcSafe": true,
-    "noGridOrArmorScaling": false,
-    "hybridRound": false,
-    "energyCost": 0.1,
-    "energyMagazineSize": 1,
-    "decayPerShot": 0,
-    "heatPerShot": 0,
-    "heatModifier": 1,
-    "allowNegativeHeatModifier": false,
-    "heatNeededToFire": 0,
-    "shape": "LineShape",
-    "diameter": -1,
-    "objectsHit": {
-      "maxObjectsHit": 0,
-      "countBlocks": false,
-      "skipBlocksForAOE": false
-    },
-    "ewar": {
-      "enable": false,
-      "type": "AntiSmart",
-      "mode": "Effect",
-      "strength": 0,
-      "radius": 0,
-      "duration": 0,
-      "maxStacks": 0,
-      "stackDuration": false,
-      "deplete": false
-    },
-    "pattern": {
-      "enable": false,
-      "mode": "Never",
-      "patterns": [],
-      "triggerChance": 1,
-      "random": false,
-      "randomMin": 0,
-      "randomMax": 0,
-      "skipParent": false,
-      "patternSteps": 0
-    },
-    "fragment": {
-      "enable": true,
-      "ammoRound": "Rocket_Frag",
-      "fragments": 30,
-      "degrees": 270,
-      "reverse": false,
-      "dropVelocity": false,
-      "ignoreArming": false,
-      "radial": 0,
-      "offset": 0,
-      "maxChildren": 0,
-      "armWhenHit": false,
-      "timedSpawns": {
-        "enable": false,
-        "startTime": 0,
-        "interval": 0,
-        "maxSpawns": 0,
-        "proximity": 0,
-        "parentDies": false,
-        "pointAtTarget": false,
-        "pointType": "Direct",
-        "directAimCone": 0,
-        "groupSize": 0,
-        "groupDelay": 0
-      }
-    },
-    "areaOfDamage": {
-      "enable": true,
-      "byBlockHit": {
-        "enable": false,
-        "damage": 0,
-        "radius": 0,
-        "depth": 0,
-        "maxAbsorb": 0,
-        "falloff": "Legacy",
-        "shape": "Round",
-        "minArmingTime": 0,
-        "armOnlyOnHit": false
-      },
-      "endOfLife": {
-        "enable": true,
-        "damage": 500,
-        "radius": 5,
-        "depth": 1,
-        "maxAbsorb": 0,
-        "falloff": "Linear",
-        "shape": "Diamond",
-        "minArmingTime": 0,
-        "armOnlyOnHit": false
-      },
-      "areaEffect": {
-        "areaEffect": false,
-        "damage": 0,
-        "radius": 0
-      }
-    },
-    "trajectory": {
-      "desiredSpeed": 500,
-      "maxTrajectory": 4000,
-      "maxLifeTime": 720,
-      "accelPerSec": 100,
-      "speedVariance": 0,
-      "rangeVariance": 0,
-      "guidance": "Smart",
-      "steers": true,
-      "desiredElevation": 500
-    },
-    "damageScales": {
-      "shield": {
-        "Modifier": 1,
-        "Type": "Default",
-        "BypassModifier": -1
-      },
-      "armorArmor": -1,
-      "lightArmor": -1,
-      "heavyArmor": -1,
-      "nonArmor": -1,
-      "characters": 1,
-      "healthHitModifier": 0,
-      "maxIntegrity": 0,
-      "falloffDistance": 0,
-      "falloffMinMult": 0,
-      "damageType": "Kinetic",
-      "gridLarge": -1,
-      "gridSmall": -1,
-      "cutoffArmorArmor": -1,
-      "cutoffLightArmor": -1,
-      "cutoffHeavyArmor": -1,
-      "cutoffNonArmor": -1,
-      "cutoffGridLarge": -1,
-      "cutoffGridSmall": -1
-    },
-    "approachesRef": null,
-    "audio": {
-      "travelSound": "MissileFlightSound",
-      "hitSound": "",
-      "shieldHitSound": ""
-    },
-    "graphics": {
-      "visualProbability": 1,
-      "tracer": {
-        "enable": true,
-        "length": 0.01,
-        "width": 0.01,
-        "color": {
-          "r": 3,
-          "g": 2,
-          "b": 1,
-          "a": 1
-        }
-      }
-    }
-  },
-  "Rocket_Frag": {
-    "name": "Rocket_Frag",
-    "base_name": null,
-    "file": "Handhelds_Launchers_Ammo.cs",
-    "ammoMagazine": "Energy",
-    "ammoRound": "Rocket_Frag",
-    "terminalName": "Rocket_Frag",
-    "isBeam": false,
-    "beams": {
-      "enable": false,
-      "virtualBeams": false
-    },
-    "baseDamage": 100,
-    "baseDamageCutoff": 0,
-    "mass": 0,
-    "health": 0,
-    "backKickForce": 0,
+    "mass": 200,
+    "health": 1.25,
+    "backKickForce": 50,
     "hardPointUsable": true,
     "npcSafe": true,
     "noGridOrArmorScaling": false,
     "hybridRound": false,
     "energyCost": 0,
-    "energyMagazineSize": 1,
+    "energyMagazineSize": 0,
     "decayPerShot": 0,
     "heatPerShot": 0,
     "heatModifier": 1,
@@ -4577,7 +4071,7 @@ const BUNDLED_AMMOS_DATA = {
       }
     },
     "areaOfDamage": {
-      "enable": false,
+      "enable": true,
       "byBlockHit": {
         "enable": false,
         "damage": 0,
@@ -4590,15 +4084,15 @@ const BUNDLED_AMMOS_DATA = {
         "armOnlyOnHit": false
       },
       "endOfLife": {
-        "enable": false,
-        "damage": 0,
-        "radius": 0,
-        "depth": 0,
+        "enable": true,
+        "damage": 12000,
+        "radius": 4,
+        "depth": 4,
         "maxAbsorb": 0,
-        "falloff": "Legacy",
-        "shape": "Round",
-        "minArmingTime": 0,
-        "armOnlyOnHit": false
+        "falloff": "Pooled",
+        "shape": "Diamond",
+        "minArmingTime": 30,
+        "armOnlyOnHit": true
       },
       "areaEffect": {
         "areaEffect": false,
@@ -4607,34 +4101,30 @@ const BUNDLED_AMMOS_DATA = {
       }
     },
     "trajectory": {
-      "desiredSpeed": 5000,
-      "maxTrajectory": 15,
-      "maxLifeTime": 2,
-      "accelPerSec": 0,
+      "desiredSpeed": 450,
+      "maxTrajectory": 2800,
+      "maxLifeTime": 1200,
+      "accelPerSec": 300,
       "speedVariance": 0,
       "rangeVariance": 0,
-      "guidance": "None",
-      "steers": false,
-      "desiredElevation": 0
+      "guidance": "Smart",
+      "steers": true,
+      "desiredElevation": 250
     },
     "damageScales": {
-      "shield": {
-        "Modifier": 1,
-        "Type": "Default",
-        "BypassModifier": -1
-      },
+      "shield": 0,
       "armorArmor": -1,
       "lightArmor": -1,
       "heavyArmor": -1,
       "nonArmor": -1,
-      "characters": 1,
-      "healthHitModifier": 0,
+      "characters": -1,
+      "healthHitModifier": 0.5,
       "maxIntegrity": 0,
-      "falloffDistance": 100,
-      "falloffMinMult": 0.1,
+      "falloffDistance": 0,
+      "falloffMinMult": 0,
       "damageType": "Kinetic",
-      "gridLarge": 1,
-      "gridSmall": 0.5,
+      "gridLarge": -1,
+      "gridSmall": 0.75,
       "cutoffArmorArmor": -1,
       "cutoffLightArmor": -1,
       "cutoffHeavyArmor": -1,
@@ -4644,20 +4134,20 @@ const BUNDLED_AMMOS_DATA = {
     },
     "approachesRef": null,
     "audio": {
-      "travelSound": "",
-      "hitSound": "",
+      "travelSound": "MXA_Archer_Travel",
+      "hitSound": "HWR_SmallExplosion",
       "shieldHitSound": ""
     },
     "graphics": {
       "visualProbability": 1,
       "tracer": {
-        "enable": false,
-        "length": 0,
-        "width": 0,
+        "enable": true,
+        "length": 10,
+        "width": 0.3,
         "color": {
-          "r": 0,
-          "g": 0,
-          "b": 0,
+          "r": 30,
+          "g": 6,
+          "b": 1.5,
           "a": 1
         }
       }

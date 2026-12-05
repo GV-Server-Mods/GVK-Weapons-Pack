@@ -12282,7 +12282,7 @@ const BUNDLED_WEAPONS_DATA = [
       "Manual",
       "Painter"
     ],
-    "deviateShotAngle": 2,
+    "deviateShotAngle": 0,
     "aimingTolerance": 0,
     "addToleranceToTracking": false,
     "rotateRate": 0,
@@ -12326,15 +12326,15 @@ const BUNDLED_WEAPONS_DATA = [
     "subtypeId": "AdvancedHandHeldLauncherItem",
     "blockTypeId": null,
     "blockSubtypeId": null,
-    "ammoName": "Missiles_Missile",
+    "ammoName": "Missiles_Missile_Handheld",
     "buildTimeSeconds": 0,
     "pcu": 0,
     "assignedAnimation": null,
     "assignedAmmos": [
-      "Missiles_Missile"
+      "Missiles_Missile_Handheld"
     ],
     "allAmmos": [
-      "Missiles_Missile"
+      "Missiles_Missile_Handheld"
     ],
     "helpers": {
       "targeting": null,
