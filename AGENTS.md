@@ -4,11 +4,19 @@
 
 ### Required skills
 
-Load each skill below with the Skill tool before you read or edit the files it covers. This holds for every task, follow-ups included.
+Load skills with the Skill tool before you read or edit what they cover, in every task, follow-ups included.
 
-- `se-dev-kharak`: every file here: GVK server context, zones, factions, naming and the owner's workflow.
-- `se-dev-mod` and `se-mod-performance`: the C# mod scripts (`ModScripts/`, `Data/Scripts/`).
-- `se-dev-seut`: the Blender models (`.blend`) and their export.
+Baseline, loaded first for any task here (skip it for typos, README, CI or git housekeeping):
+- `se-dev-kharak`: GVK server context, zones, factions, naming and the owner's workflow.
+
+Triggers, loaded only when your task hits them:
+- When you read or edit the mod C# (`CoreParts/` WeaponCore definitions, `VisualAmmo/`, `Source/`), load `se-dev-mod`. Add `se-mod-performance` only for code that runs every tick or on many blocks (update loops, damage handlers, grid scans).
+- When you need an engine signature or behavior the skills don't cover, load `se-dev-game-code` to look it up.
+- When you work on models (`.blend`, `.mwm`, `.fbx`, `.hkt`, the Blender build scripts in `Source/*/tools/` and `builders/`), SEUT export or the Blender MCP, load `se-dev-seut`.
+- When you read or edit the Python tools (`Source/*/tools/`, `Source/*/builders/`), load `python-guidelines`.
+- When you read or edit the weapon groups' ship core data (`studio/data/shipcore_groups.js`), load `se-dev-shipcore`.
+- When you write player-facing text (Workshop description, block descriptions, in-game text, release notes), load `elements-of-style`.
+- When you edit AGENTS.md or CLAUDE.md, load `writing-for-agents`.
 
 ### Issue tracker
 
