@@ -81,8 +81,8 @@ const r = studio.run(`(() => {
   return out;
 })()`);
 
-check('Area damage skips the debuff vs small grids: Impact Flak HE 3,250, Torpedo 1,500,025 (large-grid shooter)',
-  Math.round(r.flakHeSmall) === 3250 && Math.round(r.torpSmall) === 1500025, [r.flakHeSmall, r.torpSmall]);
+check('Grid scales set, no debuff vs small grids: Impact Flak HE 4,000, Harpoon HE 1,500,100 (large-grid shooter)',
+  Math.round(r.flakHeSmall) === 4000 && Math.round(r.torpSmall) === 1500100, [r.flakHeSmall, r.torpSmall]);
 check('Controls unchanged: small-grid Flak HE 4,000; 155 HE (Grids.Small set) 9,000', Math.round(r.flakHeSmallSg) === 4000 && Math.round(r.he155Small) === 9000, [r.flakHeSmallSg, r.he155Small]);
 check('Overpen badge uses the WC block count: MAC 100, Ares 6, ARYX Railgun 9, NPC MAC carrier 100',
   r.badges.join('|') === ['🪡 Overpen (100 blk)', '🪡 Overpen (6 blk)', '🪡 Overpen (9 blk)', '🪡 Overpen (100 blk)'].join('|') && r.npcMacPen === 100, r.badges);
