@@ -12,7 +12,7 @@ Baseline, loaded first for any task here (skip it for typos, README, CI or git h
 Triggers, loaded only when your task hits them:
 - When you read or edit the mod C# (`CoreParts/` WeaponCore definitions, `VisualAmmo/`, `Source/`), load `se-dev-mod`. Add `se-mod-performance` only for code that runs every tick or on many blocks (update loops, damage handlers, grid scans).
 - When you need an engine signature or behavior the skills don't cover, load `se-dev-game-code` to look it up.
-- When you work on models (`.blend`, `.mwm`, `.fbx`, `.hkt`, the Blender build scripts in `Source/*/tools/` and `builders/`), SEUT export or the Blender MCP, load `se-dev-seut`.
+- When you work on models (`.blend`, `.mwm`, `.fbx`, `.hkt`, the Blender build scripts in `Source/*/tools/` and `builders/`), block icons (`Content/Textures/GUI/Icons`, `Content/Textures/Icons`), SEUT export or the Blender MCP, load `se-dev-seut`.
 - When you read or edit the Python tools (`Source/*/tools/`, `Source/*/builders/`), load `python-guidelines`.
 - When you read or edit the weapon groups' ship core data (`studio/data/shipcore_groups.js`), load `se-dev-shipcore`.
 - When you write player-facing text (Workshop description, block descriptions, in-game text, release notes), load `elements-of-style`.
