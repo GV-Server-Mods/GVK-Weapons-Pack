@@ -111,7 +111,6 @@ namespace Scripts
             Ammos = new[]
 			{
 				Torpedo_Heavy,
-                Missiles_Torpedo_Fragment,
             },
         };
 
@@ -211,7 +210,6 @@ namespace Scripts
             },
             Ammos = new[] {
 				Torpedo_Heavy,
-                Missiles_Torpedo_Fragment,
             },
         };
     }

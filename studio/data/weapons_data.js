@@ -20342,8 +20342,7 @@ const BUNDLED_WEAPONS_DATA = [
       "Torpedo_Heavy"
     ],
     "allAmmos": [
-      "Torpedo_Heavy",
-      "Missiles_Torpedo_Fragment"
+      "Torpedo_Heavy"
     ],
     "helpers": {
       "targeting": null,
@@ -20510,8 +20509,7 @@ const BUNDLED_WEAPONS_DATA = [
       "Torpedo_Heavy"
     ],
     "allAmmos": [
-      "Torpedo_Heavy",
-      "Missiles_Torpedo_Fragment"
+      "Torpedo_Heavy"
     ],
     "helpers": {
       "targeting": null,
@@ -20678,8 +20676,7 @@ const BUNDLED_WEAPONS_DATA = [
       "Torpedo_Heavy"
     ],
     "allAmmos": [
-      "Torpedo_Heavy",
-      "Missiles_Torpedo_Fragment"
+      "Torpedo_Heavy"
     ],
     "helpers": {
       "targeting": null,
@@ -20846,8 +20843,7 @@ const BUNDLED_WEAPONS_DATA = [
       "Torpedo_Heavy"
     ],
     "allAmmos": [
-      "Torpedo_Heavy",
-      "Missiles_Torpedo_Fragment"
+      "Torpedo_Heavy"
     ],
     "helpers": {
       "targeting": null,

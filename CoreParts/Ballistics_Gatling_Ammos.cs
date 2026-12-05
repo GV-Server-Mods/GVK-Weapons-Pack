@@ -56,7 +56,7 @@ namespace Scripts
             Shape = new ShapeDef
             {
                 Shape = LineShape,
-                Diameter = 10,
+                Diameter = 1,
             },
             DamageScales = new DamageScaleDef 
 			{
