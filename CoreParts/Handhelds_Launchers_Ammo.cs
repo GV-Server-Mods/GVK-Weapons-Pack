@@ -64,7 +64,7 @@ namespace Scripts
                         EndCondition3 = Ignore,
                         Start1Value = 125,
                         Start2Value = 0,
-                        End1Value = 300,
+                        End1Value = 700, // dive starts ~600 m out: at 450 m/s and 300 m/s² the turn needs 550+ m from 250 m up
                         End2Value = 100,
                         End3Value = 100,
                         StartEvent = DoNothing,
@@ -84,7 +84,7 @@ namespace Scripts
                         ElevationRelativeToC = false,
                         AngleOffset = 0,
                         AngleVariance = Random(0, 0),
-                        ElevationTolerance = 125,
+                        ElevationTolerance = 123, // + CollisionSize 2 = Start1Value: the climb window starts at 0 m, not 2 m
                         TrackingDistance = 0,
                         DesiredElevation = 250,
                         StoredStartId = 0,
