@@ -73,7 +73,7 @@ namespace Scripts
             Fragment = new FragmentDef // Formerly known as Shrapnel. Spawns specified ammo fragments on projectile death (via hit or detonation).
             {
                 AmmoRound = "", // AmmoRound field of the ammo to spawn. //LargeRailgunSabot_NPC_Fragment
-                Fragments = 1, // Number of projectiles to spawn.
+                Fragments = 0, // Number of projectiles to spawn.
                 Degrees = 0.05f, // Cone in which to randomize direction of spawned projectiles.
                 Reverse = false, // Spawn projectiles backward instead of forward.
                 DropVelocity = true, // fragments will not inherit velocity from parent.
@@ -284,6 +284,7 @@ namespace Scripts
 				ammo.EnergyCost = 0.0001f;
 				ammo.EnergyMagazineSize = 1;
 				ammo.Fragment.AmmoRound = "LargeRailgunSabot_NPC_Fragment";
+				ammo.Fragment.Fragments = 1;
 				//ammo.Trajectory.Guidance = Smart;
                 return ammo;
             }
