@@ -86,7 +86,8 @@ const wcSchema = {
   structs: wcSig.structs,
   // Qualified type tree: the upstream check, the full-field editor and the C# serializer
   types: wcTypes,
-  help: SP.extractFieldHelp(cs),
+  // Field tooltips for the All-Fields editor: hand-kept in wc_field_help.json (field docs: se-dev-weaponcore)
+  help: JSON.parse(fs.readFileSync(path.join(outDir, 'wc_field_help.json'), 'utf8')),
 };
 writeCrlf(path.join(outDir, 'wc_schema.js'), HEADER + 'window.GVK_WC_SCHEMA = ' + JSON.stringify(wcSchema, null, 2) + ';\n');
 

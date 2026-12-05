@@ -1113,35 +1113,9 @@ function serializeWcDef(kind, name, tree, types) {
   return '        ' + decl + ' ' + name + ' => ' + csValue(tree, root || { kind: 'struct', q: '', decl, name: decl }, types, 8) + ';\n';
 }
 
-// Field comments harvested from CoreParts sources: { 'TypeName.Field': 'comment' } (first one wins).
-function extractFieldHelp(sources) {
-  const help = {};
-  for (const f of Object.keys(sources)) {
-    const stack = [];
-    let pendingType = null;
-    for (const line of sources[f].replace(/\r/g, '').split('\n')) {
-      const code = line.replace(/\/\/.*$/, '');
-      const cm = /\/\/\s*(.+?)\s*$/.exec(line);
-      const fm = /^\s*(\w+)\s*=\s*(.*)$/.exec(code);
-      const nm = /(?:=|=>)\s*new\s+(\w+)\s*(?:\[\s*\])?\s*$/.exec(code.trim()) || /(?:=|=>)\s*new\s+(\w+)\s*(?:\[\s*\])?\s*\{/.exec(code);
-      const top = stack.length ? stack[stack.length - 1] : null;
-      if (fm && cm && top) {
-        const key = top + '.' + fm[1];
-        if (!help[key] && cm[1].length > 3) help[key] = cm[1];
-      }
-      if (nm) pendingType = nm[1];
-      for (const ch of code) {
-        if (ch === '{') { stack.push(pendingType || top); pendingType = null; }
-        else if (ch === '}') stack.pop();
-      }
-    }
-  }
-  return help;
-}
-
 const SourcePipeline = {
   extractWcTypes, resolveWcType, wcRootType, wcFieldType, wcElemType, treeGet, treeSet, isHelperRef,
-  serializeWcDef, csInline, extractFieldHelp, inlineHelpers, collectWcDefs,
+  serializeWcDef, csInline, inlineHelpers, collectWcDefs,
   extractWcSchema, diffWcSchema, diffWcTypes, normalizeWcTypes,
   stripComments, braceMatch, exprParser, extractDefs, evalGetter, resolveTree, parseAll,
   parseXml, parseMagazines, parseBlueprints, parseCubeBlocks, ammoShape, weaponEntry, magazineEntries, buildStudioData, validateLiveData,
