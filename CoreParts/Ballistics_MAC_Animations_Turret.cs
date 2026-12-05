@@ -6,48 +6,34 @@ using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove.MoveType;
 using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove;
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
-        /// Possible Events ///
         
-        //Reloading,
-        //Firing,
-        //Tracking,
-        //Overheated,
-        //TurnOn,
-        //TurnOff,
-        //BurstReload,
-        //OutOfAmmo,
-        //PreFire,
-        //EmptyOnGameLoad,
-        //StopFiring,
-        //StopTracking
 
         private AnimationDef MACTurretAnimation => new AnimationDef
         {
 			
             EventParticles = new Dictionary<PartAnimationSetDef.EventTriggers, EventParticle[]>
             {
-                [PreFire] = new[]{ //This particle fires in the Prefire state, during the 2 second windup.
-                                   //Valid options include Firing, Reloading, Overheated, Tracking, On, Off, BurstReload, OutOfAmmo, PreFire.
+                [PreFire] = new[]{
 				    new EventParticle
 				    {
-					    EmptyNames = Names(""), //If you want an effect on your own dummy
-					    MuzzleNames = Names("muzzle_missile_001"), //If you want an effect on the muzzle
-					    StartDelay = 0, //ticks 60 = 1 second, delay until particle starts.
-					    LoopDelay = 0, //ticks 60 = 1 second
+					    EmptyNames = Names(""),
+					    MuzzleNames = Names("muzzle_missile_001"),
+					    StartDelay = 0,
+					    LoopDelay = 0,
 					    ForceStop = false,
 					    Particle = new ParticleDef
 					    {
-						    Name = "MD_MAC_Muzzle_Flash", //Particle subtypeID
-						    Extras = new ParticleOptionDef //do your particle colours in your particle file instead.
+						    Name = "MD_MAC_Muzzle_Flash",
+						    Extras = new ParticleOptionDef
 						    {
-							   Loop = false, //Should match your particle definition.
+							   Loop = false,
 							   Restart = false,
-							   MaxDistance = 3000, //meters
-							   MaxDuration = 360, //ticks 60 = 1 second
-							   Scale = 1, //How chunky the particle is.
+							   MaxDistance = 3000,
+							   MaxDuration = 360,
+							   Scale = 1,
 						    }
 					    }
 				    },

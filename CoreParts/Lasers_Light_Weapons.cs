@@ -18,54 +18,52 @@ namespace Scripts
     partial class Parts
     {
 
-		//Common Definitions
 		
 		private TargetingDef Lasers_Laser_Targeting_Turret_Small => new TargetingDef {
 			Threats = new[]
 			{
-                Projectiles, Characters, Grids, // threats percieved automatically without changing menu settings
+                Projectiles, Characters, Grids,
 			},
 			SubSystems = new[]
 			{
 				Offense, Jumping, Utility, Power, Thrust, Production,
 			},
-			ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
+			ClosestFirst = false,
 			IgnoreDumbProjectiles = true,
 			LockedSmartOnly = false,
 			MaxTargetDistance = 1100,
-			TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-			TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-			StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
-			AllowSwitchTargetPriority = true, // Closest / random target toggle, as on the other PD turrets.
-			AllowFireDistribution = true, // Fire Distribution toggle for point defense.
-			AdvancedFireDistribution = true, // Angle Cost slider for Fire Distribution.
+			TopTargets = 1,
+			TopBlocks = 0,
+			StopTrackingSpeed = 1000,
+			AllowSwitchTargetPriority = true,
+			AllowFireDistribution = true,
+			AdvancedFireDistribution = true,
 		};
 
 		private LoadingDef Lasers_Laser_Loading_Small => new LoadingDef {
 			RateOfFire = 3600,
 			BarrelsPerShot = 1,
-			TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-			DelayUntilFire = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			ReloadTime = 240, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			MagsToLoad = 0, // Number of physical magazines to consume on reload.
-			ShotsInBurst = 0, // Use this if you don't want the weapon to fire an entire physical magazine in one go. Should not be more than your magazine capacity.
-			DelayAfterBurst = 0, // How long to spend "reloading" after each burst. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			FireFull = false, // Whether the weapon should fire the full magazine (or the full burst instead if ShotsInBurst > 0), even if the target is lost or the player stops firing prematurely.
-			StayCharged = true, // Will start recharging whenever power cap is not full
+			TrajectilesPerBarrel = 1,
+			DelayUntilFire = 0,
+			ReloadTime = 240,
+			MagsToLoad = 0,
+			ShotsInBurst = 0,
+			DelayAfterBurst = 0,
+			FireFull = false,
+			StayCharged = true,
 		};
 		
 		private HardPointAudioDef Lasers_Laser_Audio_Small => new HardPointAudioDef {
 			PreFiringSound = "",
-			FiringSound = "MD_SmallLaserFire", // WepShipGatlingShot
+			FiringSound = "MD_SmallLaserFire",
 			FiringSoundPerShot = false,
 			ReloadSound = "",
 			NoAmmoSound = "ArcWepShipGatlingNoAmmo",
 			HardPointRotationSound = "WepTurretGatlingRotate",
 			BarrelRotationSound = "WepShipGatlingRotation",
-			FireSoundEndDelay = 0, // Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
+			FireSoundEndDelay = 0,
 		};
 
-		//Weapon Definitions
 
 		WeaponDefinition ReceptorCoilGun => new WeaponDefinition 
 		{
@@ -97,24 +95,24 @@ namespace Scripts
 					"muzzle_1",
                 },
                 Ejector = "",
-                Scope = "", //Where line of sight checks are performed from must be clear of block collision
+                Scope = "",
             },
             Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef 
             {
-                PartName = "Light XFEL Gun", // name of weapon in terminal
-                AimingTolerance = 30f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 30, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "Light XFEL Gun",
+                AimingTolerance = 30f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 30,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef 
 				{
 					InventorySize = 0f,
 					Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.005f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.005f,
 				},
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = Lasers_Laser_Loading_Small,
@@ -135,7 +133,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "ReceptorTurret",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -145,7 +143,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "ReceptorTurret_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -161,11 +159,11 @@ namespace Scripts
             Targeting = Lasers_Laser_Targeting_Turret_Small,
             HardPoint = new HardPointDef
             {
-                PartName = "Light XFEL Turret", // name of weapon in terminal
-                AimingTolerance = 10f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 30, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "Light XFEL Turret",
+                AimingTolerance = 10f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 30,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef 
@@ -178,8 +176,8 @@ namespace Scripts
                     MaxElevation = 60,
                     InventorySize = 0f,
                     Offset = Vector(x: 0, y: 0, z:0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = Lasers_Laser_Loading_Small,
@@ -200,7 +198,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "MA_PDX",
-                        SpinPartId = "", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -210,7 +208,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "MA_PDX_NPC",
-                        SpinPartId = "", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -222,16 +220,16 @@ namespace Scripts
                 {
 					"muzzle_projectile_001",
                 },
-                Scope = "scope", // Where line of sight checks are performed from. Must be clear of block collision.
+                Scope = "scope",
             },
             Targeting = Lasers_Laser_Targeting_Turret_Small,
             HardPoint = new HardPointDef
             {
-                PartName = "Light XFEL Turret", // name of weapon in terminal
-                AimingTolerance = 10f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 30, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "Light XFEL Turret",
+                AimingTolerance = 10f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 30,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef 
@@ -244,8 +242,8 @@ namespace Scripts
                     MaxElevation = 85,
                     InventorySize = 0f,
                     Offset = Vector(x: 0, y: 0, z:0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = Lasers_Laser_Loading_Small,

@@ -6,7 +6,7 @@ using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove.MoveType;
 using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove;
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
         private AnimationDef AryxRailgunAnims => new AnimationDef
@@ -19,8 +19,8 @@ namespace Scripts
 				    {
 					    EmptyNames = Names("muzzle_projectile_1"),
 					    MuzzleNames = Names("muzzle_projectile_1"),
-					    StartDelay = 0, //ticks 60 = 1 second
-					    LoopDelay = 0, //ticks 60 = 1 second
+					    StartDelay = 0,
+					    LoopDelay = 0,
 					    ForceStop = false,
 					    Particle = new ParticleDef
 					    {
@@ -30,8 +30,8 @@ namespace Scripts
 						    {
 							    Loop = true,
 							    Restart = false,
-							    MaxDistance = 1000, //meters
-							    MaxDuration = 120, //ticks 60 = 1 second
+							    MaxDistance = 1000,
+							    MaxDuration = 120,
 							    Scale = 1,
 							}
 						}
@@ -44,26 +44,25 @@ namespace Scripts
         {
             EventParticles = new Dictionary<PartAnimationSetDef.EventTriggers, EventParticle[]>
             {
-                [PreFire] = new[]{ //This particle fires in the Prefire state, during the 2 second windup.
-                                   //Valid options include Firing, Reloading, Overheated, Tracking, On, Off, BurstReload, OutOfAmmo, PreFire.
+                [PreFire] = new[]{
 				   new EventParticle
 				   {
-					   EmptyNames = Names("barrel_001"), //If you want an effect on your own dummy
-					   MuzzleNames = Names("barrel_001"), //If you want an effect on the muzzle
-					   StartDelay = 0, //ticks 60 = 1 second, delay until particle starts.
-					   LoopDelay = 0, //ticks 60 = 1 second
+					   EmptyNames = Names("barrel_001"),
+					   MuzzleNames = Names("barrel_001"),
+					   StartDelay = 0,
+					   LoopDelay = 0,
 					   ForceStop = false,
 					   Particle = new ParticleDef
 					   {
-						   Name = "Muzzle_Flash_RailgunSmall2", //Particle subtypeID
-						   Color = Color(red: 25, green: 25, blue: 25, alpha: 1), //This is redundant as recolouring is no longer supported.
-						   Extras = new ParticleOptionDef //do your particle colours in your particle file instead.
+						   Name = "Muzzle_Flash_RailgunSmall2",
+						   Color = Color(red: 25, green: 25, blue: 25, alpha: 1),
+						   Extras = new ParticleOptionDef
 						   {
-							   Loop = false, //Should match your particle definition.
+							   Loop = false,
 							   Restart = false,
-							   MaxDistance = 1000, //meters
-							   MaxDuration = 30, //ticks 60 = 1 second
-							   Scale = 1, //How chunky the particle is.
+							   MaxDistance = 1000,
+							   MaxDuration = 30,
+							   Scale = 1,
 						    }
 					    }
 				    },

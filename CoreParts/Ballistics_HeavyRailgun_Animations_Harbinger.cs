@@ -5,7 +5,7 @@ using static Scripts.Structure.WeaponDefinition.AnimationDef.PartAnimationSetDef
 using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove.MoveType;
 using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove;
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
         
@@ -13,25 +13,24 @@ namespace Scripts
         {
             EventParticles = new Dictionary<PartAnimationSetDef.EventTriggers, EventParticle[]>
             {
-                [PreFire] = new[]{ //This particle fires in the Prefire state, during the 2 second windup.
-                                   //Valid options include Firing, Reloading, Overheated, Tracking, On, Off, BurstReload, OutOfAmmo, PreFire.
+                [PreFire] = new[]{
 				    new EventParticle
 				    {
-					    EmptyNames = Names("muzzle_missile_1"), //If you want an effect on your own dummy
-					    MuzzleNames = Names("muzzle_missile_1"), //If you want an effect on the muzzle
-					    StartDelay = 0, //ticks 60 = 1 second, delay until particle starts.
-					    LoopDelay = 0, //ticks 60 = 1 second
+					    EmptyNames = Names("muzzle_missile_1"),
+					    MuzzleNames = Names("muzzle_missile_1"),
+					    StartDelay = 0,
+					    LoopDelay = 0,
 					    ForceStop = false,
 					    Particle = new ParticleDef
 					    {
-						    Name = "MD_Harbinger_Muzzle_Flash", //Particle subtypeID
-						    Extras = new ParticleOptionDef //do your particle colours in your particle file instead.
+						    Name = "MD_Harbinger_Muzzle_Flash",
+						    Extras = new ParticleOptionDef
 						    {
-							   Loop = false, //Should match your particle definition.
+							   Loop = false,
 							   Restart = false,
-							   MaxDistance = 3000, //meters
-							   MaxDuration = 360, //ticks 60 = 1 second
-							   Scale = 1, //How chunky the particle is.
+							   MaxDistance = 3000,
+							   MaxDuration = 360,
+							   Scale = 1,
 						    }
 					    }
 				    },
@@ -44,13 +43,13 @@ namespace Scripts
                     EmissiveName: "TurnOn",
                     Colors: new []
                     {
-                        Color(red:0f, green: 0f, blue:0f, alpha: 1),//will transitions form one color to the next if more than one
+                        Color(red:0f, green: 0f, blue:0f, alpha: 1),
                         Color(red:.035f, green: .025f, blue:.075f, alpha: 1), //(red: .3137255f, green: .2901961f, blue: 1.0f, alpha: 100)
                     },
-                    IntensityFrom:0, //starting intensity, can be 0.0-1.0 or 1.0-0.0, setting both from and to, to the same value will stay at that value
+                    IntensityFrom:0,
                     IntensityTo:100,
-                    CycleEmissiveParts: false,//whether to cycle from one part to the next, while also following the Intensity Range, or set all parts at the same time to the same value
-                    LeavePreviousOn: true,//true will leave last part at the last setting until end of animation, used with cycleEmissiveParts
+                    CycleEmissiveParts: false,
+                    LeavePreviousOn: true,
                     EmissivePartNames: new []
                     {
                       "Emissive3"
@@ -60,12 +59,12 @@ namespace Scripts
                     Colors: new []
                     {
                         Color(red:.035f, green: .025f, blue:.075f, alpha: 1), //(red: .3137255f, green: .2901961f, blue: 1.0f, alpha: 100)
-                        Color(red:0f, green: 0f, blue:0f, alpha: 1),//will transitions form one color to the next if more than one
+                        Color(red:0f, green: 0f, blue:0f, alpha: 1),
                     },
-                    IntensityFrom:100, //starting intensity, can be 0.0-1.0 or 1.0-0.0, setting both from and to, to the same value will stay at that value
+                    IntensityFrom:100,
                     IntensityTo:0,
-                    CycleEmissiveParts: false,//whether to cycle from one part to the next, while also following the Intensity Range, or set all parts at the same time to the same value
-                    LeavePreviousOn: true,//true will leave last part at the last setting until end of animation, used with cycleEmissiveParts
+                    CycleEmissiveParts: false,
+                    LeavePreviousOn: true,
                     EmissivePartNames: new []
                     {
                         "Emissive3"
@@ -75,12 +74,12 @@ namespace Scripts
                     Colors: new []
                     {
                         Color(red:.035f, green: .025f, blue:.075f, alpha: 1),
-                        Color(red:.35f, green: .35f, blue: 0f, alpha: 1),//will transitions form one color to the next if more than one
+                        Color(red:.35f, green: .35f, blue: 0f, alpha: 1),
                     },
-                    IntensityFrom:100, //starting intensity, can be 0.0-1.0 or 1.0-0.0, setting both from and to, to the same value will stay at that value
+                    IntensityFrom:100,
                     IntensityTo:1000,
-                    CycleEmissiveParts: false,//whether to cycle from one part to the next, while also following the Intensity Range, or set all parts at the same time to the same value
-                    LeavePreviousOn: false,//true will leave last part at the last setting until end of animation, used with cycleEmissiveParts
+                    CycleEmissiveParts: false,
+                    LeavePreviousOn: false,
                     EmissivePartNames: new []
                     {
                         "Emissive3"
@@ -90,12 +89,12 @@ namespace Scripts
                     Colors: new []
                     {
                         Color(red:.35f, green: .35f, blue: 0f, alpha: 1),
-                        Color(red:.035f, green: 0f, blue: 0f, alpha: 1),//will transitions form one color to the next if more than one
+                        Color(red:.035f, green: 0f, blue: 0f, alpha: 1),
                     },
-                    IntensityFrom:1000, //starting intensity, can be 0.0-1.0 or 1.0-0.0, setting both from and to, to the same value will stay at that value
+                    IntensityFrom:1000,
                     IntensityTo:1,
-                    CycleEmissiveParts: false,//whether to cycle from one part to the next, while also following the Intensity Range, or set all parts at the same time to the same value
-                    LeavePreviousOn: false,//true will leave last part at the last setting until end of animation, used with cycleEmissiveParts
+                    CycleEmissiveParts: false,
+                    LeavePreviousOn: false,
                     EmissivePartNames: new []
                     {
                         "Emissive3"
@@ -105,12 +104,12 @@ namespace Scripts
                     Colors: new []
                     {
                         Color(red:.035f, green: 0f, blue: 0f, alpha: 1),
-                        Color(red:.035f, green: .025f, blue:.075f, alpha: 1),//will transitions form one color to the next if more than one
+                        Color(red:.035f, green: .025f, blue:.075f, alpha: 1),
                     },
-                    IntensityFrom:1, //starting intensity, can be 0.0-1.0 or 1.0-0.0, setting both from and to, to the same value will stay at that value
+                    IntensityFrom:1,
                     IntensityTo:100,
-                    CycleEmissiveParts: false,//whether to cycle from one part to the next, while also following the Intensity Range, or set all parts at the same time to the same value
-                    LeavePreviousOn: true,//true will leave last part at the last setting until end of animation, used with cycleEmissiveParts
+                    CycleEmissiveParts: false,
+                    LeavePreviousOn: true,
                     EmissivePartNames: new []
                     {
                         "Emissive3"
@@ -122,9 +121,9 @@ namespace Scripts
 				new PartAnimationSetDef()
                 {
                     SubpartId = Names("harbinger_short_thin_elevation_emissive"),
-                    BarrelId = "Any", //only used for firing, use "Any" for all muzzles
+                    BarrelId = "Any",
                     StartupFireDelay = 0,
-                    AnimationDelays = Delays(FiringDelay : 0, ReloadingDelay: 0, OverheatedDelay: 0, TrackingDelay: 0, LockedDelay: 0, OnDelay: 0, OffDelay: 0, BurstReloadDelay: 0, OutOfAmmoDelay: 0, PreFireDelay: 0),//Delay before animation starts
+                    AnimationDelays = Delays(FiringDelay : 0, ReloadingDelay: 0, OverheatedDelay: 0, TrackingDelay: 0, LockedDelay: 0, OnDelay: 0, OffDelay: 0, BurstReloadDelay: 0, OutOfAmmoDelay: 0, PreFireDelay: 0),
                     Reverse = Events(),
                     TriggerOnce = Events(),
                     Loop = Events(),
@@ -133,74 +132,74 @@ namespace Scripts
                     {
 
                         [TurnOn] =
-                            new[] //Firing, Reloading, Overheated, Tracking, On, Off, BurstReload, OutOfAmmo, PreFire define a new[] for each
+                            new[]
                             {
                                 new RelMove
                                 {
                                     CenterEmpty = "",
-                                    TicksToMove = 60, //number of ticks to complete motion, 60 = 1 second
+                                    TicksToMove = 60,
                                     MovementType = Delay,
-                                    EmissiveName = "TurnOn",//name of defined emissive
+                                    EmissiveName = "TurnOn",
                                     LinearPoints = new XYZ[0],
-                                    Rotation = Transformation(0, 0, 0), //degrees
-                                    RotAroundCenter = Transformation(0, 0, 0), //degrees
+                                    Rotation = Transformation(0, 0, 0),
+                                    RotAroundCenter = Transformation(0, 0, 0),
                                 },
                             },
                         [Firing] =
-                            new[] //Firing, Reloading, Overheated, Tracking, On, Off, BurstReload, OutOfAmmo, PreFire define a new[] for each
+                            new[]
                             {
                                 new RelMove
                                 {
                                     CenterEmpty = "",
-                                    TicksToMove = 1, //number of ticks to complete motion, 60 = 1 second
+                                    TicksToMove = 1,
                                     MovementType = Delay,
-                                    EmissiveName = "Firing",//name of defined emissive
+                                    EmissiveName = "Firing",
                                     LinearPoints = new XYZ[0],
-                                    Rotation = Transformation(0, 0, 0), //degrees
-                                    RotAroundCenter = Transformation(0, 0, 0), //degrees
+                                    Rotation = Transformation(0, 0, 0),
+                                    RotAroundCenter = Transformation(0, 0, 0),
                                 },
                             },
                         [PreFire] =
-                            new[] //Firing, Reloading, Overheated, Tracking, On, Off, BurstReload, OutOfAmmo, PreFire define a new[] for each
+                            new[]
                             {
                                 new RelMove
                                 {
                                     CenterEmpty = "",
-                                    TicksToMove = 120, //number of ticks to complete motion, 60 = 1 second
+                                    TicksToMove = 120,
                                     MovementType = Delay,
-                                    EmissiveName = "PreFire",//name of defined emissive
+                                    EmissiveName = "PreFire",
                                     LinearPoints = new XYZ[0],
-                                    Rotation = Transformation(0, 0, 0), //degrees
-                                    RotAroundCenter = Transformation(0, 0, 0), //degrees
+                                    Rotation = Transformation(0, 0, 0),
+                                    RotAroundCenter = Transformation(0, 0, 0),
                                 },
                             },
 
                         [TurnOff] =
-                            new[] //Firing, Reloading, Overheated, Tracking, On, Off, BurstReload, OutOfAmmo, PreFire define a new[] for each
+                            new[]
                             {
                                 new RelMove
                                 {
                                     CenterEmpty = "",
-                                    TicksToMove = 60, //number of ticks to complete motion, 60 = 1 second
+                                    TicksToMove = 60,
                                     MovementType = Delay,
-                                    EmissiveName = "TurnOff",//name of defined emissive
+                                    EmissiveName = "TurnOff",
                                     LinearPoints = new XYZ[0],
-                                    Rotation = Transformation(0, 0, 0), //degrees
-                                    RotAroundCenter = Transformation(0, 0, 0), //degrees
+                                    Rotation = Transformation(0, 0, 0),
+                                    RotAroundCenter = Transformation(0, 0, 0),
                                 },
                             },
                         [Reloading] =
-                            new[] //Firing, Reloading, Overheated, Tracking, On, Off, BurstReload, OutOfAmmo, PreFire define a new[] for each
+                            new[]
                             {
                                 new RelMove
                                 {
                                     CenterEmpty = "",
-                                    TicksToMove = 360, //number of ticks to complete motion, 60 = 1 second
+                                    TicksToMove = 360,
                                     MovementType = Delay,
-                                    EmissiveName = "Reloading",//name of defined emissive
+                                    EmissiveName = "Reloading",
                                     LinearPoints = new XYZ[0],
-                                    Rotation = Transformation(0, 0, 0), //degrees
-                                    RotAroundCenter = Transformation(0, 0, 0), //degrees
+                                    Rotation = Transformation(0, 0, 0),
+                                    RotAroundCenter = Transformation(0, 0, 0),
                                 },
                             },
                     }

@@ -30,49 +30,48 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
 
 		// Automatic Rifle
-        private AmmoDef UltimateAutomaticRifleGun_Ammo => new AmmoDef // Your ID, for slotting into the Weapon CS
+        private AmmoDef UltimateAutomaticRifleGun_Ammo => new AmmoDef
         {
-            AmmoMagazine = "UltimateAutomaticRifleGun_Mag_30rd", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
-            AmmoRound = "RifleTrace", // Name of ammo in terminal, should be different for each ammo type used by the same weapon. Is used by Shrapnel.
-            TerminalName = "7.62mm FMJ", // Optional terminal name for this ammo type, used when picking ammo/cycling consumables.  Safe to have duplicates across different ammo defs.
-            BaseDamage = 40, // Direct damage; one steel plate is worth 100.
-            Mass = 0.25f, // In kilograms; how much force the impact will apply to the target.
-            Health = 0, // How much damage the projectile can take from other projectiles (base of 1 per hit) before dying; 0 disables this and makes the projectile untargetable.
+            AmmoMagazine = "UltimateAutomaticRifleGun_Mag_30rd",
+            AmmoRound = "RifleTrace",
+            TerminalName = "7.62mm FMJ",
+            BaseDamage = 40,
+            Mass = 0.25f,
+            Health = 0,
             BackKickForce = 2f,
-            HardPointUsable = true, // Whether this is a primary ammo type fired directly by the turret. Set to false if this is a shrapnel ammoType and you don't want the turret to be able to select it directly.
+            HardPointUsable = true,
 			NpcSafe = true,
             DamageScales = new DamageScaleDef
             {
-                MaxIntegrity = 0f, // Blocks with integrity higher than this value will be immune to damage from this projectile; 0 = disabled.
-                DamageVoxels = false, // Whether to damage voxels.
-                SelfDamage = true, // Whether to damage the weapon's own grid.
-                HealthHitModifier = 0, // How much Health to subtract from another projectile on hit; defaults to 1 if zero or less.
-                VoxelHitModifier = 1, // Voxel damage multiplier; defaults to 1 if zero or less.
-                Characters = 1f, // Character damage multiplier; defaults to 1 if zero or less.
-                // For the following modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01f = 1% damage, 2 = 200% damage.
+                MaxIntegrity = 0f,
+                DamageVoxels = false,
+                SelfDamage = true,
+                HealthHitModifier = 0,
+                VoxelHitModifier = 1,
+                Characters = 1f,
                 Grids = new GridSizeDef
                 {
-                    Large = 1f, // Multiplier for damage against large grids.
-                    Small = 1f, // Multiplier for damage against small grids.
+                    Large = 1f,
+                    Small = 1f,
                 },
                 Armor = new ArmorDef
                 {
-                    Armor = 1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
-                    Light = 1f, // Multiplier for damage against light armor.
-                    Heavy = 1f, // Multiplier for damage against heavy armor.
-                    NonArmor = 2f, // Multiplier for damage against every else.
+                    Armor = 1f,
+                    Light = 1f,
+                    Heavy = 1f,
+                    NonArmor = 2f,
                 },
-                DamageType = new DamageTypes // Damage type of each element of the projectile's damage; Kinetic, Energy
+                DamageType = new DamageTypes
                 {
-                    Base = Kinetic, // Base Damage uses this
+                    Base = Kinetic,
                     AreaEffect = Energy,
                     Detonation = Energy,
-                    Shield = Energy, // Damage against shields is currently all of one type per projectile. Shield Bypass Weapons, always Deal Energy regardless of this line
+                    Shield = Energy,
                 },
             },
             Trajectory = new TrajectoryDef 
@@ -80,13 +79,13 @@ namespace Scripts
                 Guidance = None,
                 DesiredSpeed = 800,
                 MaxTrajectory = 800f,
-                SpeedVariance = Random(start: 0, end: 20), // subtracts value from DesiredSpeed
-                RangeVariance = Random(start: 0, end: 50), // subtracts value from MaxTrajectory
+                SpeedVariance = Random(start: 0, end: 20),
+                RangeVariance = Random(start: 0, end: 50),
             },
             AmmoGraphics = new GraphicDef
             {
-                ModelName = "", // Model Path goes here.  "\\Models\\Ammo\\Starcore_Arrow_Missile_Large"
-                VisualProbability = 1f, // %
+                ModelName = "",
+                VisualProbability = 1f,
                 Decals = new DecalDef
                 {
                     MaxAge = 3600,
@@ -143,7 +142,7 @@ namespace Scripts
                 {
                     Ammo = new ParticleDef
                     {
-                        Name = "", //ShipWelderArc
+                        Name = "",
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
@@ -175,22 +174,22 @@ namespace Scripts
                 },
                 Lines = new LineDef 
 				{
-                    ColorVariance = Random(start: 1f, end: 10f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: -0.01f, end: 0.01f), // adds random value to default width (negatives shrinks width)
-					DropParentVelocity = false, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
+                    ColorVariance = Random(start: 1f, end: 10f),
+                    WidthVariance = Random(start: -0.01f, end: 0.01f),
+					DropParentVelocity = false,
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
                         Length = 15f,
                         Width = 0.03f,
                         Color = Color(red: 4.4f, green: 2.8f, blue: 2.0f, alpha: 1),
-						Textures = new[] {"ProjectileTrailLine",},// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
+						Textures = new[] {"ProjectileTrailLine",},
                     },
                 },
             },
             AmmoAudio = new AmmoAudioDef
             {
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+                TravelSound = "",
                 HitSound = "WepPlayRifleImpMetal",
                 ShotSound = "WepRifleShot",
                 ShieldHitSound = "WepPlayRifleImpRock",
@@ -200,18 +199,18 @@ namespace Scripts
                 HitPlayChance = 1f,
                 HitPlayShield = true,
             },
-            Ejection = new EjectionDef // Optional Component, allows generation of Particle or Item (Typically magazine), on firing, to simulate Tank shell ejection
+            Ejection = new EjectionDef
             {
-                Type = Particle, // Particle or Item (Inventory Component)
-                Speed = 1f, // Speed inventory is ejected from in dummy direction
-                SpawnChance = 1f, // chance of triggering effect (0 - 1)
+                Type = Particle,
+                Speed = 1f,
+                SpawnChance = 1f,
                 CompDef = new ComponentDef
                 {
-                    ItemName = "", //InventoryComponent name
-                    ItemLifeTime = 0, // how long item should exist in world
-                    Delay = 0, // delay in ticks after shot before ejected
+                    ItemName = "",
+                    ItemLifeTime = 0,
+                    Delay = 0,
                 }
-            }, // Don't edit below this line
+            },
         };
                
     }

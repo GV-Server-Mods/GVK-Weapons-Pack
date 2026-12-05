@@ -36,40 +36,36 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
         private AmmoDef HeavyRailgunAmmo => new AmmoDef
         {
             AmmoMagazine = "Energy",
             AmmoRound = "HeavyRailgunAmmo",
-            HybridRound = false, //AmmoMagazine based weapon with energy cost
-            EnergyCost = 0.001f, //(((EnergyCost * DefaultDamage) * ShotsPerSecond) * BarrelsPerShot) * ShotsPerBarrel
-            BaseDamage = 1000000f, //slightly more than 4 heavy armor cubes
-            BaseDamageCutoff = 20000f,  // Maximum amount of pen damage to apply per block hit.  Deducts from BaseDamage and uses DamageScales modifiers
-                                    // Optional penetration mechanic to apply damage to blocks beyond the first hit, without requiring the block to be destroyed.  
-                                    // Overwrites normal damage behavior of requiring a block to be destroyed before damage can continue.  0 disables. 
-                                    // To limit max # of blocks hit, set MaxObjectsHit to desired # and ensure CountBlocks = true in ObjectsHit, otherwise it will continue until BaseDamage depletes
-			Mass = 4000, // in kilograms
-            Health = 0, // 0 = disabled, otherwise how much damage it can take from other trajectiles before dying.
+            HybridRound = false,
+            EnergyCost = 0.001f,
+            BaseDamage = 1000000f,
+            BaseDamageCutoff = 20000f,
+			Mass = 4000,
+            Health = 0,
             BackKickForce = 400000f,
-            HardPointUsable = true, // set to false if this is a shrapnel ammoType and you don't want the turret to be able to select it directly.
+            HardPointUsable = true,
             EnergyMagazineSize = 1, 
-            NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
-            Shape = new ShapeDef // Defines the collision shape of the projectile, defaults to LineShape and uses the Line Length of 1 if set to 0.
+            NpcSafe = true,
+            Shape = new ShapeDef
             {
-                Shape = LineShape, // LineShape or SphereShape. Do not use SphereShape for fast moving projectiles if you care about precision.
-                Diameter = -1, // Diameter is minimum length of LineShape or minimum diameter of SphereShape.
+                Shape = LineShape,
+                Diameter = -1,
             },
             DamageScales = new DamageScaleDef 
 			{
-                DamageVoxels = false, // true = voxels are vulnerable to this weapon
-                HealthHitModifier = 500, // How much Health to subtract from another projectile on hit; defaults to 1 if zero or less.
-                // modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01 = 1% damage, 2 = 200% damage.
+                DamageVoxels = false,
+                HealthHitModifier = 500,
                 FallOff = new FallOffDef
                 {
-                    Distance = 3000f, // Distance at which damage begins falling off.
-                    MinMultipler = 0f, // Value from 0.0001f to 1f where 0.1f would be a min damage of 10% of base damage.
+                    Distance = 3000f,
+                    MinMultipler = 0f,
                 },
                 Grids = new GridSizeDef
                 {
@@ -88,11 +84,11 @@ namespace Scripts
             Trajectory = new TrajectoryDef 
 			{
                 Guidance = None,
-                MaxLifeTime = 900, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
-                AccelPerSec = 0f, // Acceleration in Meters Per Second. Projectile starts on tick 0 at its parents (weapon/other projectiles) travel velocity.
+                MaxLifeTime = 900,
+                AccelPerSec = 0f,
                 DesiredSpeed = 3000, //1500
                 MaxTrajectory = 4200,
-				TotalAcceleration = 0, // 0 means no limit
+				TotalAcceleration = 0,
 			},
             AmmoGraphics = new GraphicDef 
 			{
@@ -102,7 +98,7 @@ namespace Scripts
                 {
                     Ammo = new ParticleDef
                     {
-                        Name = "MD_BulletGlowBigRed", //ShipWelderArc
+                        Name = "MD_BulletGlowBigRed",
                         Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
@@ -126,22 +122,22 @@ namespace Scripts
                 },
                 Lines = new LineDef
                 {
-                    ColorVariance = Random(start: 0f, end: 0f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: 0f, end: 0f), // adds random value to default width (negatives shrinks width)
-					DropParentVelocity = true, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
+                    ColorVariance = Random(start: 0f, end: 0f),
+                    WidthVariance = Random(start: 0f, end: 0f),
+					DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
                         Length = 200f,
                         Width = .5f,
                         Color = Color(red: 50, green: 10, blue: 5, alpha: 1),
-                        Textures = new[] {"WeaponLaser",},// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
+                        Textures = new[] {"WeaponLaser",},
                     },
                     Trail = new TrailDef
                     {
                         Enable = true,
-						AlwaysDraw = false, // Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).
-                        Textures = new[] {"WeaponLaser",},// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
+						AlwaysDraw = false,
+                        Textures = new[] {"WeaponLaser",},
                         DecayTime = 100,
                         Color = Color(red: 25, green: 5, blue: 2.5f, alpha: 1),
                         Back = false,
@@ -151,7 +147,7 @@ namespace Scripts
                     },
                     OffsetEffect = new OffsetEffectDef
                     {
-                        MaxOffset = 2,// 0 offset value disables this effect
+                        MaxOffset = 2,
                         MinLength = 2f,
                         MaxLength = 5,
                     },
@@ -167,7 +163,7 @@ namespace Scripts
                 FloatingHitSound = "",
                 HitPlayChance = 1,
                 HitPlayShield = true,
-            }, // Don't edit below this line
+            },
         };
 
     }

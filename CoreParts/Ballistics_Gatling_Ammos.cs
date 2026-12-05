@@ -36,34 +36,33 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDe
 using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.UpRelativeTo;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelRelativeTo;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.GuidanceType;
-using static VRageRender.MyBillboard.BlendTypeEnum; // 41 lines of usings... lmao
+using static VRageRender.MyBillboard.BlendTypeEnum;
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
 		private AmmoDef NATO_25x184mm => new AmmoDef 
 		{
             AmmoMagazine = "NATO_25x184mm",
             AmmoRound = "NATO_25x184mm",
-			TerminalName = "NATO 25mm", // Optional terminal name for this ammo type, used when picking ammo/cycling consumables.  Safe to have duplicates across different ammo defs.
+			TerminalName = "NATO 25mm",
             BaseDamage = 100f,
-            Mass = 1f, // in kilograms
+            Mass = 1f,
             BackKickForce = 100f,
-            HardPointUsable = true, // set to false if this is a shrapnel ammoType and you don't want the turret to be able to select it directly.
-			NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
-            NoGridOrArmorScaling = false, // If you enable this you can remove the damagescale section entirely.
-            Shape = new ShapeDef // Defines the collision shape of the projectile, defaults to LineShape and uses the visual Line Length if set to 0.
+            HardPointUsable = true,
+			NpcSafe = true,
+            NoGridOrArmorScaling = false,
+            Shape = new ShapeDef
             {
-                Shape = LineShape, // LineShape or SphereShape. Do not use SphereShape for fast moving projectiles if you care about precision.
-                Diameter = 10, // Diameter is minimum length of LineShape or minimum diameter of SphereShape.
+                Shape = LineShape,
+                Diameter = 10,
             },
             DamageScales = new DamageScaleDef 
 			{
-                DamageVoxels = false, // Whether to damage voxels.
+                DamageVoxels = false,
                 HealthHitModifier = 1.2, 
                 Characters = 0.2f,
-                // For the following modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01f = 1% damage, 2 = 200% damage.
                 Grids = new GridSizeDef
                 {
                     Large = 1f,
@@ -72,7 +71,7 @@ namespace Scripts
                 Armor = new ArmorDef
                 {
                     Armor = -1f,
-                    Light = -1f, // Multiplier for damage against light armor.
+                    Light = -1f,
                     Heavy = -1f,
                     NonArmor = -1f,
                 },
@@ -84,11 +83,11 @@ namespace Scripts
             },
             Trajectory = new TrajectoryDef 
 			{
-                MaxLifeTime = 3600, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
-                DesiredSpeed = 1000, // voxel phasing if you go above 5100
-                MaxTrajectory = 1700f, // Max Distance the projectile or beam can Travel.
-                SpeedVariance = Random(start: 0, end: 50), // subtracts value from DesiredSpeed. Be warned, you can make your projectile go backwards.
-                RangeVariance = Random(start: 0, end: 300), // subtracts value from MaxTrajectory
+                MaxLifeTime = 3600,
+                DesiredSpeed = 1000,
+                MaxTrajectory = 1700f,
+                SpeedVariance = Random(start: 0, end: 50),
+                RangeVariance = Random(start: 0, end: 300),
             },
             AmmoGraphics = new GraphicDef 
 			{
@@ -101,7 +100,7 @@ namespace Scripts
                         Name = "MD_25_Hit", //MaterialHit_Metal_GatlingGun
                         ApplyToShield = false,
                         Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
-                        DisableCameraCulling = false, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
+                        DisableCameraCulling = false,
                         Extras = new ParticleOptionDef
                         {
                             Scale = 1f,
@@ -112,28 +111,23 @@ namespace Scripts
                 
                 Lines = new LineDef 
 				{
-                    DropParentVelocity = true, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
+                    DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
                         Length = 30f,
                         Width = 0.07f,
-                        FactionColor = DontUse, // DontUse, Foreground, Background.
+                        FactionColor = DontUse,
                         Color = Color(red: 15f, green: 6f, blue: 4.5f, alpha: 1),
-                        Textures = new[] { "WeaponLaser", },// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
+                        Textures = new[] { "WeaponLaser", },
                     },
                     OffsetEffect = new OffsetEffectDef
                     {
-                        //This allows for lightning-like effects on the base tracer only, NOT trail.
 
-                        MaxOffset = 0.25f,// 0 offset value disables this effect, determines how far the offset is from the projectile.
+                        MaxOffset = 0.25f,
                         MinLength = 8f,
-                        MaxLength = 25f, // MinLength and MaxLength determine the minimum and maximum length between segments.
-                                        // Note that smaller values on large tracers mean that many more billboards are used per projectile, see above.
-                                        // Divide Tracer Length by MinLength to get the maximum amount of billboards seen per tick.
+                        MaxLength = 25f,
 
-                        // Note: The segmentation starts at the back of the projectile (or start of the beam) and so long as there is some distance left of the tracer to cover with
-                        // OffsetEffect then it will fill it without regard to how much distance is left. In other words, this effect can overshoot the front of the projectile (or end of the beam).
                     },
                 },
 

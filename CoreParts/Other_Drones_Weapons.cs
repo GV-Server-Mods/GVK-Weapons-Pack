@@ -21,22 +21,22 @@ namespace Scripts
                     new MountPointDef 
 					{
                         SubtypeId = "ARYX_Small_Sidekick_Hangar",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located.
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
-                        DurabilityMod = 0.2f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        DurabilityMod = 0.2f,
+                        IconName = ""
                     },
                     new MountPointDef 
 					{
                         SubtypeId = "ARYX_Small_Sidekick_Hangar_NPC",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located.
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
-                        DurabilityMod = 0.2f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        DurabilityMod = 0.2f,
+                        IconName = ""
                     },
                 },
                 Muzzles = new[] 
@@ -45,84 +45,84 @@ namespace Scripts
                     "muzzle_projectile_2",
                     "muzzle_projectile_3",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "muzzle_projectile_1", //Where line of sight checks are performed from must be clear of block collision
+                Ejector = "",
+                Scope = "muzzle_projectile_1",
             },
             Targeting = new TargetingDef
             {
                 Threats = new[] 
 				{
-                    Grids, // Types of threat to engage: Grids, Projectiles, Characters, Meteors, Neutrals
+                    Grids,
                 },
 				SubSystems = new[] 
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production, Any,
 				},
-				ClosestFirst = true, // Prioritizes closest hostile targets first
-				IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-				LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-				MaxTargetDistance = 3000, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-				TopTargets = 0, // 0 = disabled (strictly picks closest target without random shuffling).
-				TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-				StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+				ClosestFirst = true,
+				IgnoreDumbProjectiles = true,
+				LockedSmartOnly = false,
+				MaxTargetDistance = 3000,
+				TopTargets = 0,
+				TopBlocks = 0,
+				StopTrackingSpeed = 1000,
 			},
             HardPoint = new HardPointDef
             {
-                PartName = "Drone Hangar", // Name of the weapon in terminal, should be unique for each weapon definition that shares a SubtypeId (i.e. multiweapons).
-                DeviateShotAngle = 1f, // Projectile inaccuracy in degrees.
-                AimingTolerance = 180f, // How many degrees off target a turret can fire at. 0 - 180 firing angle.
-                AimLeadingPrediction = Off, // Level of turret aim prediction; Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 30, // Measured in game ticks (6 = 100ms, 60 = 1 second, etc..). Length of time the weapon continues firing after trigger is released.
-                AddToleranceToTracking = false, // Allows turret to only track to the edge of the AimingTolerance cone instead of dead centre.
-                CanShootSubmerged = false, // Whether the weapon can be fired underwater when using WaterMod.
+                PartName = "Drone Hangar",
+                DeviateShotAngle = 1f,
+                AimingTolerance = 180f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 30,
+                AddToleranceToTracking = false,
+                CanShootSubmerged = false,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = new AiDef
                 {
-                    TrackTargets = true, // Enables target tracking and threat radar for the hangar and its drones
-                    TurretAttached = false, // Whether this weapon is a turret and should have the UI and API options for such. Turrets Need this set to True.
-                    TurretController = false, // Whether this weapon can physically control the turret's movement. Turrets Need this set to True.
-                    PrimaryTracking = false, // For multiweapons: whether this weapon should designate targets for other weapons on the platform without their own tracking.
-                    LockOnFocus = false, // If enabled, weapon will only fire at targets that have been HUD selected AND locked onto by pressing Numpad 0.
-                    SuppressFire = false, // If enabled, weapon can only be fired manually.
-                    OverrideLeads = true, // Disable target leading on fixed weapons, or allow it for turrets.
-                    DefaultLeadGroup = 0, // Default LeadGroup setting, range 0-5, 0 is disables lead group.  Only useful for fixed weapons or weapons set to OverrideLeads.
-                    TargetGridCenter = true, // Does not target blocks, instead it targets grid center.
+                    TrackTargets = true,
+                    TurretAttached = false,
+                    TurretController = false,
+                    PrimaryTracking = false,
+                    LockOnFocus = false,
+                    SuppressFire = false,
+                    OverrideLeads = true,
+                    DefaultLeadGroup = 0,
+                    TargetGridCenter = true,
                 },                
                 HardWare = new HardwareDef
                 {
-                    InventorySize = 7.53f, // Inventory capacity in kL.
-                    IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
-                    Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
-                    Type = BlockWeapon, // What type of weapon this is; BlockWeapon, HandWeapon, Phantom 
+                    InventorySize = 7.53f,
+                    IdlePower = 0.01f,
+                    Offset = Vector(x: 0, y: 0, z: 0),
+                    Type = BlockWeapon,
                 },
                 Other = new OtherDef
                 {
-					DisableLosCheck = true, // Do not perform LOS checks at all... not advised for self tracking weapons
-					NoVoxelLosCheck = true, // If set to true this ignores voxels for LOS checking.. which means weapons will fire at targets behind voxels.  However, this can save cpu in some situations, use with caution.
-					AllowNoTargetFiring = true, // Allows manual and toolbar launches without requiring an active target lock
+					DisableLosCheck = true,
+					NoVoxelLosCheck = true,
+					AllowNoTargetFiring = true,
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 30, // Set this to 3600 for beam weapons.
-                    BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-                    TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
-                    ReloadTime = 600, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    MagsToLoad = 3, // Number of physical magazines to consume on reload.
-                    DelayUntilFire = 0, // How long the weapon waits before shooting after being told to fire. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    FireFull = false, // Whether the weapon should fire the full burst, even if the target is lost or player stops firing prematurely.
-                    GiveUpAfter = true, // Whether the weapon should drop its current target and reacquire a new target after finishing its burst.
-                    MaxActiveProjectiles = 3, // Maximum number of drones in flight (only works for drone launchers)
+                    RateOfFire = 30,
+                    BarrelsPerShot = 1,
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 600,
+                    MagsToLoad = 3,
+                    DelayUntilFire = 0,
+                    FireFull = false,
+                    GiveUpAfter = true,
+                    MaxActiveProjectiles = 3,
                 },
                 Audio = new HardPointAudioDef
                 {
-                    PreFiringSound = "", // Audio for warmup effect.
-                    FiringSound = "DOK_FalconDroneFire", // Audio for firing.
-                    FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
+                    PreFiringSound = "",
+                    FiringSound = "DOK_FalconDroneFire",
+                    FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "",
-                    HardPointRotationSound = "", // Audio played when turret is moving.
+                    HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 120, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
+                    FireSoundEndDelay = 120,
                 },
             },
             Ammos = new[] 

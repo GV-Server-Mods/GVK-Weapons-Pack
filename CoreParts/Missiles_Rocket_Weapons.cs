@@ -15,7 +15,6 @@ namespace Scripts
     partial class Parts
     {
 
-		//Common definitions
 		
 		private TargetingDef Missiles_Rocket_Targeting => new TargetingDef 
 		{
@@ -27,19 +26,19 @@ namespace Scripts
 			{
 				Offense, Jumping, Utility, Power, Thrust, Production,
 			},
-			ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-			IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-			LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-			MaxTargetDistance = 1000, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-			TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-			TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-			StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+			ClosestFirst = false,
+			IgnoreDumbProjectiles = true,
+			LockedSmartOnly = false,
+			MaxTargetDistance = 1000,
+			TopTargets = 1,
+			TopBlocks = 0,
+			StopTrackingSpeed = 1000,
 		};
 
 		private HardPointAudioDef Missiles_Rocket_Hardpoint_Audio = new HardPointAudioDef 
 		{
 			PreFiringSound = "",
-			FiringSound = "WepShipSmallMissileShot", // subtype name from sbc
+			FiringSound = "WepShipSmallMissileShot",
 			FiringSoundPerShot = true,
 			ReloadSound = "",
 			NoAmmoSound = "ArcWepShipGatlingNoAmmo",
@@ -51,20 +50,19 @@ namespace Scripts
 		{
 			RateOfFire = 240, // 240 Pre Rebalance 
 			BarrelsPerShot = 1, 
-			TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-			ReloadTime = 240, //3600 // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			MagsToLoad = 4, // Number of physical magazines to consume on reload.
-			MaxActiveProjectiles = 0, // Maximum number of drones in flight (only works for drone launchers)
+			TrajectilesPerBarrel = 1,
+			ReloadTime = 240, // 3600
+			MagsToLoad = 4,
+			MaxActiveProjectiles = 0,
 		};
 
 		private HardwareDef Missiles_Rocket_Hardpoint_HardWare_Small = new HardwareDef
 		{
 			InventorySize = 1.12f,
-			Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-			IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+			Type = BlockWeapon,
+			IdlePower = 0.001f,
 		};
 
-		//Weapon Definitions
 
         WeaponDefinition ARYXHydraTurret => new WeaponDefinition 
 		{
@@ -75,7 +73,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "ARYXHydraTurret",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "None",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -85,7 +83,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "ARYXHydraTurret_NPC",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "None",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -102,17 +100,17 @@ namespace Scripts
                     "muzzle_projectile_5",
                     "muzzle_projectile_6",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "muzzle_missile_001", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "muzzle_missile_001",
 			},
-			Targeting = Missiles_Rocket_Targeting, //shared targeting def
+			Targeting = Missiles_Rocket_Targeting,
             HardPoint = new HardPointDef
             {
-                PartName = "Hydra Turret XL", // name of weapon in terminal
+                PartName = "Hydra Turret XL",
                 DeviateShotAngle = 0.75f,
-                AimingTolerance = 1f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 1f,
+                AimLeadingPrediction = Advanced,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef
@@ -125,17 +123,17 @@ namespace Scripts
                     MaxElevation = 90,
                     InventorySize = 1.32f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
                     RateOfFire = 480,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 480, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-					MagsToLoad = 6, // Number of physical magazines to consume on reload.
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 480,
+					MagsToLoad = 6,
                 },
                 Audio = Missiles_Rocket_Hardpoint_Audio,
             },
@@ -155,7 +153,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "LargeMissileTurret",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "None",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -165,7 +163,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "LargeMissileTurret_NPC",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "None",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -175,7 +173,7 @@ namespace Scripts
                      new MountPointDef
                     {
                         SubtypeId = "LargeMissileTurretReskin",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "None",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -185,7 +183,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "LargeMissileTurretReskin_NPC",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "None",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -202,17 +200,17 @@ namespace Scripts
 					"muzzle_missile_005",
 					"muzzle_missile_006",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "muzzle_missile_001", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "muzzle_missile_001",
 			},
-			Targeting = Missiles_Rocket_Targeting, //shared targeting def
+			Targeting = Missiles_Rocket_Targeting,
             HardPoint = new HardPointDef
             {
-                PartName = "Hydra Turret", // name of weapon in terminal
+                PartName = "Hydra Turret",
                 DeviateShotAngle = 0.75f,
-                AimingTolerance = 1f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 1f,
+                AimLeadingPrediction = Advanced,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef
@@ -225,17 +223,17 @@ namespace Scripts
                     MaxElevation = 90,
                     InventorySize = 1.32f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
                     RateOfFire = 480,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 480, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-					MagsToLoad = 6, // Number of physical magazines to consume on reload.
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 480,
+					MagsToLoad = 6,
                 },
                 Audio = Missiles_Rocket_Hardpoint_Audio,
             },
@@ -254,7 +252,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallMissileTurret",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -264,7 +262,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallMissileTurret_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -274,7 +272,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallMissileTurretReskin",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -284,7 +282,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallMissileTurretReskin_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -301,11 +299,11 @@ namespace Scripts
 			Targeting = Missiles_Rocket_Targeting,
             HardPoint = new HardPointDef
             {
-                PartName = "Hydra Turret", // name of weapon in terminal
+                PartName = "Hydra Turret",
                 DeviateShotAngle = 0.75f,
-                AimingTolerance = 1f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 1f,
+                AimLeadingPrediction = Advanced,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef
@@ -318,17 +316,17 @@ namespace Scripts
                     MaxElevation = 90,
                     InventorySize = 0.88f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
                     RateOfFire = 320,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 260, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-					MagsToLoad = 2, // Number of physical magazines to consume on reload.
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 260,
+					MagsToLoad = 2,
                 },
                 Audio = Missiles_Rocket_Hardpoint_Audio,
             },
@@ -347,7 +345,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "LargeMissileLauncher",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         ElevationPartId = "None",
                         AzimuthPartId = "None",
@@ -357,7 +355,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "LargeMissileLauncher_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         ElevationPartId = "None",
                         AzimuthPartId = "None",
@@ -387,33 +385,33 @@ namespace Scripts
 					"muzzle_missile_018",
 					"muzzle_missile_019",
                 },
-                Scope = "muzzle_missile_009", // Where line of sight checks are performed from. Must be clear of block collision.
+                Scope = "muzzle_missile_009",
             },
-			Targeting = Common_Weapons_Targeting_Fixed_NoTargeting, //shared targeting def
+			Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
 			HardPoint = new HardPointDef
             {
-                PartName = "Hydra Launcher", // name of weapon in terminal
+                PartName = "Hydra Launcher",
                 DeviateShotAngle = 3f,
-                AimingTolerance = 30f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 30f,
+                AimLeadingPrediction = Advanced,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef
                 {
                     InventorySize = 2.09f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.001f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,
                 Loading = new LoadingDef
                 {
                     RateOfFire = 320,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 960, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-					MagsToLoad = 19, // Number of physical magazines to consume on reload.
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 960,
+					MagsToLoad = 19,
                 },
                 Audio = Missiles_Rocket_Hardpoint_Audio,
             },
@@ -432,7 +430,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallMissileLauncher", //SmallMissileLauncherWarfare2
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -442,7 +440,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallMissileLauncherWarfare2",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -452,7 +450,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallMissileLauncher_NPC", //SmallMissileLauncherWarfare2
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -462,7 +460,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallMissileLauncherWarfare2_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -481,28 +479,28 @@ namespace Scripts
 			Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef
             {
-                PartName = "Hydra Pod", // name of weapon in terminal
+                PartName = "Hydra Pod",
                 DeviateShotAngle = 0.5f,
-                AimingTolerance = 30f, // 0 - 180 firing angle
-                AimLeadingPrediction = Accurate, // Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 30f,
+                AimLeadingPrediction = Accurate,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef
                 {
                     InventorySize = 0.88f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.001f,
                 },				
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,				
                 Loading = new LoadingDef
                 {
                     RateOfFire = 480,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 120, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-					MagsToLoad = 4, // Number of physical magazines to consume on reload.
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 120,
+					MagsToLoad = 4,
                 },
                 Audio = Missiles_Rocket_Hardpoint_Audio,
             },
@@ -521,7 +519,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "Missiles_Rockets_SGReloadableLauncher",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         ElevationPartId = "None",
                         AzimuthPartId = "None",
@@ -531,7 +529,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "Missiles_Rockets_SGReloadableLauncher_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         ElevationPartId = "None",
                         AzimuthPartId = "None",
@@ -547,18 +545,18 @@ namespace Scripts
 					"muzzle_missile_004",
                 },
                 Ejector = "",
-                Scope = "muzzle_missile_002", //Where line of sight checks are performed from must be clear of block collision
+                Scope = "muzzle_missile_002",
             },
 			Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef
             {
-                PartName = "Hydra Launcher", // name of weapon in terminal
+                PartName = "Hydra Launcher",
                 DeviateShotAngle = 1f,
-                AimingTolerance = 180f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 1, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                AimingTolerance = 180f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 1,
                 AddToleranceToTracking = true,
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = Missiles_Rocket_Hardpoint_HardWare_Small,

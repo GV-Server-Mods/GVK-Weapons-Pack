@@ -36,68 +36,67 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
-        private AmmoDef Lasers_Laser_Light_LG => new AmmoDef //Blue Receptor laser
+        private AmmoDef Lasers_Laser_Light_LG => new AmmoDef
         {
             AmmoMagazine = "Energy",
             AmmoRound = "Lasers_Laser_Light_LG",
-            TerminalName = "XFEL-L Beam", // Optional terminal name for this ammo type, used when picking ammo/cycling consumables.  Safe to have duplicates across different ammo defs.
-            HybridRound = false, //AmmoMagazine based weapon with energy cost
-            EnergyCost = 0.6f, //(((EnergyCost * DefaultDamage) * ShotsPerSecond) * BarrelsPerShot) * ShotsPerBarrel    (15 * 0.05 * 3600/60/60 = 0.75MW per tick)
+            TerminalName = "XFEL-L Beam",
+            HybridRound = false,
+            EnergyCost = 0.6f,
             BaseDamage = 75,
-            Mass = 0f, // in kilograms
-            Health = 0, // 0 = disabled, otherwise how much damage it can take from other trajectiles before dying.
+            Mass = 0f,
+            Health = 0,
             HardPointUsable = true,
 			EnergyMagazineSize = 240,
-			NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.			
-            Shape = new ShapeDef // Defines the collision shape of the projectile, defaults to LineShape and uses the visual Line Length if set to 0.
+			NpcSafe = true,
+            Shape = new ShapeDef
             {
-                Shape = LineShape, // LineShape or SphereShape. Do not use SphereShape for fast moving projectiles if you care about precision.
-                Diameter = 5, // Diameter is minimum length of LineShape or minimum diameter of SphereShape.
+                Shape = LineShape,
+                Diameter = 5,
             },
             DamageScales = new DamageScaleDef 
 			{
-                DamageVoxels = false, // Whether to damage voxels.
-                HealthHitModifier = 1, // How much Health to subtract from another projectile on hit; defaults to 1 if zero or less.
-                Characters = 0.25f, // Character damage multiplier; defaults to 1 if zero or less.
-                // For the following modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01f = 1% damage, 2 = 200% damage.
+                DamageVoxels = false,
+                HealthHitModifier = 1,
+                Characters = 0.25f,
                 Grids = new GridSizeDef
                 {
-                    Large = -1f, // Multiplier for damage against large grids.
-                    Small = 0.75f, // Multiplier for damage against small grids.
+                    Large = -1f,
+                    Small = 0.75f,
                 },
                 Armor = new ArmorDef
                 {
-                    Armor = -1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
-                    Light = 0.8f, // Multiplier for damage against light armor.
-                    Heavy = 0.6f, // Multiplier for damage against heavy armor.
-                    NonArmor = -1f, // Multiplier for damage against every else.
+                    Armor = -1f,
+                    Light = 0.8f,
+                    Heavy = 0.6f,
+                    NonArmor = -1f,
                 },
-                DamageType = new DamageTypes // Damage type of each element of the projectile's damage; Kinetic, Energy
+                DamageType = new DamageTypes
                 {
-                    Base = Energy, // Base Damage uses this
+                    Base = Energy,
                     AreaEffect = Energy,
                     Detonation = Energy,
-                    Shield = Energy, // Damage against shields is currently all of one type per projectile. Shield Bypass Weapons, always Deal Energy regardless of this line
+                    Shield = Energy,
                 },
             },
             Beams = new BeamDef 
 			{
-                Enable = true, // Enable beam behaviour. Please have 3600 RPM, when this Setting is enabled. Please do not fire Beams into Voxels.
-                VirtualBeams = false, // Only one damaging beam, but with the effectiveness of the visual beams combined (better performance).
-                ConvergeBeams = false, // When using virtual beams, converge the visual beams to the location of the real beam.
-                RotateRealBeam = false, // The real beam is rotated between all visual beams, instead of centered between them.
-                OneParticle = true, // Only spawn one particle hit per beam weapon.
-				FakeVoxelHitTicks = 30, // If this beam hits/misses a voxel it assumes it will continue to do so for this many ticks at the same hit length and not extend further within this window.  This can save up to n times worth of cpu.
+                Enable = true,
+                VirtualBeams = false,
+                ConvergeBeams = false,
+                RotateRealBeam = false,
+                OneParticle = true,
+				FakeVoxelHitTicks = 30,
             },
             Trajectory = new TrajectoryDef 
 			{
                 Guidance = None,
 				MaxTrajectory = 1100f,
-                RangeVariance = Random(start: 0, end: 50), // subtracts value from MaxTrajectory
-				MaxTrajectoryTime = 10, // How long the weapon must fire before it reaches MaxTrajectory.
+                RangeVariance = Random(start: 0, end: 50),
+				MaxTrajectoryTime = 10,
             },
             AmmoGraphics = new GraphicDef 
 			{
@@ -131,15 +130,15 @@ namespace Scripts
                 },
                 Lines = new LineDef
                 {
-                    ColorVariance = Random(start: -50f, end: 50f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: -.1f, end: 0.1f), // adds random value to default width (negatives shrinks width)
+                    ColorVariance = Random(start: -50f, end: 50f),
+                    WidthVariance = Random(start: -.1f, end: 0.1f),
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
                         Length = 5f,
                         Width = .15f,
                         Color = Color(red: 3, green: 7.5f, blue: 30, alpha: 1f),
-                        Textures = new[] {"WeaponLaser",},// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
+                        Textures = new[] {"WeaponLaser",},
                     },
                 },
             },
@@ -152,7 +151,7 @@ namespace Scripts
                 var laser = Lasers_Laser_Light_LG;
                 laser.AmmoRound = "Lasers_Laser_Light_SG";
                 //laser.BaseDamage = 37.5f;
-				laser.EnergyCost = 0.2f; //(((EnergyCost * DefaultDamage) * ShotsPerSecond) * BarrelsPerShot) * ShotsPerBarrel    (15 * 0.05 * 3600/60/60 = 0.75MW per tick)
+				laser.EnergyCost = 0.2f;
                 return laser;
             }
         }

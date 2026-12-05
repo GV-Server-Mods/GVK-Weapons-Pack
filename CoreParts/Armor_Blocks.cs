@@ -4,7 +4,6 @@ using static Scripts.Structure.ArmorDefinition.ArmorType;
 
 namespace Scripts {
     partial class Parts {
-        // Don't edit above this line
         private ArmorDefinition GVK_BusterArmor => new ArmorDefinition
         {
             SubtypeIds = new[]
@@ -17,9 +16,9 @@ namespace Scripts {
                 "MA_Buster_Passage_Crossing",
                 "GVK_HeavyTurretMount_3x3x1",
             },
-            EnergeticResistance = 1.00f, //Resistance to Energy damage. 0.5f = 200% damage, 2f = 50% damage
-            KineticResistance = 1.00f, //Resistance to Kinetic damage. Leave these as 1 for no effect
-            Kind = Heavy, //Heavy, Light, NonArmor - which ammo damage multipliers to apply
+            EnergeticResistance = 1.00f,
+            KineticResistance = 1.00f,
+            Kind = Heavy,
 		};
         private ArmorDefinition GVK_AdditionalLightArmors => new ArmorDefinition
         {
@@ -48,9 +47,9 @@ namespace Scripts {
                 "SmallGridBeamBlockJunction",
                 "SmallGridBeamBlockTJunction"
             },
-            EnergeticResistance = 1.00f, //Resistance to Energy damage. 0.5f = 200% damage, 2f = 50% damage
-            KineticResistance = 1.00f, //Resistance to Kinetic damage. Leave these as 1 for no effect
-            Kind = Light, //Heavy, Light, NonArmor - which ammo damage multipliers to apply
+            EnergeticResistance = 1.00f,
+            KineticResistance = 1.00f,
+            Kind = Light,
         };
         private ArmorDefinition GVK_MechanicalBlocks => new ArmorDefinition
         {
@@ -69,9 +68,9 @@ namespace Scripts {
                 "LargePistonBaseReskin",
                 "SmallPistonBaseReskin",
             },
-            EnergeticResistance = 2.00f, //Resistance to Energy damage. 0.5f = 200% damage, 2f = 50% damage
-            KineticResistance = 2.00f, //Resistance to Kinetic damage. Leave these as 1 for no effect
-            Kind = Light, //Heavy, Light, NonArmor - which ammo damage multipliers to apply
+            EnergeticResistance = 2.00f,
+            KineticResistance = 2.00f,
+            Kind = Light,
         };
         private ArmorDefinition GVK_CockpitBuffs => new ArmorDefinition
         {
@@ -115,10 +114,9 @@ namespace Scripts {
 				"PassengerSeatSmallNew",
 				"PassengerSeatSmallOffset",
             },
-            EnergeticResistance = 5.00f, //Resistance to Energy damage. 0.5f = 200% damage, 2f = 50% damage
-            KineticResistance = 5.00f, //Resistance to Kinetic damage. Leave these as 1 for no effect
-            Kind = NonArmor, //Heavy, Light, NonArmor - which ammo damage multipliers to apply
+            EnergeticResistance = 5.00f,
+            KineticResistance = 5.00f,
+            Kind = NonArmor,
         };
-        // Don't edit below this line.
     }
 }

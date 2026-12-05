@@ -14,7 +14,7 @@ using static Scripts.Structure.WeaponDefinition.HardPointDef.HardwareDef;
 using static Scripts.Structure.WeaponDefinition.HardPointDef.HardwareDef.HardwareType;
 
 namespace Scripts
-{   // Don't edit above this line
+{
     partial class Parts
     {
         WeaponDefinition LargeInteriorTurret => new WeaponDefinition
@@ -26,7 +26,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "LargeInteriorTurret",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "InteriorTurretBase2",
                         AzimuthPartId = "InteriorTurretBase1",
                         ElevationPartId = "InteriorTurretBase2",
@@ -36,7 +36,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "LargeInteriorTurret_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "InteriorTurretBase2",
                         AzimuthPartId = "InteriorTurretBase1",
                         ElevationPartId = "InteriorTurretBase2",
@@ -59,22 +59,22 @@ namespace Scripts
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production,
                 },
-                ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-                IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-                LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-                MaxTargetDistance = 700, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-                MinTargetDistance = 0, // 0 = unlimited, Min target distance that targets will be automatically shot at.
-                TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-                TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-                StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+                ClosestFirst = false,
+                IgnoreDumbProjectiles = true,
+                LockedSmartOnly = false,
+                MaxTargetDistance = 700,
+                MinTargetDistance = 0,
+                TopTargets = 1,
+                TopBlocks = 0,
+                StopTrackingSpeed = 1000,
             },
             HardPoint = new HardPointDef
             {
-                PartName = "Interior Turret", // name of weapon in terminal
+                PartName = "Interior Turret",
                 DeviateShotAngle = 0.3f,
-                AimingTolerance = 4f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 4f,
+                AimLeadingPrediction = Advanced,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef
@@ -87,35 +87,35 @@ namespace Scripts
                     MaxElevation = 90,
                     InventorySize = 0.6f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = new OtherDef
                 {
                     ConstructPartCap = 0,
                     RotateBarrelAxis = 0,
                     EnergyPriority = 0,
-					DisableLosCheck = false, // Do not perform LOS checks at all... not advised for self tracking weapons
-					NoVoxelLosCheck = false, // If set to true this ignores voxels for LOS checking.. which means weapons will fire at targets behind voxels.  However, this can save cpu in some situations, use with caution.
+					DisableLosCheck = false,
+					NoVoxelLosCheck = false,
                     Debug = false,
-                    RestrictionRadius = 0f, // Meters, radius of sphere disable this gun if another is present
-                    CheckInflatedBox = false, // if true, the bounding box of the gun is expanded by the RestrictionRadius
-                    CheckForAnyWeapon = false, // if true, the check will fail if ANY gun is present, false only looks for this subtype
+                    RestrictionRadius = 0f,
+                    CheckInflatedBox = false,
+                    CheckForAnyWeapon = false,
                 },
                 Loading = new LoadingDef
                 {
                     RateOfFire = 600,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 180, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-					MagsToLoad = 1, // Number of physical magazines to consume on reload.
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 180,
+					MagsToLoad = 1,
 					GiveUpAfter = false,
-					GoHomeToReload = false, // Tells the weapon it must be in the home position before it can reload.
+					GoHomeToReload = false,
                 },
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "WepTurretInteriorFire", // subtype name from sbc
+                    FiringSound = "WepTurretInteriorFire",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "",
@@ -126,15 +126,15 @@ namespace Scripts
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash", // SubtypeId of muzzle particle effect.
-                        Offset = Vector(x: 0, y: 0, z: 0), // Offsets the effect from the muzzle empty.
+                        Name = "Muzzle_Flash",
+                        Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
-                            Loop = true, // Set this to the same as in the particle sbc!
-                            Restart = true, // Whether to end a looping effect instantly when firing stops.
+                            Loop = true,
+                            Restart = true,
                             MaxDistance = 800,
                             MaxDuration = 0,
-                            Scale = 3f, // Scale of effect.
+                            Scale = 3f,
                         },
                     },
                 },

@@ -14,7 +14,6 @@ namespace Scripts
 {
     partial class Parts
     {
-        // Don't edit above this line
         WeaponDefinition AryxHurricaneTurret => new WeaponDefinition
         {
 
@@ -27,8 +26,8 @@ namespace Scripts
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     new MountPointDef {
                         SubtypeId = "ARYXHurricaneCannon_NPC",
@@ -36,8 +35,8 @@ namespace Scripts
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                 },
                 Muzzles = new[] {
@@ -57,24 +56,24 @@ namespace Scripts
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production,
                 },
-                ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-                IgnoreDumbProjectiles = false, // Don't fire at non-smart projectiles.
-                LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-                MinimumDiameter = 0, // 0 = unlimited, Minimum radius of threat to engage.
-                MaximumDiameter = 0, // 0 = unlimited, Maximum radius of threat to engage.
-                MaxTargetDistance = 3000, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-                MinTargetDistance = 0, // 0 = unlimited, Min target distance that targets will be automatically shot at.
-                TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-                TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-                StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+                ClosestFirst = false,
+                IgnoreDumbProjectiles = false,
+                LockedSmartOnly = false,
+                MinimumDiameter = 0,
+                MaximumDiameter = 0,
+                MaxTargetDistance = 3000,
+                MinTargetDistance = 0,
+                TopTargets = 1,
+                TopBlocks = 0,
+                StopTrackingSpeed = 1000,
             },
             HardPoint = new HardPointDef
             {
-                PartName = "Hurricane Turret", // name of weapon in terminal
+                PartName = "Hurricane Turret",
                 DeviateShotAngle = 0.03f,
-                AimingTolerance = 0.5f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                AimingTolerance = 0.5f,
+                AimLeadingPrediction = Advanced,
+                DelayCeaseFire = 0,
                 AddToleranceToTracking = false,
                 CanShootSubmerged = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
@@ -90,36 +89,36 @@ namespace Scripts
                     FixedOffset = false,
                     InventorySize = 8f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-                    Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+                    Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
                     RateOfFire = 120,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 600, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    DelayUntilFire = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 600,
+                    DelayUntilFire = 0,
                     MagsToLoad = 2,
                 },
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "HeavyCannon_Fire", // WepShipGatlingShot
+                    FiringSound = "HeavyCannon_Fire",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 150, // Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
+                    FireSoundEndDelay = 150,
                 },
                 Graphics = new HardPointParticleDef
                 {
 
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_480_Muzzle_Hurricane", // Smoke_LargeGunShot
+                        Name = "MD_480_Muzzle_Hurricane",
                         Color = Color(red: 1, green: 1, blue: 1f, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 
@@ -138,7 +137,6 @@ namespace Scripts
                 Ballistics_HeavyCannon,
             },
             Animations = AryxHurricaneAnims,
-            // Don't edit below this line
         };
         WeaponDefinition odin_def => new WeaponDefinition
         {
@@ -147,21 +145,21 @@ namespace Scripts
                 MountPoints = new[] {
                     new MountPointDef {
                         SubtypeId = "odin",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns.
-                        MuzzlePartId = "MissileTurretBarrelsTubes", // The subpart where your muzzle empties are located.
+                        SpinPartId = "None",
+                        MuzzlePartId = "MissileTurretBarrelsTubes",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "blank" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        DurabilityMod = 0.5f,
+                        IconName = "blank"
                     },
                     new MountPointDef {
                         SubtypeId = "odin_NPC",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns.
-                        MuzzlePartId = "MissileTurretBarrelsTubes", // The subpart where your muzzle empties are located.
+                        SpinPartId = "None",
+                        MuzzlePartId = "MissileTurretBarrelsTubes",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "blank" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        DurabilityMod = 0.5f,
+                        IconName = "blank"
                     },
                 },
                 Muzzles = new[] {
@@ -170,8 +168,8 @@ namespace Scripts
                     "muzzle_missile_003",
                     "muzzle_missile_004",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "camera", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "camera",
             },
             Targeting = new TargetingDef
             {
@@ -183,24 +181,24 @@ namespace Scripts
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production,
                 },
-                ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-                IgnoreDumbProjectiles = false, // Don't fire at non-smart projectiles.
-                LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-                MinimumDiameter = 0, // 0 = unlimited, Minimum radius of threat to engage.
-                MaximumDiameter = 0, // 0 = unlimited, Maximum radius of threat to engage.
-                MaxTargetDistance = 4000, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-                MinTargetDistance = 0, // 0 = unlimited, Min target distance that targets will be automatically shot at.
-                TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-                TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-                StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+                ClosestFirst = false,
+                IgnoreDumbProjectiles = false,
+                LockedSmartOnly = false,
+                MinimumDiameter = 0,
+                MaximumDiameter = 0,
+                MaxTargetDistance = 4000,
+                MinTargetDistance = 0,
+                TopTargets = 1,
+                TopBlocks = 0,
+                StopTrackingSpeed = 1000,
             },
             HardPoint = new HardPointDef
             {
-                PartName = "Odin Turret", // name of weapon in terminal
+                PartName = "Odin Turret",
                 DeviateShotAngle = 0.003f,
-                AimingTolerance = 0.03f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                AimingTolerance = 0.03f,
+                AimLeadingPrediction = Advanced,
+                DelayCeaseFire = 0,
                 AddToleranceToTracking = false,
                 CanShootSubmerged = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
@@ -216,36 +214,36 @@ namespace Scripts
                     FixedOffset = false,
                     InventorySize = 16f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-                    Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+                    Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
                     RateOfFire = 120,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 1200, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    DelayUntilFire = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 1200,
+                    DelayUntilFire = 0,
                     MagsToLoad = 4,
                 },
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "HeavyCannon_Fire", // WepShipGatlingShot
+                    FiringSound = "HeavyCannon_Fire",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 150, // Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
+                    FireSoundEndDelay = 150,
                 },
                 Graphics = new HardPointParticleDef
                 {
 
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_480_Muzzle", // Smoke_LargeGunShot
+                        Name = "MD_480_Muzzle",
                         Color = Color(red: 1, green: 1, blue: 1f, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 

@@ -37,7 +37,7 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
 
@@ -68,7 +68,7 @@ namespace Scripts
 				TimedSpawns = new TimedSpawnDef
 				{
 					Enable = true,
-					Interval = 6, // 100ms
+					Interval = 6,
 					StartTime = 0,
 					MaxSpawns = 260,
 					Proximity = 1000,
@@ -77,7 +77,7 @@ namespace Scripts
 					PointType = Lead,
 					DirectAimCone = 180f,
 					GroupSize = 10,
-					GroupDelay = 180, // 3 seconds between bursts
+					GroupDelay = 180,
 				},
 			},
 			AreaOfDamage = new AreaOfDamageDef
@@ -103,43 +103,42 @@ namespace Scripts
 			Trajectory = new TrajectoryDef
 			{
 				Guidance = Smart,
-				MaxLifeTime = 10800, // 3 minutes at 60 TPS (supports full pursuit, gun run, and dive)
+				MaxLifeTime = 10800,
 				AccelPerSec = 200f,
 				DesiredSpeed = 150,
-				MaxTrajectory = 30000f, // 30km cumulative pursuit ceiling for high-speed (90 m/s) rover chases
+				MaxTrajectory = 30000f,
 				SpeedVariance = Random(start: 0, end: 0),
 				Smarts = new SmartsDef
 				{
-					SteeringLimit = 150, // Enforces aerodynamic turn rate, smooth banking arcs
+					SteeringLimit = 150,
 					Inaccuracy = 0f,
-					Aggressiveness = 2.5f, // Smooth tracking response
-					MaxLateralThrust = 0.8f, // Softens lateral jerks while retaining terrain climbing authority
+					Aggressiveness = 2.5f,
+					MaxLateralThrust = 0.8f,
 					NavAcceleration = -1f, // <0 truly disables twitchy proportional snap (0 defaulted to 1/2 aggressiveness)
-					TrackingDelay = 60, // Allows drone to launch upward out of the hangar before smarts engage
+					TrackingDelay = 60,
 					AccelClearance = false,
-					MaxChaseTime = 0, // Retains primary target until dead
-					OverideTarget = true, // Autonomously acquires nearest hostile if launched without a target
-					CheckFutureIntersection = true, // Obstacle and terrain avoidance
-					FutureIntersectionRange = 0, // Default to DesiredSpeed + Shape Diameter
+					MaxChaseTime = 0,
+					OverideTarget = true,
+					CheckFutureIntersection = true,
+					FutureIntersectionRange = 0,
 					MaxTargets = 0,
-					NoTargetExpire = true, // Safely self-destructs if no hostile is found within range
-					Roam = true, // Patrols current area after target loss
+					NoTargetExpire = true,
+					Roam = true,
 					KeepAliveAfterTargetLoss = false,
-					OffsetRatio = 0.05f, // Subtle organic drift during flight and roaming
+					OffsetRatio = 0.05f,
 					OffsetTime = 90,
 					OffsetMinRange = 0,
 					FocusOnly = false,
 					FocusEviction = false,
-					ScanRange = 3000, // Matches hangar 3000m targeting range
+					ScanRange = 3000,
 					NoSteering = false,
 					MinTurnSpeed = 50,
 					NoTargetApproach = false, // Skips approach until target is acquired (prevents Frame-1 zero-target leash trips)
-					AltNavigation = false, // ProNav guidance for natural, cinematic flight curves instead of rigid ZeroEffort
+					AltNavigation = false,
 					IgnoreAntiSmarts = false,
 				},
 				Approaches = new[]
 				{
-					// Stage 0: Combat Orbit - Orbit target at 500m, dynamically contour 200m above terrain surface
 					new ApproachDef
 					{
 						RestartCondition = MoveToNext,
@@ -149,17 +148,17 @@ namespace Scripts
 
 						StartCondition1 = Spawn,
 						StartCondition2 = Ignore,
-						EndCondition1 = RelativeSpawns,  // Expended all 250 fragment rounds
-						EndCondition2 = DistanceToTarget, // Leash: if target pulls >3500m away from drone, breaks orbit to dive
-						EndCondition3 = EnemyTargetLoss,  // Target destroyed/lost
+						EndCondition1 = RelativeSpawns,
+						EndCondition2 = DistanceToTarget,
+						EndCondition3 = EnemyTargetLoss,
 						EndCondition4 = Ignore,
 						EndCondition5 = Ignore,
 
 						Start1Value = 1,
 						Start2Value = 0,
-						End1Value = 250, // 25 bursts (250 rounds) exhausted -> proceed to Stage 1 (Kamikaze)
-						End2Value = 3500, // 3.5km pursuit leash buffer
-						End3Value = 720, // 12 seconds patrol roaming before self-destructing
+						End1Value = 250,
+						End2Value = 3500,
+						End3Value = 720,
 						End4Value = 0,
 						End5Value = 0,
 
@@ -168,23 +167,23 @@ namespace Scripts
 
 						Forward = ForwardTargetDirection,
 						Up = UpRelativeToGravity,
-						PositionB = Surface, // Dynamically tracks terrain surface directly under drone
-						PositionC = Target,  // Horizontal center for combat orbit
-						Elevation = Target,  // Activates WC PlaneD.DistanceToPoint projection to translate local terrain height into orbit plane
+						PositionB = Surface,
+						PositionC = Target,
+						Elevation = Target,
 
 						AdjustForward = true,
 						AdjustUp = true,
-						AdjustPositionB = true, // Frame-by-frame terrain height updates as drone flies
+						AdjustPositionB = true,
 						AdjustPositionC = true,
 						LeadRotateElevatePositionB = false, // Must be false; Forward points radially inward, not tangential
 						LeadRotateElevatePositionC = false,
 						TrajectoryRelativeToB = false, // Orbits Target (PositionC); true causes self-orbit figure-8s
-						ElevationRelativeToC = false, // Projects elevation delta from Target plane to PositionB (local terrain)
+						ElevationRelativeToC = false,
 
 						AngleOffset = 0,
 						ElevationTolerance = 0,
 						TrackingDistance = 0,
-						DesiredElevation = 200, // Vertical clearance maintained above local terrain under drone
+						DesiredElevation = 200,
 
 						LeadDistance = 0, // Must be 0; radial lead pulls orbit center down into valleys/basins
 						PushLeadByTravelDistance = false,
@@ -195,13 +194,13 @@ namespace Scripts
 						SpeedCapMulti = 1f,
 
 						Orbit = true,
-						OrbitRadius = 600, // 600m combat orbit radius
+						OrbitRadius = 600,
 						OffsetMinRadius = 50,
 						OffsetMaxRadius = 50,
 						OffsetTime = 60,
 
-						NoTimedSpawns = false, // TimedSpawns active (fires within Proximity = 1000)
-						DisableAvoidance = false, // Active obstacle avoidance
+						NoTimedSpawns = false,
+						DisableAvoidance = false,
 						IgnoreAntiSmart = true,
 						HeatRefund = 0,
 						ReloadRefund = false,
@@ -285,12 +284,12 @@ namespace Scripts
 			AmmoMagazine = "Others_Drone_Falcon",
 			AmmoRound = "Defense Falcon Mode", 
 			BaseDamage = 1f,
-			Mass = 500f, // in kilograms
-			Health = 200f, // 0 = disabled, otherwise how much damage it can take from other trajectiles before dying.
+			Mass = 500f,
+			Health = 200f,
 			BackKickForce = 5f,
-			HardPointUsable = true, // set to false if this is a shrapnel ammoType and you don't want the turret to be able to select it directly.
-			NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
-			NoGridOrArmorScaling = true, // If you enable this you can remove the damagescale section entirely.
+			HardPointUsable = true,
+			NpcSafe = true,
+			NoGridOrArmorScaling = true,
 			Sync = Common_Ammos_Synchronize_Full,
 			Fragment = new FragmentDef
 			{
@@ -307,16 +306,16 @@ namespace Scripts
 				TimedSpawns = new TimedSpawnDef
 				{
 					Enable = true,
-					Interval = 6, // 100ms
+					Interval = 6,
 					StartTime = 0,
-					MaxSpawns = 5000, // Ample ammunition for 6-minute continuous CAP patrol
-					Proximity = 3000, // Engages enemies anywhere within 3000m scan bubble
-					ParentDies = false, // Stays alive on CAP patrol even if all ammo is expended
-					PointAtTarget = true, // Aims gunship turret at enemy
-					PointType = Lead, // Full lead intercept prediction matching Offense mode accuracy
+					MaxSpawns = 5000,
+					Proximity = 3000,
+					ParentDies = false,
+					PointAtTarget = true,
+					PointType = Lead,
 					DirectAimCone = 180f,
 					GroupSize = 10,
-					GroupDelay = 120, // 2 seconds between bursts
+					GroupDelay = 120,
 				},
 			},
 			AreaOfDamage = new AreaOfDamageDef
@@ -342,43 +341,42 @@ namespace Scripts
 			Trajectory = new TrajectoryDef
 			{
 				Guidance = Smart,
-				MaxLifeTime = 21600, // 6 minutes at 60 TPS
+				MaxLifeTime = 21600,
 				AccelPerSec = 200f,
 				DesiredSpeed = 150,
 				MaxTrajectory = 30000f,
 				SpeedVariance = Random(start: 0, end: 0),
 				Smarts = new SmartsDef
 				{
-					SteeringLimit = 150, // Enforces aerodynamic turn rate, smooth banking arcs
+					SteeringLimit = 150,
 					Inaccuracy = 0f,
-					Aggressiveness = 2.5f, // Smooth tracking response
-					MaxLateralThrust = 0.8f, // Softens lateral jerks while retaining terrain climbing authority
+					Aggressiveness = 2.5f,
+					MaxLateralThrust = 0.8f,
 					NavAcceleration = -1f, // <0 truly disables twitchy proportional snap
-					TrackingDelay = 60, // Allows drone to launch upward out of the hangar before smarts engage
+					TrackingDelay = 60,
 					AccelClearance = false,
-					MaxChaseTime = 180, // Re-evaluates threat priorities every 3 seconds to switch to closer hostiles
-					OverideTarget = true, // Autonomously acquires closest hostile targets within range
-					CheckFutureIntersection = true, // Obstacle and terrain avoidance
+					MaxChaseTime = 180,
+					OverideTarget = true,
+					CheckFutureIntersection = true,
 					FutureIntersectionRange = 0,
 					MaxTargets = 0,
 					NoTargetExpire = false,
 					Roam = true,
 					KeepAliveAfterTargetLoss = true,
-					OffsetRatio = 0.05f, // Subtle organic drift during flight and roaming
+					OffsetRatio = 0.05f,
 					OffsetTime = 90,
 					OffsetMinRange = 0,
 					FocusOnly = false,
-					FocusEviction = false, // Fire-and-forget: continues engaging closest hostiles when HUD target is deselected
-					ScanRange = 3000, // 3000m hostile detection bubble
+					FocusEviction = false,
+					ScanRange = 3000,
 					NoSteering = false,
 					MinTurnSpeed = 50,
-					NoTargetApproach = true, // Launches and begins CAP orbit without requiring target lock
-					AltNavigation = false, // ProNav guidance for natural, cinematic flight curves
+					NoTargetApproach = true,
+					AltNavigation = false,
 					IgnoreAntiSmarts = false,
 				},
 				Approaches = new[]
 				{
-					// Defensive CAP Orbit - Orbits launcher grid at 300m, dynamically contouring 150m above terrain
 					new ApproachDef
 					{
 						RestartCondition = MoveToNext,
@@ -396,36 +394,36 @@ namespace Scripts
 
 						Start1Value = 1,
 						Start2Value = 0,
-						End1Value = 21600, // Orbits until MaxLifeTime expires
+						End1Value = 21600,
 						End2Value = 0,
 						End3Value = 0,
 						End4Value = 0,
 						End5Value = 0,
 
 						StartEvent = DoNothing,
-						EndEvent = EndProjectile, // Self-destructs when lifetime ends
+						EndEvent = EndProjectile,
 
 						Forward = ForwardRelativeToShooter,
 						Up = UpRelativeToGravity,
-						PositionB = Surface, // Dynamically tracks terrain surface directly under drone
-						PositionC = Shooter, // Orbits the launcher grid
-						Elevation = Target,  // Uses PlaneD.DistanceToPoint projection to calculate terrain clearance relative to Shooter plane
+						PositionB = Surface,
+						PositionC = Shooter,
+						Elevation = Target,
 
 						AdjustForward = true,
 						AdjustUp = true,
-						AdjustPositionB = true, // Frame-by-frame terrain updates
-						AdjustPositionC = true, // Frame-by-frame tracking of launcher grid
+						AdjustPositionB = true,
+						AdjustPositionC = true,
 						LeadRotateElevatePositionB = false,
 						LeadRotateElevatePositionC = false,
-						TrajectoryRelativeToB = false, // Orbits Shooter (PositionC)
-						ElevationRelativeToC = false, // Calculates elevation delta from Shooter plane to PositionB (local terrain)
+						TrajectoryRelativeToB = false,
+						ElevationRelativeToC = false,
 
 						AngleOffset = 0,
 						ElevationTolerance = 0,
 						TrackingDistance = 0,
-						DesiredElevation = 150, // 150m clearance above local terrain around launcher grid
+						DesiredElevation = 150,
 
-						LeadDistance = 0, // No radial lead distortion
+						LeadDistance = 0,
 						PushLeadByTravelDistance = false,
 
 						AccelMulti = 1.0f,
@@ -434,18 +432,18 @@ namespace Scripts
 						SpeedCapMulti = 1f,
 
 						Orbit = true,
-						OrbitRadius = 300, // 300m defensive CAP perimeter around launcher
+						OrbitRadius = 300,
 						OffsetMinRadius = 50,
 						OffsetMaxRadius = 50,
 						OffsetTime = 60,
 
-						NoTimedSpawns = false, // Timed spawns active (fires when enemy in 1000m range)
-						DisableAvoidance = false, // Active obstacle avoidance
+						NoTimedSpawns = false,
+						DisableAvoidance = false,
 						IgnoreAntiSmart = true,
 						HeatRefund = 0,
 						ReloadRefund = false,
 						ToggleIngoreVoxels = false,
-						SelfAvoidance = true, // Avoids crashing into launcher grid
+						SelfAvoidance = true,
 						TargetAvoidance = true,
 						SelfPhasing = false,
 						SwapNavigationType = false,
@@ -519,40 +517,39 @@ namespace Scripts
 			},
 		};
 
-        private AmmoDef Others_Drone_Gunship => new AmmoDef // Your ID, for slotting into the Weapon CS
+        private AmmoDef Others_Drone_Gunship => new AmmoDef
         {
-            AmmoMagazine = "Energy", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
-            AmmoRound = "Others_Drone_Gunship", // Name of ammo in terminal, should be different for each ammo type used by the same weapon. Is used by Shrapnel.
-            BaseDamage = 2500f, // Direct damage; one steel plate is worth 100.
-            Mass = 20f, // In kilograms; how much force the impact will apply to the target.
-            Health = 0, // How much damage the projectile can take from other projectiles (base of 1 per hit) before dying; 0 disables this and makes the projectile untargetable.
-            BackKickForce = 0f, // Recoil. This is applied to the Parent Grid.
-            HardPointUsable = false, // Whether this is a primary ammo type fired directly by the turret. Set to false if this is a shrapnel ammoType and you don't want the turret to be able to select it directly.
+            AmmoMagazine = "Energy",
+            AmmoRound = "Others_Drone_Gunship",
+            BaseDamage = 2500f,
+            Mass = 20f,
+            Health = 0,
+            BackKickForce = 0f,
+            HardPointUsable = false,
             DamageScales = new DamageScaleDef 
 			{
-                MaxIntegrity = 0f, // Blocks with integrity higher than this value will be immune to damage from this projectile; 0 = disabled.
-                DamageVoxels = false, // Whether to damage voxels.
-                HealthHitModifier = 2, // How much Health to subtract from another projectile on hit; defaults to 1 if zero or less.
-                Characters = 0.1f, // Character damage multiplier; defaults to 1 if zero or less.
-                // For the following modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01f = 1% damage, 2 = 200% damage.
+                MaxIntegrity = 0f,
+                DamageVoxels = false,
+                HealthHitModifier = 2,
+                Characters = 0.1f,
                 Grids = new GridSizeDef
                 {
-                    Large = -1f, // Multiplier for damage against large grids.
-                    Small = 0.75f, // Multiplier for damage against small grids.
+                    Large = -1f,
+                    Small = 0.75f,
                 },
                 Armor = new ArmorDef
                 {
-                    Armor = -1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
-                    Light = -1f, // Multiplier for damage against light armor.
-                    Heavy = -1f, // Multiplier for damage against heavy armor.
-                    NonArmor = -1f, // Multiplier for damage against every else.
+                    Armor = -1f,
+                    Light = -1f,
+                    Heavy = -1f,
+                    NonArmor = -1f,
                 },
-                DamageType = new DamageTypes // Damage type of each element of the projectile's damage; Kinetic, Energy
+                DamageType = new DamageTypes
                 {
-                    Base = Kinetic, // Base Damage uses this
+                    Base = Kinetic,
                     AreaEffect = Kinetic,
                     Detonation = Kinetic,
-                    Shield = Kinetic, // Damage against shields is currently all of one type per projectile. Shield Bypass Weapons, always Deal Energy regardless of this line
+                    Shield = Kinetic,
                 },
             },
             AreaOfDamage = new AreaOfDamageDef 
@@ -562,14 +559,9 @@ namespace Scripts
                     Enable = false,
                     Radius = 4f,
                     Damage = 2500f,
-                    Depth = 4f, //NOT OPTIONAL, 0 or -1 breaks the manhattan distance
+                    Depth = 4f,
                     MaxAbsorb = 0f,
-                    Falloff = Pooled, //.NoFalloff applies the same damage to all blocks in radius
-                    //.Linear drops evenly by distance from center out to max radius
-                    //.Curve drops off damage sharply as it approaches the max radius
-                    //.InvCurve drops off sharply from the middle and tapers to max radius
-                    //.Squeeze does little damage to the middle, but rapidly increases damage toward max radius
-                    //.Pooled damage behaves in a pooled manner that once exhausted damage ceases.
+                    Falloff = Pooled,
                     ArmOnlyOnHit = true,
                     MinArmingTime = 0,
                     NoVisuals = false,
@@ -577,22 +569,22 @@ namespace Scripts
                     ParticleScale = 1,
                     CustomParticle = "none",
                     CustomSound = "soundName",
-                    Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
+                    Shape = Diamond,
                 },
             },
             Trajectory = new TrajectoryDef 
 			{
-                Guidance = None, // None, Remote, TravelTo, Smart, DetectTravelTo, DetectSmart, DetectFixed
-                MaxLifeTime = 420, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
-                DesiredSpeed = 500, // voxel phasing if you go above 5100
-                MaxTrajectory = 1500f, // Max Distance the projectile or beam can Travel.
-                SpeedVariance = Random(start: 0, end: 50), // subtracts value from DesiredSpeed. Be warned, you can make your projectile go backwards.
-                RangeVariance = Random(start: 0, end: 50), // subtracts value from MaxTrajectory
+                Guidance = None,
+                MaxLifeTime = 420,
+                DesiredSpeed = 500,
+                MaxTrajectory = 1500f,
+                SpeedVariance = Random(start: 0, end: 50),
+                RangeVariance = Random(start: 0, end: 50),
             },
             AmmoGraphics = new GraphicDef 
 			{
-                ModelName = "", // Model Path goes here.  "\\Models\\Ammo\\Starcore_Arrow_Missile_Large"
-                VisualProbability = 1f, // %
+                ModelName = "",
+                VisualProbability = 1f,
                 Decals = new DecalDef
                 {
                     MaxAge = 3600,
@@ -662,24 +654,24 @@ namespace Scripts
                 },
                 Lines = new LineDef
                 {
-                    ColorVariance = Random(start: 0f, end: 10f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: -0.05f, end: 0.05f), // adds random value to default width (negatives shrinks width)
-                    DropParentVelocity = false, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
+                    ColorVariance = Random(start: 0f, end: 10f),
+                    WidthVariance = Random(start: -0.05f, end: 0.05f),
+                    DropParentVelocity = false,
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
-                        Length = 10f, //
-                        Width = 0.5f, //
-                        Color = Color(red: 30f, green: 20, blue: 10f, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
-                        VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
-                        VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
-                        Textures = new[] {"ProjectileTrailLine",},// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
+                        Length = 10f,
+                        Width = 0.5f,
+                        Color = Color(red: 30f, green: 20, blue: 10f, alpha: 1),
+                        VisualFadeStart = 0,
+                        VisualFadeEnd = 0,
+                        Textures = new[] {"ProjectileTrailLine",},
                     },
                 },
             },
             AmmoAudio = new AmmoAudioDef 
 			{
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+                TravelSound = "",
                 HitSound = "DOK_GunshipExplosion", // AutocannonExplosion
                 ShotSound = "MD_GatlingBlisterFire",
                 ShieldHitSound = "",

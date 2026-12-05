@@ -27,14 +27,14 @@ namespace Scripts
 			{
 				Offense, Jumping, Utility, Power, Thrust, Production,
 			},
-			ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-			IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-			LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-			MaxTargetDistance = 2200, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-			MinTargetDistance = 20, // 0 = unlimited, Min target distance that targets will be automatically shot at.
-			TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-			TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-			StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+			ClosestFirst = false,
+			IgnoreDumbProjectiles = true,
+			LockedSmartOnly = false,
+			MaxTargetDistance = 2200,
+			MinTargetDistance = 20,
+			TopTargets = 1,
+			TopBlocks = 0,
+			StopTrackingSpeed = 1000,
 		};
 
 		private TargetingDef Ballistics_Cannons_Targeting_SmallTurret => new TargetingDef 
@@ -47,14 +47,14 @@ namespace Scripts
 			{
 				Offense, Jumping, Utility, Power, Thrust, Production,
 			},
-			ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-			IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-			LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-			MaxTargetDistance = 2000, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-			MinTargetDistance = 10, // 0 = unlimited, Min target distance that targets will be automatically shot at.
-			TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-			TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-			StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+			ClosestFirst = false,
+			IgnoreDumbProjectiles = true,
+			LockedSmartOnly = false,
+			MaxTargetDistance = 2000,
+			MinTargetDistance = 10,
+			TopTargets = 1,
+			TopBlocks = 0,
+			StopTrackingSpeed = 1000,
 		};
 
 		private void ConfigureCycloneMuzzleFx(WeaponDefinition weapon)
@@ -117,41 +117,41 @@ namespace Scripts
 				{
                     new MountPointDef 
 					{
-                        SubtypeId = "LargeCalibreTurret", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "MissileTurretBarrels", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "MissileTurretBase1", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "MissileTurretBarrels",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "LargeCalibreTurret",
+                        SpinPartId = "None",
+                        MuzzlePartId = "MissileTurretBarrels",
+                        AzimuthPartId = "MissileTurretBase1",
+                        ElevationPartId = "MissileTurretBarrels",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     new MountPointDef 
 					{
-                        SubtypeId = "LargeCalibreTurret_NPC", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "MissileTurretBarrels", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "MissileTurretBase1", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "MissileTurretBarrels",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "LargeCalibreTurret_NPC",
+                        SpinPartId = "None",
+                        MuzzlePartId = "MissileTurretBarrels",
+                        AzimuthPartId = "MissileTurretBase1",
+                        ElevationPartId = "MissileTurretBarrels",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                  },
                 Muzzles = new[] 
 				{
-                    "muzzle_missile_001", // Where your Projectiles spawn. Use numbers not Letters. IE Muzzle_01 not Muzzle_A
+                    "muzzle_missile_001",
                     "muzzle_missile_002",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "camera", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "camera",
             },
             Targeting = Ballistics_Cannons_Targeting_LargeTurret,
             HardPoint = new HardPointDef 
 			{
-                PartName = "155mm Turret", // name of weapon in terminal
+                PartName = "155mm Turret",
                 DeviateShotAngle = 0.2f,
-                AimingTolerance = 0.8f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 0.8f,
+                AimLeadingPrediction = Advanced,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef 
@@ -164,42 +164,42 @@ namespace Scripts
                     MaxElevation = 75,
                     InventorySize = 1.2f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-                    Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+                    Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef 
 				{
-                    RateOfFire = 240, //180 // visual only, 0 disables and uses RateOfFire
+                    RateOfFire = 240, // 180
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 120, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 120,
                     GiveUpAfter = false,
-					MagsToLoad = 2, // Number of physical magazines to consume on reload.
+					MagsToLoad = 2,
                 },
                 Audio = new HardPointAudioDef
                 {
-                    PreFiringSound = "", // Audio for warmup effect.
-                    FiringSound = "MD_VanillaCannonShot", // Audio for firing.
-                    FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
-                    ReloadSound = "", // Sound SubtypeID, for when your Weapon is in a reloading state
+                    PreFiringSound = "",
+                    FiringSound = "MD_VanillaCannonShot",
+                    FiringSoundPerShot = true,
+                    ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
-                    HardPointRotationSound = "WepTurretGatlingRotate", // Audio played when turret is moving.
+                    HardPointRotationSound = "WepTurretGatlingRotate",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 0, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
-                    FireSoundNoBurst = true, // Don't stop firing sound from looping when delaying after burst.
+                    FireSoundEndDelay = 0,
+                    FireSoundNoBurst = true,
                 },
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_MediumCalibre", // SubtypeId of muzzle particle effect.
-                        Offset = Vector(x: 0, y: 0, z: 0), // Offsets the effect from the muzzle empty.
+                        Name = "Muzzle_Flash_MediumCalibre",
+                        Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
-                            Loop = false, // Set this to the same as in the particle sbc!
-                            Restart = false, // Whether to end a looping effect instantly when firing stops.
-                            Scale = 1f, // Scale of effect.
+                            Loop = false,
+                            Restart = false,
+                            Scale = 1f,
                         },
                     },
                 },
@@ -219,23 +219,23 @@ namespace Scripts
 				{
                     new MountPointDef 
 					{
-                        SubtypeId = "LargeBlockLargeCalibreGun", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "LargeBlockLargeCalibreGun",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     new MountPointDef
 					{
-                        SubtypeId = "LargeBlockLargeCalibreGunType2", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "LargeBlockLargeCalibreGunType2",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     /*new MountPointDef
 					{
@@ -250,61 +250,61 @@ namespace Scripts
                  },
                 Muzzles = new[] 
 				{
-                    "muzzle_missile_001", // Where your Projectiles spawn. Use numbers not Letters. IE Muzzle_01 not Muzzle_A
+                    "muzzle_missile_001",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "muzzle_missile_001", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "muzzle_missile_001",
             },
             Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef 
             {
-                PartName = "155mm Cannon", // name of weapon in terminal
+                PartName = "155mm Cannon",
                 DeviateShotAngle = 0.1f,
-                AimingTolerance = 30f, // 0 - 180 firing angle
-                AimLeadingPrediction = Accurate, // Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 30f,
+                AimLeadingPrediction = Accurate,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef 
 				{
                     InventorySize = 0.6f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-                    Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+                    Type = BlockWeapon,
+					IdlePower = 0.001f,
                 },
 				Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,
                 Loading = new LoadingDef 
 				{
-                    RateOfFire = 40, //180 // visual only, 0 disables and uses RateOfFire
+                    RateOfFire = 40, // 180
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 90, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 90,
                     GiveUpAfter = false,
-					MagsToLoad = 4, // Number of physical magazines to consume on reload.
+					MagsToLoad = 4,
                 },
                 Audio = new HardPointAudioDef
                 {
-                    PreFiringSound = "", // Audio for warmup effect.
-                    FiringSound = "MD_VanillaCannonShot", // Audio for firing.
-                    FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
-                    ReloadSound = "", // Sound SubtypeID, for when your Weapon is in a reloading state
+                    PreFiringSound = "",
+                    FiringSound = "MD_VanillaCannonShot",
+                    FiringSoundPerShot = true,
+                    ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
-                    HardPointRotationSound = "WepTurretGatlingRotate", // Audio played when turret is moving.
+                    HardPointRotationSound = "WepTurretGatlingRotate",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 0, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
-                    FireSoundNoBurst = true, // Don't stop firing sound from looping when delaying after burst.
+                    FireSoundEndDelay = 0,
+                    FireSoundNoBurst = true,
                 },
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_MediumCalibre", // SubtypeId of muzzle particle effect.
-                        Offset = Vector(x: 0, y: 0, z: 0), // Offsets the effect from the muzzle empty.
+                        Name = "Muzzle_Flash_MediumCalibre",
+                        Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
-                            Loop = false, // Set this to the same as in the particle sbc!
-                            Restart = false, // Whether to end a looping effect instantly when firing stops.
-                            Scale = 1f, // Scale of effect.
+                            Loop = false,
+                            Restart = false,
+                            Scale = 1f,
                         },
                     },
                 },

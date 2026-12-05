@@ -27,44 +27,44 @@ namespace Scripts
 			MinElevation = -15,
 			MaxElevation = 75,
 			FixedOffset = false,
-			InventorySize = 6.754f, // Inventory capacity in kL.
+			InventorySize = 6.754f,
 			Offset = Vector(x: 0, y: 0, z: 0),
-			Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-			IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+			Type = BlockWeapon,
+			IdlePower = 0.001f,
 		};
 
 		private LoadingDef Ballistics_MAC_Loading => new LoadingDef 
 		{
-			RateOfFire = 60, // Set this to 3600 for beam weapons. This is how fast your Gun fires.
-			BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-			TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
-			ReloadTime = 4200, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			MagsToLoad = 1, // Number of physical magazines to consume on reload.
-			DelayUntilFire = 120, // How long the weapon waits before shooting after being told to fire. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+			RateOfFire = 60,
+			BarrelsPerShot = 1,
+			TrajectilesPerBarrel = 1,
+			ReloadTime = 4200,
+			MagsToLoad = 1,
+			DelayUntilFire = 120,
 		};
 
 		private LoadingDef Ballistics_MAC_Loading_Turret => new LoadingDef 
 		{
-			RateOfFire = 10, // Set this to 3600 for beam weapons. This is how fast your Gun fires.
-			BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-			TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
-			ReloadTime = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			MagsToLoad = 10, // Number of physical magazines to consume on reload.
-			DelayUntilFire = 120, // How long the weapon waits before shooting after being told to fire. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+			RateOfFire = 10,
+			BarrelsPerShot = 1,
+			TrajectilesPerBarrel = 1,
+			ReloadTime = 0,
+			MagsToLoad = 10,
+			DelayUntilFire = 120,
 		};
 
 		
 		private HardPointAudioDef Ballistics_MAC_HardPointAudio => new HardPointAudioDef 
 		{
-			PreFiringSound = "WepRailgunLargeCharge", // Audio for warmup effect.
-			FiringSound = "WepRailgunLargeShot", // Audio for firing.
-			FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
-			ReloadSound = "", // Sound SubtypeID, for when your Weapon is in a reloading state
+			PreFiringSound = "WepRailgunLargeCharge",
+			FiringSound = "WepRailgunLargeShot",
+			FiringSoundPerShot = true,
+			ReloadSound = "",
 			NoAmmoSound = "WepShipGatlingNoAmmo",
-			HardPointRotationSound = "", // Audio played when turret is moving.
+			HardPointRotationSound = "",
 			BarrelRotationSound = "",
-			FireSoundEndDelay = 0, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
-			FireSoundNoBurst = true, // Don't stop firing sound from looping when delaying after burst.
+			FireSoundEndDelay = 0,
+			FireSoundNoBurst = true,
 		};
 
         WeaponDefinition LargeBlockRailgun => new WeaponDefinition
@@ -75,13 +75,13 @@ namespace Scripts
 				{
                     new MountPointDef 
 					{
-                        SubtypeId = "LargeRailgun", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "LargeRailgun",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     /*new MountPointDef 
 					{
@@ -96,19 +96,19 @@ namespace Scripts
                  },
                 Muzzles = new[] 
 				{
-                    "barrel_001", // Where your Projectiles spawn. Use numbers not Letters. IE Muzzle_01 not Muzzle_A
+                    "barrel_001",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "barrel_001", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "barrel_001",
             },
             Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef
             {
-                PartName = "MAC", // Name of the weapon in terminal, should be unique for each weapon definition that shares a SubtypeId (i.e. multiweapons).
+                PartName = "MAC",
                 DeviateShotAngle = 0.05f,
-                AimingTolerance = 30f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 30f,
+                AimLeadingPrediction = Off,
+                NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = Ballistics_MAC_Hardware,
@@ -133,29 +133,29 @@ namespace Scripts
 				{
                     new MountPointDef 
 					{
-                        SubtypeId = "LargeRailgun_NPC", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "LargeRailgun_NPC",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                  },
                 Muzzles = new[] 
 				{
-                    "barrel_001", // Where your Projectiles spawn. Use numbers not Letters. IE Muzzle_01 not Muzzle_A
+                    "barrel_001",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "barrel_001", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "barrel_001",
             },
             Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef 
             {
-                PartName = "MAC NPC", // name of weapon in terminal
+                PartName = "MAC NPC",
                 DeviateShotAngle = 0.05f,
-                AimingTolerance = 30f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
+                AimingTolerance = 30f,
+                AimLeadingPrediction = Off,
                 //DelayCeaseFire = 120, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,

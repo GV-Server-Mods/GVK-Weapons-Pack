@@ -15,7 +15,6 @@ using static Scripts.Structure.WeaponDefinition.HardPointDef.HardwareDef.Hardwar
 
 namespace Scripts {   
     partial class Parts {
-        // Don't edit above this line
         WeaponDefinition AryxRailgunTurret => new WeaponDefinition 
 		{
             Assignments = new ModelAssignmentsDef 
@@ -25,7 +24,7 @@ namespace Scripts {
                     new MountPointDef 
 					{
                         SubtypeId = "ARYXRailgunTurret",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -34,7 +33,7 @@ namespace Scripts {
                     new MountPointDef 
 					{
                         SubtypeId = "ARYXRailgunTurret_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -46,7 +45,7 @@ namespace Scripts {
                     "muzzle_projectile_1",
                 },
                 Ejector = "",
-                Scope = "muzzle_projectile_1", // Where line of sight checks are performed from. Must be clear of block collision.
+                Scope = "muzzle_projectile_1",
             },
             Targeting = new TargetingDef  
             {
@@ -58,24 +57,24 @@ namespace Scripts {
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production,
                 },
-                ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-                IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-                LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-                MaxTargetDistance = 3000, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-                MinTargetDistance = 50, // 0 = unlimited, Min target distance that targets will be automatically shot at.
-                TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-                TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-                StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+                ClosestFirst = false,
+                IgnoreDumbProjectiles = true,
+                LockedSmartOnly = false,
+                MaxTargetDistance = 3000,
+                MinTargetDistance = 50,
+                TopTargets = 1,
+                TopBlocks = 0,
+                StopTrackingSpeed = 1000,
             },
             HardPoint = new HardPointDef 
             {
-                PartName = "Apollo Turret", // name of weapon in terminal
+                PartName = "Apollo Turret",
                 DeviateShotAngle = 0.01f,
-                AimingTolerance = 1f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 120, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                AimingTolerance = 1f,
+                AimLeadingPrediction = Advanced,
+                DelayCeaseFire = 120,
                 AddToleranceToTracking = false,
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,				
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef 
@@ -88,31 +87,31 @@ namespace Scripts {
                     MaxElevation = 45,
                     InventorySize = 2.7f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.001f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef 
 				{
                     RateOfFire = 72,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 500, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    DelayUntilFire = 120, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 500,
+                    DelayUntilFire = 120,
                     GiveUpAfter = false,
-					MagsToLoad = 1, // Number of physical magazines to consume on reload.
-					StayCharged = false, // Will start recharging whenever power cap is not full
+					MagsToLoad = 1,
+					StayCharged = false,
                 },
                 Audio = new HardPointAudioDef 
 				{
                     PreFiringSound = "Railgun_Charge",
-                    FiringSound = "DOK_RailgunFire", // WepShipGatlingShot
+                    FiringSound = "DOK_RailgunFire",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 300, // Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
+                    FireSoundEndDelay = 300,
                 },
             },
             Ammos = new[] 
@@ -131,7 +130,7 @@ namespace Scripts {
                     new MountPointDef 
 					{
                         SubtypeId = "ARYXRailgun",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -152,15 +151,15 @@ namespace Scripts {
                     "muzzle_projectile_1",
                 },
                 Ejector = "",
-                Scope = "muzzle_projectile_1", // Where line of sight checks are performed from. Must be clear of block collision.
+                Scope = "muzzle_projectile_1",
             },
             Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef 
             {
-                PartName = "Artemis Railgun", // name of weapon in terminal
+                PartName = "Artemis Railgun",
                 DeviateShotAngle = 0.01f,
-                AimingTolerance = 30f, // 0 - 180 firing angle
-                AimLeadingPrediction = Accurate, // Off, Basic, Accurate, Advanced
+                AimingTolerance = 30f,
+                AimLeadingPrediction = Accurate,
                 //DelayCeaseFire = 120, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
@@ -175,30 +174,30 @@ namespace Scripts {
                     FixedOffset = false,
                     InventorySize = 2.7f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.001f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef 
 				{
                     RateOfFire = 60,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 600, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    DelayUntilFire = 120, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-					MagsToLoad = 1, // Number of physical magazines to consume on reload.
-					StayCharged = false, // Will start recharging whenever power cap is not full
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 600,
+                    DelayUntilFire = 120,
+					MagsToLoad = 1,
+					StayCharged = false,
                 },
                 Audio = new HardPointAudioDef 
 				{
                     PreFiringSound = "Railgun_Charge",
-                    FiringSound = "DOK_RailgunFire", // WepShipGatlingShot
+                    FiringSound = "DOK_RailgunFire",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 300, // Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
+                    FireSoundEndDelay = 300,
                 },
             },
             Ammos = new[] 
@@ -216,69 +215,69 @@ namespace Scripts {
 				{
                     new MountPointDef 
 					{
-                        SubtypeId = "SmallRailgun", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "SmallRailgun",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     new MountPointDef 
 					{
-                        SubtypeId = "SmallRailgun_NPC", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "SmallRailgun_NPC",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                  },
                 Muzzles = new[] 
 				{
-                    "barrel_001", // Where your Projectiles spawn. Use numbers not Letters. IE Muzzle_01 not Muzzle_A
+                    "barrel_001",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "barrel_001", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "barrel_001",
             },
             Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef
             {
-                PartName = "Ares Railgun", // Name of the weapon in terminal, should be unique for each weapon definition that shares a SubtypeId (i.e. multiweapons).
-                DeviateShotAngle = 0.01f, // Projectile inaccuracy in degrees.
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "Ares Railgun",
+                DeviateShotAngle = 0.01f,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef
                 {
-                    InventorySize = 0.6f, // Inventory capacity in kL.
-                    IdlePower = 0.001f, // Constant base power draw in MW.
-                    Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
-                    Type = BlockWeapon, // What type of weapon this is; BlockWeapon, HandWeapon, Phantom 
+                    InventorySize = 0.6f,
+                    IdlePower = 0.001f,
+                    Offset = Vector(x: 0, y: 0, z: 0),
+                    Type = BlockWeapon,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 60, // Set this to 3600 for beam weapons. This is how fast your Gun fires.
-                    BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-                    TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
-                    ReloadTime = 600, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    MagsToLoad = 1, // Number of physical magazines to consume on reload.
-                    DelayUntilFire = 30, // How long the weapon waits before shooting after being told to fire. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    StayCharged = false, // Will start recharging whenever power cap is not full.
+                    RateOfFire = 60,
+                    BarrelsPerShot = 1,
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 600,
+                    MagsToLoad = 1,
+                    DelayUntilFire = 30,
+                    StayCharged = false,
                 },
                 Audio = new HardPointAudioDef
                 {
-                    PreFiringSound = "Railgun_Charge", // Audio for warmup effect.
-                    FiringSound = "HWR_SmallRailgunFire", // Audio for firing.
-                    FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
-                    ReloadSound = "", // Sound SubtypeID, for when your Weapon is in a reloading state
+                    PreFiringSound = "Railgun_Charge",
+                    FiringSound = "HWR_SmallRailgunFire",
+                    FiringSoundPerShot = true,
+                    ReloadSound = "",
                     NoAmmoSound = "WepShipGatlingNoAmmo",
-                    HardPointRotationSound = "", // Audio played when turret is moving.
+                    HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 0, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
-                    FireSoundNoBurst = true, // Don't stop firing sound from looping when delaying after burst.
+                    FireSoundEndDelay = 0,
+                    FireSoundNoBurst = true,
                 },
             },
             Ammos = new[] 

@@ -36,35 +36,35 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
         private AmmoDef Missiles_Rocket => new AmmoDef
         {
 			AmmoMagazine = "Missile200mm",
 			AmmoRound = "Missiles_Rocket",
-			TerminalName = "Hydra HE", // Optional terminal name for this ammo type, used when picking ammo/cycling consumables.  Safe to have duplicates across different ammo defs.
+			TerminalName = "Hydra HE",
 			BaseDamage = 1f,
-			Mass = 200f, // in kilograms
-			Health = 1, // 0 = disabled, otherwise how much damage it can take from other trajectiles before dying.
+			Mass = 200f,
+			Health = 1,
 			BackKickForce = 100f,
-			HardPointUsable = true, // set to false if this is a shrapnel ammoType and you don't want the turret to be able to select it directly.
-            NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
-            Shape = new ShapeDef // Defines the collision shape of the projectile, defaults to LineShape and uses the visual Line Length if set to 0.
+			HardPointUsable = true,
+            NpcSafe = true,
+            Shape = new ShapeDef
             {
-                Shape = LineShape, // LineShape or SphereShape. Do not use SphereShape for fast moving projectiles if you care about precision.
-                Diameter = 4f, // Diameter is minimum length of LineShape or minimum diameter of SphereShape.
+                Shape = LineShape,
+                Diameter = 4f,
             },
             Sync = new SynchronizeDef
             {
-                Full = false, // Be careful, do not use on high fire rate weapons or ammos with many simultaneous fragments. This will send position updates twice per second per projectile/fragment and sync target (grid/block) changes.
-                PointDefense = false, // Server will inform clients of what projectiles have died by PD defense and will trigger destruction.
-                OnHitDeath = false, // Server will inform clients when projectiles die due to them hitting something and will trigger destruction.
+                Full = false,
+                PointDefense = false,
+                OnHitDeath = false,
             },
 			DamageScales = new DamageScaleDef {
-				MaxIntegrity = 0f, // 0 = disabled, 1000 = any blocks with currently integrity above 1000 will be immune to damage.
-				DamageVoxels = false, // true = voxels are vulnerable to this weapon
-				HealthHitModifier = 1, // defaults to a value of 1, this setting modifies how much Health is subtracted from a projectile per hit (1 = per hit).
+				MaxIntegrity = 0f,
+				DamageVoxels = false,
+				HealthHitModifier = 1,
 				Characters = -1f,
 				Grids = new GridSizeDef
 				{
@@ -93,14 +93,9 @@ namespace Scripts
                     Enable = true,
                     Radius = 7f,
                     Damage = 15000f,
-                    Depth = 7f, //NOT OPTIONAL, 0 or -1 breaks the manhattan distance
+                    Depth = 7f,
                     MaxAbsorb = 0f,
-                    Falloff = Pooled, //.NoFalloff applies the same damage to all blocks in radius
-                    //.Linear drops evenly by distance from center out to max radius
-                    //.Curve drops off damage sharply as it approaches the max radius
-                    //.InvCurve drops off sharply from the middle and tapers to max radius
-                    //.Squeeze does little damage to the middle, but rapidly increases damage toward max radius
-                    //.Pooled damage behaves in a pooled manner that once exhausted damage ceases.
+                    Falloff = Pooled,
                     ArmOnlyOnHit = true,
                     MinArmingTime = 0,
                     NoVisuals = false,
@@ -108,20 +103,20 @@ namespace Scripts
                     ParticleScale = 1,
                     CustomParticle = "particleName",
                     CustomSound = "soundName",
-                    Shape = Diamond, // Round or Diamond shape.  Diamond is more performance friendly.
+                    Shape = Diamond,
                 },
             },
 			Trajectory = new TrajectoryDef 
 			{
 				Guidance = None,
 				TargetLossDegree = 1f,
-				TargetLossTime = 1, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-				MaxLifeTime = 900, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+				TargetLossTime = 1,
+				MaxLifeTime = 900,
 				AccelPerSec = 0,
 				DesiredSpeed = 1000,
 				MaxTrajectory = 1200f,
-				SpeedVariance = Random(start: 0, end: 100), // subtracts value from DesiredSpeed
-				RangeVariance = Random(start: 0, end: 50), // subtracts value from MaxTrajectory
+				SpeedVariance = Random(start: 0, end: 100),
+				RangeVariance = Random(start: 0, end: 50),
 			},
 			AmmoGraphics = new GraphicDef 
 			{
@@ -184,7 +179,7 @@ namespace Scripts
                     Ammo = new ParticleDef
                     {
                         Name = "MD_BulletGlowMedYellow", //Archer_MissileSmokeTrail
-						DisableCameraCulling = false,// If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
+						DisableCameraCulling = false,
                         Offset = Vector(x: 0, y: 0, z: 0f),
                         Extras = new ParticleOptionDef
                         {
@@ -194,7 +189,7 @@ namespace Scripts
                     Hit = new ParticleDef
                     {
                         Name = "MD_HydraRocketExplosion", //MD_HydraRocketExplosion MD_InstallationExplosion
-						DisableCameraCulling = false,// If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
+						DisableCameraCulling = false,
                         Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef
                         {
@@ -206,16 +201,16 @@ namespace Scripts
 				},
 				Lines = new LineDef
 				{
-                    ColorVariance = Random(start: 0f, end: 2f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: -0.2f, end: 0.2f), // adds random value to default width (negatives shrinks width)
-					DropParentVelocity = true, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
+                    ColorVariance = Random(start: 0f, end: 2f),
+                    WidthVariance = Random(start: -0.2f, end: 0.2f),
+					DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
                         Length = 10f,
                         Width = 0.3f,
                         Color = Color(red: 30f, green: 25f, blue: 1.5f, alpha: 1f),
-                        Textures = new[] {"MD_MissileThrustFlame",},// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
+                        Textures = new[] {"MD_MissileThrustFlame",},
                     },
 					Trail = new TrailDef
 					{
@@ -240,7 +235,7 @@ namespace Scripts
                 FloatingHitSound = "",
                 HitPlayChance = 1f,
                 HitPlayShield = true,
-			}, // Don't edit below this line
+			},
         };
     }
 }

@@ -44,9 +44,9 @@ namespace Scripts
 
 		private SynchronizeDef Common_Ammos_Synchronize_Full = new SynchronizeDef 
 		{
-			Full = true, // Be careful, do not use on high fire rate weapons or ammos with many simultaneous fragments. This will send position updates twice per second per projectile/fragment and sync target (grid/block) changes.
-			PointDefense = true, // Server will inform clients of what projectiles have died by PD defense and will trigger destruction.
-			OnHitDeath = true, // Server will inform clients when projectiles die due to them hitting something and will trigger destruction.
+			Full = true,
+			PointDefense = true,
+			OnHitDeath = true,
 		};
 
 		// Custom block damage. A group names blocks once, a rule pairs a group with a multiplier, and each ammo

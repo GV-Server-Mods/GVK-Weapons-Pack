@@ -22,70 +22,70 @@ namespace Scripts
 				{
                     new MountPointDef 
 					{
-                        SubtypeId = "FlareGunItem", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. 
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "FlareGunItem",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        IconName = ""
                     },                   
                  },
                 Muzzles = new[] 
 				{
-                    "muzzle_projectile", // Where your Projectiles spawn. Use numbers not Letters. IE Muzzle_01 not Muzzle_A
+                    "muzzle_projectile",
 
                 },
-                Ejector = "Shell_Casings", // Optional; empty from which to eject "shells" if specified.
-                Scope = "", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "Shell_Casings",
+                Scope = "",
             },
             Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef
             {
-                PartName = "Flare Pistol", // Name of the weapon in terminal, should be unique for each weapon definition that shares a SubtypeId (i.e. multiweapons).
-                DeviateShotAngle = 1f, // Projectile inaccuracy in degrees.
+                PartName = "Flare Pistol",
+                DeviateShotAngle = 1f,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef
                 {
-                    InventorySize = 1f, // Inventory capacity in kL.
-                    Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
-                    Type = HandWeapon, // What type of weapon this is; BlockWeapon, HandWeapon, Phantom 
+                    InventorySize = 1f,
+                    Offset = Vector(x: 0, y: 0, z: 0),
+                    Type = HandWeapon,
                 },
                 Other = Common_Weapons_Hardpoint_Other_Handhelds,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 120, // Set this to 3600 for beam weapons. This is how fast your Gun fires.
-                    BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-                    TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
-                    ReloadTime = 108, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    MagsToLoad = 1, // Number of physical magazines to consume on reload.
-                    ShotsInBurst = 1, // Use this if you don't want the weapon to fire an entire physical magazine in one go. Should not be more than your magazine capacity.
-                    DelayAfterBurst = 10, // How long to spend "reloading" after each burst. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    RateOfFire = 120,
+                    BarrelsPerShot = 1,
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 108,
+                    MagsToLoad = 1,
+                    ShotsInBurst = 1,
+                    DelayAfterBurst = 10,
 
                 },
                 Audio = new HardPointAudioDef
                 {
-                    PreFiringSound = "", // Audio for warmup effect.
-                    FiringSound = "", // Audio for firing. WepPlayPistolShot
-                    FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
-                    ReloadSound = "WepPistolReloadShort", // Sound SubtypeID, for when your Weapon is in a reloading state
+                    PreFiringSound = "",
+                    FiringSound = "", // WepPlayPistolShot
+                    FiringSoundPerShot = true,
+                    ReloadSound = "WepPistolReloadShort",
                     NoAmmoSound = "WepPistolNoAmmo",
-                    FireSoundEndDelay = 0, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
-                    FireSoundNoBurst = true, // Don't stop firing sound from looping when delaying after burst.
+                    FireSoundEndDelay = 0,
+                    FireSoundNoBurst = true,
                 },
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_FlareSparks", // SubtypeId of muzzle particle effect.
-                        Offset = Vector(x: 0, y: 0, z: 0), // Offsets the effect from the muzzle empty.
+                        Name = "MD_FlareSparks",
+                        Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
-                            Loop = true, // Set this to the same as in the particle sbc!
-                            Restart = true, // Whether to end a looping effect instantly when firing stops.
+                            Loop = true,
+                            Restart = true,
                             MaxDistance = 1000,
                             MaxDuration = 0,
-                            Scale = 1f, // Scale of effect.
+                            Scale = 1f,
                         },
                     },
                 },

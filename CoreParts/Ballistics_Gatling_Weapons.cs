@@ -18,59 +18,58 @@ namespace Scripts
     partial class Parts 
 	{
 
-		//Common definitions
 
 		private TargetingDef Ballistics_Gatlings_Targeting => new TargetingDef 
 		{
 			Threats = new[] 
 			{
-				Projectiles, Characters, Grids, // threats percieved automatically without changing menu settings
+				Projectiles, Characters, Grids,
 			},
 			SubSystems = new[] 
 			{
 				Offense, Jumping, Utility, Power, Thrust, Production,
 			},
-			ClosestFirst = true, // Tries to pick closest targets first (blocks on grids, projectiles, etc...).
-			IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles. If you're using projectile tags, ensure this is set to false as this overwrites the newer system
-            LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-			MinimumDiameter = 0, // Minimum diameter of threat to engage.
-			MaximumDiameter = 0, // Maximum diameter of threat to engage; 0 = unlimited.
-			MaxTargetDistance = 1500, // Maximum distance at which targets will be automatically shot at; 0 = unlimited.
-			MinTargetDistance = 0, // Minimum distance at which targets will be automatically shot at.
-			TopTargets = 4, // Number of potential grid targets to randomize, then go in list order ; 0 = no randomization, goes in order of SortedThreats list
-			CycleTargets = 0, // Number of targets to check per acquire attempt before giving up for the remainder of the tick and re-rolling any RNG; 0 = unlimited
-			TopBlocks = 8, // Number of potential block targets to randomize, then go in list order; 0 = no randomization, goes in order of internal lists for block subtypes found
-			CycleBlocks = 0, // Number of blocks to check per acquire attempt before giving up for the remainder of the tick and re-rolling any RNG; 0 = unlimited
-			StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
-			AllowSwitchTargetPriority = true, // If true, the weapon's GUI will have a toggle allowing the player to switch between targeting closest or random (or the equivalent modes for Fire Distribution).
-			AllowFireDistribution = true, // Only for point-defense cannons. If true, the weapon's GUI will have a toggle (and additional sliders) allowing the player to enable the Fire Distribution System for point defense. Server admins: fire distribution is significantly more costly than the previous RNG-based targeting. It is also recommended to set CycleTargets to 0 since the system isn't culling targets aggressively and may fail to acquire targets otherwise.
-			AdvancedFireDistribution = true, // Only for point defense cannons and if AllowFireDistribution is true. If true, the weapon's GUI will have an Angle Cost slider, which will allow players to tweak how certain PDCs retarget, based on their turn rate and other such factors. Server admins: advanced fire distribution is significantly more costly than the normal fire distribution.
+			ClosestFirst = true,
+			IgnoreDumbProjectiles = true,
+            LockedSmartOnly = false,
+			MinimumDiameter = 0,
+			MaximumDiameter = 0,
+			MaxTargetDistance = 1500,
+			MinTargetDistance = 0,
+			TopTargets = 4,
+			CycleTargets = 0,
+			TopBlocks = 8,
+			CycleBlocks = 0,
+			StopTrackingSpeed = 1000,
+			AllowSwitchTargetPriority = true,
+			AllowFireDistribution = true,
+			AdvancedFireDistribution = true,
 		};
 		private TargetingDef Ballistics_Gatlings_Targeting_Long => new TargetingDef 
 		{
 			Threats = new[] 
 			{
-				Projectiles, Characters, Grids,   // threats percieved automatically without changing menu settings
+				Projectiles, Characters, Grids,
 			},
 			SubSystems = new[] 
 			{
 				Offense, Jumping, Utility, Power, Thrust, Production,
 			},
-			ClosestFirst = true, // Tries to pick closest targets first (blocks on grids, projectiles, etc...).
-			IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles. If you're using projectile tags, ensure this is set to false as this overwrites the newer system
-			LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-			MinimumDiameter = 0, // Minimum diameter of threat to engage.
-			MaximumDiameter = 0, // Maximum diameter of threat to engage; 0 = unlimited.
-			MaxTargetDistance = 1600, // Maximum distance at which targets will be automatically shot at; 0 = unlimited.
-			MinTargetDistance = 0, // Minimum distance at which targets will be automatically shot at.
-			TopTargets = 4, // Number of potential grid targets to randomize, then go in list order ; 0 = no randomization, goes in order of SortedThreats list
-			CycleTargets = 0, // Number of targets to check per acquire attempt before giving up for the remainder of the tick and re-rolling any RNG; 0 = unlimited
-			TopBlocks = 8, // Number of potential block targets to randomize, then go in list order; 0 = no randomization, goes in order of internal lists for block subtypes found
-			CycleBlocks = 0, // Number of blocks to check per acquire attempt before giving up for the remainder of the tick and re-rolling any RNG; 0 = unlimited
-			StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
-			AllowSwitchTargetPriority = true, // If true, the weapon's GUI will have a toggle allowing the player to switch between targeting closest or random (or the equivalent modes for Fire Distribution).
-			AllowFireDistribution = true, // Only for point-defense cannons. If true, the weapon's GUI will have a toggle (and additional sliders) allowing the player to enable the Fire Distribution System for point defense. Server admins: fire distribution is significantly more costly than the previous RNG-based targeting. It is also recommended to set CycleTargets to 0 since the system isn't culling targets aggressively and may fail to acquire targets otherwise.
-			AdvancedFireDistribution = true, // Only for point defense cannons and if AllowFireDistribution is true. If true, the weapon's GUI will have an Angle Cost slider, which will allow players to tweak how certain PDCs retarget, based on their turn rate and other such factors. Server admins: advanced fire distribution is significantly more costly than the normal fire distribution.
+			ClosestFirst = true,
+			IgnoreDumbProjectiles = true,
+			LockedSmartOnly = false,
+			MinimumDiameter = 0,
+			MaximumDiameter = 0,
+			MaxTargetDistance = 1600,
+			MinTargetDistance = 0,
+			TopTargets = 4,
+			CycleTargets = 0,
+			TopBlocks = 8,
+			CycleBlocks = 0,
+			StopTrackingSpeed = 1000,
+			AllowSwitchTargetPriority = true,
+			AllowFireDistribution = true,
+			AdvancedFireDistribution = true,
 		};
 		private HardwareDef Ballistics_Gatlings_Hardpoint_HardWare = new HardwareDef 
 		{
@@ -80,49 +79,49 @@ namespace Scripts
 			MaxAzimuth = 180,
 			MinElevation = -20,
 			MaxElevation = 90,
-			HomeAzimuth = 0, // Default resting rotation angle
-			HomeElevation = 0, // Default resting elevation
+			HomeAzimuth = 0,
+			HomeElevation = 0,
 			InventorySize = 0.6f,
-			Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-			IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+			Type = BlockWeapon,
+			IdlePower = 0.01f,
 		};
 		private OtherDef Ballistics_Gatlings_Hardpoint_Other = new OtherDef 
 		{
-			ConstructPartCap = 0, // Maximum number of blocks with this weapon on a grid; 0 = unlimited.
-			RotateBarrelAxis = 3, // For spinning barrels, which axis to spin the barrel around; 0 = none.
-			DisableLosCheck = false, // Do not perform LOS checks at all... not advised for self tracking weapons
-			NoVoxelLosCheck = false, // If set to true this ignores voxels for LOS checking.. which means weapons will fire at targets behind voxels.  However, this can save cpu in some situations, use with caution.
- 			Debug = false, // Force enables debug mode.
-			RestrictionRadius = 0, // Prevents other blocks of this type from being placed within this distance of the centre of the block.
-			CheckInflatedBox = false, // If true, the above distance check is performed from the edge of the block instead of the centre.
-			CheckForAnyWeapon = false, // If true, the check will fail if ANY weapon is present, not just weapons of the same subtype.
+			ConstructPartCap = 0,
+			RotateBarrelAxis = 3,
+			DisableLosCheck = false,
+			NoVoxelLosCheck = false,
+ 			Debug = false,
+			RestrictionRadius = 0,
+			CheckInflatedBox = false,
+			CheckForAnyWeapon = false,
 		};
 		private LoadingDef Ballistics_Gatlings_Hardpoint_Loading = new LoadingDef 
 		{
 			RateOfFire = 1500,
-			BarrelSpinRate = 0, // visual only, 0 disables and uses RateOfFire
+			BarrelSpinRate = 0,
 			BarrelsPerShot = 1,
-			TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
+			TrajectilesPerBarrel = 1,
 			SkipBarrels = 0,
-			ReloadTime = 192, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			DelayUntilFire = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			HeatPerShot = 0, //heat generated per shot
-			MaxHeat = 0, //max heat before weapon enters cooldown (70% of max heat)
-			Cooldown = 0f, //percent of max heat to be under to start firing again after overheat accepts .2-.95
-			HeatSinkRate = 0, //amount of heat lost per second
-			DegradeRof = false, // progressively lower rate of fire after 80% heat threshold (80% of max heat)
-			ShotsInBurst = 0, // Use this if you don't want the weapon to fire an entire physical magazine in one go. Should not be more than your magazine capacity.
-			DelayAfterBurst = 0, // How long to spend "reloading" after each burst. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			FireFull = false, // Whether the weapon should fire the full magazine (or the full burst instead if ShotsInBurst > 0), even if the target is lost or the player stops firing prematurely.
-			GiveUpAfter = false, // Whether the weapon should drop its current target and reacquire a new target after finishing its magazine or burst.
-			DeterministicSpin = false, // Spin barrel position will always be relative to initial / starting positions (spin will not be as smooth).
-			MagsToLoad = 4, // Number of physical magazines to consume on reload.
-			SpinFree = true, // Spin barrel while not firing
-			StayCharged = false, // Will start recharging whenever power cap is not full
-			MaxActiveProjectiles = 0, // Maximum number of drones in flight (only works for drone launchers)
-			MaxReloads = 0, // Maximum number of reloads in the LIFETIME of a weapon
-			GoHomeToReload = false, // Tells the weapon it must be in the home position before it can reload.
-			DropTargetUntilLoaded = false, // If true this weapon will drop the target when its out of ammo and until its reloaded.
+			ReloadTime = 192,
+			DelayUntilFire = 0,
+			HeatPerShot = 0,
+			MaxHeat = 0,
+			Cooldown = 0f,
+			HeatSinkRate = 0,
+			DegradeRof = false,
+			ShotsInBurst = 0,
+			DelayAfterBurst = 0,
+			FireFull = false,
+			GiveUpAfter = false,
+			DeterministicSpin = false,
+			MagsToLoad = 4,
+			SpinFree = true,
+			StayCharged = false,
+			MaxActiveProjectiles = 0,
+			MaxReloads = 0,
+			GoHomeToReload = false,
+			DropTargetUntilLoaded = false,
 		};
 		private HardPointAudioDef Ballistics_Gatlings_Hardpoint_Audio = new HardPointAudioDef 
 		{
@@ -133,22 +132,22 @@ namespace Scripts
 			NoAmmoSound = "WepShipGatlingNoAmmo", 
 			HardPointRotationSound = "WepTurretGatlingRotate", 
 			BarrelRotationSound = "MD_GatlingBarrelLoop",
-			FireSoundEndDelay = 0, // Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
-			FireSoundNoBurst = true, // Don't stop firing sound from looping when delaying after burst.
+			FireSoundEndDelay = 0,
+			FireSoundNoBurst = true,
 		};
 		private HardPointParticleDef Ballistics_Gatlings_Hardpoint_Graphics = new HardPointParticleDef 
 		{
 			Effect1 = new ParticleDef
 			{
-				Name = "MD_Muzzle_Flash_Vulcan", // SubtypeId of muzzle particle effect.
-				Offset = new Vector3D(0f,0f,-1.75f), //XYZ
+				Name = "MD_Muzzle_Flash_Vulcan",
+				Offset = new Vector3D(0f,0f,-1.75f),
 				Extras = new ParticleOptionDef
 				{
-					Loop = true, // Set this to the same as in the particle sbc!
-					Restart = false, // Whether to end a looping effect instantly when firing stops.
+					Loop = true,
+					Restart = false,
 					MaxDistance = 1000,
 					MaxDuration = 0,
-					Scale = 1f, // Scale of effect.
+					Scale = 1f,
 				},
 			},
 		};
@@ -156,15 +155,15 @@ namespace Scripts
 		{
 			Effect1 = new ParticleDef
 			{
-				Name = "MD_Muzzle_Flash_Vulcan", // SubtypeId of muzzle particle effect.
-				Offset = new Vector3D(0f,0f,0f), //XYZ
+				Name = "MD_Muzzle_Flash_Vulcan",
+				Offset = new Vector3D(0f,0f,0f),
 				Extras = new ParticleOptionDef
 				{
-					Loop = true, // Set this to the same as in the particle sbc!
-					Restart = false, // Whether to end a looping effect instantly when firing stops.
+					Loop = true,
+					Restart = false,
 					MaxDistance = 1000,
 					MaxDuration = 0,
-					Scale = 1f, // Scale of effect.
+					Scale = 1f,
 				},
 			},
 		};
@@ -172,20 +171,19 @@ namespace Scripts
 		{
 			Effect1 = new ParticleDef
 			{
-				Name = "MD_Muzzle_Flash_Vulcan", // SubtypeId of muzzle particle effect.
-				Offset = new Vector3D(0f,0f,0f), //XYZ
+				Name = "MD_Muzzle_Flash_Vulcan",
+				Offset = new Vector3D(0f,0f,0f),
 				Extras = new ParticleOptionDef
 				{
-					Loop = true, // Set this to the same as in the particle sbc!
-					Restart = false, // Whether to end a looping effect instantly when firing stops.
+					Loop = true,
+					Restart = false,
 					MaxDistance = 1000,
 					MaxDuration = 0,
-					Scale = 1f, // Scale of effect.
+					Scale = 1f,
 				},
 			},
 		};
 
-		//Weapon Definitions
 
 		WeaponDefinition SentinelTurret => new WeaponDefinition 
 		{
@@ -196,7 +194,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SentinelTurret",
-                        SpinPartId = "SentinelBarrel", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "SentinelBarrel",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -206,7 +204,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SentinelTurret_NPC",
-                        SpinPartId = "SentinelBarrel", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "SentinelBarrel",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -219,17 +217,17 @@ namespace Scripts
 					"Sentinelmuzzle_1",
                 },
 				Ejector = "ejector",
-				Scope = "Sentinelmuzzle_1", // Where line of sight checks are performed from. Must be clear of block collision.
+				Scope = "Sentinelmuzzle_1",
             },
             Targeting = Ballistics_Gatlings_Targeting,
             HardPoint = new HardPointDef
             {
-                PartName = "Sentinel Turret", // name of weapon in terminal
+                PartName = "Sentinel Turret",
                 DeviateShotAngle = 0.15f,
-                AimingTolerance = 30f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 10, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 30f,
+                AimLeadingPrediction = Advanced,
+                DelayCeaseFire = 10,
+                NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = Ballistics_Gatlings_Hardpoint_HardWare,
@@ -240,16 +238,16 @@ namespace Scripts
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_Muzzle_Flash_Vulcan", // SubtypeId of muzzle particle effect. Muzzle_Flash_Large
-                        Offset = Vector(x: 0, y: 0, z: 0), // Offsets the effect from the muzzle empty.
-                        DisableCameraCulling = false, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
+                        Name = "MD_Muzzle_Flash_Vulcan",
+                        Offset = Vector(x: 0, y: 0, z: 0),
+                        DisableCameraCulling = false,
                         Extras = new ParticleOptionDef
                         {
-                            Loop = true, // Set this to the same as in the particle sbc!
-                            Restart = false, // Whether to end a looping effect instantly when firing stops.
+                            Loop = true,
+                            Restart = false,
                             MaxDistance = 1000,
                             MaxDuration = 0,
-                            Scale = 1f, // Scale of effect.
+                            Scale = 1f,
 						},
                     },
                 },
@@ -271,7 +269,7 @@ namespace Scripts
 						new MountPointDef 
 						{
 							SubtypeId = "LargeGatlingTurret",
-							SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+							SpinPartId = "Boomsticks",
 							MuzzlePartId = "GatlingBarrel",
 							AzimuthPartId = "GatlingTurretBase1",
 							ElevationPartId = "GatlingTurretBase2",
@@ -281,7 +279,7 @@ namespace Scripts
 						new MountPointDef 
 						{
 							SubtypeId = "LargeGatlingTurret_NPC",
-							SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+							SpinPartId = "Boomsticks",
 							MuzzlePartId = "GatlingBarrel",
 							AzimuthPartId = "GatlingTurretBase1",
 							ElevationPartId = "GatlingTurretBase2",
@@ -291,7 +289,7 @@ namespace Scripts
 						new MountPointDef 
 						{
 							SubtypeId = "LargeGatlingTurretReskin",
-							SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+							SpinPartId = "Boomsticks",
 							MuzzlePartId = "GatlingTurretReskinBarrel",
 							AzimuthPartId = "GatlingTurretBase1",
 							ElevationPartId = "GatlingTurretBase2",
@@ -301,7 +299,7 @@ namespace Scripts
 						new MountPointDef 
 						{
 							SubtypeId = "LargeGatlingTurretReskin_NPC",
-							SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+							SpinPartId = "Boomsticks",
 							MuzzlePartId = "GatlingTurretReskinBarrel",
 							AzimuthPartId = "GatlingTurretBase1",
 							ElevationPartId = "GatlingTurretBase2",
@@ -329,7 +327,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallGatlingTurret",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "GatlingBarrel",
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
@@ -339,7 +337,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallGatlingTurret_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "GatlingBarrel",
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
@@ -349,7 +347,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallGatlingTurretReskin",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "GatlingTurretBarrel",
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
@@ -359,7 +357,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallGatlingTurretReskin_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "GatlingTurretBarrel",
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
@@ -375,12 +373,12 @@ namespace Scripts
             Targeting = Ballistics_Gatlings_Targeting,
             HardPoint = new HardPointDef
             {
-                PartName = "CWIS", // name of weapon in terminal
+                PartName = "CWIS",
                 DeviateShotAngle = 0.15f,
-                AimingTolerance = 30f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 10, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 30f,
+                AimLeadingPrediction = Advanced,
+                DelayCeaseFire = 10,
+                NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef
@@ -393,8 +391,8 @@ namespace Scripts
                     MaxElevation = 90,
                     InventorySize = 0.3f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = Ballistics_Gatlings_Hardpoint_Other,
                 Loading = Ballistics_Gatlings_Hardpoint_Loading,
@@ -415,7 +413,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallGatlingGun",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "Barrel",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -425,7 +423,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallGatlingGunWarfare2",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "Barrel",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -435,7 +433,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallGatlingGun_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "Barrel",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -445,7 +443,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallGatlingGunWarfare2_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "Barrel",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -461,19 +459,19 @@ namespace Scripts
             Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef
             {
-                PartName = "Gatling Gun", // name of weapon in terminal
+                PartName = "Gatling Gun",
                 DeviateShotAngle = 0.15f,
-                AimingTolerance = 60f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-                NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 60f,
+                AimLeadingPrediction = Advanced,
+                NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef
                 {
                     InventorySize = 0.3f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.001f,
                 },
                 Other = Ballistics_Gatlings_Hardpoint_Other,
                 Loading = Ballistics_Gatlings_Hardpoint_Loading,
@@ -494,7 +492,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallGatlingGun_Gimbal",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "GatlingBarrel",
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
@@ -504,7 +502,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallGatlingGun_Gimbal_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "GatlingBarrel",
                         AzimuthPartId = "GatlingTurretBase1",
                         ElevationPartId = "GatlingTurretBase2",
@@ -520,11 +518,11 @@ namespace Scripts
             Targeting = Ballistics_Gatlings_Targeting_Long,
             HardPoint = new HardPointDef
             {
-                PartName = "Gatling Gimbal", // name of weapon in terminal
+                PartName = "Gatling Gimbal",
                 DeviateShotAngle = 0.15f,
-                AimingTolerance = 7f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-                NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                AimingTolerance = 7f,
+                AimLeadingPrediction = Advanced,
+                NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef
@@ -537,8 +535,8 @@ namespace Scripts
                     MaxElevation = 15,
                     InventorySize = 0.3f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.005f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.005f,
 				},
                 Other = Ballistics_Gatlings_Hardpoint_Other,
                 Loading = Ballistics_Gatlings_Hardpoint_Loading,

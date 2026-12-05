@@ -43,27 +43,25 @@ namespace Scripts
         {
             AmmoMagazine = "LargeCalibreAmmo",
             AmmoRound = "LargeCalibreAmmo",
-            TerminalName = "155 AP", // Optional terminal name for this ammo type, used when picking ammo/cycling consumables.  Safe to have duplicates across different ammo defs.
-            BaseDamage = 6000f, // breaks 1 HA or 1 LA cubes in 1 round
-            Mass = 300f, // in kilograms
-            Health = 0, // 0 = disabled, otherwise how much damage it can take from other trajectiles before dying.
+            TerminalName = "155 AP",
+            BaseDamage = 6000f,
+            Mass = 300f,
+            Health = 0,
             BackKickForce = 200000f,
-            HardPointUsable = true, // set to false if this is a shrapnel ammoType and you don't want the turret to be able to select it directly.
-            NpcSafe = false, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
-            NoGridOrArmorScaling = false, // If you enable this you can remove the damagescale section entirely.
-            Shape = new ShapeDef // Defines the collision shape of the projectile, defaults to LineShape and uses the Line Length of 1 if set to 0.
+            HardPointUsable = true,
+            NpcSafe = false,
+            NoGridOrArmorScaling = false,
+            Shape = new ShapeDef
             {
-                Shape = LineShape, // LineShape or SphereShape. Do not use SphereShape for fast moving projectiles if you care about precision.
-                Diameter = -1, // Diameter is minimum length of LineShape or minimum diameter of SphereShape.
+                Shape = LineShape,
+                Diameter = -1,
             },
             DamageScales = new DamageScaleDef 
 			{
-                //This is additional damage done and does not directly affect the speed that the ammo's health pool depletes.
-				MaxIntegrity = 0f, // 0 = disabled, 1000 = any blocks with current integrity above 1000 will be immune to damage.
-                DamageVoxels = false, // true = voxels are vulnerable to this weapon
-                HealthHitModifier = 1, // defaults to a value of 1, this setting modifies how much Health is subtracted from a projectile per hit (1 = per hit).
+				MaxIntegrity = 0f,
+                DamageVoxels = false,
+                HealthHitModifier = 1,
                 Characters = 0.25f,
-                // modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01 = 1% damage, 2 = 200% damage.
                 Grids = new GridSizeDef
                 {
                     Large = -1f,
@@ -92,11 +90,11 @@ namespace Scripts
             Trajectory = new TrajectoryDef 
 			{
                 Guidance = None,
-                MaxLifeTime = 3600, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
+                MaxLifeTime = 3600,
                 DesiredSpeed = 600f, // DO NOT SET HIGHER THAN 4100
                 MaxTrajectory = 2400f,
-                SpeedVariance = Random(start: 0, end: 20), // subtracts value from DesiredSpeed
-                RangeVariance = Random(start: 0, end: 50), // subtracts value from MaxTrajectory
+                SpeedVariance = Random(start: 0, end: 20),
+                RangeVariance = Random(start: 0, end: 50),
             },
             AmmoGraphics = new GraphicDef 
 			{
@@ -106,7 +104,7 @@ namespace Scripts
                 {
                     Ammo = new ParticleDef
                     {
-                        Name = "MD_BulletGlowMedPale", //ShipWelderArc
+                        Name = "MD_BulletGlowMedPale",
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
@@ -128,16 +126,16 @@ namespace Scripts
                 },
                 Lines = new LineDef
                 {
-                    ColorVariance = Random(start: 0f, end: 0f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: -0.1f, end: 0.1f), // adds random value to default width (negatives shrinks width)
-					DropParentVelocity = true, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
+                    ColorVariance = Random(start: 0f, end: 0f),
+                    WidthVariance = Random(start: -0.1f, end: 0.1f),
+					DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
                         Length = 16f,
                         Width = 0.45f,
-                        Color = Color(red: 40, green: 40, blue: 32, alpha: 1), //Yellow-red for HE
-                        Textures = new[] {"AryxBallisticTracer",},// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
+                        Color = Color(red: 40, green: 40, blue: 32, alpha: 1),
+                        Textures = new[] {"AryxBallisticTracer",},
                     },
                     Trail = new TrailDef
                     {

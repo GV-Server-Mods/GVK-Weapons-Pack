@@ -17,99 +17,97 @@ namespace Scripts
 {
     partial class Parts
     {
-		//Common definitions
 		
 		private TargetingDef Missiles_Missile_Targeting_Large => new TargetingDef 
 		{
 			Threats = new[] 
 			{
-				Grids, // threats percieved automatically without changing menu settings
+				Grids,
 			},
 			SubSystems = new[] 
 			{
 				Offense, Jumping, Utility, Power, Thrust, Production,
 			},
-			ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-			IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-			LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-			MinimumDiameter = 0, // 0 = unlimited, Minimum radius of threat to engage.
-			MaximumDiameter = 0, // 0 = unlimited, Maximum radius of threat to engage.
-			MaxTargetDistance = 2300, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-			MinTargetDistance = 0, // 0 = unlimited, Min target distance that targets will be automatically shot at.
-			TopTargets = 4, // 0 = unlimited, max number of top targets to randomize between.
-			TopBlocks = 4, // 0 = unlimited, max number of blocks to randomize between
-			StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
-			UniqueTargetPerWeapon = false, // only applies to multi-weapon blocks 
-			MaxTrackingTime = 0, // After this time has been reached the weapon will stop tracking existing target and scan for a new one
-			ShootBlanks = false, // Do not generate projectiles when shooting
-			FocusOnly = false, // This weapon can only track focus targets.
-			EvictUniqueTargets = false, // if this is set it will evict any weapons set to UniqueTargetPerWeapon unless they to have this set
+			ClosestFirst = false,
+			IgnoreDumbProjectiles = true,
+			LockedSmartOnly = false,
+			MinimumDiameter = 0,
+			MaximumDiameter = 0,
+			MaxTargetDistance = 2300,
+			MinTargetDistance = 0,
+			TopTargets = 4,
+			TopBlocks = 4,
+			StopTrackingSpeed = 1000,
+			UniqueTargetPerWeapon = false,
+			MaxTrackingTime = 0,
+			ShootBlanks = false,
+			FocusOnly = false,
+			EvictUniqueTargets = false,
 		};
 
 		private TargetingDef Missiles_Missile_Targeting_Small => new TargetingDef 
 		{
 			Threats = new[] 
 			{
-				Grids, // threats percieved automatically without changing menu settings
+				Grids,
 			},
 			SubSystems = new[] 
 			{
 				Offense, Jumping, Utility, Power, Thrust, Production,
 			},
-			ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-			IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-			LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-			MinimumDiameter = 0, // 0 = unlimited, Minimum radius of threat to engage.
-			MaximumDiameter = 0, // 0 = unlimited, Maximum radius of threat to engage.
-			MaxTargetDistance = 2000, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-			MinTargetDistance = 0, // 0 = unlimited, Min target distance that targets will be automatically shot at.
-			TopTargets = 2, // 0 = unlimited, max number of top targets to randomize between.
-			TopBlocks = 2, // 0 = unlimited, max number of blocks to randomize between
-			StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
-			UniqueTargetPerWeapon = false, // only applies to multi-weapon blocks 
-			MaxTrackingTime = 0, // After this time has been reached the weapon will stop tracking existing target and scan for a new one
-			ShootBlanks = false, // Do not generate projectiles when shooting
-			FocusOnly = false, // This weapon can only track focus targets.
-			EvictUniqueTargets = false, // if this is set it will evict any weapons set to UniqueTargetPerWeapon unless they to have this set
+			ClosestFirst = false,
+			IgnoreDumbProjectiles = true,
+			LockedSmartOnly = false,
+			MinimumDiameter = 0,
+			MaximumDiameter = 0,
+			MaxTargetDistance = 2000,
+			MinTargetDistance = 0,
+			TopTargets = 2,
+			TopBlocks = 2,
+			StopTrackingSpeed = 1000,
+			UniqueTargetPerWeapon = false,
+			MaxTrackingTime = 0,
+			ShootBlanks = false,
+			FocusOnly = false,
+			EvictUniqueTargets = false,
 		};
 
 		private HardwareDef Missiles_Missile_Hardpoint_HardWare_Large = new HardwareDef
 		{
 			InventorySize = 16.5f,
-			Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-			IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+			Type = BlockWeapon,
+			IdlePower = 0.001f,
 		};
 
 		private HardwareDef Missiles_Missile_Hardpoint_HardWare_Small = new HardwareDef
 		{
 			InventorySize = 0.88f,
-			Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-			IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+			Type = BlockWeapon,
+			IdlePower = 0.001f,
 		};
 
 		private LoadingDef Missiles_Missile_Hardpoint_Loading_Small = new LoadingDef
 		{
 			RateOfFire = 240, // 240 Pre Rebalance 
 			BarrelsPerShot = 1, 
-			TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-			ReloadTime = 480, //3600 // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			MagsToLoad = 4, // Number of physical magazines to consume on reload.
-			MaxActiveProjectiles = 0, // Maximum number of drones in flight (only works for drone launchers)
+			TrajectilesPerBarrel = 1,
+			ReloadTime = 480, // 3600
+			MagsToLoad = 4,
+			MaxActiveProjectiles = 0,
 		};
 
 		private HardPointAudioDef Missiles_Missile_Hardpoint_Audio => new HardPointAudioDef 
 		{
 			PreFiringSound = "",
-			FiringSound = "MXA_Archer_Fire", // subtype name from sbc
+			FiringSound = "MXA_Archer_Fire",
 			FiringSoundPerShot = true,
 			ReloadSound = "",
 			NoAmmoSound = "ArcWepShipGatlingNoAmmo",
 			HardPointRotationSound = "WepTurretGatlingRotate",
 			BarrelRotationSound = "",
-			FireSoundEndDelay = 0, // Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
+			FireSoundEndDelay = 0,
 		};
 
-		//Weapon Definitions
 
         WeaponDefinition GVK_GriffinMissileTurret => new WeaponDefinition
         {
@@ -120,22 +118,22 @@ namespace Scripts
                     new MountPointDef 
 					{
                         SubtypeId = "GVK_GriffinMissileTurret",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns.
-                        MuzzlePartId = "MissileTurretBarrels", // The subpart where your muzzle empties are located.
+                        SpinPartId = "None",
+                        MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     new MountPointDef 
 					{
                         SubtypeId = "GVK_GriffinMissileTurret_NPC",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns.
-                        MuzzlePartId = "MissileTurretBarrels", // The subpart where your muzzle empties are located.
+                        SpinPartId = "None",
+                        MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                 },
                 Muzzles = new[] 
@@ -177,67 +175,67 @@ namespace Scripts
                     "muzzle_missile_35",
                     "muzzle_missile_36",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "scope", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "scope",
             },
             Targeting = Missiles_Missile_Targeting_Large,
             HardPoint = new HardPointDef
             {
-                PartName = "Griffin Turret", // Name of the weapon in terminal, should be unique for each weapon definition that shares a SubtypeId (i.e. multiweapons).
-                DeviateShotAngle = 0.2f, // Projectile inaccuracy in degrees.
-                AimingTolerance = 60, // How many degrees off target a turret can fire at. 0 - 180 firing angle.
-                AimLeadingPrediction = Off, // Level of turret aim prediction; Off, Basic, Accurate, Advanced
-                AddToleranceToTracking = false, // Allows turret to track to the edge of the AimingTolerance cone instead of dead centre.
-                NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "Griffin Turret",
+                DeviateShotAngle = 0.2f,
+                AimingTolerance = 60,
+                AimLeadingPrediction = Off,
+                AddToleranceToTracking = false,
+                NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_ROFOnly,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef
                 {
-                    RotateRate = 0.01f, // Max traversal speed of azimuth subpart in radians per tick (0.1 is approximately 360 degrees per second).
-                    ElevateRate = 0.0f, // Max traversal speed of elevation subpart in radians per tick.
+                    RotateRate = 0.01f,
+                    ElevateRate = 0.0f,
                     MinAzimuth = -180,
                     MaxAzimuth = 180,
                     MinElevation = -60,
                     MaxElevation = 60,
-                    HomeAzimuth = 0, // Default resting rotation angle
-                    HomeElevation = 0, // Default resting elevation
-                    InventorySize = 7.92f, // Inventory capacity in kL.
-                    IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
-                    Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
-                    Type = BlockWeapon, // What type of weapon this is; BlockWeapon, HandWeapon, Phantom 
+                    HomeAzimuth = 0,
+                    HomeElevation = 0,
+                    InventorySize = 7.92f,
+                    IdlePower = 0.01f,
+                    Offset = Vector(x: 0, y: 0, z: 0),
+                    Type = BlockWeapon,
                 },
 				Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 480, // 240. Set this to 3600 for beam weapons.
-                    BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-                    TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
-                    SkipBarrels = 0, // Number of muzzles to skip after each fire event.
-					ReloadTime = 410, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    MagsToLoad = 36, // Number of physical magazines to consume on reload.
-                    DelayUntilFire = 0, // How long the weapon waits before shooting after being told to fire. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    ShotsInBurst = 9, // 5. Use this if you don't want the weapon to fire an entire physical magazine before stopping to reload. Should not be more than your magazine capacity.
-                    DelayAfterBurst = 380, // 160. How long to spend "reloading" after each burst. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-					FireFull = false, // Whether the weapon should fire the full magazine (or the full burst instead if ShotsInBurst > 0), even if the target is lost or the player stops firing prematurely.
-                    GiveUpAfter = false, // Whether the weapon should drop its current target and reacquire a new target after finishing its burst.
-					GoHomeToReload = false, // Tells the weapon it must be in the home position before it can reload.
-					DropTargetUntilLoaded = false, // If true this weapon will drop the target when its out of ammo and until its reloaded.
+                    RateOfFire = 480, // 240
+                    BarrelsPerShot = 1,
+                    TrajectilesPerBarrel = 1,
+                    SkipBarrels = 0,
+					ReloadTime = 410,
+                    MagsToLoad = 36,
+                    DelayUntilFire = 0,
+                    ShotsInBurst = 9, // 5
+                    DelayAfterBurst = 380, // 160
+					FireFull = false,
+                    GiveUpAfter = false,
+					GoHomeToReload = false,
+					DropTargetUntilLoaded = false,
                 },
 				Audio = Missiles_Missile_Hardpoint_Audio,
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_GriffinLaunchSmoke", // SubtypeId of muzzle particle effect.
-                        Offset = Vector(x: 0, y: 0, z: -0.5f), // Offsets the effect from the muzzle empty.
-                        DisableCameraCulling = false, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
+                        Name = "MD_GriffinLaunchSmoke",
+                        Offset = Vector(x: 0, y: 0, z: -0.5f),
+                        DisableCameraCulling = false,
                         Extras = new ParticleOptionDef
                         {
-                            Loop = false, // Set this to the same as in the particle sbc!
-                            Restart = false, // Whether to end a looping effect instantly when firing stops.
+                            Loop = false,
+                            Restart = false,
                             MaxDistance = 2000,
                             MaxDuration = 0,
-                            Scale = 1f, // Scale of effect.
+                            Scale = 1f,
                         },
                     },
                 },
@@ -259,7 +257,7 @@ namespace Scripts
                     new MountPointDef 
 					{
                         SubtypeId = "GVK_GriffinMissileLauncher",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -270,7 +268,7 @@ namespace Scripts
 					{
                         // NPC grids use this mountpoint - no separate NPC weapon def needed (MES spawns reference this SubtypeId)
                         SubtypeId = "GVK_GriffinMissileLauncher_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -293,53 +291,53 @@ namespace Scripts
                     "muzzle_missile_51", "muzzle_missile_52", "muzzle_missile_53", "muzzle_missile_54",
                 },
                 Ejector = "",
-                Scope = "muzzle_missile_15", //Where line of sight checks are performed from must be clear of block collision
+                Scope = "muzzle_missile_15",
             },
             Targeting = Missiles_Missile_Targeting_Large,
             HardPoint = new HardPointDef
             {
-                PartName = "Griffin Launcher", // name of weapon in terminal
+                PartName = "Griffin Launcher",
                 DeviateShotAngle = 1f,
-                AimingTolerance = 180f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 1, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                AimingTolerance = 180f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 1,
                 AddToleranceToTracking = true,
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_ROFOnly,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicFixed_Tracking,                
                 HardWare = Missiles_Missile_Hardpoint_HardWare_Large,
 				Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 480, // 240. Set this to 3600 for beam weapons.
-                    BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-                    TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
-                    SkipBarrels = 0, // Number of muzzles to skip after each fire event.
-					ReloadTime = 900, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    MagsToLoad = 54, // Number of physical magazines to consume on reload.
-                    DelayUntilFire = 0, // How long the weapon waits before shooting after being told to fire. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    ShotsInBurst = 9, // 5. Use this if you don't want the weapon to fire an entire physical magazine before stopping to reload. Should not be more than your magazine capacity.
-                    DelayAfterBurst = 380, // 160. How long to spend "reloading" after each burst. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-					FireFull = false, // Whether the weapon should fire the full magazine (or the full burst instead if ShotsInBurst > 0), even if the target is lost or the player stops firing prematurely.
-                    GiveUpAfter = false, // Whether the weapon should drop its current target and reacquire a new target after finishing its burst.
-					GoHomeToReload = false, // Tells the weapon it must be in the home position before it can reload.
-					DropTargetUntilLoaded = false, // If true this weapon will drop the target when its out of ammo and until its reloaded.
+                    RateOfFire = 480, // 240
+                    BarrelsPerShot = 1,
+                    TrajectilesPerBarrel = 1,
+                    SkipBarrels = 0,
+					ReloadTime = 900,
+                    MagsToLoad = 54,
+                    DelayUntilFire = 0,
+                    ShotsInBurst = 9, // 5
+                    DelayAfterBurst = 380, // 160
+					FireFull = false,
+                    GiveUpAfter = false,
+					GoHomeToReload = false,
+					DropTargetUntilLoaded = false,
                 },
 				Audio = Missiles_Missile_Hardpoint_Audio,
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_GriffinLaunchSmoke", // SubtypeId of muzzle particle effect.
-                        Offset = Vector(x: 0, y: 0, z: -2.0f), // Offsets the effect from the muzzle empty.
-                        DisableCameraCulling = false, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
+                        Name = "MD_GriffinLaunchSmoke",
+                        Offset = Vector(x: 0, y: 0, z: -2.0f),
+                        DisableCameraCulling = false,
                         Extras = new ParticleOptionDef
                         {
-                            Loop = false, // Set this to the same as in the particle sbc!
-                            Restart = false, // Whether to end a looping effect instantly when firing stops.
+                            Loop = false,
+                            Restart = false,
                             MaxDistance = 2000,
                             MaxDuration = 0,
-                            Scale = 1f, // Scale of effect.
+                            Scale = 1f,
                         },
                     },
                 },
@@ -361,7 +359,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallRocketLauncherReload",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         ElevationPartId = "None",
                         AzimuthPartId = "None",
@@ -371,7 +369,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallRocketLauncherReload_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         ElevationPartId = "None",
                         AzimuthPartId = "None",
@@ -387,18 +385,18 @@ namespace Scripts
 					"muzzle_missile_004",
                 },
                 Ejector = "",
-                Scope = "muzzle_missile_002", //Where line of sight checks are performed from must be clear of block collision
+                Scope = "muzzle_missile_002",
             },
             Targeting = Missiles_Missile_Targeting_Small,
             HardPoint = new HardPointDef
             {
-                PartName = "Griffin Launcher", // name of weapon in terminal
+                PartName = "Griffin Launcher",
                 DeviateShotAngle = 1f,
-                AimingTolerance = 180f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 1, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                AimingTolerance = 180f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 1,
                 AddToleranceToTracking = true,
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_ROFOnly,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicFixed_Tracking,                
                 HardWare = Missiles_Missile_Hardpoint_HardWare_Small,
@@ -422,7 +420,7 @@ namespace Scripts
                     new MountPointDef
                     {
                         SubtypeId = "SmallGriffinLauncherWarfare2_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -441,13 +439,13 @@ namespace Scripts
 			Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef
             {
-                PartName = "NPC Griffin Launcher", // name of weapon in terminal
+                PartName = "NPC Griffin Launcher",
                 DeviateShotAngle = 1f,
-                AimingTolerance = 180f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 1, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                AimingTolerance = 180f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 1,
                 AddToleranceToTracking = true,
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_ROFOnly,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicFixed_Tracking,                
                 HardWare = Missiles_Missile_Hardpoint_HardWare_Small,

@@ -37,78 +37,77 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTyp
 
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
         private AmmoDef designatorBeam1 => new AmmoDef
         {
-            AmmoMagazine = "Energy", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
-            AmmoRound = "designatorBeam", // Name of ammo in terminal, should be different for each ammo type used by the same weapon.
-            TerminalName = "Designator", // Optional terminal name for this ammo type, used when picking ammo/cycling consumables.  Safe to have duplicates across different ammo defs.
-            HybridRound = false, // Use both a physical ammo magazine and energy per shot.
-            EnergyCost = 1f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
-            BaseDamage = 0f, // Direct damage; one steel plate is worth 100.
-            Mass = 0f, // In kilograms; how much force the impact will apply to the target.
-            Health = 0, // How much damage the projectile can take from other projectiles (base of 1 per hit) before dying; 0 disables this and makes the projectile untargetable.
-            BackKickForce = 0f, // Recoil.
-            DecayPerShot = 0f, // Damage to the firing weapon itself.
-            HardPointUsable = true, // Whether this is a primary ammo type fired directly by the turret. Set to false if this is a shrapnel ammoType and you don't want the turret to be able to select it directly.
-            EnergyMagazineSize = 0, // For energy weapons, how many shots to fire before reloading.
-            IgnoreWater = false, // Whether the projectile should be able to penetrate water when using WaterMod.
-			NoGridOrArmorScaling = true, // If you enable this you can remove the damagescale section entirely.
-            Shape = new ShapeDef // Defines the collision shape of the projectile, defaults to LineShape and uses the visual Line Length if set to 0.
+            AmmoMagazine = "Energy",
+            AmmoRound = "designatorBeam",
+            TerminalName = "Designator",
+            HybridRound = false,
+            EnergyCost = 1f,
+            BaseDamage = 0f,
+            Mass = 0f,
+            Health = 0,
+            BackKickForce = 0f,
+            DecayPerShot = 0f,
+            HardPointUsable = true,
+            EnergyMagazineSize = 0,
+            IgnoreWater = false,
+			NoGridOrArmorScaling = true,
+            Shape = new ShapeDef
             {
-                Shape = LineShape, // LineShape or SphereShape. Do not use SphereShape for fast moving projectiles if you care about precision.
-                Diameter = 0, // Diameter is minimum length of LineShape or minimum diameter of SphereShape.
+                Shape = LineShape,
+                Diameter = 0,
             },
             ObjectsHit = new ObjectsHitDef
             {
-                MaxObjectsHit = 0, // Limits the number of entities (grids, players, projectiles) the projectile can penetrate; 0 = unlimited.
-                CountBlocks = false, // Counts individual blocks, not just entities hit.
+                MaxObjectsHit = 0,
+                CountBlocks = false,
             },
             DamageScales = new DamageScaleDef
             {
-                MaxIntegrity = 0f, // Blocks with integrity higher than this value will be immune to damage from this projectile; 0 = disabled.
-                DamageVoxels = false, // Whether to damage voxels.
-                SelfDamage = false, // Whether to damage the weapon's own grid.
-                HealthHitModifier = 0.5, // How much Health to subtract from another projectile on hit; defaults to 1 if zero or less.
-                VoxelHitModifier = 1, // Voxel damage multiplier; defaults to 1 if zero or less.
-                Characters = -1f, // Character damage multiplier; defaults to 1 if zero or less.
-                // For the following modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01f = 1% damage, 2 = 200% damage.
+                MaxIntegrity = 0f,
+                DamageVoxels = false,
+                SelfDamage = false,
+                HealthHitModifier = 0.5,
+                VoxelHitModifier = 1,
+                Characters = -1f,
                 FallOff = new FallOffDef
                 {
-                    Distance = 0f, // Distance at which damage begins falling off.
-                    MinMultipler = 0.5f, // Value from 0.0001f to 1f where 0.1f would be a min damage of 10% of base damage.
+                    Distance = 0f,
+                    MinMultipler = 0.5f,
                 },
                 Grids = new GridSizeDef
                 {
-                    Large = -1f, // Multiplier for damage against large grids.
-                    Small = -1f, // Multiplier for damage against small grids.
+                    Large = -1f,
+                    Small = -1f,
                 },
                 Armor = new ArmorDef
                 {
-                    Armor = -1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
-                    Light = -1f, // Multiplier for damage against light armor.
-                    Heavy = -1f, // Multiplier for damage against heavy armor.
-                    NonArmor = -1f, // Multiplier for damage against every else.
+                    Armor = -1f,
+                    Light = -1f,
+                    Heavy = -1f,
+                    NonArmor = -1f,
                 },
                 Shields = new ShieldDef
                 {
-                    Modifier = -1f, // Multiplier for damage against shields.
-                    Type = Default, // Damage vs healing against shields; Default, Heal
-                    BypassModifier = -1f, // If greater than zero, the percentage of damage that will penetrate the shield.
+                    Modifier = -1f,
+                    Type = Default,
+                    BypassModifier = -1f,
                 },
-                DamageType = new DamageTypes // Damage type of each element of the projectile's damage; Kinetic, Energy
+                DamageType = new DamageTypes
                 {
                     Base = Kinetic,
                     AreaEffect = Energy,
                     Detonation = Energy,
-                    Shield = Energy, // Damage against shields is currently all of one type per projectile.
+                    Shield = Energy,
                 },
                 Custom = new CustomScalesDef
                 {
-                    IgnoreAllOthers = false, // Pass through all blocks not listed below without damaging them.
-                    Types = new[] // List of blocks to apply custom damage multipliers to.
+                    IgnoreAllOthers = false,
+                    Types = new[]
                     {
                         new CustomBlocksDef
                         {
@@ -125,26 +124,26 @@ namespace Scripts
             },
             Beams = new BeamDef
             {
-                Enable = false, // Enable beam behaviour.
-                VirtualBeams = false, // Only one damaging beam, but with the effectiveness of the visual beams combined (better performance).
-                ConvergeBeams = false, // When using virtual beams, converge the visual beams to the location of the real beam.
-                RotateRealBeam = false, // The real beam is rotated between all visual beams, instead of centered between them.
-                OneParticle = false, // Only spawn one particle hit per beam weapon.
+                Enable = false,
+                VirtualBeams = false,
+                ConvergeBeams = false,
+                RotateRealBeam = false,
+                OneParticle = false,
             },
             Trajectory = new TrajectoryDef
             {
-                Guidance = None, // None, Remote, TravelTo, Smart, DetectTravelTo, DetectSmart, DetectFixed
+                Guidance = None,
                 TargetLossDegree = 80f,
-                TargetLossTime = 0, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                MaxLifeTime = 0, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                TargetLossTime = 0,
+                MaxLifeTime = 0,
                 AccelPerSec = 50000f,
-                DesiredSpeed = 50000, // voxel phasing if you go above 5100
+                DesiredSpeed = 50000,
                 MaxTrajectory = 20000f,
                 //FieldTime = 0, // 0 is disabled, a value causes the projectile to come to rest, spawn a field and remain for a time (Measured in game ticks, 60 = 1 second)
-                GravityMultiplier = 0f, // Gravity multiplier, influences the trajectory of the projectile, value greater than 0 to enable.
-                SpeedVariance = Random(start: 0, end: 0), // subtracts value from DesiredSpeed
-                RangeVariance = Random(start: 0, end: 0), // subtracts value from MaxTrajectory
-                MaxTrajectoryTime = 0, // How long the weapon must fire before it reaches MaxTrajectory.
+                GravityMultiplier = 0f,
+                SpeedVariance = Random(start: 0, end: 0),
+                RangeVariance = Random(start: 0, end: 0),
+                MaxTrajectoryTime = 0,
             },
             AmmoGraphics = new GraphicDef
             {
@@ -155,7 +154,7 @@ namespace Scripts
                 {
                     Ammo = new ParticleDef
                     {
-                        Name = "", //ShipWelderArc
+                        Name = "",
                         Color = Color(red: 128, green: 0, blue: 0, alpha: 32),
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
@@ -199,29 +198,29 @@ namespace Scripts
                 },
                 Lines = new LineDef
                 {
-                    ColorVariance = Random(start: 0.75f, end: 2f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: 0f, end: 0f), // adds random value to default width (negatives shrinks width)
+                    ColorVariance = Random(start: 0.75f, end: 2f),
+                    WidthVariance = Random(start: 0f, end: 0f),
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
                         Length = 0f,
                         Width = 0f,
                         Color = Color(red: 3, green: 2, blue: 1f, alpha: 1),
-                        VisualFadeStart = 0, // Number of ticks the weapon has been firing before projectiles begin to fade their color
-                        VisualFadeEnd = 0, // How many ticks after fade began before it will be invisible.
-                        Textures = new[] {// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
+                        VisualFadeStart = 0,
+                        VisualFadeEnd = 0,
+                        Textures = new[] {
                             "WeaponLaser",
                         },
-                        TextureMode = Normal, // Normal, Cycle, Chaos, Wave
+                        TextureMode = Normal,
                         Segmentation = new SegmentDef
                         {
-                            Enable = false, // If true Tracer TextureMode is ignored
+                            Enable = false,
                             Textures = new[] {
                                 "",
                             },
-                            SegmentLength = 0f, // Uses the values below.
-                            SegmentGap = 0f, // Uses Tracer textures and values
-                            Speed = 1f, // meters per second
+                            SegmentLength = 0f,
+                            SegmentGap = 0f,
+                            Speed = 1f,
                             Color = Color(red: 1, green: 2, blue: 2.5f, alpha: 1),
                             WidthMultiplier = 1f,
                             Reverse = false,
@@ -246,7 +245,7 @@ namespace Scripts
                     },
                     OffsetEffect = new OffsetEffectDef
                     {
-                        MaxOffset = 0,// 0 offset value disables this effect
+                        MaxOffset = 0,
                         MinLength = 0.2f,
                         MaxLength = 3,
                     },

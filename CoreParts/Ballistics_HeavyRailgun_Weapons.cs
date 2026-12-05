@@ -15,7 +15,6 @@ using static Scripts.Structure.WeaponDefinition.HardPointDef.HardwareDef.Hardwar
 
 namespace Scripts {   
     partial class Parts {
-        // Don't edit above this line
         WeaponDefinition HarbingerTurret => new WeaponDefinition 
 		{
             Assignments = new ModelAssignmentsDef 
@@ -38,7 +37,7 @@ namespace Scripts {
 					"muzzle_missile_1",
                 },
                 Ejector = "",
-                Scope = "muzzle_missile_1", // Where line of sight checks are performed from. Must be clear of block collision.
+                Scope = "muzzle_missile_1",
             },
             Targeting = new TargetingDef  
             {
@@ -50,24 +49,24 @@ namespace Scripts {
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production,
                 },
-                ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-                IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-                LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-                MaxTargetDistance = 4000, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-                MinTargetDistance = 50, // 0 = unlimited, Min target distance that targets will be automatically shot at.
-                TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-                TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-                StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+                ClosestFirst = false,
+                IgnoreDumbProjectiles = true,
+                LockedSmartOnly = false,
+                MaxTargetDistance = 4000,
+                MinTargetDistance = 50,
+                TopTargets = 1,
+                TopBlocks = 0,
+                StopTrackingSpeed = 1000,
             },
             HardPoint = new HardPointDef 
             {
-                PartName = "Harbinger", // name of weapon in terminal
+                PartName = "Harbinger",
                 DeviateShotAngle = 0.01f,
-                AimingTolerance = 1f, // 0 - 180 firing angle
-                AimLeadingPrediction = Advanced, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 0, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                AimingTolerance = 1f,
+                AimLeadingPrediction = Advanced,
+                DelayCeaseFire = 0,
                 AddToleranceToTracking = false,
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,				
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef 
@@ -79,47 +78,47 @@ namespace Scripts {
                     MinElevation = -20,
                     MaxElevation = 60,
                     InventorySize = 2.7f,
-                    Offset = Vector(x: 0, y: 3f, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+                    Offset = Vector(x: 0, y: 3f, z: 0),
+					Type = BlockWeapon,
+					IdlePower = 0.001f,
 				},
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef 
 				{
                     RateOfFire = 60,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 360, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    DelayUntilFire = 120, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 360,
+                    DelayUntilFire = 120,
                     GiveUpAfter = false,
-					MagsToLoad = 1, // Number of physical magazines to consume on reload.
-					StayCharged = true, // Will start recharging whenever power cap is not full
+					MagsToLoad = 1,
+					StayCharged = true,
                 },
                 Audio = new HardPointAudioDef 
 				{
                     PreFiringSound = "PlasmaLauncher_Windup",
-                    FiringSound = "HWR_SmallRailgunFire", // WepShipGatlingShot
+                    FiringSound = "HWR_SmallRailgunFire",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "",
                     HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 0, // Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
+                    FireSoundEndDelay = 0,
                 },
 				Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_Heavy_Railgun_Shoot", // SubtypeId of muzzle particle effect.
-                        Offset = Vector(x: 0, y: 0, z: 0), // Offsets the effect from the muzzle empty.
-                        DisableCameraCulling = false, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
+                        Name = "MD_Heavy_Railgun_Shoot",
+                        Offset = Vector(x: 0, y: 0, z: 0),
+                        DisableCameraCulling = false,
                         Extras = new ParticleOptionDef
                         {
-                            Loop = false, // Set this to the same as in the particle sbc!
-                            Restart = false, // Whether to end a looping effect instantly when firing stops.
+                            Loop = false,
+                            Restart = false,
                             MaxDistance = 3000,
                             MaxDuration = 0,
-                            Scale = 1f, // Scale of effect.
+                            Scale = 1f,
                         },
                     },
                 },

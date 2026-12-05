@@ -13,20 +13,19 @@ using static Scripts.Structure.WeaponDefinition.HardPointDef.HardwareDef.Hardwar
 
 namespace Scripts {   
     partial class Parts {
-        // Don't edit above this line
 
 		private UiDef Other_Flare_Hardpoint_Ui = new UiDef 
 		{
-			RateOfFire = true, // Enables terminal slider for changing rate of fire.
-			RateOfFireMin = 0.25f, // Sets the minimum limit for the rate of fire slider, default is 0.  Range is 0-1f.
-			DamageModifier = false, // Enables terminal slider for changing damage per shot.
-			ToggleGuidance = false, // Enables terminal option to disable smart projectile guidance.
-			EnableOverload = false, // Enables terminal option to turn on Overload; this allows energy weapons to double damage per shot, at the cost of quadrupled power draw and heat gain, and 2% self damage on overheat.
-			AlternateUi = false, // This simplifies and customizes the block controls for alternative weapon purposes,   
-			DisableStatus = false, // Do not display weapon status NoTarget, Reloading, NoAmmo, etc..
-			DisableSupportingPD = true, // If true, the supporting point defense terminal option will be removed and this weapon will only target projectiles targeting the construct it's placed on
-			ProhibitShotDelay = true, // If true, removes shot delay options for players.  This may be desirable for weapons that use heat or bursts as a balance mechanic and deliberately do not offer the ROF slider.
-			ProhibitBurstCount = true, // If true, removes burst shot count options for players.
+			RateOfFire = true,
+			RateOfFireMin = 0.25f,
+			DamageModifier = false,
+			ToggleGuidance = false,
+			EnableOverload = false,
+			AlternateUi = false,
+			DisableStatus = false,
+			DisableSupportingPD = true,
+			ProhibitShotDelay = true,
+			ProhibitBurstCount = true,
 		};
 
         WeaponDefinition LargeFlareWC => new WeaponDefinition
@@ -35,17 +34,17 @@ namespace Scripts {
             {
                 MountPoints = new[] {
                     new MountPointDef {
-                        SubtypeId = "LargeFlareLauncher", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "LargeFlareLauncher",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                  },
                 Muzzles = new[] {
-                    "muzzle_missile_033", // Where your Projectiles spawn. Use numbers not Letters. IE Muzzle_01 not Muzzle_A
+                    "muzzle_missile_033",
 					"muzzle_missile_034",
 					"muzzle_missile_035",
 					"muzzle_missile_036",
@@ -78,64 +77,64 @@ namespace Scripts {
 					"muzzle_missile_063",
 					"muzzle_missile_064",
                 },
-                Scope = "muzzle_missile_052", // Where line of sight checks are performed from. Must be clear of block collision.
+                Scope = "muzzle_missile_052",
             },
-			Targeting = Other_Flare_Targeting, // self-launches at missiles locked on this grid
+			Targeting = Other_Flare_Targeting,
             HardPoint = new HardPointDef
             {
-                PartName = "Flare Launcher", // Name of the weapon in terminal, should be unique for each weapon definition that shares a SubtypeId (i.e. multiweapons).
-                DeviateShotAngle = 10f, // Projectile inaccuracy in degrees.
-                AimingTolerance = 180f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                NpcSafe = false, // This is how you tell npc modders that your wep was designed with them in mind, unless they tell you otherwise set this to false.
-                ScanTrackOnly = false, // This weapon only scans and tracks entities, this disables un-needed functionality and customizes for this purpose. 
+                PartName = "Flare Launcher",
+                DeviateShotAngle = 10f,
+                AimingTolerance = 180f,
+                AimLeadingPrediction = Off,
+                NpcSafe = false,
+                ScanTrackOnly = false,
                 Ui = Other_Flare_Hardpoint_Ui,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicFixed_Tracking,
                 HardWare = new HardwareDef
                 {
-                    InventorySize = 0.396f, // Inventory capacity in kL.
-                    IdlePower = 0.32f, // Constant base power draw in MW.
-                    Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
-                    Type = BlockWeapon, // What type of weapon this is; BlockWeapon, HandWeapon, Phantom 
+                    InventorySize = 0.396f,
+                    IdlePower = 0.32f,
+                    Offset = Vector(x: 0, y: 0, z: 0),
+                    Type = BlockWeapon,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 240, // Set this to 3600 for beam weapons. This is how fast your gun fires per minute.
-                    BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-                    TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
+                    RateOfFire = 240,
+                    BarrelsPerShot = 1,
+                    TrajectilesPerBarrel = 1,
                     ReloadTime = 0, // Instant box swap; DelayAfterBurst paces the flares.
                     MagsToLoad = 1, // One 30-flare box at a time.
                     ShotsInBurst = 16, // Bursts of 16, then DelayAfterBurst: the pacing of the old 4 x Decoy Flare x4 reload (owner, 2026-11-17).
                     DelayAfterBurst = 1200, // 20 s, the old reload time.
-                    FireFull = false, // Whether the weapon should fire the full magazine (or the full burst instead if ShotsInBurst > 0), even if the target is lost or the player stops firing prematurely.
+                    FireFull = false,
                 },
                 Audio = new HardPointAudioDef
                 {
-                    PreFiringSound = "", // Audio for warmup effect.
-                    FiringSound = "", // Audio for firing.
-                    FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
-                    ReloadSound = "", // Sound SubtypeID, for when your Weapon is in a reloading state
+                    PreFiringSound = "",
+                    FiringSound = "",
+                    FiringSoundPerShot = true,
+                    ReloadSound = "",
                     NoAmmoSound = "",
-                    HardPointRotationSound = "", // Audio played when turret is moving.
+                    HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 0, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
-                    FireSoundNoBurst = false, // Don't stop firing sound from looping when delaying after burst.
+                    FireSoundEndDelay = 0,
+                    FireSoundNoBurst = false,
                 },
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_FlareSparks", // SubtypeId of muzzle particle effect.
-                        Offset = Vector(x: 0, y: 0, z: 0), // Offsets the effect from the muzzle empty.
-                        DisableCameraCulling = false, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
+                        Name = "MD_FlareSparks",
+                        Offset = Vector(x: 0, y: 0, z: 0),
+                        DisableCameraCulling = false,
                         Extras = new ParticleOptionDef
                         {
-                            Loop = false, // Set this to the same as in the particle sbc!
-                            Restart = false, // Whether to end a looping effect instantly when firing stops.
+                            Loop = false,
+                            Restart = false,
                             MaxDistance = 1000,
                             MaxDuration = 0,
-                            Scale = 1f, // Scale of effect.
+                            Scale = 1f,
                         },
                     },
                 },
@@ -150,17 +149,17 @@ namespace Scripts {
             {
                 MountPoints = new[] {
                     new MountPointDef {
-                        SubtypeId = "SmallFlareLauncher", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "SmallFlareLauncher",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                  },
                 Muzzles = new[] {
-                    "muzzle_missile_033", // Where your Projectiles spawn. Use numbers not Letters. IE Muzzle_01 not Muzzle_A
+                    "muzzle_missile_033",
 					"muzzle_missile_034",
 					"muzzle_missile_035",
 					"muzzle_missile_036",
@@ -171,65 +170,65 @@ namespace Scripts {
 					"muzzle_missile_041",
 
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "muzzle_missile_037", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "muzzle_missile_037",
             },
-			Targeting = Other_Flare_Targeting, // self-launches at missiles locked on this grid
+			Targeting = Other_Flare_Targeting,
             HardPoint = new HardPointDef
             {
-                PartName = "Flare Launcher", // Name of the weapon in terminal, should be unique for each weapon definition that shares a SubtypeId (i.e. multiweapons).
-                DeviateShotAngle = 5f, // Projectile inaccuracy in degrees.
-                AimingTolerance = 180f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                NpcSafe = false, // This is how you tell npc modders that your wep was designed with them in mind, unless they tell you otherwise set this to false.
-                ScanTrackOnly = false, // This weapon only scans and tracks entities, this disables un-needed functionality and customizes for this purpose. 
+                PartName = "Flare Launcher",
+                DeviateShotAngle = 5f,
+                AimingTolerance = 180f,
+                AimLeadingPrediction = Off,
+                NpcSafe = false,
+                ScanTrackOnly = false,
                 Ui = Other_Flare_Hardpoint_Ui,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicFixed_Tracking,
                 HardWare = new HardwareDef
                 {
-                    InventorySize = 0.132f, // Inventory capacity in kL.
-                    IdlePower = 0.25f, // Constant base power draw in MW.
-                    Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
-                    Type = BlockWeapon, // What type of weapon this is; BlockWeapon, HandWeapon, Phantom 
+                    InventorySize = 0.132f,
+                    IdlePower = 0.25f,
+                    Offset = Vector(x: 0, y: 0, z: 0),
+                    Type = BlockWeapon,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 140, // Set this to 3600 for beam weapons. This is how fast your gun fires per minute.
-                    BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-                    TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
+                    RateOfFire = 140,
+                    BarrelsPerShot = 1,
+                    TrajectilesPerBarrel = 1,
                     ReloadTime = 0, // Instant box swap; DelayAfterBurst paces the flares.
                     MagsToLoad = 1, // One 30-flare box at a time.
                     ShotsInBurst = 8, // Bursts of 8, then DelayAfterBurst: the pacing of the old 2 x Decoy Flare x4 reload (owner, 2026-11-17).
                     DelayAfterBurst = 600, // 10 s, the old reload time.
-                    FireFull = true, // Whether the weapon should fire the full magazine (or the full burst instead if ShotsInBurst > 0), even if the target is lost or the player stops firing prematurely.
+                    FireFull = true,
                 },
                 Audio = new HardPointAudioDef
                 {
-                    PreFiringSound = "", // Audio for warmup effect.
-                    FiringSound = "", // Audio for firing.
-                    FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
-                    ReloadSound = "", // Sound SubtypeID, for when your Weapon is in a reloading state
+                    PreFiringSound = "",
+                    FiringSound = "",
+                    FiringSoundPerShot = true,
+                    ReloadSound = "",
                     NoAmmoSound = "",
-                    HardPointRotationSound = "", // Audio played when turret is moving.
+                    HardPointRotationSound = "",
                     BarrelRotationSound = "",
-                    FireSoundEndDelay = 0, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
-                    FireSoundNoBurst = false, // Don't stop firing sound from looping when delaying after burst.
+                    FireSoundEndDelay = 0,
+                    FireSoundNoBurst = false,
                 },
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_FlareSparks", // SubtypeId of muzzle particle effect.
-                        Offset = Vector(x: 0, y: 0, z: 0), // Offsets the effect from the muzzle empty.
-                        DisableCameraCulling = false, // If not true will not cull when not in view of camera, be careful with this and only use if you know you need it
+                        Name = "MD_FlareSparks",
+                        Offset = Vector(x: 0, y: 0, z: 0),
+                        DisableCameraCulling = false,
                         Extras = new ParticleOptionDef
                         {
-                            Loop = false, // Set this to the same as in the particle sbc!
-                            Restart = false, // Whether to end a looping effect instantly when firing stops.
+                            Loop = false,
+                            Restart = false,
                             MaxDistance = 1000,
                             MaxDuration = 0,
-                            Scale = 1f, // Scale of effect.
+                            Scale = 1f,
                         },
                     },
                 },

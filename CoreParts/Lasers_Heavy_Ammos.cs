@@ -36,77 +36,76 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
 
-        private AmmoDef Lasers_Laser_Large => new AmmoDef // Your ID, for slotting into the Weapon CS
+        private AmmoDef Lasers_Laser_Large => new AmmoDef
         {
-            AmmoMagazine = "Energy", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
-            AmmoRound = "Lasers_Laser_Large", // Name of ammo in terminal, should be different for each ammo type used by the same weapon. Is used by Shrapnel.
-            TerminalName = "XFEL-H Beam", // Optional terminal name for this ammo type, used when picking ammo/cycling consumables.  Safe to have duplicates across different ammo defs.
-            HybridRound = false, // Use both a physical ammo magazine and energy per shot.
-            EnergyCost = 0.78f, // Scaler for energy per shot (EnergyCost * BaseDamage * (RateOfFire / 3600) * BarrelsPerShot * TrajectilesPerBarrel). Uses EffectStrength instead of BaseDamage if EWAR.
-            BaseDamage = 150f, // Direct damage; one steel plate is worth 100.
-            Health = 0, // How much damage the projectile can take from other projectiles (base of 1 per hit) before dying; 0 disables this and makes the projectile untargetable.
-            HardPointUsable = true, // Whether this is a primary ammo type fired directly by the turret. Set to false if this is a shrapnel ammoType and you don't want the turret to be able to select it directly.
+            AmmoMagazine = "Energy",
+            AmmoRound = "Lasers_Laser_Large",
+            TerminalName = "XFEL-H Beam",
+            HybridRound = false,
+            EnergyCost = 0.78f,
+            BaseDamage = 150f,
+            Health = 0,
+            HardPointUsable = true,
 			EnergyMagazineSize = 240,
-			NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.			
-            Shape = new ShapeDef // Defines the collision shape of the projectile, defaults to LineShape and uses the visual Line Length if set to 0.
+			NpcSafe = true,
+            Shape = new ShapeDef
             {
-                Shape = LineShape, // LineShape or SphereShape. Do not use SphereShape for fast moving projectiles if you care about precision.
-                Diameter = 5, // Diameter is minimum length of LineShape or minimum diameter of SphereShape.
+                Shape = LineShape,
+                Diameter = 5,
             },
             DamageScales = new DamageScaleDef 
 			{
-                MaxIntegrity = 0f, // Blocks with integrity higher than this value will be immune to damage from this projectile; 0 = disabled.
-                DamageVoxels = false, // Whether to damage voxels.
-                SelfDamage = false, // Whether to damage the weapon's own grid.
-                HealthHitModifier = -1, // How much Health to subtract from another projectile on hit; defaults to 1 if zero or less.
-                VoxelHitModifier = -1, // Voxel damage multiplier; defaults to 1 if zero or less.
-                Characters = 0.25f, // Character damage multiplier; defaults to 1 if zero or less.
-                // For the following modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01f = 1% damage, 2 = 200% damage.
+                MaxIntegrity = 0f,
+                DamageVoxels = false,
+                SelfDamage = false,
+                HealthHitModifier = -1,
+                VoxelHitModifier = -1,
+                Characters = 0.25f,
                 Grids = new GridSizeDef
                 {
-                    Large = -1f, // Multiplier for damage against large grids.
-                    Small = 0.75f, // Multiplier for damage against small grids.
+                    Large = -1f,
+                    Small = 0.75f,
                 },
                 Armor = new ArmorDef
                 {
-                    Armor = -1f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
-                    Light = 0.8f, // Multiplier for damage against light armor.
-                    Heavy = 0.6f, // Multiplier for damage against heavy armor.
-                    NonArmor = -1f, // Multiplier for damage against every else.
+                    Armor = -1f,
+                    Light = 0.8f,
+                    Heavy = 0.6f,
+                    NonArmor = -1f,
                 },
-                DamageType = new DamageTypes // Damage type of each element of the projectile's damage; Kinetic, Energy
+                DamageType = new DamageTypes
                 {
-                    Base = Energy, // Base Damage uses this
+                    Base = Energy,
                     AreaEffect = Energy,
                     Detonation = Energy,
-                    Shield = Energy, // Damage against shields is currently all of one type per projectile. Shield Bypass Weapons, always Deal Energy regardless of this line
+                    Shield = Energy,
                 },
             },
             Beams = new BeamDef 
 			{
-                Enable = true, // Enable beam behaviour. Please have 3600 RPM, when this Setting is enabled. Please do not fire Beams into Voxels.
-                VirtualBeams = false, // Only one damaging beam, but with the effectiveness of the visual beams combined (better performance).
-                ConvergeBeams = false, // When using virtual beams, converge the visual beams to the location of the real beam.
-                RotateRealBeam = false, // The real beam is rotated between all visual beams, instead of centered between them.
-                OneParticle = false, // Only spawn one particle hit per beam weapon.
-				FakeVoxelHitTicks = 30, // If this beam hits/misses a voxel it assumes it will continue to do so for this many ticks at the same hit length and not extend further within this window.  This can save up to n times worth of cpu.
+                Enable = true,
+                VirtualBeams = false,
+                ConvergeBeams = false,
+                RotateRealBeam = false,
+                OneParticle = false,
+				FakeVoxelHitTicks = 30,
             },
             Trajectory = new TrajectoryDef 
 			{
-                Guidance = None, // None, Remote, TravelTo, Smart, DetectTravelTo, DetectSmart, DetectFixed
-                MaxLifeTime = 60, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
-                MaxTrajectory = 1800f, // Max Distance the projectile or beam can Travel.
-                RangeVariance = Random(start: 0, end: 200), // subtracts value from MaxTrajectory
-                MaxTrajectoryTime = 10, // How long the weapon must fire before it reaches MaxTrajectory.
+                Guidance = None,
+                MaxLifeTime = 60,
+                MaxTrajectory = 1800f,
+                RangeVariance = Random(start: 0, end: 200),
+                MaxTrajectoryTime = 10,
             },
 			AmmoGraphics = new GraphicDef 
 			{
-                ModelName = "", // Model Path goes here.  "\\Models\\Ammo\\Starcore_Arrow_Missile_Large"
-                VisualProbability = 1f, // %
+                ModelName = "",
+                VisualProbability = 1f,
                 Particles = new AmmoParticleDef
                 {
                     Hit = new ParticleDef
@@ -124,15 +123,15 @@ namespace Scripts
                 },
                 Lines = new LineDef
                 {
-                    ColorVariance = Random(start: 0.5f, end: 1f), // multiply the color by random values within range.
-                    WidthVariance = Random(start: -0.1f, end: 0.1f), // adds random value to default width (negatives shrinks width)
+                    ColorVariance = Random(start: 0.5f, end: 1f),
+                    WidthVariance = Random(start: -0.1f, end: 0.1f),
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
-                        Length = 10f, //
-                        Width = 0.4f, //
-                        Color = Color(red: 30, green: 5, blue: 5f, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
-                        Textures = new[] {"WeaponLaser",},// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
+                        Length = 10f,
+                        Width = 0.4f,
+                        Color = Color(red: 30, green: 5, blue: 5f, alpha: 1),
+                        Textures = new[] {"WeaponLaser",},
                     },
                 },
             },

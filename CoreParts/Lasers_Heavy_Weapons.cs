@@ -18,41 +18,40 @@ namespace Scripts
     partial class Parts
     {
 
-		//Common Definitions
 		
 		private TargetingDef Lasers_Laser_Targeting_Turret_Large => new TargetingDef {
 			Threats = new[]
 			{
-				Grids, Characters,  // threats percieved automatically without changing menu settings  Grids, Characters, Projectiles, Meteors,
+				Grids, Characters,
 			},
 			SubSystems = new[]
 			{
 				Offense, Jumping, Utility, Power, Thrust, Production,
 			},
-			ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
+			ClosestFirst = false,
 			IgnoreDumbProjectiles = true,
 			LockedSmartOnly = false,
 			MaxTargetDistance = 1600,
-			TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-			TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-			StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+			TopTargets = 1,
+			TopBlocks = 0,
+			StopTrackingSpeed = 1000,
 		};
 
 		private LoadingDef Lasers_Laser_Loading_Large => new LoadingDef {
 			RateOfFire = 3600,
 			BarrelsPerShot = 1,
-			TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-			ReloadTime = 241, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). 241 offsets the 239-tick burst for an even 480-tick cycle (30 shots/s).
-			MagsToLoad = 0, // Number of physical magazines to consume on reload.
-			ShotsInBurst = 0, // Use this if you don't want the weapon to fire an entire physical magazine in one go. Should not be more than your magazine capacity.
-			DelayAfterBurst = 0, // How long to spend "reloading" after each burst. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			FireFull = false, // Whether the weapon should fire the full magazine (or the full burst instead if ShotsInBurst > 0), even if the target is lost or the player stops firing prematurely.
-			StayCharged = true, // Will start recharging whenever power cap is not full
+			TrajectilesPerBarrel = 1,
+			ReloadTime = 241, // 241 offsets the 239-tick burst for an even 480-tick cycle (30 shots/s).
+			MagsToLoad = 0,
+			ShotsInBurst = 0,
+			DelayAfterBurst = 0,
+			FireFull = false,
+			StayCharged = true,
 		};
 			
 		private HardPointAudioDef Lasers_Laser_Audio_Large => new HardPointAudioDef {
 			PreFiringSound = "", //MediumLaserPreFiring
-			FiringSound = "HWR_MediumLaserLoop", // subtype name from sbc
+			FiringSound = "HWR_MediumLaserLoop",
 			FiringSoundPerShot = false,
 			ReloadSound = "",
 			NoAmmoSound = "",
@@ -60,7 +59,6 @@ namespace Scripts
 			BarrelRotationSound = "",
 		};
 
-		//Weapon Definitions
 
         WeaponDefinition MA_PDX_T2 => new WeaponDefinition 
 		{	
@@ -71,7 +69,7 @@ namespace Scripts
                     new MountPointDef 
 					{
                         SubtypeId = "MA_T2PDX",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -81,7 +79,7 @@ namespace Scripts
                     new MountPointDef 
 					{
                         SubtypeId = "MA_T2PDX_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
                         ElevationPartId = "MissileTurretBarrels",
@@ -93,16 +91,16 @@ namespace Scripts
                 {
                     "muzzle_projectile_001",
                 },
-				Scope = "T2scope", //Where line of sight checks are performed from must be clear of block collision				
+				Scope = "T2scope",
             },
             Targeting = Lasers_Laser_Targeting_Turret_Large,
             HardPoint = new HardPointDef
             {
-                PartName = "XFEL Turret", // name of weapon in terminal
-                AimingTolerance = 10f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 30, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "XFEL Turret",
+                AimingTolerance = 10f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 30,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef
@@ -115,8 +113,8 @@ namespace Scripts
                     MaxElevation = 90,
                     InventorySize = 0f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = Lasers_Laser_Loading_Large,
@@ -138,7 +136,7 @@ namespace Scripts
                     new MountPointDef 
 					{
                         SubtypeId = "MA_Fixed_T2",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "T2_EL",
                         AzimuthPartId = "T2_AZ1",
                         ElevationPartId = "T2_EL",
@@ -148,7 +146,7 @@ namespace Scripts
                     new MountPointDef 
 					{
                         SubtypeId = "MA_Fixed_T2_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "Boomsticks",
                         MuzzlePartId = "T2_EL",
                         AzimuthPartId = "T2_AZ1",
                         ElevationPartId = "T2_EL",
@@ -160,16 +158,16 @@ namespace Scripts
                 {
                     "T2_muzzle",
                 },
-				Scope = "T2scope", //Where line of sight checks are performed from must be clear of block collision
+				Scope = "T2scope",
             },
             Targeting = Lasers_Laser_Targeting_Turret_Large,
             HardPoint = new HardPointDef
             {
-                PartName = "XFEL Gimbal", // name of weapon in terminal
-                AimingTolerance = 10f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 30, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "XFEL Gimbal",
+                AimingTolerance = 10f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 30,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef 
@@ -182,8 +180,8 @@ namespace Scripts
 					MaxElevation = 15,
 					InventorySize = 0f,
 					Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.005f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.005f,
 				},
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = Lasers_Laser_Loading_Large,
@@ -226,16 +224,16 @@ namespace Scripts
                     "muzzle_projectile_2",
                 },
                 Ejector = "",
-                Scope = "scope", //Where line of sight checks are performed from must be clear of block collision
+                Scope = "scope",
             },
             Targeting = Lasers_Laser_Targeting_Turret_Large,
             HardPoint = new HardPointDef
             {
-                PartName = "Spartan Turret", // name of weapon in terminal, should be unique for each weapon definition that shares a SubtypeId (i.e. multiweapons)
-                AimingTolerance = 10f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 30, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "Spartan Turret",
+                AimingTolerance = 10f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 30,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef
@@ -248,21 +246,21 @@ namespace Scripts
                     MaxElevation = 80,
                     InventorySize = 0f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
-					IdlePower = 0.01f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+					Type = BlockWeapon,
+					IdlePower = 0.01f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
                     RateOfFire = 3600,
                     BarrelsPerShot = 2,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-					ReloadTime = 241, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). Matches Heavy Laser cycle; 2 barrels = 2x DPS.
-					MagsToLoad = 0, // Number of physical magazines to consume on reload.
-					ShotsInBurst = 0, // Use this if you don't want the weapon to fire an entire physical magazine in one go. Should not be more than your magazine capacity.
-					DelayAfterBurst = 0, // How long to spend "reloading" after each burst. Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-					FireFull = false, // Whether the weapon should fire the full magazine (or the full burst instead if ShotsInBurst > 0), even if the target is lost or the player stops firing prematurely.
-					StayCharged = true, // Will start recharging whenever power cap is not full
+                    TrajectilesPerBarrel = 1,
+					ReloadTime = 241, // Matches Heavy Laser cycle; 2 barrels = 2x DPS.
+					MagsToLoad = 0,
+					ShotsInBurst = 0,
+					DelayAfterBurst = 0,
+					FireFull = false,
+					StayCharged = true,
                 },
                 Audio = Lasers_Laser_Audio_Large,
             },

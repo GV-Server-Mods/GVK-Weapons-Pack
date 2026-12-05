@@ -36,59 +36,58 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
-        private AmmoDef AutocannonClip => new AmmoDef // Your ID, for slotting into the Weapon CS
+        private AmmoDef AutocannonClip => new AmmoDef
         {
-            AmmoMagazine = "AutocannonClip", // SubtypeId of physical ammo magazine. Use "Energy" for weapons without physical ammo.
-            AmmoRound = "AutocannonClip", // Name of ammo in terminal, should be different for each ammo type used by the same weapon. Is used by Shrapnel.
-            TerminalName = "30mm API", // Optional terminal name for this ammo type, used when picking ammo/cycling consumables.  Safe to have duplicates across different ammo defs.
-            BaseDamage = 1000f, // Direct damage; one steel plate is worth 100.
-            Mass = 10f, // In kilograms; how much force the impact will apply to the target.
-            Health = 0, // How much damage the projectile can take from other projectiles (base of 1 per hit) before dying; 0 disables this and makes the projectile untargetable.
-            BackKickForce = 1000f, // Recoil. This is applied to the Parent Grid.
-            HardPointUsable = true, // Whether this is a primary ammo type fired directly by the turret. Set to false if this is a shrapnel ammoType and you don't want the turret to be able to select it directly.
+            AmmoMagazine = "AutocannonClip",
+            AmmoRound = "AutocannonClip",
+            TerminalName = "30mm API",
+            BaseDamage = 1000f,
+            Mass = 10f,
+            Health = 0,
+            BackKickForce = 1000f,
+            HardPointUsable = true,
             DamageScales = new DamageScaleDef 
 			{
-                MaxIntegrity = 0f, // Blocks with integrity higher than this value will be immune to damage from this projectile; 0 = disabled.
-                DamageVoxels = false, // Whether to damage voxels.
-                HealthHitModifier = 2, // How much Health to subtract from another projectile on hit; defaults to 1 if zero or less.
-                Characters = 0.1f, // Character damage multiplier; defaults to 1 if zero or less.
-                // For the following modifier values: -1 = disabled (higher performance), 0 = no damage, 0.01f = 1% damage, 2 = 200% damage.
+                MaxIntegrity = 0f,
+                DamageVoxels = false,
+                HealthHitModifier = 2,
+                Characters = 0.1f,
                 Grids = new GridSizeDef
                 {
-                    Large = -1f, // Multiplier for damage against large grids.
-                    Small = 0.75f, // Multiplier for damage against small grids.
+                    Large = -1f,
+                    Small = 0.75f,
                 },
                 Armor = new ArmorDef
                 {
-                    Armor = 1.5f, // Multiplier for damage against all armor. This is multiplied with the specific armor type multiplier (light, heavy).
-                    Light = -1f, // Multiplier for damage against light armor.
-                    Heavy = -1f, // Multiplier for damage against heavy armor.
-                    NonArmor = -1f, // Multiplier for damage against every else.
+                    Armor = 1.5f,
+                    Light = -1f,
+                    Heavy = -1f,
+                    NonArmor = -1f,
                 },
-                DamageType = new DamageTypes // Damage type of each element of the projectile's damage; Kinetic, Energy
+                DamageType = new DamageTypes
                 {
-                    Base = Kinetic, // Base Damage uses this
+                    Base = Kinetic,
                     AreaEffect = Kinetic,
                     Detonation = Kinetic,
-                    Shield = Kinetic, // Damage against shields is currently all of one type per projectile. Shield Bypass Weapons, always Deal Energy regardless of this line
+                    Shield = Kinetic,
                 },
             },
             Trajectory = new TrajectoryDef 
 			{
-                Guidance = None, // None, Remote, TravelTo, Smart, DetectTravelTo, DetectSmart, DetectFixed
-                MaxLifeTime = 420, // 0 is disabled, Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..). time begins at 0 and time must EXCEED this value to trigger "time > maxValue". Please have a value for this, It stops Bad things.
-                DesiredSpeed = 900, // voxel phasing if you go above 5100
-                MaxTrajectory = 2000f, // Max Distance the projectile or beam can Travel.
-                SpeedVariance = Random(start: 0, end: 20), // subtracts value from DesiredSpeed. Be warned, you can make your projectile go backwards.
-                RangeVariance = Random(start: 0, end: 50), // subtracts value from MaxTrajectory
+                Guidance = None,
+                MaxLifeTime = 420,
+                DesiredSpeed = 900,
+                MaxTrajectory = 2000f,
+                SpeedVariance = Random(start: 0, end: 20),
+                RangeVariance = Random(start: 0, end: 50),
             },
             AmmoGraphics = new GraphicDef 
 			{
-                ModelName = "", // Model Path goes here.  "\\Models\\Ammo\\Starcore_Arrow_Missile_Large"
-                VisualProbability = 1f, // %
+                ModelName = "",
+                VisualProbability = 1f,
 				Decals = Common_Ammos_Decals_GunBullet,
                 Particles = new AmmoParticleDef
                 {
@@ -106,33 +105,28 @@ namespace Scripts
                 },
                 Lines = new LineDef
                 {
-                    DropParentVelocity = true, // If set to true will not take on the parents (grid/player) initial velocity when rendering.
+                    DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
-                        Length = 27f, //
-                        Width = 0.10f, //
-                        Color = Color(red: 6f, green: 15f, blue: 4.5f, alpha: 1), // RBG 255 is Neon Glowing, 100 is Quite Bright.
-                        Textures = new[] { "WeaponLaser", },// WeaponLaser, ProjectileTrailLine, WarpBubble, etc..
+                        Length = 27f,
+                        Width = 0.10f,
+                        Color = Color(red: 6f, green: 15f, blue: 4.5f, alpha: 1),
+                        Textures = new[] { "WeaponLaser", },
                     },
                     OffsetEffect = new OffsetEffectDef
                     {
-                        //This allows for lightning-like effects on the base tracer only, NOT trail.
 
-                        MaxOffset = 0.3f,// 0 offset value disables this effect, determines how far the offset is from the projectile.
+                        MaxOffset = 0.3f,
                         MinLength = 6f,
-                        MaxLength = 23f, // MinLength and MaxLength determine the minimum and maximum length between segments.
-                                         // Note that smaller values on large tracers mean that many more billboards are used per projectile, see above.
-                                         // Divide Tracer Length by MinLength to get the maximum amount of billboards seen per tick.
+                        MaxLength = 23f,
 
-                        // Note: The segmentation starts at the back of the projectile (or start of the beam) and so long as there is some distance left of the tracer to cover with
-                        // OffsetEffect then it will fill it without regard to how much distance is left. In other words, this effect can overshoot the front of the projectile (or end of the beam).
                     },
                 },
             },
             AmmoAudio = new AmmoAudioDef 
 			{
-                TravelSound = "", // SubtypeID for your Sound File. Travel, is sound generated around your Projectile in flight
+                TravelSound = "",
                 HitSound = "AutocannonExplosion", // AutocannonExplosion
                 ShotSound = "",
                 ShieldHitSound = "",

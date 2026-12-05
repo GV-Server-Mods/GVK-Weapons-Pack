@@ -5,7 +5,7 @@ using static Scripts.Structure.WeaponDefinition.AnimationDef.PartAnimationSetDef
 using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove.MoveType;
 using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove;
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
 		private AnimationDef KhopeshTurret_Recoil => new AnimationDef
@@ -13,9 +13,7 @@ namespace Scripts
             //Emissives = new []
             //{
 
-            //    Emissive(
             //        EmissiveName: "TurnOn",
-            //        Colors: new []
             //        {
             //            Color(red:0, green: 0, blue:0, alpha: 1),//will transitions form one color to the next if more than one
             //            Color(red:0, green: .051f, blue:.051f, alpha: .05f),
@@ -25,14 +23,10 @@ namespace Scripts
             //        IntensityTo:1,
             //        CycleEmissiveParts: false,//whether to cycle from one part to the next, while also following the Intensity Range, or set all parts at the same time to the same value
             //        LeavePreviousOn: true,//true will leave last part at the last setting until end of animation, used with cycleEmissiveParts
-            //        EmissivePartNames: new []
             //        {
-            //            "Emissive3"
             //        }),
 
-            //    Emissive(
             //        EmissiveName: "TurnOff",
-            //        Colors: new []
             //        {
             //            Color(red:0, green: .051f, blue:.051f, alpha: .05f),//will transitions form one color to the next if more than one
             //            Color(red:0, green: 0, blue: 0, alpha: 1),//will transitions form one color to the next if more than one
@@ -43,17 +37,13 @@ namespace Scripts
             //        IntensityTo:0,
             //        CycleEmissiveParts: false,//whether to cycle from one part to the next, while also following the Intensity Range, or set all parts at the same time to the same value
             //        LeavePreviousOn: true,//true will leave last part at the last setting until end of animation, used with cycleEmissiveParts
-            //        EmissivePartNames: new []
             //        {
-            //            "Emissive3"
             //        }),
 
 
 
 
-            //    Emissive(
             //        EmissiveName: "PowerUp", 
-            //        Colors: new []
             //        {
             //            Color(red:0, green: .051f, blue:.051f, alpha: .05f),//will transitions form one color to the next if more than one
             //            Color(red:0, green: 1, blue:1, alpha: 1),
@@ -63,14 +53,10 @@ namespace Scripts
             //        IntensityTo:1, 
             //        CycleEmissiveParts: false,//whether to cycle from one part to the next, while also following the Intensity Range, or set all parts at the same time to the same value
             //        LeavePreviousOn: true,//true will leave last part at the last setting until end of animation, used with cycleEmissiveParts
-            //        EmissivePartNames: new []
             //        {
-            //            "Emissive3"
             //        }),
 
-            //    Emissive(
             //        EmissiveName: "ShootPulse",
-            //        Colors: new []
             //        {
 
                         
@@ -81,13 +67,9 @@ namespace Scripts
             //        IntensityTo:1,
             //        CycleEmissiveParts: false,//whether to cycle from one part to the next, while also following the Intensity Range, or set all parts at the same time to the same value
             //        LeavePreviousOn: true,//true will leave last part at the last setting until end of animation, used with cycleEmissiveParts
-            //        EmissivePartNames: new []
             //        {
-            //            "Emissive3"
             //        }),
-            //    Emissive(
             //        EmissiveName: "PowerDown",
-            //        Colors: new []
             //        {
 
             //            Color(red:0, green: 250, blue:250, alpha: 1),
@@ -98,9 +80,7 @@ namespace Scripts
             //        IntensityTo:1,
             //        CycleEmissiveParts: false,//whether to cycle from one part to the next, while also following the Intensity Range, or set all parts at the same time to the same value
             //        LeavePreviousOn: true,//true will leave last part at the last setting until end of animation, used with cycleEmissiveParts
-            //        EmissivePartNames: new []
             //        {
-            //            "Emissive3"
             //        }),
 
             //},
@@ -111,40 +91,40 @@ namespace Scripts
 				new PartAnimationSetDef()
                 {
                     SubpartId = Names("KhopeshBarrel"),
-                    BarrelId = "Any", //only used for firing, use "Any" for all muzzles
+                    BarrelId = "Any",
                     StartupFireDelay = 0,
-                    AnimationDelays = Delays(FiringDelay : 0, ReloadingDelay: 0, OverheatedDelay: 0, TrackingDelay: 0, LockedDelay: 0, OnDelay: 0, OffDelay: 0, BurstReloadDelay: 0, OutOfAmmoDelay: 0, PreFireDelay: 0),//Delay before animation starts
+                    AnimationDelays = Delays(FiringDelay : 0, ReloadingDelay: 0, OverheatedDelay: 0, TrackingDelay: 0, LockedDelay: 0, OnDelay: 0, OffDelay: 0, BurstReloadDelay: 0, OutOfAmmoDelay: 0, PreFireDelay: 0),
                     Reverse = Events(),
                     Loop = Events(),
                     EventMoveSets = new Dictionary<PartAnimationSetDef.EventTriggers, RelMove[]>
                     {
                         [Firing] =
-                            new[] //Firing, Reloading, Overheated, Tracking, On, Off, BurstReload, OutOfAmmo, PreFire define a new[] for each
+                            new[]
                             {
                                  
                                new RelMove
                                 {
                                     CenterEmpty = "",
-                                    TicksToMove = 1, //number of ticks to complete motion, 60 = 1 second
-                                    MovementType = Linear, //Linear,ExpoDecay,ExpoGrowth,Delay,Show, //instant or fade Hide, //instant or fade
+                                    TicksToMove = 1,
+                                    MovementType = Linear,
                                     LinearPoints = new[]
                                     {
-                                        Transformation(0, 0, .40), //linear movement
+                                        Transformation(0, 0, .40),
                                     },
-                                    Rotation = Transformation(0, 0, 0), //degrees
-                                    RotAroundCenter = Transformation(0, 0, 0), //degrees
+                                    Rotation = Transformation(0, 0, 0),
+                                    RotAroundCenter = Transformation(0, 0, 0),
                                 },
                                 new RelMove
                                 {
                                     CenterEmpty = "",
-                                    TicksToMove = 4, //number of ticks to complete motion, 60 = 1 second
-                                    MovementType = Linear, //Linear,ExpoDecay,ExpoGrowth,Delay,Show, //instant or fade Hide, //instant or fade
+                                    TicksToMove = 4,
+                                    MovementType = Linear,
                                     LinearPoints = new[]
                                     {
-                                        Transformation(0, 0, -0.40), //linear movement
+                                        Transformation(0, 0, -0.40),
                                     },
-                                    Rotation = Transformation(0, 0, 0), //degrees
-                                    RotAroundCenter = Transformation(0, 0, 0), //degrees
+                                    Rotation = Transformation(0, 0, 0),
+                                    RotAroundCenter = Transformation(0, 0, 0),
                                 },
                             },
                     }

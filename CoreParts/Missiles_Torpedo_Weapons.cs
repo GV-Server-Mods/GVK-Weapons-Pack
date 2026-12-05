@@ -26,7 +26,7 @@ namespace Scripts
                     new MountPointDef
 					{
                         SubtypeId = "LargeBlockTorpedoLauncher",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "None",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -36,7 +36,7 @@ namespace Scripts
                     new MountPointDef
 					{
                         SubtypeId = "LargeBlockTorpedoLauncher_NPC",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "None",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -49,7 +49,7 @@ namespace Scripts
 					"muzzle_missile_001",
                 },
                 Ejector = "",
-                Scope = "muzzle_missile_001", //Where line of sight checks are performed from must be clear of block collision
+                Scope = "muzzle_missile_001",
             },
             Targeting = new TargetingDef
             {
@@ -61,51 +61,51 @@ namespace Scripts
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production,
                 },
-                ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-                IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-                LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-                MaxTargetDistance = 3000, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-                TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-                TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-                StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+                ClosestFirst = false,
+                IgnoreDumbProjectiles = true,
+                LockedSmartOnly = false,
+                MaxTargetDistance = 3000,
+                TopTargets = 1,
+                TopBlocks = 0,
+                StopTrackingSpeed = 1000,
             },
             HardPoint = new HardPointDef
             {
                 PartName = "Large Heavy Torpedo Launcher", // Unique so MES restocks _NPC launchers from this def, not WC's built-in (Keen's other torpedoes); WC renames the vanilla mount back to its built-in name.
                 DeviateShotAngle = 0.1f,
-                AimingTolerance = 180f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 1, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                AimingTolerance = 180f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 1,
                 AddToleranceToTracking = true,
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_GuidanceOnly,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicFixed_Tracking,
                 HardWare = new HardwareDef
                 {
-                    InventorySize = 5.500f, // in kL
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom
-					IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+                    InventorySize = 5.500f,
+					Type = BlockWeapon,
+					IdlePower = 0.001f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 60, // Set this to 3600 for beam weapons. This is how fast your Gun fires.
-                    BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-                    TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
-                    ReloadTime = 3300, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-                    MagsToLoad = 1, // Number of physical magazines to consume on reload.
-                    MaxActiveProjectiles = 1, // Maximum number of drones in flight (only works for drone launchers)
+                    RateOfFire = 60,
+                    BarrelsPerShot = 1,
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 3300,
+                    MagsToLoad = 1,
+                    MaxActiveProjectiles = 1,
                 },
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "Torpedo_launch", // WepShipGatlingShot
+                    FiringSound = "Torpedo_launch",
                     FiringSoundPerShot = true,
                     ReloadSound = "Torpedo_reload",
                     NoAmmoSound = "",
                     HardPointRotationSound = "", //WepTurretGatlingRotate
                     BarrelRotationSound = "", //WepShipGatlingRotation
-                    FireSoundEndDelay = 0, // Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
+                    FireSoundEndDelay = 0,
                 },
             },
             Ammos = new[]
@@ -124,7 +124,7 @@ namespace Scripts
                     new MountPointDef
 					{
                         SubtypeId = "SmallBlockTorpedoLauncher",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "None",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -134,7 +134,7 @@ namespace Scripts
                     new MountPointDef
 					{
                         SubtypeId = "SmallBlockTorpedoLauncher_NPC",
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns
+                        SpinPartId = "None",
                         MuzzlePartId = "None",
                         AzimuthPartId = "None",
                         ElevationPartId = "None",
@@ -147,7 +147,7 @@ namespace Scripts
 					"muzzle_missile_001",
                 },
                 Ejector = "",
-                Scope = "muzzle_missile_001", //Where line of sight checks are performed from must be clear of block collision
+                Scope = "muzzle_missile_001",
             },
             Targeting = new TargetingDef
             {
@@ -159,54 +159,54 @@ namespace Scripts
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production,
                 },
-                ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-                IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-                LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-                MinimumDiameter = 0, // 0 = unlimited, Minimum radius of threat to engage.
-                MaximumDiameter = 0, // 0 = unlimited, Maximum radius of threat to engage.
-                MaxTargetDistance = 3000, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-                MinTargetDistance = 0, // 0 = unlimited, Min target distance that targets will be automatically shot at.
-                TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-                TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-                StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+                ClosestFirst = false,
+                IgnoreDumbProjectiles = true,
+                LockedSmartOnly = false,
+                MinimumDiameter = 0,
+                MaximumDiameter = 0,
+                MaxTargetDistance = 3000,
+                MinTargetDistance = 0,
+                TopTargets = 1,
+                TopBlocks = 0,
+                StopTrackingSpeed = 1000,
             },
             HardPoint = new HardPointDef
             {
                 PartName = "Small Heavy Torpedo Launcher", // Unique so MES restocks _NPC launchers from this def, not WC's built-in (Keen's other torpedoes); WC renames the vanilla mount back to its built-in name.
                 DeviateShotAngle = 0f,
-                AimingTolerance = 180f, // 0 - 180 firing angle
-                AimLeadingPrediction = Off, // Off, Basic, Accurate, Advanced
-                DelayCeaseFire = 1, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                AimingTolerance = 180f,
+                AimLeadingPrediction = Off,
+                DelayCeaseFire = 1,
                 AddToleranceToTracking = true,
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_GuidanceOnly,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicFixed_Tracking,
                 HardWare = new HardwareDef
                 {
-                    InventorySize = 5.500f, // in kL
-					Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom
-					IdlePower = 0.001f, // Power draw in MW while not charging, or for non-energy weapons. Defaults to 0.001.
+                    InventorySize = 5.500f,
+					Type = BlockWeapon,
+					IdlePower = 0.001f,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 60, // visual only, 0 disables and uses RateOfFire
+                    RateOfFire = 60,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 3300, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-					MagsToLoad = 1, // Number of physical magazines to consume on reload.
-                    MaxActiveProjectiles = 1, // Maximum number of drones in flight (only works for drone launchers)
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 3300,
+					MagsToLoad = 1,
+                    MaxActiveProjectiles = 1,
                 },
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "Torpedo_launch", // WepShipGatlingShot
+                    FiringSound = "Torpedo_launch",
                     FiringSoundPerShot = true,
                     ReloadSound = "Torpedo_reload",
                     NoAmmoSound = "",
                     HardPointRotationSound = "", //WepTurretGatlingRotate
                     BarrelRotationSound = "", //WepShipGatlingRotation
-                    FireSoundEndDelay = 0, // Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
+                    FireSoundEndDelay = 0,
                 },
             },
             Ammos = new[] {

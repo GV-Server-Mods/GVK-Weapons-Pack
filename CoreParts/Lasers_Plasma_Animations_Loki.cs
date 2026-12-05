@@ -6,23 +6,10 @@ using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove.MoveType;
 using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove;
 
 namespace Scripts
-{ // Don't edit above this line
+{
     partial class Parts
     {
-        /// Possible Events ///
         
-        //Reloading,
-        //Firing,
-        //Tracking,
-        //Overheated,
-        //TurnOn,
-        //TurnOff,
-        //BurstReload,
-        //OutOfAmmo,
-        //PreFire,
-        //EmptyOnGameLoad,
-        //StopFiring,
-        //StopTracking
 
         private AnimationDef Lasers_Plasma_Animations_Loki => new AnimationDef
         {
@@ -34,8 +21,8 @@ namespace Scripts
                        {
                            EmptyNames = Names("muzzle_missile_1"),
                            MuzzleNames = Names("muzzle_missile_1"),
-                           StartDelay = 0, //ticks 60 = 1 second
-                           LoopDelay = 0, //ticks 60 = 1 second
+                           StartDelay = 0,
+                           LoopDelay = 0,
                            ForceStop = false,
                            Particle = new ParticleDef
                            {
@@ -45,8 +32,8 @@ namespace Scripts
                                {
                                    Loop = false,
                                    Restart = false,
-                                   MaxDistance = 1000, //meters
-                                   MaxDuration = 1120, //ticks 60 = 1 second
+                                   MaxDistance = 1000,
+                                   MaxDuration = 1120,
                                    Scale = 1,
                                }
                            }

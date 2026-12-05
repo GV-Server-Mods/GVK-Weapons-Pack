@@ -18,83 +18,82 @@ namespace Scripts
     partial class Parts 
 	{
 
-		//Common definitions
 		
 		private TargetingDef Ballistics_Chaingun_Targeting_Large => new TargetingDef 
 		{
 			Threats = new[] 
 			{
-				Grids,   // threats percieved automatically without changing menu settings
+				Grids,
 			},
 			SubSystems = new[] 
 			{
 				Offense, Jumping, Utility, Power, Thrust, Production,
 			},
-			ClosestFirst = false, // Tries to pick closest targets first (blocks on grids, projectiles, etc...).
-			IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-			LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-			MaxTargetDistance = 1800, // Maximum distance at which targets will be automatically shot at; 0 = unlimited.
-			MinTargetDistance = 0, // Minimum distance at which targets will be automatically shot at.
-			TopTargets = 1, // Maximum number of targets to randomize between; 0 = unlimited.
-			TopBlocks = 0, // Maximum number of blocks to randomize between; 0 = unlimited.
-			StopTrackingSpeed = 1000, // Do not track threats traveling faster than this speed; 0 = unlimited.
+			ClosestFirst = false,
+			IgnoreDumbProjectiles = true,
+			LockedSmartOnly = false,
+			MaxTargetDistance = 1800,
+			MinTargetDistance = 0,
+			TopTargets = 1,
+			TopBlocks = 0,
+			StopTrackingSpeed = 1000,
 		};
 		private HardwareDef Ballistics_Chaingun_Hardpoint_Hardware = new HardwareDef 
 		{
-			RotateRate = 0.025f, // Max traversal speed of azimuth subpart in radians per tick (0.1 is approximately 360 degrees per second).
-			ElevateRate = 0.025f, // Max traversal speed of elevation subpart in radians per tick.
+			RotateRate = 0.025f,
+			ElevateRate = 0.025f,
 			MinAzimuth = -180,
 			MaxAzimuth = 180,
 			MinElevation = -20,
 			MaxElevation = 90,
-			HomeAzimuth = 0, // Default resting rotation angle
-			HomeElevation = 0, // Default resting elevation
-			InventorySize = 0.5f, // Inventory capacity in kL.
-			IdlePower = 0.01f, // Constant base power draw in MW.
+			HomeAzimuth = 0,
+			HomeElevation = 0,
+			InventorySize = 0.5f,
+			IdlePower = 0.01f,
 			//Offset = new Vector3D(0f,0f,0f), // XYZ Offsets the aiming/firing line of the weapon, in metres.
-			Type = BlockWeapon, // What type of weapon this is; BlockWeapon, HandWeapon, Phantom          
+			Type = BlockWeapon,
 		};
 		
 		private LoadingDef Ballistics_Chaingun_Hardpoint_Loading_T1 = new LoadingDef 
 		{
-			RateOfFire = 120, // Set this to 3600 for beam weapons. This is how fast your Gun fires.
-			BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-			TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
-			ReloadTime = 30, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			MagsToLoad = 2, // Number of physical magazines to consume on reload.
-			GiveUpAfter = false, // Whether the weapon should drop its current target and reacquire a new target after finishing its magazine or burst.
+			RateOfFire = 120,
+			BarrelsPerShot = 1,
+			TrajectilesPerBarrel = 1,
+			ReloadTime = 30,
+			MagsToLoad = 2,
+			GiveUpAfter = false,
 		};
 
 		private LoadingDef Ballistics_Chaingun_Hardpoint_Loading_T2 = new LoadingDef 
 		{
-			RateOfFire = 360, // Set this to 3600 for beam weapons. This is how fast your Gun fires.
-			BarrelsPerShot = 1, // How many muzzles will fire a projectile per fire event.
-			TrajectilesPerBarrel = 1, // Number of projectiles per muzzle per fire event.
-			ReloadTime = 90, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
-			MagsToLoad = 1, // Number of physical magazines to consume on reload.
-			GiveUpAfter = false, // Whether the weapon should drop its current target and reacquire a new target after finishing its magazine or burst.
+			RateOfFire = 360,
+			BarrelsPerShot = 1,
+			TrajectilesPerBarrel = 1,
+			ReloadTime = 90,
+			MagsToLoad = 1,
+			GiveUpAfter = false,
 		};
 		
 		private HardPointAudioDef Ballistics_Chaingun_Hardpoint_Audio = new HardPointAudioDef 
 		{
-			PreFiringSound = "", // Audio for warmup effect.
-			FiringSound = "AutocannonFire", // Audio for firing.  WepShipAutocannonShot
-			FiringSoundPerShot = true, // Whether to replay the sound for each shot, or just loop over the entire track while firing.
-			ReloadSound = "AutocannonReload", // Sound SubtypeID, for when your Weapon is in a reloading state
+			PreFiringSound = "",
+			FiringSound = "AutocannonFire", // WepShipAutocannonShot
+			FiringSoundPerShot = true,
+			ReloadSound = "AutocannonReload",
 			NoAmmoSound = "WepShipGatlingNoAmmo",
-			HardPointRotationSound = "WepTurretGatlingRotate", // Audio played when turret is moving.
+			HardPointRotationSound = "WepTurretGatlingRotate",
 			BarrelRotationSound = "",
-			FireSoundEndDelay = 0, // How long the firing audio should keep playing after firing stops. Measured in game ticks(6 = 100ms, 60 = 1 seconds, etc..).
-			FireSoundNoBurst = false, // Don't stop firing sound from looping when delaying after burst.
+			FireSoundEndDelay = 0,
+			FireSoundNoBurst = false,
 		};
 
 		private HardPointParticleDef Ballistics_Chaingun_Hardpoint_Graphics = new HardPointParticleDef 
 		{
 			Effect1 = new ParticleDef
 			{
-                Name = "Muzzle_Flash_Autocannon", // SubtypeId of muzzle particle effect.
-				Color = new Vector4(1f,1f,1f,1f), //RGBA
-				Offset = new Vector3D(0f,0f,0f), //XYZ
+                Name = "Muzzle_Flash_Autocannon",
+				Color = new Vector4(1f,1f,1f,1f),
+				Offset = new Vector3D(0f,0f,0f),
 				Extras = new ParticleOptionDef
 				{
 					Loop = true,
@@ -106,8 +105,8 @@ namespace Scripts
 			Effect2 = new ParticleDef
 			{
                 Name = "Smoke_Autocannon",
-				Color = new Vector4(1f,1f,1f,1f), //RGBA
-				Offset = new Vector3D(0f,0f,0f), //XYZ
+				Color = new Vector4(1f,1f,1f,1f),
+				Offset = new Vector3D(0f,0f,0f),
 				Extras = new ParticleOptionDef
 				{
 					Loop = false,
@@ -126,58 +125,58 @@ namespace Scripts
 				{
                     new MountPointDef 
 					{
-                        SubtypeId = "LargeAutoCannonTurret", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "GatlingBarrel", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "GatlingTurretBase1", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "GatlingBarrel",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "LargeAutoCannonTurret",
+                        SpinPartId = "None",
+                        MuzzlePartId = "GatlingBarrel",
+                        AzimuthPartId = "GatlingTurretBase1",
+                        ElevationPartId = "GatlingBarrel",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     new MountPointDef 
 					{
-                        SubtypeId = "LargeAutoCannonTurret_NPC", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "GatlingBarrel", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "GatlingTurretBase1", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "GatlingBarrel",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "LargeAutoCannonTurret_NPC",
+                        SpinPartId = "None",
+                        MuzzlePartId = "GatlingBarrel",
+                        AzimuthPartId = "GatlingTurretBase1",
+                        ElevationPartId = "GatlingBarrel",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                  },
                 Muzzles = new[] 
 				{
-                    "muzzle_projectile", // Where your Projectiles spawn. Use numbers not Letters. IE Muzzle_01 not Muzzle_A
+                    "muzzle_projectile",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "muzzle_projectile", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "muzzle_projectile",
             },
             Targeting = new TargetingDef
             {
 				Threats = new[] 
 				{
-					Grids,   // threats percieved automatically without changing menu settings
+					Grids,
 				},
                 SubSystems = new[] 
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production,
                 },
-				ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-				IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-				LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-				MaxTargetDistance = 1600, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-				MinTargetDistance = 0, // 0 = unlimited, Min target distance that targets will be automatically shot at.
-				TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-				TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-				StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+				ClosestFirst = false,
+				IgnoreDumbProjectiles = true,
+				LockedSmartOnly = false,
+				MaxTargetDistance = 1600,
+				MinTargetDistance = 0,
+				TopTargets = 1,
+				TopBlocks = 0,
+				StopTrackingSpeed = 1000,
 			},
             HardPoint = new HardPointDef
             {
-                PartName = "Autocannon Turret", // Name of the weapon in terminal, should be unique for each weapon definition that shares a SubtypeId (i.e. multiweapons).
-                DeviateShotAngle = 0.075f, // Projectile inaccuracy in degrees.
-                AimingTolerance = 2f, // How many degrees off target a turret can fire at. 0 - 180 firing angle.
-                AimLeadingPrediction = Advanced, // Level of turret aim prediction; Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "Autocannon Turret",
+                DeviateShotAngle = 0.075f,
+                AimingTolerance = 2f,
+                AimLeadingPrediction = Advanced,
+				NpcSafe = true,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = Ballistics_Chaingun_Hardpoint_Hardware,
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
@@ -187,7 +186,7 @@ namespace Scripts
             },
             Ammos = new[] 
 			{
-                AutocannonClip, // Must list all primary, shrapnel, and pattern ammos.
+                AutocannonClip,
             },
         };
 
@@ -224,11 +223,11 @@ namespace Scripts
             Targeting = Ballistics_Chaingun_Targeting_Large,
             HardPoint = new HardPointDef
             {
-                PartName = "Khopesh Turret", // name of weapon in terminal
-                DeviateShotAngle = 0.075f, // Projectile inaccuracy in degrees.
-                AimingTolerance = 2f, // How many degrees off target a turret can fire at. 0 - 180 firing angle.
-                AimLeadingPrediction = Advanced, // Level of turret aim prediction; Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "Khopesh Turret",
+                DeviateShotAngle = 0.075f,
+                AimingTolerance = 2f,
+                AimLeadingPrediction = Advanced,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = Ballistics_Chaingun_Hardpoint_Hardware,
@@ -239,7 +238,7 @@ namespace Scripts
             },
 			Ammos = new [] 
 			{
-                AutocannonClip, // Must list all primary, shrapnel, and pattern ammos.
+                AutocannonClip,
             },
             Animations = KhopeshTurret_Recoil
         };
@@ -252,57 +251,57 @@ namespace Scripts
 				{
                     new MountPointDef 
 					{
-                        SubtypeId = "AutoCannonTurret", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "MissileTurretBarrels", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "MissileTurretBase1", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "MissileTurretBarrels",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "AutoCannonTurret",
+                        SpinPartId = "None",
+                        MuzzlePartId = "MissileTurretBarrels",
+                        AzimuthPartId = "MissileTurretBase1",
+                        ElevationPartId = "MissileTurretBarrels",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     new MountPointDef 
 					{
-                        SubtypeId = "AutoCannonTurret_NPC", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "MissileTurretBarrels", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "MissileTurretBase1", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "MissileTurretBarrels",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "AutoCannonTurret_NPC",
+                        SpinPartId = "None",
+                        MuzzlePartId = "MissileTurretBarrels",
+                        AzimuthPartId = "MissileTurretBase1",
+                        ElevationPartId = "MissileTurretBarrels",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                  },
                 Muzzles = new[] 
 				{
-                    "muzzle_missile_01", // Where your Projectiles spawn. Use numbers not Letters. IE Muzzle_01 not Muzzle_A
+                    "muzzle_missile_01",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "",
             },
             Targeting = new TargetingDef
             {
 				Threats = new[] 
 				{
-					Grids,   // threats percieved automatically without changing menu settings
+					Grids,
 				},
                 SubSystems = new[] 
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production,
                 },
-				ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-				IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-				LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-				MaxTargetDistance = 1600, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-				TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-				TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-				StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+				ClosestFirst = false,
+				IgnoreDumbProjectiles = true,
+				LockedSmartOnly = false,
+				MaxTargetDistance = 1600,
+				TopTargets = 1,
+				TopBlocks = 0,
+				StopTrackingSpeed = 1000,
             },
             HardPoint = new HardPointDef
             {
-                PartName = "Autocannon Turret", // Name of the weapon in terminal, should be unique for each weapon definition that shares a SubtypeId (i.e. multiweapons).
-                DeviateShotAngle = 0.075f, // Projectile inaccuracy in degrees.
-                AimingTolerance = 2f, // How many degrees off target a turret can fire at. 0 - 180 firing angle.
-                AimLeadingPrediction = Advanced, // Level of turret aim prediction; Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "Autocannon Turret",
+                DeviateShotAngle = 0.075f,
+                AimingTolerance = 2f,
+                AimLeadingPrediction = Advanced,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = Ballistics_Chaingun_Hardpoint_Hardware,
@@ -313,7 +312,7 @@ namespace Scripts
             },
             Ammos = new[] 
 			{
-                AutocannonClip, // Must list all primary, shrapnel, and pattern ammos.
+                AutocannonClip,
             },
         };
 
@@ -359,84 +358,84 @@ namespace Scripts
 				{
                     new MountPointDef 
 					{
-                        SubtypeId = "SmallBlockAutocannon", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "SmallBlockAutocannon",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     new MountPointDef 
 					{
-                        SubtypeId = "SmallBlockAutocannonType2", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "SmallBlockAutocannonType2",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     new MountPointDef 
 					{
-                        SubtypeId = "SmallBlockAutocannon_NPC", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "SmallBlockAutocannon_NPC",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                     new MountPointDef 
 					{
-                        SubtypeId = "SmallBlockAutocannonType2_NPC", // Block Subtypeid. Your Cubeblocks contain this information
-                        SpinPartId = "None", // For weapons with a spinning barrel such as Gatling Guns. Subpart_Boomsticks must be written as Boomsticks.
-                        MuzzlePartId = "None", // The subpart where your muzzle empties are located. This is often the elevation subpart. Subpart_Boomsticks must be written as Boomsticks.
-                        AzimuthPartId = "None", // Your Rotating Subpart, the bit that moves sideways.
-                        ElevationPartId = "None",// Your Elevating Subpart, that bit that moves up.
-                        DurabilityMod = 0.5f, // GeneralDamageMultiplier, 0.25f = 25% damage taken.
-                        IconName = "" // Overlay for block inventory slots, like reactors, refineries, etc.
+                        SubtypeId = "SmallBlockAutocannonType2_NPC",
+                        SpinPartId = "None",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
                     },
                  },
                 Muzzles = new[] 
 				{
-                    "muzzle_projectile", // Where your Projectiles spawn. Use numbers not Letters. IE Muzzle_01 not Muzzle_A
+                    "muzzle_projectile",
                 },
-                Ejector = "", // Optional; empty from which to eject "shells" if specified.
-                Scope = "muzzle_projectile", // Where line of sight checks are performed from. Must be clear of block collision.
+                Ejector = "",
+                Scope = "muzzle_projectile",
             },
             Targeting = new TargetingDef
             {
 				Threats = new[] 
 				{
-					Grids,   // threats percieved automatically without changing menu settings
+					Grids,
 				},
                 SubSystems = new[] 
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production,
                 },
-				ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-				IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-				LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-				TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-				TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-				StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+				ClosestFirst = false,
+				IgnoreDumbProjectiles = true,
+				LockedSmartOnly = false,
+				TopTargets = 1,
+				TopBlocks = 0,
+				StopTrackingSpeed = 1000,
             },
             HardPoint = new HardPointDef
             {
-                PartName = "Autocannon", // Name of the weapon in terminal, should be unique for each weapon definition that shares a SubtypeId (i.e. multiweapons).
-                DeviateShotAngle = 0.075f, // Projectile inaccuracy in degrees.
-                AimingTolerance = 30f, // 0 - 180 firing angle
-                AimLeadingPrediction = Accurate, // Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "Autocannon",
+                DeviateShotAngle = 0.075f,
+                AimingTolerance = 30f,
+                AimLeadingPrediction = Accurate,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef
                 {
-                    InventorySize = 0.25f, // Inventory capacity in kL.
-                    IdlePower = 0.001f, // Constant base power draw in MW.
-                    Offset = Vector(x: 0, y: 0, z: 0), // Offsets the aiming/firing line of the weapon, in metres.
-                    Type = BlockWeapon, // What type of weapon this is; BlockWeapon, HandWeapon, Phantom 
+                    InventorySize = 0.25f,
+                    IdlePower = 0.001f,
+                    Offset = Vector(x: 0, y: 0, z: 0),
+                    Type = BlockWeapon,
                 },
 				Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,
                 Loading = Ballistics_Chaingun_Hardpoint_Loading_T1,
@@ -445,7 +444,7 @@ namespace Scripts
             },
             Ammos = new[] 
 			{
-                AutocannonClip, // Must list all primary, shrapnel, and pattern ammos.
+                AutocannonClip,
             },
         };
 
@@ -485,27 +484,27 @@ namespace Scripts
             {
 				Threats = new[] 
 				{
-					Grids,   // threats percieved automatically without changing menu settings
+					Grids,
 				},
                 SubSystems = new[] 
 				{
                    Offense, Jumping, Utility, Power, Thrust, Production,
                 },
-				ClosestFirst = false, // tries to pick closest targets first (blocks on grids, projectiles, etc...).
-				IgnoreDumbProjectiles = true, // Don't fire at non-smart projectiles.
-				LockedSmartOnly = false, // Only fire at smart projectiles that are locked on to parent grid.
-				MaxTargetDistance = 1900, // 0 = unlimited, Maximum target distance that targets will be automatically shot at.
-				TopTargets = 1, // 0 = unlimited, max number of top targets to randomize between.
-				TopBlocks = 0, // 0 = unlimited, max number of blocks to randomize between
-				StopTrackingSpeed = 1000, // do not track target threats traveling faster than this speed
+				ClosestFirst = false,
+				IgnoreDumbProjectiles = true,
+				LockedSmartOnly = false,
+				MaxTargetDistance = 1900,
+				TopTargets = 1,
+				TopBlocks = 0,
+				StopTrackingSpeed = 1000,
             },
             HardPoint = new HardPointDef
             {
-                PartName = "Thrasher Turret", // name of weapon in terminal
-                DeviateShotAngle = 0.075f, // Projectile inaccuracy in degrees.
-                AimingTolerance = 2f, // How many degrees off target a turret can fire at. 0 - 180 firing angle.
-                AimLeadingPrediction = Advanced, // Level of turret aim prediction; Off, Basic, Accurate, Advanced
-				NpcSafe = true, // This is you tell npc moders that your ammo was designed with them in mind, if they tell you otherwise set this to false.
+                PartName = "Thrasher Turret",
+                DeviateShotAngle = 0.075f,
+                AimingTolerance = 2f,
+                AimLeadingPrediction = Advanced,
+				NpcSafe = true,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = new HardwareDef
@@ -518,24 +517,24 @@ namespace Scripts
                     MaxElevation = 80,
                     InventorySize = 1f,
                     Offset = Vector(x: 0, y: 0, z: 0),
-                    Type = BlockWeapon, // BlockWeapon, HandWeapon, Phantom 
+                    Type = BlockWeapon,
                 },
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
                     RateOfFire = 480,
                     BarrelsPerShot = 1,
-                    TrajectilesPerBarrel = 1, // Number of Trajectiles per barrel per fire event.
-                    ReloadTime = 70, // Measured in game ticks (6 = 100ms, 60 = 1 seconds, etc..).
+                    TrajectilesPerBarrel = 1,
+                    ReloadTime = 70,
                     GiveUpAfter = false,
-					MagsToLoad = 2, // Number of physical magazines to consume on reload.
+					MagsToLoad = 2,
                 },
                 Audio = Ballistics_Chaingun_Hardpoint_Audio,
                 Graphics = Ballistics_Chaingun_Hardpoint_Graphics,
             },
             Ammos = new[] 
 			{
-                AutocannonClip, // Must list all primary, shrapnel, and pattern ammos.
+                AutocannonClip,
             },
         };
     }
