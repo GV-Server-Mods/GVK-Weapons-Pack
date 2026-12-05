@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Offline tests: the CoreParts definitions compiled in (linked, never copied) on .NET 9 against the
+    real game assemblies, so the tests read the values the server compiles.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(SetkModRoot)CoreParts/**/*.cs" Exclude="$(SetkModRoot)**/bin/**;$(SetkModRoot)**/obj/**;$(SetkModRoot)tests/**" LinkBase="Mod" />
+  </ItemGroup>
+</Project>

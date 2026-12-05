@@ -44,3 +44,4 @@ scratch/
 *_before_*.blend
 # Blender verification renders (local only)
 Source/*/renders/
+setk.local.props
