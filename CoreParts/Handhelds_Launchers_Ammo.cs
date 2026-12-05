@@ -48,6 +48,7 @@ namespace Scripts
                 missile.TerminalName = "Griffin HE (Handheld)";
                 missile.Trajectory.Smarts.OffsetRatio = 0.5f;
                 missile.Trajectory.Smarts.OffsetTime = 30;
+                missile.Trajectory.Smarts.Inaccuracy = 0f;
                 missile.Trajectory.Approaches = new[]
                 {
                     new ApproachDef
@@ -61,9 +62,9 @@ namespace Scripts
                         EndCondition1 = DistanceFromPositionC,
                         EndCondition2 = DistanceToPositionB,
                         EndCondition3 = Ignore,
-                        Start1Value = 250,
+                        Start1Value = 125,
                         Start2Value = 0,
-                        End1Value = 600,
+                        End1Value = 300,
                         End2Value = 100,
                         End3Value = 100,
                         StartEvent = DoNothing,
@@ -83,9 +84,9 @@ namespace Scripts
                         ElevationRelativeToC = false,
                         AngleOffset = 0,
                         AngleVariance = Random(0, 0),
-                        ElevationTolerance = 250,
+                        ElevationTolerance = 125,
                         TrackingDistance = 0,
-                        DesiredElevation = 500,
+                        DesiredElevation = 250,
                         StoredStartId = 0,
                         StoredEndId = 0,
                         StoredStartType = PositionA,

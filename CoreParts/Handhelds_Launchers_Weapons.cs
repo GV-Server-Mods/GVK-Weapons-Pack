@@ -125,7 +125,7 @@ namespace Scripts
             HardPoint = new HardPointDef
             {
                 PartName = "Griffin Launcher",
-                DeviateShotAngle = 2f,
+                DeviateShotAngle = 0f,
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef

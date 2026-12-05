@@ -12282,7 +12282,7 @@ const BUNDLED_WEAPONS_DATA = [
       "Manual",
       "Painter"
     ],
-    "deviateShotAngle": 2,
+    "deviateShotAngle": 0,
     "aimingTolerance": 0,
     "addToleranceToTracking": false,
     "rotateRate": 0,

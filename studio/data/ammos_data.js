@@ -4109,7 +4109,7 @@ const BUNDLED_AMMOS_DATA = {
       "rangeVariance": 0,
       "guidance": "Smart",
       "steers": true,
-      "desiredElevation": 500
+      "desiredElevation": 250
     },
     "damageScales": {
       "shield": 0,

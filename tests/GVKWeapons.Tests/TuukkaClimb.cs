@@ -1,25 +1,43 @@
 using System.Linq;
 using static Scripts.Structure.WeaponDefinition;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef;
 
 namespace GVKWeapons.Tests
 {
     // Runbook G2 (hub #357): the handheld Griffin fires "Griffin HE Handheld", a copy of the block Griffin HE that flies
-    // the Tuukka's top-attack climb (DesiredElevation 500) with the weave of the owner's spec of 2026-11-13
-    // (OffsetRatio 0.5, OffsetTime 30); the block Griffins keep their own flight. In game: the climb, weave and hit.
+    // the Tuukka's top-attack climb with the weave of the owner's spec of 2026-11-13 (OffsetRatio 0.5, OffsetTime 30);
+    // the block Griffins keep their own flight. After the first in-game test (2026-12-05) the owner halved the climb
+    // to 250 m and asked for no spread. In game: the climb, weave and hit.
     public class TuukkaClimb
     {
-        static bool Climbs(AmmoDef a) =>
-            a.Trajectory.Approaches != null && a.Trajectory.Approaches.Any(s =>
-                s.StartCondition1.ToString() == "DesiredElevation" && s.DesiredElevation == 500);
+        static ApproachDef? Climb(AmmoDef a) =>
+            a.Trajectory.Approaches?.Where(s => s.StartCondition1.ToString() == "DesiredElevation" && s.DesiredElevation > 0)
+                .Select(s => (ApproachDef?)s).FirstOrDefault();
+
+        static bool Climbs(AmmoDef a) => Climb(a) != null;
 
         [Fact]
         public void The_handheld_round_holds_the_climb_and_the_weave()
         {
             var round = Defs.Ammo("Griffin HE Handheld");
-            Assert.True(Climbs(round), "Griffin HE Handheld has no DesiredElevation 500 climb");
+            var climb = Climb(round) ?? throw new Xunit.Sdk.XunitException("Griffin HE Handheld has no DesiredElevation climb");
+            Assert.Equal(250, climb.DesiredElevation);
+            // The stage runs while the round is within Start1Value +- ElevationTolerance of the ground (0 to 250 m)
+            // and ends 300 m out from the target, scaled from the 500 m climb's 0-500 m window and 600 m end.
+            Assert.Equal(125, climb.Start1Value);
+            Assert.Equal(125, climb.ElevationTolerance);
+            Assert.Equal(300, climb.End1Value);
             Assert.Equal(0.5f, round.Trajectory.Smarts.OffsetRatio);
             Assert.Equal(30, round.Trajectory.Smarts.OffsetTime);
             Assert.Equal(350, round.Trajectory.Smarts.OffsetMinRange);
+        }
+
+        [Fact]
+        public void The_handheld_shot_has_no_spread()
+        {
+            // Inaccuracy moves the aim point up to that many metres off the target; DeviateShotAngle tilts the launch.
+            Assert.Equal(0f, Defs.Ammo("Griffin HE Handheld").Trajectory.Smarts.Inaccuracy);
+            Assert.Equal(0f, Defs.ByMount("AdvancedHandHeldLauncherItem").HardPoint.DeviateShotAngle);
         }
 
         [Fact]
