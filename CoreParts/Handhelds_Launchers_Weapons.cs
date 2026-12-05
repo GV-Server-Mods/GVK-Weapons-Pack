@@ -158,7 +158,7 @@ namespace Scripts
             },
             Ammos = new[] 
 			{
-                Missiles_Missile,
+                Missiles_Missile_Handheld,
             },
         };
     }

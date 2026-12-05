@@ -3,9 +3,9 @@ using static Scripts.Structure.WeaponDefinition;
 
 namespace GVKWeapons.Tests
 {
-    // Runbook G2 (hub #357, GVK_Weapons 3e969fd): the handheld Griffin flies the Tuukka's top-attack climb
-    // (DesiredElevation 500) with the Griffin weave (OffsetRatio 0.5, OffsetTime 30, the owner's spec of 2026-11-13);
-    // the block Griffins keep their own flight. In game: the climb, weave and hit.
+    // Runbook G2 (hub #357): the handheld Griffin fires "Griffin HE Handheld", a copy of the block Griffin HE that flies
+    // the Tuukka's top-attack climb (DesiredElevation 500) with the weave of the owner's spec of 2026-11-13
+    // (OffsetRatio 0.5, OffsetTime 30); the block Griffins keep their own flight. In game: the climb, weave and hit.
     public class TuukkaClimb
     {
         static bool Climbs(AmmoDef a) =>
@@ -13,19 +13,33 @@ namespace GVKWeapons.Tests
                 s.StartCondition1.ToString() == "DesiredElevation" && s.DesiredElevation == 500);
 
         [Fact]
-        public void The_climb_stage_holds_the_climb_and_the_weave()
+        public void The_handheld_round_holds_the_climb_and_the_weave()
         {
-            // Advanced_Rocket is the stage 3e969fd changed (Advanced_Rocket_Launch fragments into it).
-            var stage = Defs.AmmoProperty("Advanced_Rocket");
-            Assert.True(Climbs(stage), "Advanced_Rocket has no DesiredElevation 500 climb");
-            Assert.Equal(0.5f, stage.Trajectory.Smarts.OffsetRatio);
-            Assert.Equal(30, stage.Trajectory.Smarts.OffsetTime);
-            Assert.Equal("Advanced_Rocket", Defs.AmmoProperty("Advanced_Rocket_Launch").Fragment.AmmoRound);
+            var round = Defs.Ammo("Griffin HE Handheld");
+            Assert.True(Climbs(round), "Griffin HE Handheld has no DesiredElevation 500 climb");
+            Assert.Equal(0.5f, round.Trajectory.Smarts.OffsetRatio);
+            Assert.Equal(30, round.Trajectory.Smarts.OffsetTime);
+            Assert.Equal(350, round.Trajectory.Smarts.OffsetMinRange);
         }
 
-        // Fails: since 2cf6526 the handheld loads the block "Griffin HE", so the climb 3e969fd put in Advanced_Rocket
-        // never flies. Remove Skip once the handheld loads the climb (hub GV-Server-Mods/GVK-Settings#357).
-        [Fact(Skip = "hub #357: the handheld Griffin loads Griffin HE, not the Advanced_Rocket climb")]
+        [Fact]
+        public void The_handheld_round_is_Griffin_HE_apart_from_its_flight()
+        {
+            // Owner's pick on hub #357 (2026-12-05): same item, damage, speed, range and look as the block Griffin.
+            var round = Defs.Ammo("Griffin HE Handheld");
+            var block = Defs.Ammo("Griffin HE");
+            Assert.Equal(block.AmmoMagazine, round.AmmoMagazine);
+            Assert.Equal(block.Health, round.Health);
+            Assert.Equal(block.AreaOfDamage.EndOfLife.Damage, round.AreaOfDamage.EndOfLife.Damage);
+            Assert.Equal(block.AreaOfDamage.EndOfLife.Radius, round.AreaOfDamage.EndOfLife.Radius);
+            Assert.Equal(block.DamageScales.Grids.Small, round.DamageScales.Grids.Small);
+            Assert.Equal(block.Trajectory.DesiredSpeed, round.Trajectory.DesiredSpeed);
+            Assert.Equal(block.Trajectory.MaxTrajectory, round.Trajectory.MaxTrajectory);
+            Assert.Equal(block.AmmoGraphics.ModelName, round.AmmoGraphics.ModelName);
+            Assert.Equal(block.AmmoAudio.TravelSound, round.AmmoAudio.TravelSound);
+        }
+
+        [Fact]
         public void The_handheld_Griffin_fires_the_climb()
         {
             var handheld = Defs.ByMount("AdvancedHandHeldLauncherItem");

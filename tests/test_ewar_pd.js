@@ -46,9 +46,14 @@ const r = studio.run(`(() => {
   const loiter = Object.values(ammosDb).find((a) => a.fragment && a.fragment.enable && a.fragment.fragments === 1
     && a.fragment.timedSpawns && a.fragment.timedSpawns.enable && a.fragment.timedSpawns.maxSpawns > 1);
   r.droneBadge = loiter ? badge(loiter, owner(loiter.name)) : '';
-  const stage = Object.values(ammosDb).find((a) => a.fragment && a.fragment.enable && a.fragment.fragments === 1
-    && !(a.fragment.timedSpawns && a.fragment.timedSpawns.enable) && (a.baseDamage || 0) <= 1 && resolveAmmoRound(a.fragment.ammoRound, owner(a.name)));
-  r.stageBadge = stage ? badge(stage, owner(stage.name)) : '';
+  // The mod has no launch stage since hub #357 removed the dead handheld rockets, so this one is hand-built.
+  ammosDb.Test_Stage_Payload = { name: 'Test_Stage_Payload', ammoRound: 'Test_Stage_Payload', baseDamage: 1, fragment: null,
+    areaOfDamage: { enable: true, byBlockHit: { enable: false }, endOfLife: { enable: true, damage: 5000, radius: 5, depth: 1, falloff: 'Pooled' }, areaEffect: { areaEffect: false } },
+    trajectory: { guidance: 'Smart', desiredSpeed: 500, maxTrajectory: 3000 } };
+  const stage = { name: 'Test_Launch_Stage', ammoRound: 'Test_Launch_Stage', baseDamage: 1, areaOfDamage: noAoe,
+    fragment: { enable: true, ammoRound: 'Test_Stage_Payload', fragments: 1 },
+    trajectory: { guidance: 'Smart', desiredSpeed: 500, maxTrajectory: 300 } };
+  r.stageBadge = badge(stage, null);
 
   // PD kill counts come from data: the sturdiest guided munitions in the loaded mod, HealthHitModifier per hit
   const refs = getPdReferenceTargets(2);
