@@ -751,6 +751,9 @@ function magazineEntries(magSbc, blueprints, curation) {
       mass: m.mass,
       productionTime: b ? b.productionTime : (o.productionTime || 0),
       roleMultiplier: o.roleMultiplier === undefined ? 1 : o.roleMultiplier,
+      // Priced-damage weights (the sheet's ChanceToHit); absent -> 1
+      hitChance: o.hitChance === undefined ? null : o.hitChance,
+      fragHitChance: o.fragHitChance === undefined ? null : o.fragHitChance,
       // Ammo Logistics design inputs (baseline × multiplier per output); absent -> derived from the SBC values
       sizeMult: o.sizeMult || null,
       massMult: o.massMult || null,

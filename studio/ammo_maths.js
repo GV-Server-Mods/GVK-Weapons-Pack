@@ -20,7 +20,7 @@ function amStore(key, v) {
   } catch (e) { /* storage blocked: edits live for this session only */ }
 }
 // Per-magazine levers: baseline curves (Balance Matrix) × one multiplier per output region
-const AM_LEVER_KEYS = ['ammoKey', 'sizeMult', 'massMult', 'craftMult', 'roleMult', 'hybrid', 'usesRUs', 'rusManual', 'baseComp'];
+const AM_LEVER_KEYS = ['ammoKey', 'hitChance', 'fragHitChance', 'sizeMult', 'massMult', 'craftMult', 'roleMult', 'hybrid', 'usesRUs', 'rusManual', 'baseComp'];
 function amCleanLevers(all) {
   const out = {};
   for (const sub of Object.keys(all || {})) {
@@ -127,9 +127,30 @@ function amDefaultAmmoKey(mag) {
   if (keys.includes(mag.subtypeId)) return mag.subtypeId;
   return keys.find((k) => !/_NPC$/i.test(k)) || keys[0] || '';
 }
-// Ammo pricing and dmg/hit use the payload when every fragment hits, not the Telemetry target-size estimate
+// Ammo pricing starts from the payload when every fragment hits, not the Telemetry target-size estimate
 const AM_MAX_HITS = { targetSize: 0 };
-function amMagDamage(ammo, capacity) { return ammo ? getAmmoDamageDetailed(ammo, 0, null, AM_MAX_HITS).total * (capacity || 1) : 0; }
+/// <summary>
+/// Priced damage per round (docs/design/ammo-cost-method.md): the round's own damage (direct + area) × Hit Chance plus its
+/// fragments' damage × Fragment Hit Chance. The hit chances are the sheet's ChanceToHit weights; both default to 1.
+/// </summary>
+function amPricedHit(ammo, hitChance, fragHitChance) {
+  if (!ammo) return { own: 0, frag: 0, total: 0 };
+  const d = getAmmoDamageDetailed(ammo, 0, null, AM_MAX_HITS);
+  const own = d.total - d.frag;
+  return { own, frag: d.frag, total: own * amOr1(hitChance) + d.frag * amOr1(fragHitChance) };
+}
+function amOr1(v) { return typeof v === 'number' && v >= 0 ? v : 1; }
+function amMagDamage(ammo, capacity, hitChance, fragHitChance) {
+  return amPricedHit(ammo, hitChance, fragHitChance).total * (capacity || 1);
+}
+/// <summary>A magazine's hit chances: an edited lever first, then the Curation value, then 1.</summary>
+function amMagHitChances(mag) {
+  const saved = amLevers[mag.subtypeId] || {};
+  return {
+    hitChance: amOr1(saved.hitChance !== undefined ? saved.hitChance : mag.hitChance),
+    fragHitChance: amOr1(saved.fragHitChance !== undefined ? saved.fragHitChance : mag.fragHitChance),
+  };
+}
 
 function amValueDefaults() { return (typeof window !== 'undefined' && window.GVK_ECONOMY_VALUES_DEFAULT) || {}; }
 function amValue(sub) {
@@ -146,7 +167,8 @@ function amRefDmg() {
   const baseMag = amMag(balanceMatrix.baselineMag);
   if (!baseMag) return 0;
   const key = (amLevers[baseMag.subtypeId] || {}).ammoKey || amDefaultAmmoKey(baseMag);
-  return amMagDamage(ammosDb[key], baseMag.capacity);
+  const h = amMagHitChances(baseMag);
+  return amMagDamage(ammosDb[key], baseMag.capacity, h.hitChance, h.fragHitChance);
 }
 /// <summary>Baseline volume (L), mass (kg) and craft time (s) for a magazine carrying magDmg damage; each has its own curve.</summary>
 function amBaseline(magDmg, refDmg) {
@@ -165,7 +187,8 @@ function amBaseline(magDmg, refDmg) {
 // ==========================================================================
 function amDefaults(mag, forcedAmmoKey) {
   const ammoKey = (forcedAmmoKey && ammosDb[forcedAmmoKey]) ? forcedAmmoKey : amDefaultAmmoKey(mag);
-  const magDmg = amMagDamage(ammosDb[ammoKey], mag.capacity);
+  const hitChance = amOr1(mag.hitChance), fragHitChance = amOr1(mag.fragHitChance);
+  const magDmg = amMagDamage(ammosDb[ammoKey], mag.capacity, hitChance, fragHitChance);
   const base = amBaseline(magDmg, amRefDmg());
   const r4 = (x) => Math.round(x * 10000) / 10000;
   const prereqs = mag.prerequisites || [];
@@ -174,6 +197,7 @@ function amDefaults(mag, forcedAmmoKey) {
     : prereqs.filter((p) => p.subtypeId !== 'GVK_RUs').map((p) => ({ subtype: p.subtypeId, weight: p.amount }));
   return {
     ammoKey: amDefaultAmmoKey(mag),
+    hitChance, fragHitChance,
     // Stored multipliers (Curation, studio/data/curation.js) lock a magazine's character so damage changes flow through the curves;
     // without one the multiplier is read back from the SBC, which reproduces the live values exactly.
     sizeMult: mag.sizeMult || (base.vol > 0 && mag.volume > 0 ? r4(mag.volume / base.vol) : 1),
@@ -291,9 +315,14 @@ function computeAmmoMaths(mag, L, env, opts) {
   const f = {};
   const ammo = ammosDb[L.ammoKey] || null;
   const shots = mag.capacity || 1;
-  const dmgPerHit = ammo ? getAmmoDamageDetailed(ammo, 0, null, AM_MAX_HITS).total : 0;
+  const hit = amPricedHit(ammo, L.hitChance, L.fragHitChance);
+  const dmgPerHit = hit.total;
   const magDmg = dmgPerHit * shots;
-  f.magDmg = `${amFmt(dmgPerHit)} dmg/hit × ${shots} rounds = ${amFmt(magDmg)} dmg`;
+  const weighted = amOr1(L.hitChance) !== 1 || amOr1(L.fragHitChance) !== 1;
+  f.dmgPerHit = weighted
+    ? `${amFmt(hit.own)} own × ${amOr1(L.hitChance)} hit chance + ${amFmt(hit.frag)} fragments × ${amOr1(L.fragHitChance)} fragment hit chance = ${amFmt(dmgPerHit)} dmg/hit`
+    : `${amFmt(dmgPerHit)} dmg/hit`;
+  f.magDmg = `${f.dmgPerHit} × ${shots} rounds = ${amFmt(magDmg)} dmg`;
 
   // Physical footprint: baseline curve × this magazine's multiplier, one region each
   const bm = balanceMatrix;
@@ -567,6 +596,8 @@ function amSyncLeverInputs() {
       : '<option value="">(no AmmoDef loads this magazine)</option>';
     ammoSel.value = L.ammoKey;
   }
+  amSetVal('inputHitChance', L.hitChance);
+  amSetVal('inputFragHitChance', L.fragHitChance);
   amSetVal('inputSizeMult', L.sizeMult);
   amSetVal('inputMassMult', L.massMult);
   amSetVal('inputCraftMult', L.craftMult);
@@ -822,7 +853,7 @@ function amRenderBasis(r) {
   const isBaselineMag = r.mag.subtypeId === bm.baselineMag;
   const baselineLink = `<a href="#" class="am-bm-link" data-bm-focus="matBaselineMag" title="Change the Baseline Magazine (Balance Matrix)">${amEsc(env.baselineMagName)}</a>`;
   box.innerHTML = `<div class="am-basis-row">
-      <span class="am-formula" title="${amEsc(parts ? `Per hit: ${parts}` : 'No AmmoDef')}"><strong>${amFmt(r.dmgPerHit)}</strong> dmg/hit</span>
+      <span class="am-formula" title="${amEsc(parts ? `Per hit, every fragment hitting: ${parts}\nPriced: ${r.formulas.dmgPerHit}` : 'No AmmoDef')}"><strong>${amFmt(r.dmgPerHit)}</strong> dmg/hit</span>
       <span class="am-op">×</span><span><strong>${r.shots}</strong> rd${r.shots === 1 ? '' : 's'}</span>
       <span class="am-op">=</span><span class="am-basis-total"><strong>${amFmt(r.magDmg)}</strong> dmg / mag</span>
       ${key ? `<button type="button" class="btn btn-sm" data-am-edit-damage="${amEsc(key)}" title="Open ${amEsc(key)} in the Definition Workbench to change its damage">✎ Edit damage in Workbench</button>` : ''}
@@ -1420,6 +1451,9 @@ function setupLogisticsEvents() {
     amAfterLeverEdit();
   });
   const multIn = (id, key) => amOn(id, 'input', (e) => { const v = parseFloat(e.target.value); if (v > 0) amEditLever(key, v); });
+  const chanceIn = (id, key) => amOn(id, 'input', (e) => { const v = parseFloat(e.target.value); if (v >= 0 && v <= 1) amEditLever(key, v); });
+  chanceIn('inputHitChance', 'hitChance');
+  chanceIn('inputFragHitChance', 'fragHitChance');
   multIn('inputSizeMult', 'sizeMult');
   multIn('inputMassMult', 'massMult');
   multIn('inputCraftMult', 'craftMult');

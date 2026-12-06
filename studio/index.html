@@ -2292,6 +2292,16 @@
                   <button class="am-lever-reset" data-lever-reset="ammoKey" title="Revert to the Shipped value">↺</button></label>
                 <select id="amAmmoSelect" class="control-input"></select>
               </div>
+              <div class="am-lever" data-lever="hitChance">
+                <label class="control-label">Hit Chance <span class="unit">share of the round's own damage that counts</span>
+                  <button class="am-lever-reset" data-lever-reset="hitChance" title="Revert to the Shipped value">↺</button></label>
+                <input type="number" id="inputHitChance" class="control-input" step="0.05" min="0" max="1" value="1" title="Weights the round's direct and area damage (missiles: the share expected to get past point defence)">
+              </div>
+              <div class="am-lever" data-lever="fragHitChance">
+                <label class="control-label">Fragment Hit Chance <span class="unit">share of fragment damage that counts</span>
+                  <button class="am-lever-reset" data-lever-reset="fragHitChance" title="Revert to the Shipped value">↺</button></label>
+                <input type="number" id="inputFragHitChance" class="control-input" step="0.05" min="0" max="1" value="1" title="Weights the damage of the round's fragments (flak shrapnel, drone guns)">
+              </div>
               <div id="amDamageBasis" class="am-basis"></div>
             </div>
             <p class="am-lever-desc" style="margin: 14px 0 0;">Each output = curve value × multiplier. Type the multiplier or the value you want; the other follows.</p>

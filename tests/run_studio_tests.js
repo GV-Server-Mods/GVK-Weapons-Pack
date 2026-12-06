@@ -17,6 +17,7 @@ const suites = [
   ['Cadence', 'tests/test_cadence.js'],
   ['Damage', 'tests/test_damage.js'],
   ['Studio smoke', 'tests/test_studio_smoke.js'],
+  ['Ammo cost', 'tests/test_ammo_cost.js'],
   ['Screen', 'tests/test_screen.js'],
   ['EWAR / PD', 'tests/test_ewar_pd.js'],
   ['Max Range card', 'tests/test_max_range_card.js'],
