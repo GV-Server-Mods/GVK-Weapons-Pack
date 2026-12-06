@@ -1,0 +1,17 @@
+# Runbook G11 (hub GVK-Settings#845): CoreParts cleanup (GVK_Weapons f92dcd6..6d4822e).
+# The Falcon Drone Bay launches its three Offense Falcon V2 drones at a locked large grid 600 m away.
+set player rep:SPRT=-1000
+build gun LargeBlockBatteryBlock ARYX_Small_Sidekick_Hangar at=here
+set gun owner=player:None
+wait 2
+set gun/Drone item:AmmoMagazine/Others_Drone_Falcon=3
+expect gun/Drone item:AmmoMagazine/Others_Drone_Falcon=3
+build tgt LargeBlockArmorBlock@-4,0,0 LargeBlockArmorBlock@-3,0,0 LargeBlockArmorBlock@-2,0,0 LargeBlockArmorBlock@-1,0,0 LargeBlockArmorBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@2,0,0 LargeBlockArmorBlock@3,0,0 LargeBlockArmorBlock@4,0,0 LargeBlockArmorBlock@-4,1,0 LargeBlockArmorBlock@-3,1,0 LargeBlockArmorBlock@-2,1,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@2,1,0 LargeBlockArmorBlock@3,1,0 LargeBlockArmorBlock@4,1,0 LargeBlockArmorBlock@-4,2,0 LargeBlockArmorBlock@-3,2,0 LargeBlockArmorBlock@-2,2,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockArmorBlock@2,2,0 LargeBlockArmorBlock@3,2,0 LargeBlockArmorBlock@4,2,0 LargeBlockArmorBlock@-4,3,0 LargeBlockArmorBlock@-3,3,0 LargeBlockArmorBlock@-2,3,0 LargeBlockArmorBlock@-1,3,0 LargeBlockArmorBlock@0,3,0 LargeBlockArmorBlock@1,3,0 LargeBlockArmorBlock@2,3,0 LargeBlockArmorBlock@3,3,0 LargeBlockArmorBlock@4,3,0 LargeBlockArmorBlock@-4,4,0 LargeBlockArmorBlock@-3,4,0 LargeBlockArmorBlock@-2,4,0 LargeBlockArmorBlock@-1,4,0 LargeBlockArmorBlock@0,4,0 LargeBlockArmorBlock@1,4,0 LargeBlockArmorBlock@2,4,0 LargeBlockArmorBlock@3,4,0 LargeBlockArmorBlock@4,4,0 LargeBlockArmorBlock@-4,5,0 LargeBlockArmorBlock@-3,5,0 LargeBlockArmorBlock@-2,5,0 LargeBlockArmorBlock@-1,5,0 LargeBlockArmorBlock@0,5,0 LargeBlockArmorBlock@1,5,0 LargeBlockArmorBlock@2,5,0 LargeBlockArmorBlock@3,5,0 LargeBlockArmorBlock@4,5,0 LargeBlockArmorBlock@-4,6,0 LargeBlockArmorBlock@-3,6,0 LargeBlockArmorBlock@-2,6,0 LargeBlockArmorBlock@-1,6,0 LargeBlockArmorBlock@0,6,0 LargeBlockArmorBlock@1,6,0 LargeBlockArmorBlock@2,6,0 LargeBlockArmorBlock@3,6,0 LargeBlockArmorBlock@4,6,0 LargeBlockArmorBlock@-4,7,0 LargeBlockArmorBlock@-3,7,0 LargeBlockArmorBlock@-2,7,0 LargeBlockArmorBlock@-1,7,0 LargeBlockArmorBlock@0,7,0 LargeBlockArmorBlock@1,7,0 LargeBlockArmorBlock@2,7,0 LargeBlockArmorBlock@3,7,0 LargeBlockArmorBlock@4,7,0 LargeBlockArmorBlock@-4,8,0 LargeBlockArmorBlock@-3,8,0 LargeBlockArmorBlock@-2,8,0 LargeBlockArmorBlock@-1,8,0 LargeBlockArmorBlock@0,8,0 LargeBlockArmorBlock@1,8,0 LargeBlockArmorBlock@2,8,0 LargeBlockArmorBlock@3,8,0 LargeBlockArmorBlock@4,8,0 LargeBlockBatteryBlock@0,0,-1 LargeDecoy@1,0,-1 at=gun/Drone+0,8,-600 noplate
+set tgt owner=pirate
+set tgt dmg=0
+set gun focus=tgt
+set gun/Drone "WC_Shoot Mode"=2
+set gun/Drone WC_Shoot=true
+wait 60
+expect gun/Drone detail~"No ammo available"
+took tgt 50000 300000

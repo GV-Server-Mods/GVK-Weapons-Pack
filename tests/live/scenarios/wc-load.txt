@@ -1,0 +1,9 @@
+# Runbook G11 (hub GVK-Settings#845): every GVK_Weapons weapon block is a WeaponCore weapon, so each CoreParts
+# definition loaded. wc-load (tests/live/commands/WeaponCoreCommands.cs) asks WeaponCore's API; the debug.log lines
+# are checked by tests/check_wc_log.js with the unit tests.
+expect world def.errors=none
+wc-load
+build fort LargeBlockBatteryBlock LargeGatlingTurret/ at=here
+until fort/LargeGatlingTurret working=true within=5
+# WeaponCore runs the turret: its WC_ controls exist only then.
+until fort/LargeGatlingTurret WC_Grids=true within=10
