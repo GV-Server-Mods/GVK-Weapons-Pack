@@ -312,7 +312,7 @@ Every output starts from a baseline curve that scales with the magazine's damage
 | Server Price | 2 significant figures of Baseline price × Price × (what the player pays) |
 | Recipe Budget | Baseline price × Price × × Assembler Efficiency, rounded at the **price's** 2nd significant figure. **Recipe budget only**: the server's assembler efficiency multiplier reduces ingot use, so the recipe is inflated to match. Players pay the Server Price. |
 | SC / Dmg | Adj ÷ magDmg ÷ Assembler Efficiency. The tab shows its inverse, **Damage / SC** (higher = cheaper damage). |
-| RUs | `ROUND(Adj × RU Share ÷ value(GVK_CUs), 1)` for relic ammo |
+| RUs | `ROUND(Adj × RU Share ÷ value(GVK_RUs), 1)` for relic ammo, so RUs make up the RU Share of the recipe's value |
 | Recipe | `ROUND(baseVal_i ÷ ΣbaseVal × (Adj − RU cost) ÷ value_i, 1)`, where `baseVal_i = ROUND(value_i × weight_i)` |
 | Cargo | mags = ⌊C ÷ Vol⌋; damage = C ÷ Vol × magDmg; weight = C ÷ Vol × Mass |
 

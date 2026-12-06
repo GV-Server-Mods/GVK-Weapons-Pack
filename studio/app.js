@@ -728,7 +728,7 @@ const DEFAULT_BALANCE_MATRIX = {
   baselineMagPrice: 1500,        // Baseline price of the Baseline Magazine; every other mag scales by damage
   baselineMag: 'NATO_25x184mm',
   hybridDiscount: 0.75,          // HybridRound ammo Baseline price multiplier
-  ruShare: 0.75,                 // share of the Recipe Budget converted to RUs (÷ CU value) for relic ammo
+  ruShare: 0.75,                 // share of the Recipe Budget's value paid in RUs for relic ammo
   bufferReloads: 2.2,            // weapon inventory must hold this many reloads (× MagsToLoad)
   smallCargoL: 3375,
   largeCargoL: 421875,

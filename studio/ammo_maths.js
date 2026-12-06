@@ -350,10 +350,11 @@ function computeAmmoMaths(mag, L, env, opts) {
     + `Only used to size the recipe: the server's assembler efficiency multiplier cuts ingot use, so the recipe is inflated to match. Players pay the Server Price.`;
   const scPerDmg = magDmg > 0 ? recipeBudget / magDmg / env.assemblerEff : 0;
   f.scPerDmg = `${amFmt(recipeBudget)} ÷ ${amFmt(magDmg)} dmg ÷ ${env.assemblerEff} = ${amFmt(scPerDmg, 4)} SC/dmg`;
-  const cuValue = env.value('GVK_CUs'), ruValue = env.value('GVK_RUs');
-  const rus = L.usesRUs ? (cuValue > 0 ? amExcelRound(recipeBudget * env.ruShare / cuValue, 1) : 0) : (L.rusManual || 0);
+  // RU Share is a share of the recipe's value, so RUs are counted and costed at the same RU value (owner, hub GVK-Settings#852)
+  const ruValue = env.value('GVK_RUs');
+  const rus = L.usesRUs ? (ruValue > 0 ? amExcelRound(recipeBudget * env.ruShare / ruValue, 1) : 0) : (L.rusManual || 0);
   f.rus = L.usesRUs
-    ? `ROUND(${amFmt(recipeBudget)} × ${env.ruShare} ÷ ${amFmt(cuValue)} (CU value), 1) = ${rus} RUs`
+    ? `ROUND(${amFmt(recipeBudget)} × ${env.ruShare} RU Share ÷ ${amFmt(ruValue)} (RU value), 1) = ${rus} RUs`
     : `Manual: ${rus} RUs`;
   const ruCost = Math.round(ruValue * rus);
   f.ruCost = `ROUND(${rus} RUs × ${amFmt(ruValue)} (RU value)) = ${amFmt(ruCost)} SC`;
