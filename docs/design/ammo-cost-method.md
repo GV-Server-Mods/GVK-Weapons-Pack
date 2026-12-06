@@ -87,13 +87,11 @@ One per ammo family, as the Studio computes them. Each matches its live blueprin
 
 ## Where the live blueprints differ
 
-12 of 15 ship magazines with a blueprint match the method exactly. These 3 don't. The blueprints are left as they are: changing a price or recipe is a balance call for the owner. `tests/test_ammo_cost.js` keeps this list honest.
+14 of 15 ship magazines with a blueprint match the method exactly. The flak shell doesn't: its price waits on the owner's flak decision (Decisions, 2). The 5.56 mm interior round (about 730 → 380 SC, damage halved in 2023-05) and the Longsword (about 103,000 → 130,000 SC, fragments 8 → 10 in 2025-01) were repriced to their current damage on 2026-12-06. `tests/test_ammo_cost.js` keeps this list honest.
 
 | Magazine | Live Server Price (recipe value ÷ 3) | Method | Why |
 |---|---|---|---|
-| Interior/Sidearm 5.56 mm KE x30 (`NATO_5p56x45mm`) | ~730 SC (Mg 2, Fe 20.5, Ni 5.1) | 380 SC (Mg 1, Fe 10.3, Ni 2.6) | `Ballistics_Interior` `BaseDamage` went 50 → 25 in 2023-05; the blueprint and the workbook still use 50 |
 | Flak 100 mm PROX (`MediumCalibreAmmo`) | ~2,000 SC (Mg 4.7, Fe 46.7, Ni 11.7, Co 7) | 1,500 SC (Mg 3.5, Fe 35, Ni 8.8, Co 5.3) | The workbook counted the Proximity shell's own 1,000 damage, which deals nothing to grids (`Grids` scales 0); the method counts only its 30 fragments × 400 × 0.25. Priced on Impact Flak instead (4,000), the method gives today's 2,000 SC |
-| Longsword MIRV (`Missiles_Siege`) | ~103,000 SC (RUs 10.6, Mg 140.9, Fe 1,408.6, Pt 3.5, Si 140.9, Au 10.6) | 130,000 SC (RUs 130, Mg 46.6, Fe 466.3, Pt 1.2, Si 46.6, Au 3.5) | Fragments went 8 → 10 on 2025-01-03; the blueprint and the workbook still use 8 |
 
 Every live assembly time matches the method, because each craft multiplier was seeded from its blueprint.
 

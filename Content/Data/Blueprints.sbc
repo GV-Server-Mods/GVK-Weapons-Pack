@@ -40,9 +40,9 @@
 			<DisplayName>*Interior/Sidearm* 5.56mm KE x30</DisplayName>
 			<Icon>Textures\GUI\Icons\ammo\Rifle_Ammo.dds</Icon>
 			<Prerequisites>
-				<Item Amount="2" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="20.5" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="5.1" TypeId="Ingot" SubtypeId="Nickel"/>
+				<Item Amount="1" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="10.3" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="2.6" TypeId="Ingot" SubtypeId="Nickel"/>
 			</Prerequisites>
 			<BaseProductionTimeInSeconds>9</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="NATO_5p56x45mm"/>
@@ -210,12 +210,12 @@
 			<DisplayName>*SRBM* Longsword MIRV x1</DisplayName>
 			<Icon>Textures\GUI\Icons\AWESabreMissile.dds</Icon>
 			<Prerequisites>
-				<Item Amount="10.6" TypeId="Ingot" SubtypeId="GVK_RUs"/>
-				<Item Amount="140.9" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="1408.6" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="3.5" TypeId="Ingot" SubtypeId="Platinum"/>
-				<Item Amount="140.9" TypeId="Ingot" SubtypeId="Silicon"/>
-				<Item Amount="10.6" TypeId="Ingot" SubtypeId="Gold"/>
+				<Item Amount="130" TypeId="Ingot" SubtypeId="GVK_RUs"/>
+				<Item Amount="46.6" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="466.3" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="1.2" TypeId="Ingot" SubtypeId="Platinum"/>
+				<Item Amount="46.6" TypeId="Ingot" SubtypeId="Silicon"/>
+				<Item Amount="3.5" TypeId="Ingot" SubtypeId="Gold"/>
 			</Prerequisites>
 			<BaseProductionTimeInSeconds>98</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="Missiles_Siege"/>

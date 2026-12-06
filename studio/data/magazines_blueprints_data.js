@@ -173,23 +173,23 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 2,
+        "amount": 1,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 20.5,
+        "amount": 10.3,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 5.1,
+        "amount": 2.6,
         "typeId": "Ingot",
         "subtypeId": "Nickel"
       }
     ],
     "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>NATO_5p56x45mm</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Interior/Sidearm* 5.56mm KE x30</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\Rifle_Ammo.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>0.2</X>\n\t\t\t\t<Y>0.05</Y>\n\t\t\t\t<Z>0.02</Z>\n\t\t\t</Size>\n\t\t\t<Mass>20</Mass>\n\t\t\t<Volume>20</Volume>\n\t\t\t<Model>Models\\Weapons\\Rifle_Ammo.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>30</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"SmallCaliber\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>002_NATO_5p56x45mmMagazine</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Interior/Sidearm* 5.56mm KE x30</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\Rifle_Ammo.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"2\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"20.5\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"5.1\" TypeId=\"Ingot\" SubtypeId=\"Nickel\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>9</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"NATO_5p56x45mm\"/>\n\t\t</Blueprint>"
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>002_NATO_5p56x45mmMagazine</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Interior/Sidearm* 5.56mm KE x30</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\Rifle_Ammo.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"1\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"10.3\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"2.6\" TypeId=\"Ingot\" SubtypeId=\"Nickel\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>9</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"NATO_5p56x45mm\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "MediumCalibreAmmo",
@@ -870,38 +870,38 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 10.6,
+        "amount": 130,
         "typeId": "Ingot",
         "subtypeId": "GVK_RUs"
       },
       {
-        "amount": 140.9,
+        "amount": 46.6,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 1408.6,
+        "amount": 466.3,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 3.5,
+        "amount": 1.2,
         "typeId": "Ingot",
         "subtypeId": "Platinum"
       },
       {
-        "amount": 140.9,
+        "amount": 46.6,
         "typeId": "Ingot",
         "subtypeId": "Silicon"
       },
       {
-        "amount": 10.6,
+        "amount": 3.5,
         "typeId": "Ingot",
         "subtypeId": "Gold"
       }
     ],
     "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>Missiles_Siege</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*SRBM* Longsword MIRV</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\AWESabreMissile.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>4</X>\n\t\t\t\t<Y>1</Y>\n\t\t\t\t<Z>1</Z>\n\t\t\t</Size>\n\t\t\t<Mass>680</Mass>\n\t\t\t<Volume>340</Volume>\n\t\t\t<Model>Models\\AWE_Ammo\\AryxSabreMissile.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"Blank_Longsword\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>013_Missiles_Siege</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*SRBM* Longsword MIRV x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\AWESabreMissile.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"10.6\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"140.9\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"1408.6\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"3.5\" TypeId=\"Ingot\" SubtypeId=\"Platinum\"/>\n\t\t\t\t<Item Amount=\"140.9\" TypeId=\"Ingot\" SubtypeId=\"Silicon\"/>\n\t\t\t\t<Item Amount=\"10.6\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>98</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Missiles_Siege\"/>\n\t\t</Blueprint>"
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>013_Missiles_Siege</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*SRBM* Longsword MIRV x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\AWESabreMissile.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"130\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"46.6\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"466.3\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"1.2\" TypeId=\"Ingot\" SubtypeId=\"Platinum\"/>\n\t\t\t\t<Item Amount=\"46.6\" TypeId=\"Ingot\" SubtypeId=\"Silicon\"/>\n\t\t\t\t<Item Amount=\"3.5\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>98</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Missiles_Siege\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "Lasers_Plasma",

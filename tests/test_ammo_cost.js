@@ -9,9 +9,7 @@ const { check, done } = makeChecker();
 
 // Magazines whose live blueprint is not what the method gives today (the doc's cost-difference table)
 const KNOWN_DIFFERENCES = {
-  NATO_5p56x45mm: 'Ballistics_Interior BaseDamage 50 -> 25 (2023-05); the blueprint and the workbook still use 50',
   MediumCalibreAmmo: 'the workbook counted the Proximity shell\'s own 1,000, which deals nothing to grids; the method counts only its fragments',
-  Missiles_Siege: 'Longsword fragments 8 -> 10 (2025-01-03); the blueprint and the workbook still use 8',
 };
 
 const studio = loadStudio();
