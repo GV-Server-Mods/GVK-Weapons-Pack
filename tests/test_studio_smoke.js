@@ -536,7 +536,7 @@ check('Gatling Turret: 0.6 kL live is 66.7% over; conveyors load 15 mags', !!gl 
 check('Torpedo (1,500 L, N=1): suggested 4.4 kL, live 5.5 kL is 25% over, 2 mags', eq(am.torp, { inv: 4.4, live: 5.5, over: 25, held: 2, short: false }), am.torp);
 check('suggestedInventorySize: need 924 L, min 1,232 L, 1.24 kL at fill 0.75', eq(am.sg14, { s: 1.24, need: 924, min: 1232, fill: 0.75 }), am.sg14);
 check('A def with InventoryFillAmount 0.95 sizes to that fill (0.28 kL)', am.fill95 === 0.28, am.fill95);
-check('15 player weapons are short of the conveyor-fill buffer', am.shortCount === 15, am.shortCount);
+check('16 player weapons are short of the conveyor-fill buffer', am.shortCount === 16, am.shortCount);
 check('Workbench flags InventorySize below the 2.2 x MagsToLoad buffer as a lint warning', am.shortWarning === true);
 check('"Use suggested" writes InventorySize into the exported C# and clears the warning',
   am.sugg === 1.24 && /InventorySize = 1\.24f/.test(am.cs || '') && am.noWarnAfterUse);
