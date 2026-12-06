@@ -1,0 +1,20 @@
+# Runbook G11 (hub GVK-Settings#845): CoreParts cleanup (GVK_Weapons f92dcd6..6d4822e).
+# The Large Heavy Torpedo Launcher loads Torpedo_Heavy (Harpoon HE) and fires it at a small grid from a large grid.
+# GVK's fixed launchers fire only at a locked target: "set gun focus=tgt" is the middle-mouse lock. Loading takes 52 s.
+set player rep:SPRT=-1000
+build gun LargeBlockTorpedoLauncher LargeBlockBatteryBlock at=here
+set gun owner=player:None
+wait 2
+set gun/Torpedo item:AmmoMagazine/Torpedo_Heavy=1
+expect gun/Torpedo item:AmmoMagazine/Torpedo_Heavy=1
+until gun/Torpedo detail~"Loaded 1x Harpoon HE" within=70
+build tgt SmallBlockArmorBlock@-4,0,0 SmallBlockArmorBlock@-3,0,0 SmallBlockArmorBlock@-2,0,0 SmallBlockArmorBlock@-1,0,0 SmallBlockArmorBlock@0,0,0 SmallBlockArmorBlock@1,0,0 SmallBlockArmorBlock@2,0,0 SmallBlockArmorBlock@3,0,0 SmallBlockArmorBlock@4,0,0 SmallBlockArmorBlock@-4,1,0 SmallBlockArmorBlock@-3,1,0 SmallBlockArmorBlock@-2,1,0 SmallBlockArmorBlock@-1,1,0 SmallBlockArmorBlock@0,1,0 SmallBlockArmorBlock@1,1,0 SmallBlockArmorBlock@2,1,0 SmallBlockArmorBlock@3,1,0 SmallBlockArmorBlock@4,1,0 SmallBlockArmorBlock@-4,2,0 SmallBlockArmorBlock@-3,2,0 SmallBlockArmorBlock@-2,2,0 SmallBlockArmorBlock@-1,2,0 SmallBlockArmorBlock@0,2,0 SmallBlockArmorBlock@1,2,0 SmallBlockArmorBlock@2,2,0 SmallBlockArmorBlock@3,2,0 SmallBlockArmorBlock@4,2,0 SmallBlockArmorBlock@-4,3,0 SmallBlockArmorBlock@-3,3,0 SmallBlockArmorBlock@-2,3,0 SmallBlockArmorBlock@-1,3,0 SmallBlockArmorBlock@0,3,0 SmallBlockArmorBlock@1,3,0 SmallBlockArmorBlock@2,3,0 SmallBlockArmorBlock@3,3,0 SmallBlockArmorBlock@4,3,0 SmallBlockArmorBlock@-4,4,0 SmallBlockArmorBlock@-3,4,0 SmallBlockArmorBlock@-2,4,0 SmallBlockArmorBlock@-1,4,0 SmallBlockArmorBlock@0,4,0 SmallBlockArmorBlock@1,4,0 SmallBlockArmorBlock@2,4,0 SmallBlockArmorBlock@3,4,0 SmallBlockArmorBlock@4,4,0 SmallBlockArmorBlock@-4,5,0 SmallBlockArmorBlock@-3,5,0 SmallBlockArmorBlock@-2,5,0 SmallBlockArmorBlock@-1,5,0 SmallBlockArmorBlock@0,5,0 SmallBlockArmorBlock@1,5,0 SmallBlockArmorBlock@2,5,0 SmallBlockArmorBlock@3,5,0 SmallBlockArmorBlock@4,5,0 SmallBlockArmorBlock@-4,6,0 SmallBlockArmorBlock@-3,6,0 SmallBlockArmorBlock@-2,6,0 SmallBlockArmorBlock@-1,6,0 SmallBlockArmorBlock@0,6,0 SmallBlockArmorBlock@1,6,0 SmallBlockArmorBlock@2,6,0 SmallBlockArmorBlock@3,6,0 SmallBlockArmorBlock@4,6,0 SmallBlockArmorBlock@-4,7,0 SmallBlockArmorBlock@-3,7,0 SmallBlockArmorBlock@-2,7,0 SmallBlockArmorBlock@-1,7,0 SmallBlockArmorBlock@0,7,0 SmallBlockArmorBlock@1,7,0 SmallBlockArmorBlock@2,7,0 SmallBlockArmorBlock@3,7,0 SmallBlockArmorBlock@4,7,0 SmallBlockArmorBlock@-4,8,0 SmallBlockArmorBlock@-3,8,0 SmallBlockArmorBlock@-2,8,0 SmallBlockArmorBlock@-1,8,0 SmallBlockArmorBlock@0,8,0 SmallBlockArmorBlock@1,8,0 SmallBlockArmorBlock@2,8,0 SmallBlockArmorBlock@3,8,0 SmallBlockArmorBlock@4,8,0 SmallBlockSmallBatteryBlock@0,0,-1 SmallDecoy@2,0,-1 at=gun/Torpedo+0,0,-500 ship pin noplate
+set tgt owner=pirate
+set tgt dmg=0
+set gun focus=tgt
+expect gun focus=tgt
+set gun/Torpedo "WC_Shoot Mode"=2
+set gun/Torpedo WC_Shoot=true
+wait 15
+expect gun/Torpedo detail~"No ammo available"
+took tgt 8000 9500

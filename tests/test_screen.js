@@ -142,7 +142,7 @@ const link = (search) => {
 };
 const p = link('?gun=LargeBlockMediumCalibreTurret&vs=SentinelTurret&ammo=Ballistics_Flak_HE');
 check('Share link opens the gun, ammo and benchmark it names',
-  p.gun === 'L__Flak_Turret' && p.ammo === 'Ballistics_Flak_HE' && p.select === 'Ballistics_Flak_HE' && /^4,000/.test(trim(p.mag))
+  p.gun === 'L__Flak_Turret' && p.ammo === 'Ballistics_Flak_HE' && p.select === 'Ballistics_Flak_HE' && /^3,005/.test(trim(p.mag))
   && p.bench === 'L__Gatling_Turret' && p.benchAmmo === 'NATO_25x184mm' && p.legend === '*Gatling* Sentinel Turret [NATO 25mm]', p);
 check('Share link round trip keeps the ammo', p.share === 'Ballistics_Flak_HE', p.share);
 const legacy = link('?gun=LargeBlockMediumCalibreTurret&ammo=Impact%20Flak');

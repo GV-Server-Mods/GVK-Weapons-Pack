@@ -55,12 +55,12 @@
 			<DisplayName>*Flak* 100mm PROX x1</DisplayName>
 			<Icon>Textures\GUI\Icons\ammo\MediumCalibreShell.dds</Icon>
 			<Prerequisites>
-				<Item Amount="4.7" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="46.7" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="11.7" TypeId="Ingot" SubtypeId="Nickel"/>
-				<Item Amount="7" TypeId="Ingot" SubtypeId="Cobalt"/>
+				<Item Amount="3.5" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="35" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="8.8" TypeId="Ingot" SubtypeId="Nickel"/>
+				<Item Amount="5.3" TypeId="Ingot" SubtypeId="Cobalt"/>
 			</Prerequisites>
-			<BaseProductionTimeInSeconds>16</BaseProductionTimeInSeconds>
+			<BaseProductionTimeInSeconds>14</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="MediumCalibreAmmo"/>
 		</Blueprint>
 		<Blueprint>

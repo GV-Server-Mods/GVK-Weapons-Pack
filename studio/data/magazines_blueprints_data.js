@@ -203,9 +203,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "icon": "Textures\\GUI\\Icons\\ammo\\MediumCalibreShell.dds",
     "localIcon": "icons/ammo_MediumCalibreAmmo.png",
     "capacity": 1,
-    "volume": 40,
-    "mass": 280,
-    "productionTime": 16,
+    "volume": 34,
+    "mass": 210,
+    "productionTime": 14,
     "roleMultiplier": 1,
     "hitChance": null,
     "fragHitChance": 0.25,
@@ -234,28 +234,28 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 4.7,
+        "amount": 3.5,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 46.7,
+        "amount": 35,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 11.7,
+        "amount": 8.8,
         "typeId": "Ingot",
         "subtypeId": "Nickel"
       },
       {
-        "amount": 7,
+        "amount": 5.3,
         "typeId": "Ingot",
         "subtypeId": "Cobalt"
       }
     ],
-    "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>MediumCalibreAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Flak* 100mm PROX</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\MediumCalibreShell.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>0.25</X>\n\t\t\t\t<Y>0.2</Y>\n\t\t\t\t<Z>0.2</Z>\n\t\t\t</Size>\n\t\t\t<Mass>280</Mass>\n\t\t\t<Volume>40</Volume>\n\t\t\t<Model>Models\\Weapons\\MediumCalibreShell.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"MediumCalibreShell\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>004_MediumCalibreAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Flak* 100mm PROX x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\MediumCalibreShell.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"4.7\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"46.7\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"11.7\" TypeId=\"Ingot\" SubtypeId=\"Nickel\"/>\n\t\t\t\t<Item Amount=\"7\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>16</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"MediumCalibreAmmo\"/>\n\t\t</Blueprint>"
+    "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>MediumCalibreAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Flak* 100mm PROX</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\MediumCalibreShell.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>0.25</X>\n\t\t\t\t<Y>0.2</Y>\n\t\t\t\t<Z>0.2</Z>\n\t\t\t</Size>\n\t\t\t<Mass>210</Mass>\n\t\t\t<Volume>34</Volume>\n\t\t\t<Model>Models\\Weapons\\MediumCalibreShell.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"MediumCalibreShell\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>004_MediumCalibreAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Flak* 100mm PROX x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\MediumCalibreShell.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"3.5\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"35\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"8.8\" TypeId=\"Ingot\" SubtypeId=\"Nickel\"/>\n\t\t\t\t<Item Amount=\"5.3\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>14</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"MediumCalibreAmmo\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "LargeCalibreAmmo",

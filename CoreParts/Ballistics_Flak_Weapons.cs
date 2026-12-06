@@ -162,7 +162,7 @@ namespace Scripts
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 200,
                     GiveUpAfter = false,
-					MagsToLoad = 8,
+					MagsToLoad = 20, // 8 -> 20 with the same reload: stops a 19-Tuukka load; grid damage per shell cut to match (hub #845)
 					DelayUntilFire = 30,
                 },
 				Audio = Ballistics_Flak_Hardpoint_Audio,
@@ -250,7 +250,7 @@ namespace Scripts
                     MaxElevation = 90,
                     HomeAzimuth = 0,
                     HomeElevation = 0,
-                    InventorySize = 0.6f,
+                    InventorySize = 1.0f, // 0.6 -> 1.0: room for 2.2 of the 10-shell clips (hub #845)
                     IdlePower = 0.01f,
                     Offset = Vector(x: 0, y: 0, z: 0),
                     Type = BlockWeapon,
@@ -258,12 +258,12 @@ namespace Scripts
 				Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 60,
+                    RateOfFire = 71, // 60 -> 71 with the 10-shell clip: same grid damage per minute at 0.751 damage per shell (hub #845)
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 180,
                     GiveUpAfter = false,
-					MagsToLoad = 5,
+					MagsToLoad = 10, // 5 -> 10, same reload (hub #845)
                 },
                 Audio = Ballistics_Flak_Hardpoint_Audio,
                 Graphics = Ballistics_Flak_Hardpoint_Graphics,
@@ -358,7 +358,7 @@ namespace Scripts
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef
                 {
-                    InventorySize = 0.6f,
+                    InventorySize = 1.0f, // 0.6 -> 1.0: room for 2.2 of the 10-shell clips (hub #845)
                     IdlePower = 0.001f,
                     Offset = Vector(x: 0, y: 0, z: 0),
                     Type = BlockWeapon,
@@ -366,11 +366,11 @@ namespace Scripts
 				Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 60,
+                    RateOfFire = 71, // 60 -> 71 with the 10-shell clip: same grid damage per minute at 0.751 damage per shell (hub #845)
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 180,
-					MagsToLoad = 5,
+					MagsToLoad = 10, // 5 -> 10, same reload (hub #845)
                 },
                 Audio = Ballistics_Flak_Hardpoint_Audio,
                 Graphics = Ballistics_Flak_Hardpoint_Graphics,
