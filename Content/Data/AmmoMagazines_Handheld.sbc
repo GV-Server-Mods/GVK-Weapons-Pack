@@ -19,7 +19,7 @@
 			<Model>Models\Weapons\Pistol_Elite_Magazine_Warfare.mwm</Model>
 			<PhysicalMaterial>Ammo</PhysicalMaterial>
 			<Capacity>10</Capacity>
-			<AmmoDefinitionId Subtype="Blank"/>
+			<AmmoDefinitionId Subtype="Blank_Pistol9mm"/>
 			<MinimumOfferAmount>10</MinimumOfferAmount>
 			<MaximumOfferAmount>100</MaximumOfferAmount>
 			<MinimumOrderAmount>100</MinimumOrderAmount>
@@ -44,7 +44,7 @@
             <Model>Models\Weapons\AutomaticRifle_Magazine.mwm</Model>
             <PhysicalMaterial>Ammo</PhysicalMaterial>
             <Capacity>20</Capacity>
-            <AmmoDefinitionId Subtype="Blank" />
+            <AmmoDefinitionId Subtype="Blank_Rifle762mm" />
             <MinimumOfferAmount>10</MinimumOfferAmount>
             <MaximumOfferAmount>100</MaximumOfferAmount>
             <MinimumOrderAmount>100</MinimumOrderAmount>
