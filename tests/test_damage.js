@@ -81,9 +81,9 @@ const r = studio.run(`(() => {
   return out;
 })()`);
 
-check('Area damage skips the debuff vs small grids: Impact Flak HE 3,250, Torpedo 1,500,025 (large-grid shooter)',
-  Math.round(r.flakHeSmall) === 3250 && Math.round(r.torpSmall) === 1500025, [r.flakHeSmall, r.torpSmall]);
-check('Controls unchanged: small-grid Flak HE 4,000; 155 HE (Grids.Small set) 9,000', Math.round(r.flakHeSmallSg) === 4000 && Math.round(r.he155Small) === 9000, [r.flakHeSmallSg, r.he155Small]);
+check('Area damage skips the debuff vs small grids: Impact Flak HE 2,442, Torpedo 1,500,025 (large-grid shooter)',
+  Math.round(r.flakHeSmall) === 2442 && Math.round(r.torpSmall) === 1500025, [r.flakHeSmall, r.torpSmall]);
+check('Controls unchanged: small-grid Flak HE 3,005; 155 HE (Grids.Small set) 9,000', Math.round(r.flakHeSmallSg) === 3005 && Math.round(r.he155Small) === 9000, [r.flakHeSmallSg, r.he155Small]);
 check('Overpen badge uses the WC block count: MAC 100, Ares 6, ARYX Railgun 9, NPC MAC carrier 100',
   r.badges.join('|') === ['🪡 Overpen (100 blk)', '🪡 Overpen (6 blk)', '🪡 Overpen (9 blk)', '🪡 Overpen (100 blk)'].join('|') && r.npcMacPen === 100, r.badges);
 check('Overpen badge equals the matrix chip for every player weapon', r.badgeMismatch.length === 0, r.badgeMismatch);
@@ -96,9 +96,9 @@ check('Headline is large-grid Heavy Armor: XFEL-H 2,695 DPS, 21,600 hp; best (Sy
   r.xfel.eff === 2695 && r.xfel.mag === 21600 && r.xfel.label === 'Heavy Armor' && r.xfel.best === 'Systems' && r.xfel.bestDps === 4491, r.xfel);
 check('Headline unchanged where Heavy Armor is already best: 155 AP 15,882, 155 HE 10,588; Interior Turret 127; Spartan 5,389',
   r.ap155 === 15882 && r.he155 === 10588 && r.interior === 127 && r.spartan === 5389, [r.ap155, r.he155, r.interior, r.spartan]);
-check('Flak expected hits: 15 m 4,724, 30 m 9,473, 3 m 944, every fragment 13,061 DPS; magazine 4,340',
-  r.flak.join() === [4724, 9473, 944, 13061].join() && r.flakMag === 4340, { flak: r.flak, mag: r.flakMag });
-check('Small-grid flak 15 m 3,092 DPS', r.flakSg === 3092, r.flakSg);
+check('Flak expected hits: 15 m 4,876, 30 m 9,779, 3 m 974, every fragment 13,483 DPS; magazine 3,255',
+  r.flak.join() === [4876, 9779, 974, 13483].join() && r.flakMag === 3255, { flak: r.flak, mag: r.flakMag });
+check('Small-grid flak 15 m 3,095 DPS (10-shell clip at 71/min, hub #845)', r.flakSg === 3095, r.flakSg);
 check('Longsword SRBM expected hits: 15 m 11,006, 30 m 22,041, every fragment 37,763; magazine 49,551',
   r.srbm.join() === [11006, 22041, 37763].join() && r.srbmMag === 49551, { srbm: r.srbm, mag: r.srbmMag });
 check('Avenger (NATO 25mm): 3,987 DPS across 15 m, 30 m, and 3 m targets', r.avenger.join() === [3987, 3987, 3987].join(), r.avenger);

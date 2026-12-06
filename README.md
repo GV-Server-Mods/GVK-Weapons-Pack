@@ -44,7 +44,11 @@ An MDK2 mod project on .NET Framework 4.8. `dotnet build -c Release` (or Ctrl+Sh
 node tests/run_studio_tests.js          # all Studio and parity test suites
 node tools/validate_studio_data.mjs     # the CI data gate
 node tools/export_snapshots.js          # regenerate the bundled snapshots
+setk test                               # SETestKit: lint, CoreParts unit tests, engine scenarios in tests/live/scenarios
+setk test pd-drunk-pdcoil               # one scenario
 ```
+
+The engine scenarios run WeaponCore in the game's own code, without the game: `wc-load` checks every GVK weapon block is a WeaponCore weapon (and `tests/check_wc_log.js`, run with the unit tests, checks WeaponCore's log from the engine's last load), `pd-*` fire one missile salvo at a wall defended by one point-defence turret (runbook G10), and `cleanup-*` measure each weapon's damage against last season's build (runbook G11). The world is Survival (`setk.ini`), since WeaponCore never uses up ammo in Creative; after changing `[world]`, run `setk sim world`.
 
 ## Design docs
 [docs/design/README.md](docs/design/README.md).

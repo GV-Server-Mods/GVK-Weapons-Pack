@@ -1177,7 +1177,7 @@ const BUNDLED_AMMOS_DATA = {
       "enable": false,
       "virtualBeams": false
     },
-    "baseDamage": 400,
+    "baseDamage": 300,
     "baseDamageCutoff": 0,
     "mass": 50,
     "health": 0,
@@ -1343,7 +1343,7 @@ const BUNDLED_AMMOS_DATA = {
       "enable": false,
       "virtualBeams": false
     },
-    "baseDamage": 1000,
+    "baseDamage": 751,
     "baseDamageCutoff": 0,
     "mass": 100,
     "health": 0,
@@ -1429,7 +1429,7 @@ const BUNDLED_AMMOS_DATA = {
       },
       "endOfLife": {
         "enable": true,
-        "damage": 3000,
+        "damage": 2254,
         "radius": 2,
         "depth": 2,
         "maxAbsorb": 0,

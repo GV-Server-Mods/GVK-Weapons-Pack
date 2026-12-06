@@ -182,7 +182,7 @@ namespace Scripts
             AmmoRound = "Ballistics_Flak_Fragment",
             HybridRound = false,
             EnergyCost = 0f,
-            BaseDamage = 400f,
+            BaseDamage = 300f, // 400 x 0.751 for the 20-shell clip, which fires about a third more shells a minute (hub #845)
             Mass = 50,
             Health = 0,
             HardPointUsable = false,
@@ -276,7 +276,7 @@ namespace Scripts
         {
             AmmoMagazine = "MediumCalibreAmmo",
             AmmoRound = "Impact Flak",
-            BaseDamage = 1000f,
+            BaseDamage = 751f, // 1,000 x 0.751, with the 20-shell clip (hub #845)
             Mass = 100,
             Health = 0,
             BackKickForce = 1000f,
@@ -318,7 +318,7 @@ namespace Scripts
                 {
                     Enable = true,
                     Radius = 2f,
-                    Damage = 3000f,
+                    Damage = 2254f, // 3,000 x 0.751, with the 20-shell clip (hub #845)
                     Depth = 2f,
                     MaxAbsorb = 0f,
                     Falloff = Pooled,
