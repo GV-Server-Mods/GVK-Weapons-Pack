@@ -1,0 +1,9 @@
+# Runbook G11 (hub GVK-Settings#845): the CoreParts load with no WeaponCore definition errors.
+# wc-load (tests/live/commands/WeaponCoreCommands.cs) reads WeaponCore's debug.log and fails on any line
+# besides the vanilla-weapon replacements and Proximity Flak's 10 m collision note.
+expect world def.errors=none
+wc-load
+build fort LargeBlockBatteryBlock LargeGatlingTurret/ at=here
+until fort/LargeGatlingTurret working=true within=5
+# WeaponCore runs the turret: its WC_ controls exist only then.
+until fort/LargeGatlingTurret WC_Grids=true within=10
