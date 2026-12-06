@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
+using Sandbox.Definitions;
 using Sandbox.ModAPI;
-using VRage.FileSystem;
+using VRage.Game;
 using VRage.Game.Components;
 using VRage.Game.Entity;
 using VRage.Game.ModAPI;
@@ -13,22 +12,12 @@ using VRage.ModAPI;
 namespace SETestKit
 {
 	/// <summary>
-	/// GVK_Weapons' own setk do commands (hub GVK-Settings#845). Compiled into the mod only while it is tested; setk
-	/// runs it outside the game's sandbox, so it may read WeaponCore's files.
+	/// GVK_Weapons' own setk do commands (hub GVK-Settings#845). Compiled into the mod only while it is tested, against
+	/// the mod whitelist, so WeaponCore's debug.log is checked outside the game by tests/check_wc_log.js.
 	/// </summary>
 	[MySessionComponentDescriptor(MyUpdateOrder.NoUpdate)]
 	public class WeaponCoreCommands : ModCommands
 	{
-		// WeaponCore lines that are normal for GVK_Weapons, written on every load (Ash-LikeSnow/WeaponCore 6e01748):
-		// - "has the vanilla subtype" / "was overriden": a GVK definition replaces a vanilla weapon
-		//   (SessionModHandlers.cs:156, SessionInit.cs:359).
-		// - Proximity Flak's 10 m collision size: its burst is meant to be that wide (runbook G10).
-		static readonly Regex Normal = new Regex(
-			@" - (Logging Started|WC Version: \d+" +
-			@"|WeaponDef '[^']+' has the vanilla subtype \S+ with: a different part name" +
-			@"|WeaponDef '[^']+' was overriden for \S+! prev prio: -2147483648 --> new prio: 0, old mod: \S+, new mod: GVK_Weapons" +
-			@"|Proximity Flak has large largeCollisionSize: 10 meters)");
-
 		// Damage each grid took since its last "set <grid> dmg=0", summed after the game applied it (WeaponCore deals
 		// damage through IMySlimBlock.DoDamage, so this sees every hit, primary and area).
 		readonly Dictionary<long, double> damage = new Dictionary<long, double>();
@@ -62,6 +51,7 @@ namespace SETestKit
 		const long WcChannel = 67549756549;
 		Func<MyEntity, MyEntity, int, bool> setFocus;
 		Func<MyEntity, int, MyEntity> getFocus;
+		Action<ICollection<MyDefinitionId>> coreWeapons;
 
 		void WcMessage(object message)
 		{
@@ -70,6 +60,7 @@ namespace SETestKit
 			Delegate d;
 			if (api.TryGetValue("SetAiFocusBase", out d)) setFocus = d as Func<MyEntity, MyEntity, int, bool>;
 			if (api.TryGetValue("GetAiFocusBase", out d)) getFocus = d as Func<MyEntity, int, MyEntity>;
+			if (api.TryGetValue("GetCoreWeapons", out d)) coreWeapons = d as Action<ICollection<MyDefinitionId>>;
 		}
 
 		protected override void UnloadData()
@@ -120,23 +111,23 @@ namespace SETestKit
 			Adds<IMyCubeGrid>("dmg.hits", "how many times the grid took damage since set <grid> dmg=0",
 				grid => { int n; if (!hits.TryGetValue(grid.EntityId, out n)) throw new Exception("set " + grid.DisplayName + " dmg=0 first"); return n; });
 
-			On("wc-load", "wc-load", "fails on any line in WeaponCore's debug.log that is not a normal GVK_Weapons load line", words =>
+			On("wc-load", "wc-load", "fails when a GVK_Weapons weapon block is not a WeaponCore weapon: its CoreParts definition did not load", words =>
 			{
-				var storage = Path.Combine(MyFileSystem.UserDataPath, "Storage");
-				var folder = Directory.GetDirectories(storage, "*_CoreSystems").FirstOrDefault();
-				if (folder == null)
-					throw new Exception("no WeaponCore storage folder in " + storage + ": WeaponCore did not load");
-				string[] lines;
-				using (var stream = new FileStream(Path.Combine(folder, "debug.log"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-				using (var reader = new StreamReader(stream))
-					lines = reader.ReadToEnd().Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0).ToArray();
-				if (!lines.Any(l => l.Contains("WC Version:")))
-					throw new Exception("WeaponCore's debug.log has no WC Version line: WeaponCore did not finish loading");
-				var bad = lines.Where(l => !Normal.IsMatch(l)).ToList();
-				if (bad.Count > 0)
-					throw new Exception(bad.Count + " unexpected WeaponCore log lines:\n" + string.Join("\n", bad.Take(20)));
-				var replaced = lines.Count(l => l.Contains("was overriden"));
-				return lines.Length + " lines, " + replaced + " vanilla weapons replaced by GVK_Weapons, no errors";
+				if (coreWeapons == null) throw new Exception("WeaponCore's API did not answer: WeaponCore did not load");
+				var loaded = new HashSet<MyDefinitionId>();
+				coreWeapons(loaded);
+				var missing = new List<string>();
+				var mine = 0;
+				foreach (var def in MyDefinitionManager.Static.GetAllDefinitions())
+				{
+					if (!(def is MyWeaponBlockDefinition || def is MyConveyorSorterDefinition)) continue;
+					if (def.Context == null || def.Context.IsBaseGame || !def.Context.ModName.Contains("GVK_Weapons")) continue;
+					mine++;
+					if (!loaded.Contains(def.Id)) missing.Add(def.Id.ToString());
+				}
+				if (missing.Count > 0)
+					throw new Exception(missing.Count + " of " + mine + " GVK_Weapons weapon blocks are not WeaponCore weapons:\n" + string.Join("\n", missing));
+				return mine + " GVK_Weapons weapon blocks, all WeaponCore weapons (" + loaded.Count + " WeaponCore weapons loaded)";
 			});
 		}
 	}

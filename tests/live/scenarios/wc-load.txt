@@ -1,6 +1,6 @@
-# Runbook G11 (hub GVK-Settings#845): the CoreParts load with no WeaponCore definition errors.
-# wc-load (tests/live/commands/WeaponCoreCommands.cs) reads WeaponCore's debug.log and fails on any line
-# besides the vanilla-weapon replacements and Proximity Flak's 10 m collision note.
+# Runbook G11 (hub GVK-Settings#845): every GVK_Weapons weapon block is a WeaponCore weapon, so each CoreParts
+# definition loaded. wc-load (tests/live/commands/WeaponCoreCommands.cs) asks WeaponCore's API; the debug.log lines
+# are checked by tests/check_wc_log.js with the unit tests.
 expect world def.errors=none
 wc-load
 build fort LargeBlockBatteryBlock LargeGatlingTurret/ at=here
