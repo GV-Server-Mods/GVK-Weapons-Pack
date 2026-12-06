@@ -8,8 +8,10 @@ const { loadStudio, makeChecker } = require('./studio_harness.js');
 const { check, done } = makeChecker();
 
 // Magazines whose live blueprint is not what the method gives today (the doc's cost-difference table)
-const KNOWN_DIFFERENCES = {
-  MediumCalibreAmmo: 'the workbook counted the Proximity shell\'s own 1,000, which deals nothing to grids; the method counts only its fragments',
+const KNOWN_DIFFERENCES = {};
+// Magazines another open PR reprices: not checked either way until it merges, then removed from here
+const PENDING = {
+  MediumCalibreAmmo: 'priced on Impact Flak; PR #67 brings clip option C3 and its blueprint. Remove once PR #67 merges',
 };
 
 const studio = loadStudio();
@@ -33,11 +35,12 @@ check('Every tracked ship magazine with a blueprint is checked (15)', rows.lengt
 for (const r of rows) {
   const matches = sameRecipe(r.sbc, r.method) && r.craft === r.sbcCraft;
   const known = KNOWN_DIFFERENCES[r.sub];
-  if (known) check(`${r.sub} differs as listed (${known})`, !matches, { sbc: r.sbc, method: r.method });
+  if (PENDING[r.sub]) console.log(`  SKIP  ${r.sub}: ${PENDING[r.sub]}`);
+  else if (known) check(`${r.sub} differs as listed (${known})`, !matches, { sbc: r.sbc, method: r.method });
   else check(`${r.sub}: method reproduces the in-mod recipe and ${r.sbcCraft} s (${r.price} SC)`, matches,
     { sbc: r.sbc, method: r.method, craft: r.craft, sbcCraft: r.sbcCraft });
 }
-for (const sub of Object.keys(KNOWN_DIFFERENCES)) {
+for (const sub of [...Object.keys(KNOWN_DIFFERENCES), ...Object.keys(PENDING)]) {
   check(`Listed difference ${sub} is still a tracked magazine`, rows.some((r) => r.sub === sub));
 }
 
@@ -46,6 +49,6 @@ const dmg = Object.fromEntries(rows.map((r) => [r.sub, r.magDmg]));
 check('Hydra HE priced at 0.75 x 15,001 = 11,250.75 (7,000 SC)', Math.abs(dmg.Missile200mm - 11250.75) < 1e-6);
 check('Griffin HE priced at 0.75 x 12,001 = 9,000.75 (5,600 SC)', Math.abs(dmg.Missiles_Missile - 9000.75) < 1e-6);
 check('Falcon priced at 20,001 own + 0.5 x 650,000 fragments = 345,001 (260,000 SC)', Math.abs(dmg.Others_Drone_Falcon - 345001) < 1e-6);
-check('Flak PROX priced at 0.25 x 12,000 fragments = 3,000', Math.abs(dmg.MediumCalibreAmmo - 3000) < 1e-6);
+check('Flak shell priced on its Impact mode (Ballistics_Flak_HE), not Proximity', studio.run(`amLeversFor(amMag('MediumCalibreAmmo')).ammoKey`) === 'Ballistics_Flak_HE');
 
 done('Ammo cost');

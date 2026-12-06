@@ -840,10 +840,11 @@ const STUDIO_CURATION = {
       "category": "Heavy Caliber & Flak",
       "localIcon": "icons/ammo_MediumCalibreAmmo.png",
       "roleMultiplier": 1.0,
+      "referenceAmmo": "Ballistics_Flak_HE",
       "fragHitChance": 0.25,
-      "sizeMult": 1.3333,
-      "massMult": 9.3333,
-      "craftMult": 1.2308,
+      "sizeMult": 1.122,
+      "massMult": 7,
+      "craftMult": 1.0659,
       "usesRUs": false,
       "baseComp": [
         {

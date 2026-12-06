@@ -754,6 +754,8 @@ function magazineEntries(magSbc, blueprints, curation) {
       // Priced-damage weights (the sheet's ChanceToHit); absent -> 1
       hitChance: o.hitChance === undefined ? null : o.hitChance,
       fragHitChance: o.fragHitChance === undefined ? null : o.fragHitChance,
+      // Reference Ammo: the ammo that prices a magazine several ammos share; absent -> the default pick
+      referenceAmmo: o.referenceAmmo || null,
       // Ammo Logistics design inputs (baseline × multiplier per output); absent -> derived from the SBC values
       sizeMult: o.sizeMult || null,
       massMult: o.massMult || null,

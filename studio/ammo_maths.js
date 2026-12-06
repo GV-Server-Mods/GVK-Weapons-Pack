@@ -124,6 +124,7 @@ function amMagAmmoKeys(sub) {
 }
 function amDefaultAmmoKey(mag) {
   const keys = amMagAmmoKeys(mag.subtypeId);
+  if (mag.referenceAmmo && keys.includes(mag.referenceAmmo)) return mag.referenceAmmo;
   if (keys.includes(mag.subtypeId)) return mag.subtypeId;
   return keys.find((k) => !/_NPC$/i.test(k)) || keys[0] || '';
 }
