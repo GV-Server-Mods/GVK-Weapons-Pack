@@ -40,7 +40,7 @@
 			<Model>Models\Weapons\Ammo_Box.mwm</Model>
 			<PhysicalMaterial>Ammo</PhysicalMaterial>
 			<Capacity>30</Capacity>
-			<AmmoDefinitionId Subtype="Blank"/>
+			<AmmoDefinitionId Subtype="Blank_Gatling25mm"/>
 			<MinimalPricePerUnit>1</MinimalPricePerUnit>
 			<CanPlayerOrder>true</CanPlayerOrder>
 			<Health>99999999</Health>
@@ -154,7 +154,7 @@
 			<Model>Models\AWE_Ammo\Aryx480mmShell.mwm</Model>
 			<PhysicalMaterial>Ammo</PhysicalMaterial>
 			<Capacity>1</Capacity>
-			<AmmoDefinitionId Subtype="Blank"/>
+			<AmmoDefinitionId Subtype="Blank_HeavyCannon480mm"/>
 			<MinimalPricePerUnit>1</MinimalPricePerUnit>
 			<CanPlayerOrder>true</CanPlayerOrder>
 			<Health>99999999</Health>
@@ -246,7 +246,7 @@
 			<Model>Models\Cubes\Large\HWK_QuadMissileLauncher_Ammo.mwm</Model>
 			<PhysicalMaterial>Ammo</PhysicalMaterial>
 			<Capacity>1</Capacity>
-			<AmmoDefinitionId Subtype="Blank"/>
+			<AmmoDefinitionId Subtype="Blank_Griffin"/>
 			<MinimalPricePerUnit>1</MinimalPricePerUnit>
 			<CanPlayerOrder>true</CanPlayerOrder>
 			<Health>99999999</Health>
@@ -269,7 +269,7 @@
 			<Model>Models\Cubes\Large\missileBattery01\mediumMissile01_model.mwm</Model>
 			<PhysicalMaterial>Ammo</PhysicalMaterial>
 			<Capacity>1</Capacity>
-			<AmmoDefinitionId Subtype="Blank"/>
+			<AmmoDefinitionId Subtype="Blank_Tuukka"/>
 			<MinimalPricePerUnit>1</MinimalPricePerUnit>
 			<CanPlayerOrder>true</CanPlayerOrder>
 			<Health>99999999</Health>
@@ -344,7 +344,7 @@
 			<Model>Models\AWE_Ammo\AryxSabreMissile.mwm</Model>
 			<PhysicalMaterial>Ammo</PhysicalMaterial>
 			<Capacity>1</Capacity>
-			<AmmoDefinitionId Subtype="Blank"/>
+			<AmmoDefinitionId Subtype="Blank_Longsword"/>
 			<MinimalPricePerUnit>1</MinimalPricePerUnit>
 			<CanPlayerOrder>true</CanPlayerOrder>
 			<Health>99999999</Health>
@@ -367,7 +367,7 @@
 			<Model>Models\Ammo\MD_Ammo.mwm</Model>
 			<PhysicalMaterial>Ammo</PhysicalMaterial>
 			<Capacity>3</Capacity>
-			<AmmoDefinitionId Subtype="Blank"/>
+			<AmmoDefinitionId Subtype="Blank_Plasma"/>
 			<MinimalPricePerUnit>1</MinimalPricePerUnit>
 			<CanPlayerOrder>true</CanPlayerOrder>
 			<Health>99999999</Health>
@@ -390,7 +390,7 @@
 			<Model>Models\AWE_Ammo\ARYX_SidekickDroneItem.mwm</Model>
 			<PhysicalMaterial>Ammo</PhysicalMaterial>
 			<Capacity>1</Capacity>
-			<AmmoDefinitionId Subtype="Blank"/>
+			<AmmoDefinitionId Subtype="Blank_Falcon"/>
 			<MinimalPricePerUnit>1</MinimalPricePerUnit>
 			<CanPlayerOrder>true</CanPlayerOrder>
 			<Health>99999999</Health>
