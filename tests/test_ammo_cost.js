@@ -11,7 +11,6 @@ const { check, done } = makeChecker();
 const KNOWN_DIFFERENCES = {
   NATO_5p56x45mm: 'Ballistics_Interior BaseDamage 50 -> 25 (2023-05); the blueprint and the workbook still use 50',
   MediumCalibreAmmo: 'the workbook counted the Proximity shell\'s own 1,000, which deals nothing to grids; the method counts only its fragments',
-  LargeRailgunAmmo: 'the blueprint was exported at Price Tier 1.1; the 2026-09 workbook and the Studio use 1.0',
   Missiles_Siege: 'Longsword fragments 8 -> 10 (2025-01-03); the blueprint and the workbook still use 8',
 };
 

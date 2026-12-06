@@ -496,38 +496,38 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 84.8,
+        "amount": 77,
         "typeId": "Ingot",
         "subtypeId": "GVK_RUs"
       },
       {
-        "amount": 337.9,
+        "amount": 306.5,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 3378.6,
+        "amount": 3065,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 16.9,
+        "amount": 15.3,
         "typeId": "Ingot",
         "subtypeId": "Uranium"
       },
       {
-        "amount": 506.8,
+        "amount": 459.8,
         "typeId": "Ingot",
         "subtypeId": "Cobalt"
       },
       {
-        "amount": 84.5,
+        "amount": 76.6,
         "typeId": "Ingot",
         "subtypeId": "Silver"
       }
     ],
     "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>LargeRailgunAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*MAC* 200mm DU</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\RailgunAmmoLarge.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>1.0</X>\n\t\t\t\t<Y>0.3</Y>\n\t\t\t\t<Z>0.3</Z>\n\t\t\t</Size>\n\t\t\t<Mass>13300</Mass>\n\t\t\t<Volume>1330</Volume>\n\t\t\t<Model>Models\\Weapons\\RailgunAmmoLarge.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"LargeRailgunSlug\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>008_LargeRailgunAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*MAC* 200mm DU x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\RailgunAmmoLarge.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"84.8\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"337.9\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"3378.6\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"16.9\" TypeId=\"Ingot\" SubtypeId=\"Uranium\"/>\n\t\t\t\t<Item Amount=\"506.8\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"84.5\" TypeId=\"Ingot\" SubtypeId=\"Silver\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>419</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"LargeRailgunAmmo\"/>\n\t\t</Blueprint>"
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>008_LargeRailgunAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*MAC* 200mm DU x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\RailgunAmmoLarge.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"77\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"306.5\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"3065\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"15.3\" TypeId=\"Ingot\" SubtypeId=\"Uranium\"/>\n\t\t\t\t<Item Amount=\"459.8\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"76.6\" TypeId=\"Ingot\" SubtypeId=\"Silver\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>419</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"LargeRailgunAmmo\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "Missile200mm",

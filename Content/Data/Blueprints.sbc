@@ -123,12 +123,12 @@
 			<DisplayName>*MAC* 200mm DU x1</DisplayName>
 			<Icon>Textures\GUI\Icons\ammo\RailgunAmmoLarge.dds</Icon>
 			<Prerequisites>
-				<Item Amount="84.8" TypeId="Ingot" SubtypeId="GVK_RUs"/>
-				<Item Amount="337.9" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="3378.6" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="16.9" TypeId="Ingot" SubtypeId="Uranium"/>
-				<Item Amount="506.8" TypeId="Ingot" SubtypeId="Cobalt"/>
-				<Item Amount="84.5" TypeId="Ingot" SubtypeId="Silver"/>
+				<Item Amount="77" TypeId="Ingot" SubtypeId="GVK_RUs"/>
+				<Item Amount="306.5" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="3065" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="15.3" TypeId="Ingot" SubtypeId="Uranium"/>
+				<Item Amount="459.8" TypeId="Ingot" SubtypeId="Cobalt"/>
+				<Item Amount="76.6" TypeId="Ingot" SubtypeId="Silver"/>
 			</Prerequisites>
 			<BaseProductionTimeInSeconds>419</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="LargeRailgunAmmo"/>
