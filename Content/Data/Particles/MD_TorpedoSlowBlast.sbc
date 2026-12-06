@@ -649,6 +649,16 @@
                         <Value2D />
                       </Key>
                       <Key>
+                        <Time>0.33</Time>
+                        <ValueFloat>0.165</ValueFloat>
+                        <Value2D />
+                      </Key>
+                      <Key>
+                        <Time>0.66</Time>
+                        <ValueFloat>0.33</ValueFloat>
+                        <Value2D />
+                      </Key>
+                      <Key>
                         <Time>1</Time>
                         <ValueFloat>0.5</ValueFloat>
                         <Value2D />

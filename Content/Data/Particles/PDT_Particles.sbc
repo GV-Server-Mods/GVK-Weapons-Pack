@@ -207,6 +207,14 @@
 												<Time>0.002613696</Time>
 												<ValueFloat>2</ValueFloat>
 											</Key>
+											<Key>
+												<Time>0.5</Time>
+												<ValueFloat>2</ValueFloat>
+											</Key>
+											<Key>
+												<Time>1</Time>
+												<ValueFloat>2</ValueFloat>
+											</Key>
 										</Keys>
 									</Value2D>
 								</Key>
