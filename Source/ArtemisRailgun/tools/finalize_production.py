@@ -29,9 +29,10 @@ if SEUT_SCRIPTS not in sys.path:
     sys.path.insert(0, SEUT_SCRIPTS)
 import drop_degenerate  # noqa: E402
 
-SRC_BLEND = os.path.join(PROJ_DIR, "ArtemisRailgun_before_freeze.blend")
-DST_BLEND = os.path.join(PROJ_DIR, "ArtemisRailgun_final.blend")
-MOD_CONTENT_DIR = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Content"
+REF_DIR = r"C:\Users\blayl\source\reference\GVK_Weapons\artemis-railgun"
+SRC_BLEND = os.path.join(REF_DIR, "ArtemisRailgun_before_freeze.blend")
+DST_BLEND = os.path.join(REF_DIR, "ArtemisRailgun_final.blend")
+MOD_CONTENT_DIR = os.path.abspath(os.path.join(PROJ_DIR, "..", "..", "Content"))
 EXPORT_DIR = os.path.join(MOD_CONTENT_DIR, "Models", "GVK_ArtemisRailgun")
 os.makedirs(EXPORT_DIR, exist_ok=True)
 
@@ -656,7 +657,7 @@ def build_construction_stages(sc, vl, d):
     ym = d["y_mount"]
     zb = d["z_bore"]
 
-    def _finish_bs(bm, col_bs, name):
+    def _finish_bs(bm, col_bs, name, add_muzzle=False):
         clear_col(col_bs)
         unhide_collection_and_objects(vl, col_bs)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -670,6 +671,15 @@ def build_construction_stages(sc, vl, d):
             me.materials.append(mat_con)
         ob = bpy.data.objects.new(name, me)
         col_bs.objects.link(ob)
+        if add_muzzle:
+            src_muz = bpy.data.objects.get("muzzle_projectile_1")
+            if src_muz is not None:
+                muz = bpy.data.objects.new("muzzle_projectile_1", None)
+                muz.empty_display_type = src_muz.empty_display_type
+                muz.empty_display_size = src_muz.empty_display_size
+                col_bs.objects.link(muz)
+                muz.parent = ob
+                muz.matrix_world = src_muz.matrix_world.copy()
         me.calc_loop_triangles()
         print(f"  {name}: {len(me.loop_triangles):,} tris")
 
@@ -693,7 +703,7 @@ def build_construction_stages(sc, vl, d):
     # 5 barrel alignment collar rings linking all 3 spars rigidly together
     for y_ring in (0.95, -0.50, -2.35, -4.20, -5.85):
         _add_bs_cyl_y(bm1, 0.24, 0.24, 0.07, (0.0, y_ring, zb), segs=12)
-    _finish_bs(bm1, seut_col(sc, "bs", 1), "GVK_ArtemisRailgun_BS1")
+    _finish_bs(bm1, seut_col(sc, "bs", 1), "GVK_ArtemisRailgun_BS1", add_muzzle=True)
 
     # --- BS1_LOD1: ultra-light structural silhouette for BS1 ---
     col_bs1_lod = seut_col(sc, "lod", 1, seut_col(sc, "bs", 1))
@@ -727,7 +737,7 @@ def build_construction_stages(sc, vl, d):
         _add_blade_spar(bm2, d, ang, solid=False)
     for y_ring in (0.95, -0.50, -2.35, -4.20, -5.85):
         _add_bs_cyl_y(bm2, 0.26, 0.26, 0.09, (0.0, y_ring, zb), segs=12)
-    _finish_bs(bm2, seut_col(sc, "bs", 2), "GVK_ArtemisRailgun_BS2")
+    _finish_bs(bm2, seut_col(sc, "bs", 2), "GVK_ArtemisRailgun_BS2", add_muzzle=True)
 
     # --- BS3: Nearly complete solid silhouette with open framed top drum vent deck & open top capacitor bay rims ---
     bm3 = bmesh.new()
@@ -747,7 +757,7 @@ def build_construction_stages(sc, vl, d):
             _add_bs_cyl_z(bm3, 0.28, 0.27, 0.10, (sx * 0.89, 4.015 + iy * 0.79, z_from_h(1.64)), segs=16)
     for ang in d["blade_angles"]:
         _add_blade_spar(bm3, d, ang, solid=True)
-    _finish_bs(bm3, seut_col(sc, "bs", 3), "GVK_ArtemisRailgun_BS3")
+    _finish_bs(bm3, seut_col(sc, "bs", 3), "GVK_ArtemisRailgun_BS3", add_muzzle=True)
 
 
 def build_havok_collision(sc, vl, main_col, d):
