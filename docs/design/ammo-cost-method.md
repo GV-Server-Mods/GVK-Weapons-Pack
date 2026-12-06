@@ -19,15 +19,17 @@ How a GVK ship magazine's cost follows from its damage: the Server Price a playe
 
 The method was spread across four places. This page reconciles them; hub GVK-Settings#852 holds the history.
 
+**Weapon Studio is the source of truth** (owner, 2026-12-06). The workbook is retired: nobody updates it, and a cost it disagrees with is the Studio's. The copies are kept for reference only, where they were found: `OneDrive\Documents\GVK Ship Weapon Scales Kharak.xlsx`, `OneDrive\Documents\Space Engineers\GV Kharak\GVK Ship Weapon Scales Kharak.xlsx`, `Downloads\GVK Ship Weapon Scales Kharak.xlsx` and `OneDrive\Documents\Kharak Store Prices.xlsx`, all under the owner's user folder.
+
 | Source | Date | What it holds | Used for |
 |---|---|---|---|
 | `GVK Ship Weapon Scales Kharak.xlsx`, OneDrive `Documents\Space Engineers\GV Kharak` | 2026-09-02 | Google Sheets export: Calculations (damage per shot), Ammo Maths (price, recipe, volume, craft time), Components (ingot values) | Same formulas as the 2026-09-29 copy; its cached values are `#N/A` |
-| Same workbook, `Downloads` | 2026-09-29 | Identical formulas and inputs, with computed values | **The workbook of record** |
+| Same workbook, `Downloads` | 2026-09-29 | Identical formulas and inputs, with computed values | The workbook of record until it was retired; reference only |
 | Same workbook, OneDrive `Documents` | 2026-04-24 | Older copy | Not read: OneDrive holds it online only and was not running |
 | `Kharak Store Prices.xlsx` | 2026-02-10 | The Google sheet the workbook imports ingot and component values from (`IMPORTRANGE` → `Price_List`) | Not read (online only). The imported values are cached in the workbook and copied into `studio/data/economy_values.js` |
 | Weapon Studio, `studio/ammo_maths.js` | 2026-09-30 to now | A port of the Ammo Maths tab | **The method's home**: the newest logic, and the one the tests run |
 
-Where they agree: the price and recipe formulas (Baseline price, Server Price, Recipe Budget, the ingot split, every rounding step) are the same in the workbook and the Studio. The RU count matched too until the owner's 2026-12-06 decision moved it to the RU value (Open questions, 4).
+Where they agree: the price and recipe formulas (Baseline price, Server Price, Recipe Budget, the ingot split, every rounding step) are the same in the workbook and the Studio. The RU count matched too until the owner's 2026-12-06 decision moved it to the RU value (Decisions, 4).
 
 Where they differ, and which wins:
 
@@ -95,10 +97,12 @@ One per ammo family, as the Studio computes them. Each matches its live blueprin
 
 Every live assembly time matches the method, because each craft multiplier was seeded from its blueprint.
 
-## Open questions
+## Decisions
 
-1. **Hit chances.** Keep the workbook's weights (Hydra and Griffin 0.75, flak shrapnel 0.25, Falcon guns 0.5)? The live blueprints were priced with them; the Studio port had dropped them.
-2. **Which flak mode prices the shell.** Both modes fire the same shell, so it has one price. On Proximity (the method's default Reference Ammo) it costs 1,500 SC; on Impact, 2,000 SC, today's price.
-3. **The MAC's Price Tier**: decided 1.0 (owner, 2026-12-06). The blueprint, exported at 1.1 (about 827,000 SC), is repriced to 750,000 SC.
-4. **RUs and the CU value**: decided (owner, 2026-12-06): "Relic ammos cost should be 75% RU and 25% remaining components by SC or dollar value." The workbook counted RUs at the CU value (21,929.4), ten times the RU value they are costed at, so they made up only about 7.5% of a relic recipe. The method now counts them at the RU value, and every relic blueprint is repriced to it.
-5. **Stale workbook inputs.** The workbook still has 50 damage for the 5.56 mm round and 8 Longsword fragments. Retire the workbook in favour of the Studio, or keep it updated?
+The owner settled four of the five questions on hub GVK-Settings#852 (2026-12-06):
+
+1. **Hit chances**: kept (Hydra and Griffin 0.75, flak shrapnel 0.25, Falcon guns 0.5). The live blueprints were priced with them; the Studio port had dropped them.
+2. **Which flak mode prices the shell**: still open, with the flak clip choice (hub GVK-Settings#845). Both modes fire the same shell, so it has one price. On Proximity (the method's default Reference Ammo) it costs 1,500 SC; on Impact, 2,000 SC, today's price.
+3. **The MAC's Price Tier**: 1.0. The blueprint, exported at 1.1 (about 827,000 SC), is repriced to 750,000 SC.
+4. **RUs**: "Relic ammos cost should be 75% RU and 25% remaining components by SC or dollar value." The workbook counted RUs at the CU value (21,929.4), ten times the RU value they are costed at, so they made up only about 7.5% of a relic recipe. The method now counts them at the RU value, and every relic blueprint is repriced to it.
+5. **The workbook**: retired. Weapon Studio is the source of truth (see Sources), and blueprints follow the CoreParts damage the server runs.
