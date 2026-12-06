@@ -10,9 +10,7 @@ const { check, done } = makeChecker();
 // Magazines whose live blueprint is not what the method gives today (the doc's cost-difference table)
 const KNOWN_DIFFERENCES = {};
 // Magazines another open PR reprices: not checked either way until it merges, then removed from here
-const PENDING = {
-  MediumCalibreAmmo: 'priced on Impact Flak; PR #67 brings clip option C3 and its blueprint. Remove once PR #67 merges',
-};
+const PENDING = {};
 
 const studio = loadStudio();
 const rows = studio.run(`
@@ -21,7 +19,8 @@ const rows = studio.run(`
     const sbc = {}, method = {};
     for (const p of m.prerequisites) sbc[p.subtypeId] = p.amount;
     for (const p of r.prereqs) method[p.subtypeId] = p.amount;
-    return { sub: m.subtypeId, magDmg: r.magDmg, price: r.serverPrice, sbc, method, craft: r.craft, sbcCraft: m.productionTime };
+    return { sub: m.subtypeId, magDmg: r.magDmg, price: r.serverPrice, sbc, method, craft: r.craft, sbcCraft: m.productionTime,
+      vol: r.vol, mass: r.mass, sbcVol: m.volume, sbcMass: m.mass };
   })
 `);
 
@@ -50,5 +49,9 @@ check('Hydra HE priced at 0.75 x 15,001 = 11,250.75 (7,000 SC)', Math.abs(dmg.Mi
 check('Griffin HE priced at 0.75 x 12,001 = 9,000.75 (5,600 SC)', Math.abs(dmg.Missiles_Missile - 9000.75) < 1e-6);
 check('Falcon priced at 20,001 own + 0.5 x 650,000 fragments = 345,001 (260,000 SC)', Math.abs(dmg.Others_Drone_Falcon - 345001) < 1e-6);
 check('Flak shell priced on its Impact mode (Ballistics_Flak_HE), not Proximity', studio.run(`amLeversFor(amMag('MediumCalibreAmmo')).ammoKey`) === 'Ballistics_Flak_HE');
+const flak = rows.find((r) => r.sub === 'MediumCalibreAmmo') || {};
+check('Flak shell under clip C3: 1,500 SC, 34 L, 210 kg, 14 s, as the live magazine and blueprint',
+  [flak.price, flak.vol, flak.mass, flak.craft].join() === '1500,34,210,14' && flak.sbcVol === 34 && flak.sbcMass === 210,
+  { price: flak.price, vol: flak.vol, mass: flak.mass, craft: flak.craft, sbcVol: flak.sbcVol, sbcMass: flak.sbcMass });
 
 done('Ammo cost');

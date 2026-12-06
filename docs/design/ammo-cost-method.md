@@ -89,14 +89,14 @@ One per ammo family, as the Studio computes them. Each matches its live blueprin
 
 All 15 ship magazines with a blueprint match the method, assembly times included. The 5.56 mm interior round (about 730 → 380 SC, damage halved in 2023-05) and the Longsword (about 103,000 → 130,000 SC, fragments 8 → 10 in 2025-01) were repriced to their current damage on 2026-12-06. `tests/test_ammo_cost.js` keeps this true.
 
-The flak shell is on the test's pending list, checked neither way, until PR GVK-Weapons-Pack #67 merges. Priced on Impact Flak (4,000 damage), the method gives today's 2,000 SC blueprint. PR #67 brings clip option C3, which scales the shell's grid damage by 0.751 (Impact 3,005 damage, so about 1,500 SC), and its blueprint. Once it merges, take the flak off the pending list and check it matches.
+The flak shell is priced on Impact Flak. Clip option C3 (PR GVK-Weapons-Pack #67, merged as de51dd3) scales its grid damage by 0.751, to 3,005 Impact damage, and the method reproduces its blueprint: 1,500 SC, 34 L, 210 kg and 14 s.
 
 ## Decisions
 
 The owner settled the five questions on hub GVK-Settings#852 and the flak clip on hub GVK-Settings#845 (2026-12-06):
 
 1. **Hit chances**: kept (Hydra and Griffin 0.75, flak shrapnel 0.25, Falcon guns 0.5). The live blueprints were priced with them; the Studio port had dropped them.
-2. **Which flak mode prices the shell**: Impact. Both modes fire the same shell, so it has one price, and Curation sets the shell's Reference Ammo to `Ballistics_Flak_HE` (`referenceAmmo`). The workbook had priced it on Proximity, counting that shell's own 1,000 damage, which deals nothing to grids. The clip is option C3 (grid damage per shell × 0.751), landing in PR GVK-Weapons-Pack #67.
+2. **Which flak mode prices the shell**: Impact. Both modes fire the same shell, so it has one price, and Curation sets the shell's Reference Ammo to `Ballistics_Flak_HE` (`referenceAmmo`). The workbook had priced it on Proximity, counting that shell's own 1,000 damage, which deals nothing to grids. The clip is option C3 (grid damage per shell × 0.751), merged in PR GVK-Weapons-Pack #67.
 3. **The MAC's Price Tier**: 1.0. The blueprint, exported at 1.1 (about 827,000 SC), is repriced to 750,000 SC.
 4. **RUs**: "Relic ammos cost should be 75% RU and 25% remaining components by SC or dollar value." The workbook counted RUs at the CU value (21,929.4), ten times the RU value they are costed at, so they made up only about 7.5% of a relic recipe. The method now counts them at the RU value, and every relic blueprint is repriced to it.
 5. **The workbook**: retired. Weapon Studio is the source of truth (see Sources), and blueprints follow the CoreParts damage the server runs.
