@@ -204,7 +204,7 @@ namespace Scripts {
 			{
                 SmallRailgunAmmo,
             },
-            Animations = AryxRailgunAnims,
+            Animations = ArtemisRailgunAnims,
         };
 
         WeaponDefinition SmallBlockRailgun => new WeaponDefinition
