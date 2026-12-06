@@ -61,6 +61,46 @@ namespace SETestKit
 			if (api.TryGetValue("SetAiFocusBase", out d)) setFocus = d as Func<MyEntity, MyEntity, int, bool>;
 			if (api.TryGetValue("GetAiFocusBase", out d)) getFocus = d as Func<MyEntity, int, MyEntity>;
 			if (api.TryGetValue("GetCoreWeapons", out d)) coreWeapons = d as Action<ICollection<MyDefinitionId>>;
+			if (api.TryGetValue("AddMonitorProjectile", out d)) addMonitor = d as Action<MyEntity, int, Action<long, int, ulong, long, VRageMath.Vector3D, bool>>;
+			if (api.TryGetValue("RemoveMonitorProjectile", out d)) removeMonitor = d as Action<MyEntity, int, Action<long, int, ulong, long, VRageMath.Vector3D, bool>>;
+			if (api.TryGetValue("GetProjectileState", out d)) projectileState = d as Func<ulong, VRage.MyTuple<VRageMath.Vector3D, VRageMath.Vector3D, float, float, long, string>>;
+		}
+
+		// A launcher's missiles since "set <launcher> missiles=0" (runbook G10). WeaponCore calls the monitor when a
+		// projectile spawns (alive) and when it is cleaned up; GetProjectileState still answers then, and Item4 is the
+		// health left (BaseHealthPool): 0 means point defence shot it down, above 0 means it reached a target or expired.
+		Action<MyEntity, int, Action<long, int, ulong, long, VRageMath.Vector3D, bool>> addMonitor, removeMonitor;
+		Func<ulong, VRage.MyTuple<VRageMath.Vector3D, VRageMath.Vector3D, float, float, long, string>> projectileState;
+
+		class MissileCount
+		{
+			public int Launched, ShotDown, Ended;
+			public Action<long, int, ulong, long, VRageMath.Vector3D, bool> Monitor;
+		}
+
+		readonly Dictionary<long, MissileCount> missiles = new Dictionary<long, MissileCount>();
+
+		MissileCount Missiles(IMyTerminalBlock launcher)
+		{
+			MissileCount count;
+			if (!missiles.TryGetValue(launcher.EntityId, out count)) throw new Exception("set " + launcher.CustomName + " missiles=0 first");
+			return count;
+		}
+
+		void CountMissiles(IMyTerminalBlock launcher)
+		{
+			if (addMonitor == null || projectileState == null) throw new Exception("WeaponCore's API did not answer");
+			MissileCount old;
+			if (missiles.TryGetValue(launcher.EntityId, out old) && removeMonitor != null) removeMonitor((MyEntity)launcher, 0, old.Monitor);
+			var count = new MissileCount();
+			count.Monitor = (weapon, part, id, target, pos, alive) =>
+			{
+				if (alive) { count.Launched++; return; }
+				count.Ended++;
+				if (projectileState(id).Item4 <= 0) count.ShotDown++;
+			};
+			missiles[launcher.EntityId] = count;
+			addMonitor((MyEntity)launcher, 0, count.Monitor);
 		}
 
 		protected override void UnloadData()
@@ -81,6 +121,13 @@ namespace SETestKit
 		{
 			MyAPIGateway.Utilities.RegisterMessageHandler(WcChannel, WcMessage);
 			MyAPIGateway.Utilities.SendModMessage(WcChannel, "ApiEndpointRequest");
+			Adds<IMyTerminalBlock>("missiles", "missiles the launcher fired since set <launcher> missiles=0 (any value starts counting)",
+				block => Missiles(block).Launched,
+				(block, text) => CountMissiles(block));
+			Adds<IMyTerminalBlock>("missiles.down", "of those, how many point defence shot down (ended with no health left)",
+				block => Missiles(block).ShotDown);
+			Adds<IMyTerminalBlock>("missiles.ended", "of those, how many have ended: shot down, hit or expired",
+				block => Missiles(block).Ended);
 			Adds<IMyCubeGrid>("focus", "the grid's WeaponCore focus target (set it to a grid name: the player's lock)",
 				grid =>
 				{
