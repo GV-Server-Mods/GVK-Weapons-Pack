@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Sandbox.Definitions;
 using Sandbox.ModAPI;
+using Sandbox.ModAPI.Interfaces;
 using VRage.Game;
 using VRage.Game.Components;
 using VRage.Game.Entity;
@@ -64,6 +65,84 @@ namespace SETestKit
 			if (api.TryGetValue("AddMonitorProjectile", out d)) addMonitor = d as Action<MyEntity, int, Action<long, int, ulong, long, VRageMath.Vector3D, bool>>;
 			if (api.TryGetValue("RemoveMonitorProjectile", out d)) removeMonitor = d as Action<MyEntity, int, Action<long, int, ulong, long, VRageMath.Vector3D, bool>>;
 			if (api.TryGetValue("GetProjectileState", out d)) projectileState = d as Func<ulong, VRage.MyTuple<VRageMath.Vector3D, VRageMath.Vector3D, float, float, long, string>>;
+			if (api.TryGetValue("ToggleWeaponFireBase", out d)) toggleFire = d as Action<MyEntity, bool, bool, int>;
+			if (api.TryGetValue("GetActiveAmmoBase", out d)) activeAmmo = d as Func<MyEntity, int, string>;
+		}
+
+		// The fire trigger (runbook G10: the fixed small Flak Cannon has no AI to fire it). ToggleWeaponFire is ignored
+		// while the shoot mode is "Auto (AI Controlled)" (Session/SessionUpdate.cs:576), so "fire=on" first sets Key
+		// Toggle (ShootModes 2, EntityComp/Parts/Weapon/WeaponTypes.cs:304) through WeaponCore's "WC_Shoot Mode" combobox.
+		Action<MyEntity, bool, bool, int> toggleFire;
+		Func<MyEntity, int, string> activeAmmo;
+		readonly Dictionary<long, bool> firing = new Dictionary<long, bool>();
+		const string ShootMode = "WC_Shoot Mode";
+		const long KeyToggle = 2;
+
+		void Fire(IMyTerminalBlock weapon, string text)
+		{
+			if (toggleFire == null) throw new Exception("WeaponCore's API did not answer");
+			bool on;
+			if (!bool.TryParse(text == "on" ? "true" : text == "off" ? "false" : text, out on)) throw new Exception("fire=on or fire=off, not " + text);
+			if (on && weapon.GetValue<long>(ShootMode) != KeyToggle)
+			{
+				weapon.SetValue<long>(ShootMode, KeyToggle);
+				if (weapon.GetValue<long>(ShootMode) != KeyToggle)
+					throw new Exception(weapon.CustomName + " kept shoot mode " + weapon.GetValue<long>(ShootMode) + ": WeaponCore refused Key Toggle");
+			}
+			toggleFire((MyEntity)weapon, on, true, 0);
+			firing[weapon.EntityId] = on;
+		}
+
+		// A weapon's shells since "set <weapon> shots=0". WeaponCore's projectile monitor reports each projectile as it
+		// spawns; only the weapon's active ammo counts, so flak fragments are left out. Ticks are game ticks, 60 a second.
+		class ShotCount
+		{
+			public readonly List<int> Ticks = new List<int>();
+			public string Ammo;
+			public Action<long, int, ulong, long, VRageMath.Vector3D, bool> Monitor;
+
+			// The longest pause between two shells (the reload), and how many shells came before it.
+			public void Burst(out int shells, out int gap)
+			{
+				lock (Ticks)
+				{
+					shells = Ticks.Count;
+					gap = 0;
+					for (var i = 1; i < Ticks.Count; i++)
+						if (Ticks[i] - Ticks[i - 1] > gap) { gap = Ticks[i] - Ticks[i - 1]; shells = i; }
+				}
+			}
+
+			public double BurstSeconds()
+			{
+				int shells, gap;
+				Burst(out shells, out gap);
+				lock (Ticks) return shells == 0 ? 0 : (Ticks[shells - 1] - Ticks[0]) / 60.0;
+			}
+		}
+
+		readonly Dictionary<long, ShotCount> shots = new Dictionary<long, ShotCount>();
+
+		ShotCount Shots(IMyTerminalBlock weapon)
+		{
+			ShotCount count;
+			if (!shots.TryGetValue(weapon.EntityId, out count)) throw new Exception("set " + weapon.CustomName + " shots=0 first");
+			return count;
+		}
+
+		void CountShots(IMyTerminalBlock weapon)
+		{
+			if (addMonitor == null || projectileState == null || activeAmmo == null) throw new Exception("WeaponCore's API did not answer");
+			ShotCount old;
+			if (shots.TryGetValue(weapon.EntityId, out old) && removeMonitor != null) removeMonitor((MyEntity)weapon, 0, old.Monitor);
+			var count = new ShotCount { Ammo = activeAmmo((MyEntity)weapon, 0) };
+			count.Monitor = (w, part, id, target, pos, alive) =>
+			{
+				if (!alive || projectileState(id).Item6 != count.Ammo) return;
+				lock (count.Ticks) count.Ticks.Add(MyAPIGateway.Session.GameplayFrameCounter);
+			};
+			shots[weapon.EntityId] = count;
+			addMonitor((MyEntity)weapon, 0, count.Monitor);
 		}
 
 		// A launcher's missiles since "set <launcher> missiles=0" (runbook G10). WeaponCore calls the monitor when a
@@ -128,6 +207,18 @@ namespace SETestKit
 				block => Missiles(block).ShotDown);
 			Adds<IMyTerminalBlock>("missiles.ended", "of those, how many have ended: shot down, hit or expired",
 				block => Missiles(block).Ended);
+			Adds<IMyTerminalBlock>("fire", "the weapon's fire trigger through WeaponCore's API (fire=on sets shoot mode Key Toggle first)",
+				block => { bool on; return firing.TryGetValue(block.EntityId, out on) && on ? "on" : "off"; },
+				Fire);
+			Adds<IMyTerminalBlock>("shots", "shells of the weapon's active ammo fired since set <weapon> shots=0 (any value starts counting)",
+				block => { lock (Shots(block).Ticks) return Shots(block).Ticks.Count; },
+				(block, text) => CountShots(block));
+			Adds<IMyTerminalBlock>("shots.burst", "shells before the longest pause between two shells (the first burst)",
+				block => { int shells, gap; Shots(block).Burst(out shells, out gap); return shells; });
+			Adds<IMyTerminalBlock>("shots.burst.s", "seconds from the first shell to the last one of that burst",
+				block => Math.Round(Shots(block).BurstSeconds(), 2));
+			Adds<IMyTerminalBlock>("shots.gap", "seconds of the longest pause between two shells (the reload)",
+				block => { int shells, gap; Shots(block).Burst(out shells, out gap); return Math.Round(gap / 60.0, 2); });
 			Adds<IMyCubeGrid>("focus", "the grid's WeaponCore focus target (set it to a grid name: the player's lock)",
 				grid =>
 				{
