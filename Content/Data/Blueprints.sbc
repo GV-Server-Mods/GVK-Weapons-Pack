@@ -40,9 +40,9 @@
 			<DisplayName>*Interior/Sidearm* 5.56mm KE x30</DisplayName>
 			<Icon>Textures\GUI\Icons\ammo\Rifle_Ammo.dds</Icon>
 			<Prerequisites>
-				<Item Amount="2" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="20.5" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="5.1" TypeId="Ingot" SubtypeId="Nickel"/>
+				<Item Amount="1" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="10.3" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="2.6" TypeId="Ingot" SubtypeId="Nickel"/>
 			</Prerequisites>
 			<BaseProductionTimeInSeconds>9</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="NATO_5p56x45mm"/>
@@ -88,11 +88,11 @@
 			<DisplayName>*H.Cannon* 480mm APHE x1</DisplayName>
 			<Icon>Textures\GUI\Icons\ammo\AWEHurricaneAmmo.dds</Icon>
 			<Prerequisites>
-				<Item Amount="4.5" TypeId="Ingot" SubtypeId="GVK_RUs"/>
-				<Item Amount="93.4" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="933.9" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="140.1" TypeId="Ingot" SubtypeId="Cobalt"/>
-				<Item Amount="23.3" TypeId="Ingot" SubtypeId="Silver"/>
+				<Item Amount="45.1" TypeId="Ingot" SubtypeId="GVK_RUs"/>
+				<Item Amount="25.3" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="253.1" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="38" TypeId="Ingot" SubtypeId="Cobalt"/>
+				<Item Amount="6.3" TypeId="Ingot" SubtypeId="Silver"/>
 			</Prerequisites>
 			<BaseProductionTimeInSeconds>150</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="Ballistics_HeavyCannon"/>
@@ -105,12 +105,12 @@
 			<DisplayName>*Railgun* 50mm FeW x1</DisplayName>
 			<Icon>Textures\GUI\Icons\ammo\RailgunAmmo.dds</Icon>
 			<Prerequisites>
-				<Item Amount="3.1" TypeId="Ingot" SubtypeId="GVK_RUs"/>
-				<Item Amount="12.3" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="122.5" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="0.6" TypeId="Ingot" SubtypeId="Uranium"/>
-				<Item Amount="18.4" TypeId="Ingot" SubtypeId="Cobalt"/>
-				<Item Amount="3.1" TypeId="Ingot" SubtypeId="Silver"/>
+				<Item Amount="30.8" TypeId="Ingot" SubtypeId="GVK_RUs"/>
+				<Item Amount="3.3" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="33.1" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="0.2" TypeId="Ingot" SubtypeId="Uranium"/>
+				<Item Amount="5" TypeId="Ingot" SubtypeId="Cobalt"/>
+				<Item Amount="0.8" TypeId="Ingot" SubtypeId="Silver"/>
 			</Prerequisites>
 			<BaseProductionTimeInSeconds>38</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="SmallRailgunAmmo"/>
@@ -123,12 +123,12 @@
 			<DisplayName>*MAC* 200mm DU x1</DisplayName>
 			<Icon>Textures\GUI\Icons\ammo\RailgunAmmoLarge.dds</Icon>
 			<Prerequisites>
-				<Item Amount="84.8" TypeId="Ingot" SubtypeId="GVK_RUs"/>
-				<Item Amount="337.9" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="3378.6" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="16.9" TypeId="Ingot" SubtypeId="Uranium"/>
-				<Item Amount="506.8" TypeId="Ingot" SubtypeId="Cobalt"/>
-				<Item Amount="84.5" TypeId="Ingot" SubtypeId="Silver"/>
+				<Item Amount="769.5" TypeId="Ingot" SubtypeId="GVK_RUs"/>
+				<Item Amount="82.8" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="828.5" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="4.1" TypeId="Ingot" SubtypeId="Uranium"/>
+				<Item Amount="124.3" TypeId="Ingot" SubtypeId="Cobalt"/>
+				<Item Amount="20.7" TypeId="Ingot" SubtypeId="Silver"/>
 			</Prerequisites>
 			<BaseProductionTimeInSeconds>419</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="LargeRailgunAmmo"/>
@@ -192,12 +192,12 @@
 			<DisplayName>*Torpedo* Harpoon HE x1</DisplayName>
 			<Icon>Textures\GUI\Icons\ammo\Torpedo_Heavy.dds</Icon>
 			<Prerequisites>
-				<Item Amount="96.1" TypeId="Ingot" SubtypeId="GVK_RUs"/>
-				<Item Amount="1276.8" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="12768.1" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="31.9" TypeId="Ingot" SubtypeId="Platinum"/>
-				<Item Amount="1276.8" TypeId="Ingot" SubtypeId="Silicon"/>
-				<Item Amount="95.9" TypeId="Ingot" SubtypeId="Gold"/>
+				<Item Amount="961" TypeId="Ingot" SubtypeId="GVK_RUs"/>
+				<Item Amount="345.1" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="3451.2" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="8.6" TypeId="Ingot" SubtypeId="Platinum"/>
+				<Item Amount="345.1" TypeId="Ingot" SubtypeId="Silicon"/>
+				<Item Amount="25.9" TypeId="Ingot" SubtypeId="Gold"/>
 			</Prerequisites>
 			<BaseProductionTimeInSeconds>354</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="Torpedo_Heavy"/>
@@ -210,12 +210,12 @@
 			<DisplayName>*SRBM* Longsword MIRV x1</DisplayName>
 			<Icon>Textures\GUI\Icons\AWESabreMissile.dds</Icon>
 			<Prerequisites>
-				<Item Amount="10.6" TypeId="Ingot" SubtypeId="GVK_RUs"/>
-				<Item Amount="140.9" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="1408.6" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="3.5" TypeId="Ingot" SubtypeId="Platinum"/>
-				<Item Amount="140.9" TypeId="Ingot" SubtypeId="Silicon"/>
-				<Item Amount="10.6" TypeId="Ingot" SubtypeId="Gold"/>
+				<Item Amount="130" TypeId="Ingot" SubtypeId="GVK_RUs"/>
+				<Item Amount="46.6" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="466.3" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="1.2" TypeId="Ingot" SubtypeId="Platinum"/>
+				<Item Amount="46.6" TypeId="Ingot" SubtypeId="Silicon"/>
+				<Item Amount="3.5" TypeId="Ingot" SubtypeId="Gold"/>
 			</Prerequisites>
 			<BaseProductionTimeInSeconds>98</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="Missiles_Siege"/>
@@ -229,12 +229,12 @@
 			<DisplayName>*Plasma* Plasma Charge x3</DisplayName>
 			<Icon>Textures\Icons\MD_Ammo.dds</Icon>
 			<Prerequisites>
-				<Item Amount="10.2" TypeId="Ingot" SubtypeId="GVK_RUs"/>
-				<Item Amount="50.4" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="504.3" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="1.3" TypeId="Ingot" SubtypeId="Uranium"/>
-				<Item Amount="630.4" TypeId="Ingot" SubtypeId="Cobalt"/>
-				<Item Amount="3.8" TypeId="Ingot" SubtypeId="Gold"/>
+				<Item Amount="101.6" TypeId="Ingot" SubtypeId="GVK_RUs"/>
+				<Item Amount="13.6" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="136.2" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="0.3" TypeId="Ingot" SubtypeId="Uranium"/>
+				<Item Amount="170.3" TypeId="Ingot" SubtypeId="Cobalt"/>
+				<Item Amount="1" TypeId="Ingot" SubtypeId="Gold"/>
 			</Prerequisites>
 			<BaseProductionTimeInSeconds>72</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="Lasers_Plasma"/>
@@ -247,12 +247,12 @@
 			<DisplayName>*Drone* Falcon Gunship x1</DisplayName>
 			<Icon>Textures\GUI\Icons\ammo\AWE_Drone_Falcon.dds</Icon>
 			<Prerequisites>
-				<Item Amount="26.7" TypeId="Ingot" SubtypeId="GVK_RUs"/>
-				<Item Amount="354.4" TypeId="Ingot" SubtypeId="Magnesium"/>
-				<Item Amount="3543.9" TypeId="Ingot" SubtypeId="Iron"/>
-				<Item Amount="8.9" TypeId="Ingot" SubtypeId="Platinum"/>
-				<Item Amount="354.4" TypeId="Ingot" SubtypeId="Silicon"/>
-				<Item Amount="26.6" TypeId="Ingot" SubtypeId="Gold"/>
+				<Item Amount="266.8" TypeId="Ingot" SubtypeId="GVK_RUs"/>
+				<Item Amount="95.8" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="957.5" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="2.4" TypeId="Ingot" SubtypeId="Platinum"/>
+				<Item Amount="95.8" TypeId="Ingot" SubtypeId="Silicon"/>
+				<Item Amount="7.2" TypeId="Ingot" SubtypeId="Gold"/>
 			</Prerequisites>
 			<BaseProductionTimeInSeconds>268</BaseProductionTimeInSeconds>
 			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="Others_Drone_Falcon"/>

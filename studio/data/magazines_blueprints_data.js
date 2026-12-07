@@ -15,6 +15,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 1,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -36,6 +39,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 30,
     "productionTime": 13,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": 1,
     "massMult": 1,
     "craftMult": 1,
@@ -86,6 +92,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 80,
     "productionTime": 19,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": 1.0996,
     "massMult": 1.3333,
     "craftMult": 1.0335,
@@ -145,6 +154,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 20,
     "productionTime": 9,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": 1.5316,
     "massMult": 2.6667,
     "craftMult": 1.3846,
@@ -165,23 +177,23 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 2,
+        "amount": 1,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 20.5,
+        "amount": 10.3,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 5.1,
+        "amount": 2.6,
         "typeId": "Ingot",
         "subtypeId": "Nickel"
       }
     ],
     "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>NATO_5p56x45mm</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Interior/Sidearm* 5.56mm KE x30</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\Rifle_Ammo.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>0.2</X>\n\t\t\t\t<Y>0.05</Y>\n\t\t\t\t<Z>0.02</Z>\n\t\t\t</Size>\n\t\t\t<Mass>20</Mass>\n\t\t\t<Volume>20</Volume>\n\t\t\t<Model>Models\\Weapons\\Rifle_Ammo.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>30</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"SmallCaliber\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>002_NATO_5p56x45mmMagazine</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Interior/Sidearm* 5.56mm KE x30</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\Rifle_Ammo.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"2\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"20.5\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"5.1\" TypeId=\"Ingot\" SubtypeId=\"Nickel\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>9</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"NATO_5p56x45mm\"/>\n\t\t</Blueprint>"
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>002_NATO_5p56x45mmMagazine</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Interior/Sidearm* 5.56mm KE x30</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\Rifle_Ammo.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"1\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"10.3\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"2.6\" TypeId=\"Ingot\" SubtypeId=\"Nickel\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>9</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"NATO_5p56x45mm\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "MediumCalibreAmmo",
@@ -195,9 +207,12 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 210,
     "productionTime": 14,
     "roleMultiplier": 1,
-    "sizeMult": 0.5804,
-    "massMult": 2.3333,
-    "craftMult": 0.6154,
+    "hitChance": null,
+    "fragHitChance": 0.25,
+    "referenceAmmo": "Ballistics_Flak_HE",
+    "sizeMult": 1.122,
+    "massMult": 7,
+    "craftMult": 1.0659,
     "usesRUs": false,
     "baseComp": [
       {
@@ -254,6 +269,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 600,
     "productionTime": 22,
     "roleMultiplier": 1.1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": 1.3195,
     "massMult": 10,
     "craftMult": 1.1966,
@@ -313,6 +331,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 4000,
     "productionTime": 150,
     "roleMultiplier": 1.1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": 1.8593,
     "massMult": 5,
     "craftMult": 2.2344,
@@ -337,33 +358,33 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 4.5,
+        "amount": 45.1,
         "typeId": "Ingot",
         "subtypeId": "GVK_RUs"
       },
       {
-        "amount": 93.4,
+        "amount": 25.3,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 933.9,
+        "amount": 253.1,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 140.1,
+        "amount": 38,
         "typeId": "Ingot",
         "subtypeId": "Cobalt"
       },
       {
-        "amount": 23.3,
+        "amount": 6.3,
         "typeId": "Ingot",
         "subtypeId": "Silver"
       }
     ],
     "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>Ballistics_HeavyCannon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*H.Cannon* 480mm APHE</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\AWEHurricaneAmmo.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>0.8</X>\n\t\t\t\t<Y>0.4</Y>\n\t\t\t\t<Z>0.4</Z>\n\t\t\t</Size>\n\t\t\t<Mass>4000</Mass>\n\t\t\t<Volume>400</Volume>\n\t\t\t<Model>Models\\AWE_Ammo\\Aryx480mmShell.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"Blank_HeavyCannon480mm\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>006_Ballistics_HeavyCannon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*H.Cannon* 480mm APHE x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\AWEHurricaneAmmo.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"4.5\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"93.4\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"933.9\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"140.1\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"23.3\" TypeId=\"Ingot\" SubtypeId=\"Silver\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>150</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Ballistics_HeavyCannon\"/>\n\t\t</Blueprint>"
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>006_Ballistics_HeavyCannon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*H.Cannon* 480mm APHE x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\AWEHurricaneAmmo.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"45.1\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"25.3\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"253.1\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"38\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"6.3\" TypeId=\"Ingot\" SubtypeId=\"Silver\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>150</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Ballistics_HeavyCannon\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "SmallRailgunAmmo",
@@ -377,6 +398,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 1300,
     "productionTime": 38,
     "roleMultiplier": 1.2,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": 0.6752,
     "massMult": 1.9549,
     "craftMult": 0.6209,
@@ -405,38 +429,38 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 3.1,
+        "amount": 30.8,
         "typeId": "Ingot",
         "subtypeId": "GVK_RUs"
       },
       {
-        "amount": 12.3,
+        "amount": 3.3,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 122.5,
+        "amount": 33.1,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 0.6,
+        "amount": 0.2,
         "typeId": "Ingot",
         "subtypeId": "Uranium"
       },
       {
-        "amount": 18.4,
+        "amount": 5,
         "typeId": "Ingot",
         "subtypeId": "Cobalt"
       },
       {
-        "amount": 3.1,
+        "amount": 0.8,
         "typeId": "Ingot",
         "subtypeId": "Silver"
       }
     ],
     "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>SmallRailgunAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Railgun* 50mm FeW</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\RailgunAmmo.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>0.25</X>\n\t\t\t\t<Y>0.1</Y>\n\t\t\t\t<Z>0.1</Z>\n\t\t\t</Size>\n\t\t\t<Mass>1300</Mass>\n\t\t\t<Volume>130</Volume>\n\t\t\t<Model>Models\\Weapons\\RailgunAmmo.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"SmallRailgunSlug\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>007_SmallRailgunAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Railgun* 50mm FeW x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\RailgunAmmo.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"3.1\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"12.3\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"122.5\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"0.6\" TypeId=\"Ingot\" SubtypeId=\"Uranium\"/>\n\t\t\t\t<Item Amount=\"18.4\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"3.1\" TypeId=\"Ingot\" SubtypeId=\"Silver\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>38</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"SmallRailgunAmmo\"/>\n\t\t</Blueprint>"
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>007_SmallRailgunAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Railgun* 50mm FeW x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\RailgunAmmo.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"30.8\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"3.3\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"33.1\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"0.2\" TypeId=\"Ingot\" SubtypeId=\"Uranium\"/>\n\t\t\t\t<Item Amount=\"5\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"0.8\" TypeId=\"Ingot\" SubtypeId=\"Silver\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>38</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"SmallRailgunAmmo\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "LargeRailgunAmmo",
@@ -450,6 +474,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 13300,
     "productionTime": 419,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": 0.8962,
     "massMult": 0.665,
     "craftMult": 1.2483,
@@ -478,38 +505,38 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 84.8,
+        "amount": 769.5,
         "typeId": "Ingot",
         "subtypeId": "GVK_RUs"
       },
       {
-        "amount": 337.9,
+        "amount": 82.8,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 3378.6,
+        "amount": 828.5,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 16.9,
+        "amount": 4.1,
         "typeId": "Ingot",
         "subtypeId": "Uranium"
       },
       {
-        "amount": 506.8,
+        "amount": 124.3,
         "typeId": "Ingot",
         "subtypeId": "Cobalt"
       },
       {
-        "amount": 84.5,
+        "amount": 20.7,
         "typeId": "Ingot",
         "subtypeId": "Silver"
       }
     ],
     "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>LargeRailgunAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*MAC* 200mm DU</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\RailgunAmmoLarge.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>1.0</X>\n\t\t\t\t<Y>0.3</Y>\n\t\t\t\t<Z>0.3</Z>\n\t\t\t</Size>\n\t\t\t<Mass>13300</Mass>\n\t\t\t<Volume>1330</Volume>\n\t\t\t<Model>Models\\Weapons\\RailgunAmmoLarge.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"LargeRailgunSlug\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>008_LargeRailgunAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*MAC* 200mm DU x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\RailgunAmmoLarge.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"84.8\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"337.9\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"3378.6\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"16.9\" TypeId=\"Ingot\" SubtypeId=\"Uranium\"/>\n\t\t\t\t<Item Amount=\"506.8\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"84.5\" TypeId=\"Ingot\" SubtypeId=\"Silver\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>419</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"LargeRailgunAmmo\"/>\n\t\t</Blueprint>"
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>008_LargeRailgunAmmo</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*MAC* 200mm DU x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\RailgunAmmoLarge.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"769.5\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"82.8\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"828.5\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"4.1\" TypeId=\"Ingot\" SubtypeId=\"Uranium\"/>\n\t\t\t\t<Item Amount=\"124.3\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"20.7\" TypeId=\"Ingot\" SubtypeId=\"Silver\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>419</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"LargeRailgunAmmo\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "Missile200mm",
@@ -523,9 +550,12 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 80,
     "productionTime": 41,
     "roleMultiplier": 1.25,
-    "sizeMult": 1.396,
-    "massMult": 0.5333,
-    "craftMult": 1.4104,
+    "hitChance": 0.75,
+    "fragHitChance": null,
+    "referenceAmmo": null,
+    "sizeMult": 1.659,
+    "massMult": 0.7111,
+    "craftMult": 1.6286,
     "usesRUs": false,
     "baseComp": [
       {
@@ -582,9 +612,12 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 140,
     "productionTime": 34,
     "roleMultiplier": 1.25,
-    "sizeMult": 1.3058,
-    "massMult": 1.1666,
-    "craftMult": 1.3076,
+    "hitChance": 0.75,
+    "fragHitChance": null,
+    "referenceAmmo": null,
+    "sizeMult": 1.5518,
+    "massMult": 1.5554,
+    "craftMult": 1.5099,
     "usesRUs": false,
     "baseComp": [
       {
@@ -650,6 +683,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 600,
     "productionTime": 86,
     "roleMultiplier": 1.25,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": 2.5118,
     "massMult": 1.9999,
     "craftMult": 2.0919,
@@ -718,6 +754,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 2250,
     "productionTime": 354,
     "roleMultiplier": 1.25,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": 1.2011,
     "massMult": 0.15,
     "craftMult": 1.2178,
@@ -746,38 +785,38 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 96.1,
+        "amount": 961,
         "typeId": "Ingot",
         "subtypeId": "GVK_RUs"
       },
       {
-        "amount": 1276.8,
+        "amount": 345.1,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 12768.1,
+        "amount": 3451.2,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 31.9,
+        "amount": 8.6,
         "typeId": "Ingot",
         "subtypeId": "Platinum"
       },
       {
-        "amount": 1276.8,
+        "amount": 345.1,
         "typeId": "Ingot",
         "subtypeId": "Silicon"
       },
       {
-        "amount": 95.9,
+        "amount": 25.9,
         "typeId": "Ingot",
         "subtypeId": "Gold"
       }
     ],
     "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>Torpedo_Heavy</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Torpedo* Harpoon HE</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\Ammo\\Torpedo_Heavy.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>1.2</X>\n\t\t\t\t<Y>0.2</Y>\n\t\t\t\t<Z>0.2</Z>\n\t\t\t</Size>\n\t\t\t<Mass>2250</Mass>\n\t\t\t<Volume>1500</Volume>\n\t\t\t<Model>Models\\Weapons\\Torpedo_Heavy.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"Torpedo_Heavy\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t\t<DefaultColor>\n\t\t\t\t<R>100</R>\n\t\t\t\t<G>31</G>\n\t\t\t\t<B>31</B>\n\t\t\t\t<A>255</A>\n\t\t\t</DefaultColor>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>012_Torpedo_Heavy</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Torpedo* Harpoon HE x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\Torpedo_Heavy.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"96.1\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"1276.8\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"12768.1\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"31.9\" TypeId=\"Ingot\" SubtypeId=\"Platinum\"/>\n\t\t\t\t<Item Amount=\"1276.8\" TypeId=\"Ingot\" SubtypeId=\"Silicon\"/>\n\t\t\t\t<Item Amount=\"95.9\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>354</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Torpedo_Heavy\"/>\n\t\t</Blueprint>"
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>012_Torpedo_Heavy</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Torpedo* Harpoon HE x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\Torpedo_Heavy.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"961\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"345.1\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"3451.2\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"8.6\" TypeId=\"Ingot\" SubtypeId=\"Platinum\"/>\n\t\t\t\t<Item Amount=\"345.1\" TypeId=\"Ingot\" SubtypeId=\"Silicon\"/>\n\t\t\t\t<Item Amount=\"25.9\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>354</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Torpedo_Heavy\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "GVK_TorpedoVisual",
@@ -791,6 +830,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 1,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -812,6 +854,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 680,
     "productionTime": 98,
     "roleMultiplier": 1.5,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": 1.0054,
     "massMult": 0.4,
     "craftMult": 1.0014,
@@ -840,38 +885,38 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 10.6,
+        "amount": 130,
         "typeId": "Ingot",
         "subtypeId": "GVK_RUs"
       },
       {
-        "amount": 140.9,
+        "amount": 46.6,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 1408.6,
+        "amount": 466.3,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 3.5,
+        "amount": 1.2,
         "typeId": "Ingot",
         "subtypeId": "Platinum"
       },
       {
-        "amount": 140.9,
+        "amount": 46.6,
         "typeId": "Ingot",
         "subtypeId": "Silicon"
       },
       {
-        "amount": 10.6,
+        "amount": 3.5,
         "typeId": "Ingot",
         "subtypeId": "Gold"
       }
     ],
     "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>Missiles_Siege</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*SRBM* Longsword MIRV</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\AWESabreMissile.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>4</X>\n\t\t\t\t<Y>1</Y>\n\t\t\t\t<Z>1</Z>\n\t\t\t</Size>\n\t\t\t<Mass>680</Mass>\n\t\t\t<Volume>340</Volume>\n\t\t\t<Model>Models\\AWE_Ammo\\AryxSabreMissile.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"Blank_Longsword\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>013_Missiles_Siege</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*SRBM* Longsword MIRV x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\AWESabreMissile.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"10.6\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"140.9\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"1408.6\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"3.5\" TypeId=\"Ingot\" SubtypeId=\"Platinum\"/>\n\t\t\t\t<Item Amount=\"140.9\" TypeId=\"Ingot\" SubtypeId=\"Silicon\"/>\n\t\t\t\t<Item Amount=\"10.6\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>98</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Missiles_Siege\"/>\n\t\t</Blueprint>"
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>013_Missiles_Siege</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*SRBM* Longsword MIRV x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\AWESabreMissile.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"130\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"46.6\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"466.3\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"1.2\" TypeId=\"Ingot\" SubtypeId=\"Platinum\"/>\n\t\t\t\t<Item Amount=\"46.6\" TypeId=\"Ingot\" SubtypeId=\"Silicon\"/>\n\t\t\t\t<Item Amount=\"3.5\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>98</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Missiles_Siege\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "Lasers_Plasma",
@@ -885,6 +930,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 360,
     "productionTime": 72,
     "roleMultiplier": 1.1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": 0.5771,
     "massMult": 0.15,
     "craftMult": 0.6192,
@@ -913,38 +961,38 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 10.2,
+        "amount": 101.6,
         "typeId": "Ingot",
         "subtypeId": "GVK_RUs"
       },
       {
-        "amount": 50.4,
+        "amount": 13.6,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 504.3,
+        "amount": 136.2,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 1.3,
+        "amount": 0.3,
         "typeId": "Ingot",
         "subtypeId": "Uranium"
       },
       {
-        "amount": 630.4,
+        "amount": 170.3,
         "typeId": "Ingot",
         "subtypeId": "Cobalt"
       },
       {
-        "amount": 3.8,
+        "amount": 1,
         "typeId": "Ingot",
         "subtypeId": "Gold"
       }
     ],
     "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>Lasers_Plasma</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Plasma* Plasma Charge x3</DisplayName>\n\t\t\t<Icon>Textures\\Icons\\MD_Ammo.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>0.25</X>\n\t\t\t\t<Y>0.2</Y>\n\t\t\t\t<Z>0.2</Z>\n\t\t\t</Size>\n\t\t\t<Mass>360</Mass>\n\t\t\t<Volume>240</Volume>\n\t\t\t<Model>Models\\Ammo\\MD_Ammo.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>3</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"Blank_Plasma\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>014_Lasers_Plasma</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Plasma* Plasma Charge x3</DisplayName>\n\t\t\t<Icon>Textures\\Icons\\MD_Ammo.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"10.2\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"50.4\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"504.3\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"1.3\" TypeId=\"Ingot\" SubtypeId=\"Uranium\"/>\n\t\t\t\t<Item Amount=\"630.4\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"3.8\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>72</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Lasers_Plasma\"/>\n\t\t</Blueprint>"
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>014_Lasers_Plasma</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Plasma* Plasma Charge x3</DisplayName>\n\t\t\t<Icon>Textures\\Icons\\MD_Ammo.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"101.6\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"13.6\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"136.2\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"0.3\" TypeId=\"Ingot\" SubtypeId=\"Uranium\"/>\n\t\t\t\t<Item Amount=\"170.3\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"1\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>72</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Lasers_Plasma\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "Others_Drone_Falcon",
@@ -958,9 +1006,12 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 1730,
     "productionTime": 268,
     "roleMultiplier": 1.5,
-    "sizeMult": 1.4935,
-    "massMult": 0.2582,
-    "craftMult": 1.3795,
+    "hitChance": null,
+    "fragHitChance": 0.5,
+    "referenceAmmo": null,
+    "sizeMult": 2.2241,
+    "massMult": 0.5014,
+    "craftMult": 1.9224,
     "usesRUs": true,
     "baseComp": [
       {
@@ -986,38 +1037,38 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     ],
     "prerequisites": [
       {
-        "amount": 26.7,
+        "amount": 266.8,
         "typeId": "Ingot",
         "subtypeId": "GVK_RUs"
       },
       {
-        "amount": 354.4,
+        "amount": 95.8,
         "typeId": "Ingot",
         "subtypeId": "Magnesium"
       },
       {
-        "amount": 3543.9,
+        "amount": 957.5,
         "typeId": "Ingot",
         "subtypeId": "Iron"
       },
       {
-        "amount": 8.9,
+        "amount": 2.4,
         "typeId": "Ingot",
         "subtypeId": "Platinum"
       },
       {
-        "amount": 354.4,
+        "amount": 95.8,
         "typeId": "Ingot",
         "subtypeId": "Silicon"
       },
       {
-        "amount": 26.6,
+        "amount": 7.2,
         "typeId": "Ingot",
         "subtypeId": "Gold"
       }
     ],
     "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>Others_Drone_Falcon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Drone* Falcon Gunship</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\AWE_Drone_Falcon.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>1</X>\n\t\t\t\t<Y>2</Y>\n\t\t\t\t<Z>0.5</Z>\n\t\t\t</Size>\n\t\t\t<Mass>1730</Mass>\n\t\t\t<Volume>1150</Volume>\n\t\t\t<Model>Models\\AWE_Ammo\\ARYX_SidekickDroneItem.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"Blank_Falcon\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>015_Others_Drone_Falcon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Drone* Falcon Gunship x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\AWE_Drone_Falcon.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"26.7\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"354.4\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"3543.9\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"8.9\" TypeId=\"Ingot\" SubtypeId=\"Platinum\"/>\n\t\t\t\t<Item Amount=\"354.4\" TypeId=\"Ingot\" SubtypeId=\"Silicon\"/>\n\t\t\t\t<Item Amount=\"26.6\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>268</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Others_Drone_Falcon\"/>\n\t\t</Blueprint>"
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>015_Others_Drone_Falcon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Drone* Falcon Gunship x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\AWE_Drone_Falcon.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"266.8\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"95.8\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"957.5\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"2.4\" TypeId=\"Ingot\" SubtypeId=\"Platinum\"/>\n\t\t\t\t<Item Amount=\"95.8\" TypeId=\"Ingot\" SubtypeId=\"Silicon\"/>\n\t\t\t\t<Item Amount=\"7.2\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>268</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Others_Drone_Falcon\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "FlareClip",
@@ -1031,6 +1082,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 1,
     "productionTime": 10,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1073,6 +1127,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 10,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1094,6 +1151,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 10,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1115,6 +1175,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 10,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1136,6 +1199,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 10,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1157,6 +1223,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 10,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1178,6 +1247,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 10,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1199,6 +1271,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 800,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1220,6 +1295,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 675,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1241,6 +1319,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 1000,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1262,6 +1343,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 10,
     "productionTime": 8,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1294,6 +1378,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 0.15,
     "productionTime": 5,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1326,6 +1413,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 0.9,
     "productionTime": 15,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1363,6 +1453,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 45,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1384,6 +1477,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 0.15,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1405,6 +1501,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 0.3,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1426,6 +1525,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 0.6,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1447,6 +1549,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 1.5,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,
@@ -1468,6 +1573,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "mass": 0.4,
     "productionTime": 0,
     "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
     "sizeMult": null,
     "massMult": null,
     "craftMult": null,

@@ -8,6 +8,7 @@ How the GVK weapons pack is built, one file per topic, next to the files it desc
 
 | Doc | Covered files | Checked |
 | --- | --- | --- |
+| [Ammo cost method](ammo-cost-method.md) | 5 | 2026-12-06 |
 | [Drone orbit terrain following](drone-orbit-terrain-following.md) | 2 | 2026-12-05 |
 | [Falcon combat drone architecture (`AryxSmallFighterHangar`)](falcon-drone-architecture.md) | 2 | 2026-12-05 |
 | [G menu layout (Home tab, GVK tabs, variant groups)](g-menu.md) | 3 | 2026-11-28 |

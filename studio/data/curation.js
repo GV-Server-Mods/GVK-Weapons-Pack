@@ -840,9 +840,11 @@ const STUDIO_CURATION = {
       "category": "Heavy Caliber & Flak",
       "localIcon": "icons/ammo_MediumCalibreAmmo.png",
       "roleMultiplier": 1.0,
-      "sizeMult": 0.5804,
-      "massMult": 2.3333,
-      "craftMult": 0.6154,
+      "referenceAmmo": "Ballistics_Flak_HE",
+      "fragHitChance": 0.25,
+      "sizeMult": 1.122,
+      "massMult": 7,
+      "craftMult": 1.0659,
       "usesRUs": false,
       "baseComp": [
         {
@@ -983,9 +985,10 @@ const STUDIO_CURATION = {
       "category": "Missiles, Rockets & Torpedoes",
       "localIcon": "icons/ammo_Missile200mm.png",
       "roleMultiplier": 1.25,
-      "sizeMult": 1.396,
-      "massMult": 0.5333,
-      "craftMult": 1.4104,
+      "hitChance": 0.75,
+      "sizeMult": 1.659,
+      "massMult": 0.7111,
+      "craftMult": 1.6286,
       "usesRUs": false,
       "baseComp": [
         {
@@ -1010,9 +1013,10 @@ const STUDIO_CURATION = {
       "category": "Missiles, Rockets & Torpedoes",
       "localIcon": "icons/ammo_Missiles_Missile.png",
       "roleMultiplier": 1.25,
-      "sizeMult": 1.3058,
-      "massMult": 1.1666,
-      "craftMult": 1.3076,
+      "hitChance": 0.75,
+      "sizeMult": 1.5518,
+      "massMult": 1.5554,
+      "craftMult": 1.5099,
       "usesRUs": false,
       "baseComp": [
         {
@@ -1165,9 +1169,10 @@ const STUDIO_CURATION = {
       "category": "Missiles, Rockets & Torpedoes",
       "localIcon": "icons/ammo_Others_Drone_Falcon.png",
       "roleMultiplier": 1.5,
-      "sizeMult": 1.4935,
-      "massMult": 0.2582,
-      "craftMult": 1.3795,
+      "fragHitChance": 0.5,
+      "sizeMult": 2.2241,
+      "massMult": 0.5014,
+      "craftMult": 1.9224,
       "usesRUs": true,
       "baseComp": [
         {

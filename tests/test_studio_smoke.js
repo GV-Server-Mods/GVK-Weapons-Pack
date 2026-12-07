@@ -521,11 +521,11 @@ const am = amReport || {};
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 check('Ammo Maths: Gatling = baseline anchor (30 L, 30 kg, 13 s, 1500 / 4500 SC, Mg 4 Fe 53.5 Ni 13.4)',
   !!am.gat && eq([am.gat.vol, am.gat.mass, am.gat.craft, am.gat.price, am.gat.adj, am.gat.recipe], [30, 30, 13, 1500, 4500, 'Magnesium:4 Iron:53.5 Nickel:13.4']));
-check('Ammo Maths: Heavy Cannon = SBC (400 L, 4000 kg, 150 s, 44000 / 132000 SC, 4.5 RUs)',
-  !!am.hc && eq([am.hc.vol, am.hc.mass, am.hc.craft, am.hc.price, am.hc.adj, am.hc.rus], [400, 4000, 150, 44000, 132000, 4.5])
-  && am.hc.recipe === 'GVK_RUs:4.5 Magnesium:93.4 Iron:933.9 Cobalt:140.1 Silver:23.3');
-check('Ammo Maths: Railgun = SBC (130 L, 1300 kg, 38 s, 30000 / 90000 SC, 3.1 RUs, 0% drift)',
-  !!am.rail && eq([am.rail.vol, am.rail.mass, am.rail.craft, am.rail.price, am.rail.adj, am.rail.rus], [130, 1300, 38, 30000, 90000, 3.1])
+check('Ammo Maths: Heavy Cannon = SBC (400 L, 4000 kg, 150 s, 44000 / 132000 SC, 45.1 RUs = 75% of the value)',
+  !!am.hc && eq([am.hc.vol, am.hc.mass, am.hc.craft, am.hc.price, am.hc.adj, am.hc.rus], [400, 4000, 150, 44000, 132000, 45.1])
+  && am.hc.recipe === 'GVK_RUs:45.1 Magnesium:25.3 Iron:253.1 Cobalt:38 Silver:6.3');
+check('Ammo Maths: Railgun = SBC (130 L, 1300 kg, 38 s, 30000 / 90000 SC, 30.8 RUs, 0% drift)',
+  !!am.rail && eq([am.rail.vol, am.rail.mass, am.rail.craft, am.rail.price, am.rail.adj, am.rail.rus], [130, 1300, 38, 30000, 90000, 30.8])
   && Math.abs(am.rail.drift) < 0.01);
 const gl = (am.gatRows || []).find((w) => w.def === 'LargeGatlingTurret'), ga = (am.gatRows || []).find((w) => w.def === 'GVK_AvengerGatlingTurret_L');
 check('Suggested InventorySize is per weapon, ÷ 0.75 WC fill: Gatling N=4 -> 0.36 kL, Avenger L N=7 -> 0.62 kL (short at 0.45)',
