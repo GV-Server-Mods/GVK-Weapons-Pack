@@ -1,0 +1,29 @@
+# Runbook G17 (hub GVK-Settings#852): ammo-recipes on the server's 3x assembler efficiency, where the assembler takes a third of each blueprint.
+# Railgun 50mm FeW: 30.8 RUs / 3 = 10.27 from 11 (and 1.1 Mg, 11.03 Fe, 0.07 U, 1.67 Co, 0.27 Ag). MAC 200mm DU: 769.5 RUs / 3 = 256.5 from 257.
+# 5.56 mm interior: 1 Mg, 10.3 Fe, 2.6 Ni / 3. Each check allows 0.01 either side of what must be left.
+set world GameMode=Survival AssemblerSpeedMultiplier=20 AssemblerEfficiencyMultiplier=3 EnvironmentDamageMultiplier=0
+set player dmgmod=0 helmet=true oxygen=1 energy=1
+build as LargeAssembler LargeBlockBatteryBlock
+until as/Battery working=true within=5
+# Railgun 50mm FeW: leaves 0.733 RUs, 0.2 Mg, 0.267 Fe, 0.133 U, 0.233 Co, 0.233 Ag
+set as/Assembler inv:0.Ingot/GVK_RUs=11 inv:0.Ingot/Magnesium=1.3 inv:0.Ingot/Iron=11.3 inv:0.Ingot/Uranium=0.2 inv:0.Ingot/Cobalt=1.9 inv:0.Ingot/Silver=0.5
+expect as/Assembler queue=empty inv:1.AmmoMagazine/SmallRailgunAmmo=0
+queue as/Assembler 007_SmallRailgunAmmo 1
+until as/Assembler inv:1.AmmoMagazine/SmallRailgunAmmo>=1 within=15
+expect as/Assembler inv:1.AmmoMagazine/SmallRailgunAmmo=1 inv:0.Ingot/GVK_RUs>0.723 inv:0.Ingot/GVK_RUs<0.743 inv:0.Ingot/Magnesium>0.19 inv:0.Ingot/Magnesium<0.21
+expect as/Assembler inv:0.Ingot/Iron>0.257 inv:0.Ingot/Iron<0.277 inv:0.Ingot/Uranium>0.123 inv:0.Ingot/Uranium<0.143
+expect as/Assembler inv:0.Ingot/Cobalt>0.223 inv:0.Ingot/Cobalt<0.243 inv:0.Ingot/Silver>0.223 inv:0.Ingot/Silver<0.243
+# MAC 200mm DU: 256.5 RUs, 27.6 Mg, 276.17 Fe, 1.37 U, 41.43 Co, 6.9 Ag; leaves 0.5 RUs, 0.2 Mg, 0.233 Fe, 0.133 U, 0.167 Co, 0.2 Ag
+set as/Assembler inv:0.Ingot/GVK_RUs=257 inv:0.Ingot/Magnesium=27.8 inv:0.Ingot/Iron=276.4 inv:0.Ingot/Uranium=1.5 inv:0.Ingot/Cobalt=41.6 inv:0.Ingot/Silver=7.1
+expect as/Assembler queue=empty inv:1.AmmoMagazine/LargeRailgunAmmo=0
+queue as/Assembler 008_LargeRailgunAmmo 1
+until as/Assembler inv:1.AmmoMagazine/LargeRailgunAmmo>=1 within=40
+expect as/Assembler inv:1.AmmoMagazine/LargeRailgunAmmo=1 inv:0.Ingot/GVK_RUs>0.49 inv:0.Ingot/GVK_RUs<0.51 inv:0.Ingot/Magnesium>0.19 inv:0.Ingot/Magnesium<0.21
+expect as/Assembler inv:0.Ingot/Iron>0.223 inv:0.Ingot/Iron<0.243 inv:0.Ingot/Uranium>0.123 inv:0.Ingot/Uranium<0.143
+expect as/Assembler inv:0.Ingot/Cobalt>0.157 inv:0.Ingot/Cobalt<0.177 inv:0.Ingot/Silver>0.19 inv:0.Ingot/Silver<0.21
+# 5.56 mm interior magazine: leaves 0.867 Mg, 7.067 Fe, 1.933 Ni
+set as/Assembler inv:0.Ingot/Magnesium=1.2 inv:0.Ingot/Iron=10.5 inv:0.Ingot/Nickel=2.8
+queue as/Assembler 002_NATO_5p56x45mmMagazine 1
+until as/Assembler inv:1.AmmoMagazine/NATO_5p56x45mm>=1 within=15
+expect as/Assembler inv:0.Ingot/Magnesium>0.857 inv:0.Ingot/Magnesium<0.877 inv:0.Ingot/Iron>7.057 inv:0.Ingot/Iron<7.077
+expect as/Assembler inv:0.Ingot/Nickel>1.923 inv:0.Ingot/Nickel<1.943
