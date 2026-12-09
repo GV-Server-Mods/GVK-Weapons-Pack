@@ -16,7 +16,7 @@ namespace SETestKit
 	/// GVK_Weapons' own setk do commands (hub GVK-Settings#845). Compiled into the mod only while it is tested, against
 	/// the mod whitelist, so WeaponCore's debug.log is checked outside the game by tests/check_wc_log.js.
 	/// </summary>
-	[MySessionComponentDescriptor(MyUpdateOrder.NoUpdate)]
+	[MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
 	public class WeaponCoreCommands : ModCommands
 	{
 		// Damage each grid took since its last "set <grid> dmg=0", summed after the game applied it (WeaponCore deals
@@ -52,7 +52,15 @@ namespace SETestKit
 		const long WcChannel = 67549756549;
 		Func<MyEntity, MyEntity, int, bool> setFocus;
 		Func<MyEntity, int, MyEntity> getFocus;
+		Func<MyEntity, long, bool> releaseFocus;
 		Action<ICollection<MyDefinitionId>> coreWeapons;
+		Func<MyEntity, int, VRage.MyTuple<MyDefinitionId, string, string, bool>> getMagazineMap;
+		Func<MyEntity, int, bool, bool, bool> isReady;
+		Func<MyEntity, int, VRage.MyTuple<bool, bool, bool, MyEntity>> getWeaponTarget;
+		Func<MyEntity, bool> hasCoreWeapon;
+		Action<MyEntity, bool, int> fireOnce;
+		Func<MyEntity, object, int, double, bool> shootRequest;
+		Action<MyEntity, int, List<VRage.MyTuple<VRageMath.Vector3D, VRageMath.Vector3D, VRageMath.Vector3D, VRageMath.Vector3D, VRageMath.MatrixD, VRageMath.MatrixD>>> getMuzzleInfo;
 
 		void WcMessage(object message)
 		{
@@ -61,12 +69,20 @@ namespace SETestKit
 			Delegate d;
 			if (api.TryGetValue("SetAiFocusBase", out d)) setFocus = d as Func<MyEntity, MyEntity, int, bool>;
 			if (api.TryGetValue("GetAiFocusBase", out d)) getFocus = d as Func<MyEntity, int, MyEntity>;
+			if (api.TryGetValue("ReleaseAiFocusBase", out d)) releaseFocus = d as Func<MyEntity, long, bool>;
 			if (api.TryGetValue("GetCoreWeapons", out d)) coreWeapons = d as Action<ICollection<MyDefinitionId>>;
 			if (api.TryGetValue("AddMonitorProjectile", out d)) addMonitor = d as Action<MyEntity, int, Action<long, int, ulong, long, VRageMath.Vector3D, bool>>;
 			if (api.TryGetValue("RemoveMonitorProjectile", out d)) removeMonitor = d as Action<MyEntity, int, Action<long, int, ulong, long, VRageMath.Vector3D, bool>>;
 			if (api.TryGetValue("GetProjectileState", out d)) projectileState = d as Func<ulong, VRage.MyTuple<VRageMath.Vector3D, VRageMath.Vector3D, float, float, long, string>>;
 			if (api.TryGetValue("ToggleWeaponFireBase", out d)) toggleFire = d as Action<MyEntity, bool, bool, int>;
 			if (api.TryGetValue("GetActiveAmmoBase", out d)) activeAmmo = d as Func<MyEntity, int, string>;
+			if (api.TryGetValue("GetMagazineMap", out d)) getMagazineMap = d as Func<MyEntity, int, VRage.MyTuple<MyDefinitionId, string, string, bool>>;
+			if (api.TryGetValue("IsWeaponReadyToFireBase", out d)) isReady = d as Func<MyEntity, int, bool, bool, bool>;
+			if (api.TryGetValue("GetWeaponTargetBase", out d)) getWeaponTarget = d as Func<MyEntity, int, VRage.MyTuple<bool, bool, bool, MyEntity>>;
+			if (api.TryGetValue("HasCoreWeaponBase", out d)) hasCoreWeapon = d as Func<MyEntity, bool>;
+			if (api.TryGetValue("FireWeaponOnceBase", out d)) fireOnce = d as Action<MyEntity, bool, int>;
+			if (api.TryGetValue("ShootRequest", out d)) shootRequest = d as Func<MyEntity, object, int, double, bool>;
+			if (api.TryGetValue("GetMuzzleInfoBase", out d)) getMuzzleInfo = d as Action<MyEntity, int, List<VRage.MyTuple<VRageMath.Vector3D, VRageMath.Vector3D, VRageMath.Vector3D, VRageMath.Vector3D, VRageMath.MatrixD, VRageMath.MatrixD>>>;
 		}
 
 		// The fire trigger (runbook G10: the fixed small Flak Cannon has no AI to fire it). ToggleWeaponFire is ignored
@@ -182,6 +198,93 @@ namespace SETestKit
 			addMonitor((MyEntity)launcher, 0, count.Monitor);
 		}
 
+		class HandTrace
+		{
+			public MyEntity Tool;
+			public VRageMath.Vector3D Origin;
+			public VRageMath.Vector3D Up;
+			public IMyCubeGrid TargetGrid;
+			public readonly List<ulong> Live = new List<ulong>();
+			public readonly List<string> Lines = new List<string>();
+			public int Launched, Ended;
+			public Action<long, int, ulong, long, VRageMath.Vector3D, bool> Monitor;
+		}
+
+		HandTrace handTrace;
+		int simTick;
+
+		public override void UpdateAfterSimulation()
+		{
+			base.UpdateAfterSimulation();
+			simTick++;
+			if (handTrace == null || projectileState == null) return;
+			lock (handTrace.Live)
+			{
+				if (handTrace.Live.Count == 0 || simTick % 10 != 0) return;
+				for (int i = 0; i < handTrace.Live.Count; i++)
+				{
+					var id = handTrace.Live[i];
+					var st = projectileState(id);
+					handTrace.Lines.Add(FormatSample("tick=" + simTick, id, st));
+				}
+			}
+		}
+
+		string FormatSample(string tag, ulong id, VRage.MyTuple<VRageMath.Vector3D, VRageMath.Vector3D, float, float, long, string> st)
+		{
+			var rel = st.Item1 - handTrace.Origin;
+			var alt = VRageMath.Vector3D.Dot(rel, handTrace.Up);
+			var distOrigin = rel.Length();
+			var distTarg = handTrace.TargetGrid != null ? VRageMath.Vector3D.Distance(st.Item1, handTrace.TargetGrid.WorldAABB.Center) : -1;
+			var spd = st.Item2.Length();
+			return string.Format("{0} id={1} ammo={2} distO={3:0.0} alt={4:0.0} distT={5:0.0} spd={6:0.0} hp={7:0.00} tid={8}",
+				tag, id, st.Item6 ?? "?", distOrigin, alt, distTarg, spd, st.Item4, st.Item5);
+		}
+
+		void StartHandTrace(IMyCharacter character, string targetName)
+		{
+			if (addMonitor == null || projectileState == null) throw new Exception("WeaponCore's API did not answer");
+			var tool = character.EquippedTool as MyEntity;
+			if (tool == null) throw new Exception("player has no equipped tool");
+			if (handTrace != null && removeMonitor != null && handTrace.Tool != null)
+				removeMonitor(handTrace.Tool, 0, handTrace.Monitor);
+			var up = character.WorldMatrix.Up;
+			if (character.Physics != null)
+			{
+				float g;
+				var grav = MyAPIGateway.Physics.CalculateNaturalGravityAt(character.GetPosition(), out g);
+				if (grav.LengthSquared() > 0.01) up = -VRageMath.Vector3D.Normalize(grav);
+			}
+			var t = new HandTrace
+			{
+				Tool = tool,
+				Origin = character.GetPosition(),
+				Up = up,
+				TargetGrid = string.IsNullOrEmpty(targetName) || targetName == "0" || targetName == "none" ? null : GridNamed(targetName)
+			};
+			t.Monitor = (w, part, id, target, pos, alive) =>
+			{
+				var st = projectileState(id);
+				lock (t.Live)
+				{
+					if (alive)
+					{
+						t.Launched++;
+						t.Live.Add(id);
+						t.Lines.Add(FormatSample("SPAWN@" + simTick + " tgtArg=" + target, id, st));
+					}
+					else
+					{
+						t.Ended++;
+						t.Live.Remove(id);
+						t.Lines.Add(FormatSample("END@" + simTick + " tgtArg=" + target, id, st));
+					}
+				}
+			};
+			handTrace = t;
+			addMonitor(tool, 0, t.Monitor);
+		}
+
 		protected override void UnloadData()
 		{
 			MyAPIGateway.Utilities.UnregisterMessageHandler(WcChannel, WcMessage);
@@ -232,6 +335,71 @@ namespace SETestKit
 					if (!setFocus((MyEntity)grid, (MyEntity)GridNamed(text), 0))
 						throw new Exception("WeaponCore refused " + text + " as " + grid.DisplayName + "'s focus");
 				});
+			// Runbook G1: the lock a handheld launcher takes when the player presses the middle mouse button. WeaponCore keeps a
+			// handheld's focus on the holder's own AI, so the same API call reads it from the character.
+			Adds<IMyCharacter>("lock", "the grid the player's handheld launcher has locked (the middle mouse button), or none",
+				character =>
+				{
+					if (getFocus == null) throw new Exception("WeaponCore's API did not answer");
+					var target = getFocus((MyEntity)character, 0);
+					return target == null ? "none" : target.DisplayName;
+				},
+				(character, text) =>
+				{
+					if (setFocus == null || releaseFocus == null) throw new Exception("WeaponCore's API did not answer");
+					if (text == "none")
+					{
+						releaseFocus((MyEntity)character, 0);
+						return;
+					}
+					if (!setFocus((MyEntity)character, (MyEntity)GridNamed(text), 0))
+						throw new Exception("WeaponCore refused " + text + " as character focus");
+				});
+			Adds<IMyCharacter>("hand.info", "WeaponCore status of the character's equipped handheld weapon",
+				character =>
+				{
+					var tool = character.EquippedTool as MyEntity;
+					if (tool == null) return "no tool";
+					var wc = hasCoreWeapon != null && hasCoreWeapon(tool);
+					var ammo = activeAmmo != null ? activeAmmo(tool, 0) : "?";
+					var mag = getMagazineMap != null ? getMagazineMap(tool, 0) : new VRage.MyTuple<MyDefinitionId, string, string, bool>();
+					var rdy = isReady != null && isReady(tool, 0, true, false);
+					var tgt = getWeaponTarget != null ? getWeaponTarget(tool, 0) : new VRage.MyTuple<bool, bool, bool, MyEntity>();
+					var muzzles = new List<VRage.MyTuple<VRageMath.Vector3D, VRageMath.Vector3D, VRageMath.Vector3D, VRageMath.Vector3D, VRageMath.MatrixD, VRageMath.MatrixD>>();
+					if (getMuzzleInfo != null) getMuzzleInfo(tool, 0, muzzles);
+					var mInfo = muzzles.Count > 0 ? string.Format("muzzleDir=({0:0.00},{1:0.00},{2:0.00})", muzzles[0].Item2.X, muzzles[0].Item2.Y, muzzles[0].Item2.Z) : "noMuzzle";
+					var tName = tgt.Item4 != null ? tgt.Item4.DisplayName : (tgt.Item3 ? "fake" : (tgt.Item2 ? "proj" : "none"));
+					return string.Format("tool={0} wc={1} ammo={2} mag={3}({4}) ready={5} hasTgt={6} tgt={7} {8}",
+						tool.DefinitionId.HasValue ? tool.DefinitionId.Value.SubtypeName : "null", wc, ammo, mag.Item2, mag.Item1, rdy, tgt.Item1, tName, mInfo);
+				});
+			Adds<IMyCharacter>("hand.fire", "fires the equipped handheld weapon via WeaponCore API (once, on, off, req:none, req:<grid>)",
+				character => "use set",
+				(character, text) =>
+				{
+					var tool = character.EquippedTool as MyEntity;
+					if (tool == null) throw new Exception("no equipped tool");
+					if (text == "once") { fireOnce(tool, true, 0); return; }
+					if (text == "on") { toggleFire(tool, true, true, 0); return; }
+					if (text == "off") { toggleFire(tool, false, true, 0); return; }
+					if (text.StartsWith("req:"))
+					{
+						var arg = text.Substring(4);
+						object tObj = arg == "none" ? (object)(character.GetPosition() + character.WorldMatrix.Forward * 500) : (object)GridNamed(arg);
+						if (!shootRequest(tool, tObj, 0, 0)) throw new Exception("ShootRequest returned false");
+						return;
+					}
+					throw new Exception("hand.fire=once|on|off|req:none|req:<grid>");
+				});
+			Adds<IMyCharacter>("hand.trace", "flight trace of handheld missiles since set player hand.trace=<grid|0>",
+				character =>
+				{
+					if (handTrace == null) return "none";
+					lock (handTrace.Live)
+						return string.Format("launched={0} ended={1} live={2}\n{3}", handTrace.Launched, handTrace.Ended, handTrace.Live.Count, string.Join("\n", handTrace.Lines));
+				},
+				StartHandTrace);
+			Adds<IMyCharacter>("hand.ended", "how many handheld missiles ended since hand.trace started",
+				character => handTrace == null ? 0 : handTrace.Ended);
 			Adds<IMyCubeGrid>("dmg", "damage the grid took since set <grid> dmg=0 (any value starts counting)",
 				grid => { double d; if (!damage.TryGetValue(grid.EntityId, out d)) throw new Exception("set " + grid.DisplayName + " dmg=0 first"); return Math.Round(d); },
 				(grid, text) => Track(grid));
