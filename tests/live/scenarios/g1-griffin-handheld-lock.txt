@@ -1,0 +1,58 @@
+# Runbook G1 (hub GVK-Settings#357): the handheld Griffin locks a target with the middle mouse button at 300 m and at 1,800 m,
+# takes none past 2,500 m (CoreParts/Handhelds_Launchers_Weapons.cs, MaxTargetDistance 2500), and its missile hits.
+# needs the game: the lock is the real middle mouse button (setk live's click, button 2) and the shot the real left button.
+# WeaponCore loads AmmoMagazine/Missiles_Missile (*L.Missile* Griffin HE, 90 L each; ReloadTime 365 ticks ~6.1 s), NOT
+# Weapons_Handheld.sbc's dummy blank Missile200mm_CsBlank. Each wall needs a terminal block (a battery) so WeaponCore does
+# not skip it as Trash, and locking requires first-person iron sights (right-click toggle in the owner's settings).
+set player rep:SPRT=-1000
+mark start player
+char player equip AdvancedHandHeldLauncherItem
+set player item:AmmoMagazine/Missiles_Missile=2
+expect player item:AmmoMagazine/Missiles_Missile>=1
+# WeaponCore builds the handheld's AI and completes the 6.1 s initial load of 1 Missiles_Missile
+wait 8
+expect player lock=none
+
+build t300 LargeBlockArmorBlock@-2,-2,0 LargeBlockArmorBlock@-1,-2,0 LargeBlockArmorBlock@0,-2,0 LargeBlockArmorBlock@1,-2,0 LargeBlockArmorBlock@2,-2,0 LargeBlockArmorBlock@-2,-1,0 LargeBlockArmorBlock@-1,-1,0 LargeBlockArmorBlock@0,-1,0 LargeBlockArmorBlock@1,-1,0 LargeBlockArmorBlock@2,-1,0 LargeBlockArmorBlock@-2,0,0 LargeBlockArmorBlock@-1,0,0 LargeBlockBatteryBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@2,0,0 LargeBlockArmorBlock@-2,1,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@2,1,0 LargeBlockArmorBlock@-2,2,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockArmorBlock@2,2,0 at=start+0,0,-300 noplate
+set t300 owner=pirate
+wait 2
+expect t300 blocks=25
+click 50% 50% 3
+wait 1
+click 50% 50% 2
+until player lock=t300 within=5
+set t300 dmg=0
+click 50% 50% 1
+until t300 dmg>0 within=40
+took t300 1
+remove t300
+wait 8
+
+build t1800 LargeBlockArmorBlock@-2,-2,0 LargeBlockArmorBlock@-1,-2,0 LargeBlockArmorBlock@0,-2,0 LargeBlockArmorBlock@1,-2,0 LargeBlockArmorBlock@2,-2,0 LargeBlockArmorBlock@-2,-1,0 LargeBlockArmorBlock@-1,-1,0 LargeBlockArmorBlock@0,-1,0 LargeBlockArmorBlock@1,-1,0 LargeBlockArmorBlock@2,-1,0 LargeBlockArmorBlock@-2,0,0 LargeBlockArmorBlock@-1,0,0 LargeBlockBatteryBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@2,0,0 LargeBlockArmorBlock@-2,1,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@2,1,0 LargeBlockArmorBlock@-2,2,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockArmorBlock@2,2,0 at=start+0,0,-1800 noplate
+set t1800 owner=pirate
+wait 2
+expect t1800 blocks=25
+click 50% 50% 3
+wait 1
+click 50% 50% 2
+until player lock=t1800 within=5
+set t1800 dmg=0
+click 50% 50% 1
+until t1800 dmg>0 within=40
+took t1800 1
+remove t1800
+wait 1
+
+# Past 2,500 m: the aim ray stops at the launcher's range, so the wall is not found and nothing locks.
+build t3000 LargeBlockArmorBlock@-2,-2,0 LargeBlockArmorBlock@-1,-2,0 LargeBlockArmorBlock@0,-2,0 LargeBlockArmorBlock@1,-2,0 LargeBlockArmorBlock@2,-2,0 LargeBlockArmorBlock@-2,-1,0 LargeBlockArmorBlock@-1,-1,0 LargeBlockArmorBlock@0,-1,0 LargeBlockArmorBlock@1,-1,0 LargeBlockArmorBlock@2,-1,0 LargeBlockArmorBlock@-2,0,0 LargeBlockArmorBlock@-1,0,0 LargeBlockBatteryBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@2,0,0 LargeBlockArmorBlock@-2,1,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@2,1,0 LargeBlockArmorBlock@-2,2,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockArmorBlock@2,2,0 at=start+0,0,-3000 noplate
+set t3000 owner=pirate
+wait 2
+expect t3000 blocks=25
+click 50% 50% 3
+wait 1
+click 50% 50% 2
+wait 4
+expect player lock=none
+click 50% 50% 3
+remove t3000
+wait 1

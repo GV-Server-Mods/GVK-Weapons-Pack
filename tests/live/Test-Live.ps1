@@ -11,7 +11,8 @@ Mods\GVK_Weapons is never used or changed: it may hold a build the owner deploye
 4. runs setk live test, which copies the pack into Mods\LTGVK_Weapons with tests\live\commands compiled in;
 5. stops the game (setk live down), removes Mods\LTGVK_Weapons by its exact path, and fails if any file in
    Mods\GVK_Weapons changed.
-The default scenarios are runbook G10's: the 13 pd-* salvos and the small Flak Cannon, about 30-40 minutes in all.
+The default scenarios are runbook G10's: the 13 pd-* salvos and the small Flak Cannon, about 15 minutes in all.
+Runbook G1 (g1-griffin-handheld-lock) is run by name: it clicks the real mouse buttons, so keep hands off the mouse.
 
 .EXAMPLE
 pwsh tests\live\Test-Live.ps1
