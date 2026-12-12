@@ -1,0 +1,38 @@
+"""Rebuild the Apollo, render the critic views and write them to docs/design/apollo-turret/renders/.
+
+    python Source/ApolloTurret/tools/run_round.py <round-tag> [--no-build] [--elev DEG]
+
+Writes <tag>_sheet.png (top, side, front like the concept sheet), <tag>_persp.png and <tag>_radome.png.
+"""
+import os
+import subprocess
+import sys
+import tempfile
+
+BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+BLEND = r"C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\ApolloTurret.blend"
+OUT = os.path.join(REPO, "docs", "design", "apollo-turret", "renders")
+
+tag = sys.argv[1]
+args = sys.argv[2:]
+
+
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    lines = r.stdout.splitlines() + r.stderr.splitlines()
+    print("\n".join(l for l in lines if l.startswith(("APOLLO", "RENDERED", "SWEEP"))))
+    if r.returncode or any("Traceback" in l for l in lines):
+        print(r.stdout[-3000:], r.stderr[-3000:])
+        sys.exit(1)
+
+
+if "--no-build" not in args:
+    run([BLENDER, "-b", "--python", os.path.join(HERE, "..", "builders", "build_all.py")])
+tmp = tempfile.mkdtemp(prefix="apollo_")
+extra = ["--elev", args[args.index("--elev") + 1]] if "--elev" in args else []
+run([BLENDER, "-b", BLEND, "--python", os.path.join(HERE, "render_views.py"), "--", tmp, "--prefix", tag] + extra)
+os.makedirs(OUT, exist_ok=True)
+subprocess.run([sys.executable, os.path.join(HERE, "compose_sheet.py"), tmp, tag,
+                os.path.join(OUT, tag + "_sheet.png")], check=True)
