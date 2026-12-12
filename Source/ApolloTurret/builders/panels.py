@@ -5,7 +5,7 @@ from the foot to the top.
 from common import Face
 from decals import SEAM_W, THIN_W, Decals
 
-THIN = THIN_W
+CORNER = 0.04       # a panel outline starts its corner turn this far before the corner
 # Outlines in patch fractions, counter-clockwise.
 FLAT_PANEL = [(0.10, 0.07), (0.20, 0.07), (0.27, 0.19), (0.73, 0.19), (0.80, 0.07), (0.90, 0.07), (0.90, 0.93),
               (0.70, 0.93), (0.66, 0.86), (0.34, 0.86), (0.30, 0.93), (0.10, 0.93)]
@@ -42,36 +42,19 @@ class FlatPatch:
 
 
 def flat_panel(dec: Decals, patch) -> None:
-    """A side or rear panel: notched double outline, a thin line in each notch, four bolts, two edge ticks."""
-    patch.loop(dec, FLAT_PANEL, cut=0.012)
-    patch.loop(dec, FLAT_PANEL, inset=0.03, width=THIN)
-    patch.tick(dec, 0.5, 0.895, True, 0.22)
-    patch.tick(dec, 0.5, 0.13, True, 0.36)
-    for s, t in ((0.165, 0.15), (0.835, 0.15), (0.165, 0.85), (0.835, 0.85)):
-        patch.bolt(dec, s, t)
-    for s in (0.05, 0.95):
-        patch.tick(dec, s, 0.5, False, 0.16)
+    """A side panel: one notched outline."""
+    patch.loop(dec, FLAT_PANEL, cut=CORNER)
 
 
 def diag_panel(dec: Decals, patch) -> None:
-    """A diagonal panel: stepped double outline, a slim tick along each edge, a tab tick, three bolts."""
-    patch.loop(dec, DIAG_PANEL, cut=0.012)
-    patch.loop(dec, DIAG_PANEL, inset=0.03, width=THIN)
-    for s in (0.185, 0.815):
-        patch.tick(dec, s, 0.38, False, 0.20, 0.014)
-    patch.tick(dec, 0.43, 0.965, True, 0.14)
-    for s, t in ((0.19, 0.15), (0.81, 0.15), (0.19, 0.85)):
-        patch.bolt(dec, s, t)
+    """A rear quarter panel: one stepped outline."""
+    patch.loop(dec, DIAG_PANEL, cut=CORNER)
 
 
 def front_panel(dec: Decals, patch) -> None:
-    """The front panel: keyhole double outline with a raised tab, label, a seam across its waist, two low ticks, and
-    the label strip at the foot."""
-    patch.loop(dec, FRONT_PANEL, cut=0.012)
-    patch.loop(dec, FRONT_PANEL, inset=0.03, width=THIN)
-    patch.text(dec, 0.60, 0.80, "AZIMUTH DRIVE", 0.035)
-    patch.seam(dec, [(0.255, 0.38), (0.745, 0.38)], width=THIN)
-    for s in (0.31, 0.69):
-        patch.tick(dec, s, 0.24, False, 0.09, 0.014)
-    patch.loop(dec, [(0.34, 0.022), (0.66, 0.022), (0.66, 0.072), (0.34, 0.072)], cut=0.008, width=0.008)
-    patch.text(dec, 0.5, 0.047, "TRAVERSE LOCK", 0.02)
+    """The front panel, the drive's access cover: one keyhole outline, its stencil and a bolt inside each of its
+    four outer corners."""
+    patch.loop(dec, FRONT_PANEL, cut=CORNER)
+    patch.text(dec, 0.5, 0.80, "AZIMUTH DRIVE", 0.035)
+    for s, t in ((0.27, 0.14), (0.73, 0.14), (0.16, 0.83), (0.84, 0.83)):
+        patch.bolt(dec, s, t)

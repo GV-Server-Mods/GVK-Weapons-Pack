@@ -10,8 +10,9 @@ import bmesh
 from mathutils import Vector
 
 DL = 0.0015                 # stand-off from the surface
-SEAM_W = 0.018              # panel line width
-THIN_W = 0.011              # secondary lines: inner outlines, ticks, slot outlines
+SEAM_W = 0.016              # panel line width: Keen's median on newer large-grid blocks (13 to 23 mm)
+THIN_W = SEAM_W             # there is one line weight; the name is left for the dropped versions' builders
+BOLT = 0.03                 # sunken bolt decal, across
 SEAM_U_PER_M = 0.5          # the line texture repeats along U
 
 PANEL_LINE = (0.0, 0.4927, 1.0, 0.5073)             # Atlas4 #3, its middle 15 of 34 px: the dark core and inner flanks
@@ -74,6 +75,33 @@ def chamfered(pts, cut):
     return out
 
 
+def faceted(pts, start, closed=True):
+    """The polyline with each corner turned in steps of about 22.5 degrees, beginning start before the corner (how
+    Keen turns a panel line). A corner that turns less than 15 degrees stays as it is."""
+    pts = [Vector(p) for p in pts]
+    n = len(pts)
+    out = []
+    for i, p in enumerate(pts):
+        if not closed and i in (0, n - 1):
+            out.append(p)
+            continue
+        to_prev, to_next = pts[i - 1] - p, pts[(i + 1) % n] - p
+        a, b = to_prev.normalized(), to_next.normalized()
+        between = a.angle(b)
+        turn = math.pi - between
+        reach = min(start, 0.45 * to_prev.length, 0.45 * to_next.length)
+        if turn < math.radians(15.0) or reach < 1e-4:
+            out.append(p)
+            continue
+        centre = p + (a + b).normalized() * (reach / math.cos(between / 2))
+        u, v = p + a * reach - centre, p + b * reach - centre
+        steps = max(1, round(math.degrees(turn) / 22.5))
+        for k in range(steps + 1):
+            f = k / steps
+            out.append(centre + (u * math.sin((1 - f) * turn) + v * math.sin(f * turn)) / math.sin(turn))
+    return out
+
+
 class Decals:
     """One bmesh per decal material."""
 
@@ -99,11 +127,17 @@ class Decals:
         for loop, st in zip(f.loops, uvs):
             loop[uv].uv = st
 
-    def seam(self, pts, nrm, closed=False, width=SEAM_W, material=SEAMS):
-        """A panel line along pts with mitred corners."""
-        pts = [Vector(p) for p in pts]
+    def seam(self, pts, nrm, closed=False, width=SEAM_W, material=SEAMS, tips=(False, False)):
+        """A panel line along pts with mitred corners. tips: does the (start, end) stop on another line's centre?
+        Such an end closes in a point there instead of a square cut."""
+        ends = [Vector(p) for p in pts]
         nrm = Vector(nrm).normalized()
-        n = len(pts)
+        n = len(ends)
+        pts = list(ends)
+        if tips[0]:
+            pts[0] = ends[0] + (ends[1] - ends[0]).normalized() * (width / 2)
+        if tips[1]:
+            pts[-1] = ends[-1] + (ends[-2] - ends[-1]).normalized() * (width / 2)
         sides = []
         for i, p in enumerate(pts):
             before = pts[i - 1] if (closed or i > 0) else None
@@ -121,6 +155,11 @@ class Decals:
             self.face(material, [pts[i] - sides[i], pts[j] - sides[j], pts[j] + sides[j], pts[i] + sides[i]],
                       [(u, v0), (u_next, v0), (u_next, v1), (u, v1)], nrm)
             u = u_next
+        reach = width / 2 * SEAM_U_PER_M
+        for wanted, i, u_base, u_tip in ((tips[0], 0, u0, u0 - reach), (tips[1], n - 1, u, u + reach)):
+            if wanted:
+                self.face(material, [pts[i] - sides[i], pts[i] + sides[i], ends[i]],
+                          [(u_base, v0), (u_base, v1), (u_tip, (v0 + v1) / 2)], nrm)
 
     def quad(self, material, centre, nrm, u_dir, width, height, box, turn_deg=0.0):
         """An atlas piece width (along u_dir) by height, turned turn_deg about the normal."""
@@ -143,19 +182,24 @@ class Decals:
         self.quad(material, p, nrm, Vector(along).cross(nrm), width, length, box)
 
     def loop(self, pts, nrm, inset=0.0, cut=0.0, width=SEAM_W):
-        """A closed panel line round a polygon, optionally clipped at the corners and moved inward by inset."""
+        """A closed panel line round a polygon, optionally moved inward by inset; cut is how far before each corner
+        its turn begins."""
+        pts = self.inset_points(pts, nrm, inset) if inset else [Vector(p) for p in pts]
+        self.seam(faceted(pts, cut) if cut else pts, nrm, closed=True, width=width)
+
+    @staticmethod
+    def inset_points(pts, nrm, inset):
+        """A planar polygon's corners moved inward by inset."""
         pts = [Vector(p) for p in pts]
-        if inset:
-            newell = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector())
-            inward = Vector(nrm).normalized() * (1.0 if newell.dot(nrm) > 0 else -1.0)
-            moved = []
-            for i, p in enumerate(pts):
-                before, after = pts[i - 1], pts[(i + 1) % len(pts)]
-                s_in, s_out = inward.cross((p - before).normalized()), inward.cross((after - p).normalized())
-                bisector = (s_in + s_out).normalized()
-                moved.append(p + bisector * (inset / max(bisector.dot(s_in), 0.3)))
-            pts = moved
-        self.seam(chamfered(pts, cut) if cut else pts, nrm, closed=True, width=width)
+        newell = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector())
+        inward = Vector(nrm).normalized() * (1.0 if newell.dot(nrm) > 0 else -1.0)
+        moved = []
+        for i, p in enumerate(pts):
+            before, after = pts[i - 1], pts[(i + 1) % len(pts)]
+            s_in, s_out = inward.cross((p - before).normalized()), inward.cross((after - p).normalized())
+            bisector = (s_in + s_out).normalized()
+            moved.append(p + bisector * (inset / max(bisector.dot(s_in), 0.3)))
+        return moved
 
     def tick(self, p, nrm, along, length, width=THIN_W):
         """A short thin line centred on p (the sheet's grey tick marks)."""
@@ -170,7 +214,7 @@ class Decals:
         p = Vector(p)
         self.seam(chamfered([p - a - b, p + a - b, p + a + b, p - a + b], width * 0.3), nrm, closed=True, width=line)
 
-    def bolt(self, p, nrm, size=0.024, material=DETAILS):
+    def bolt(self, p, nrm, size=BOLT, material=DETAILS):
         """A sunken bolt head, turned to a random angle so the heads look individually tightened."""
         nrm = Vector(nrm).normalized()
         self.quad(material, p, nrm, nrm.orthogonal(), size, size, SUNKEN_BOLT, self.random.uniform(0, 360))
@@ -208,8 +252,13 @@ class Decals:
             p, nrm, read = locate(x)
             self.quad(TEXT, p, nrm, read, w, height, GLYPHS[ch][:4])
 
-    def finish(self, prefix, col, parent):
+    def finish(self, prefix, col, parent, smooth=False):
+        """One object per material. smooth welds the faces and shades them smooth, for a band round a curve."""
         for material, (bm, _) in self.meshes.items():
+            if smooth:
+                bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+                for f in bm.faces:
+                    f.smooth = True
             me = bpy.data.meshes.new(prefix + material)
             bm.to_mesh(me)
             bm.free()

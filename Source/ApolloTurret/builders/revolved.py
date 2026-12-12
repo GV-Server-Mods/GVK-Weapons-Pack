@@ -7,7 +7,7 @@ import math
 from dataclasses import dataclass
 from mathutils import Vector
 from common import AXIS_Y, offset_poly
-from decals import SEAM_W, THIN_W, Decals, chamfered
+from decals import BOLT, SEAM_W, THIN_W, Decals, faceted
 
 Waypoint = tuple[float, float]      # (degrees from the front, positive toward the gun's left; height fraction)
 
@@ -90,7 +90,7 @@ class Revolved:
         if run:
             dec.seam(run, self.facet_normal(facet), width=width)
 
-    def bolt(self, dec: Decals, deg: float, t: float, size: float = 0.024) -> None:
+    def bolt(self, dec: Decals, deg: float, t: float, size: float = BOLT) -> None:
         dec.bolt(self.point(deg, t), self.facet_normal(self.facet(deg)), size)
 
     def text(self, dec: Decals, deg: float, t: float, string: str, height: float) -> None:
@@ -101,6 +101,24 @@ class Revolved:
             d = deg + x * per_metre
             return self.point(d, t), self.facet_normal(self.facet(d)), self.tangent(d)
         dec.text_on(string, height, locate)
+
+
+def wrap_uv(ob, surface: Revolved, scale: float = 0.40) -> None:
+    """Paint UVs that run round the surface. The box projection finalize gives changes sides every 90 degrees,
+    which shows as a step in the paint; this leaves one join, at the rear."""
+    me = ob.data
+    uv = me.uv_layers.active.data
+    turn = 2 * math.pi
+    for poly in me.polygons:
+        if abs(poly.normal.z) > 0.9:
+            continue
+        mid = math.atan2(poly.center.x, AXIS_Y - poly.center.y)
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            a = math.atan2(co.x, AXIS_Y - co.y)
+            a += turn * round((mid - a) / turn)
+            t = (co.z - surface.z0) / (surface.z1 - surface.z0)
+            uv[li].uv = (a * surface.radius(0.5) * scale, t * surface.slant * scale)
 
 
 class ConePatch:
@@ -123,7 +141,7 @@ class ConePatch:
         if inset:
             pts = offset_poly(pts, inset)
         if cut:
-            pts = chamfered(pts, cut)
+            pts = faceted(pts, cut)
         self.surface.path(dec, self._from_metres(pts), closed=True, width=width)
 
     def seam(self, dec: Decals, st, width: float = SEAM_W) -> None:

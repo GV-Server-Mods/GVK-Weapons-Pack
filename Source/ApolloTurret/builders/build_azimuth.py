@@ -14,7 +14,7 @@ from common import (AXIS_Y, CONE_BOTTOM, CONE_BOTTOM_R, ROTOR_BOTTOM, ROTOR_TOP,
                     finalize, add_bolt, add_box, add_cyl, add_prism, add_ring, loft_loops, strip)
 from decals import THIN_W, Decals
 from panels import diag_panel, flat_panel, front_panel
-from revolved import ConePatch, Revolved
+from revolved import ConePatch, Revolved, wrap_uv
 
 ROTOR_R = 1.235             # inside the gear's tooth roots, so the teeth show from above
 ROTOR_BOLTS, ROTOR_BOLT_R = 16, 1.18
@@ -27,14 +27,23 @@ CHANNEL_HALF_W = 0.545      # the drum's central channel, where the breech pitch
 RADOME_R = 0.875
 RADOME_FACE_R = 0.44
 RADOME_CONE_LEN, RADOME_DRUM_LEN = 0.49, 0.56
-RADOME_INNER_X = -1.47      # 0.22 m outside the boom line
+RADOME_INNER_X = -1.12      # the radome's near side; the gun and the drum ahead of its middle stay inside 0.90
 RADOME_X = RADOME_INNER_X - RADOME_R   # axis of the cone (gun's right = -X)
 RADOME_Z = Z_BORE + 0.33
 RADOME_Y_FRONT = 0.38       # 1.00 m ahead of the drum front; the radome's rear is 0.05 m behind it
 RADOME_SEGS = 48
 DRUM_R = 1.12               # the Artemis drum (gunhouse) radius
-MOUNT_ANGLE = math.radians(40)   # the mount leaves the drum radially, this far forward of the gun's right
+FLANGE_Y = RADOME_Y_FRONT + RADOME_CONE_LEN + RADOME_DRUM_LEN - 0.24   # where the mount's arm meets the radome
+# The mount leaves the drum radially, this far forward of the gun's right, aimed at the flange's rear half so its
+# base plate stays clear of the channel between the drum halves.
+MOUNT_ANGLE = math.atan2(AXIS_Y - FLANGE_Y - 0.10, -RADOME_INNER_X)
+MOUNT_BASE_W = 0.52         # the base plate, kept clear of the channel between the drum halves
+MOUNT_ARM_W = 0.34          # the arm, narrow enough to leave the plate's bolts clear of it
 MANTLET_R = 0.58
+# The Artemis sensor pair, moved from the right drum half's top to the left one's and doubled in size.
+SENSOR = ("Receiver_SensorAperture", "Receiver_SensorHoods", "Receiver_SensorHousing", "Receiver_SensorScanner",
+          "Receiver_SensorYoke", "Receiver_ShinyHardware")
+SENSOR_SCALE = 2.0
 
 
 def radome_profile():
@@ -85,19 +94,12 @@ def collar_decals(surface, dec):
 
 
 def cone_decals(surface, dec):
-    """Version B's cone: the pedestal's panels round the front and sides, a belt line at the foot and under the
-    plate, and bolts down each side of the pit."""
-    front, side = CONE_SEAMS[0], CONE_SEAMS[-1]
-    for t in (0.03, 0.97):
-        surface.path(dec, [(-side, t), (side, t)], width=THIN_W)
+    """Version B's cone: one outlined panel on the front, on each side and on each rear quarter, each a single
+    line; the cone between and behind them is plain."""
     for hand in (1, -1):
-        for deg in CONE_SEAMS:
-            surface.path(dec, [(hand * deg, 0.03), (hand * deg, 0.97)])
         flat_panel(dec, ConePatch(surface, hand * CONE_SEAMS[0], hand * CONE_SEAMS[1], mirrored=hand < 0))
         diag_panel(dec, ConePatch(surface, hand * CONE_SEAMS[1], hand * CONE_SEAMS[2], mirrored=hand < 0))
-        for t in (0.30, 0.55, 0.80):
-            surface.bolt(dec, hand * (side + 6.0), t)
-    front_panel(dec, ConePatch(surface, -front, front))
+    front_panel(dec, ConePatch(surface, -CONE_SEAMS[0], CONE_SEAMS[0]))
 
 
 def build_rotor(col, parent):
@@ -109,6 +111,7 @@ def build_rotor(col, parent):
     if VERSION == "B":
         cone = Revolved(CONE_BOTTOM_R, CONE_BOTTOM, ROTOR_R, plate_bottom, 64)
         parts.append(shell(cone, "Az_Cone", col, parent))
+        wrap_uv(parts[-1], cone)
         cone_decals(cone, dec)
     elif plate_bottom - ROTOR_BOTTOM > 0.05:
         collar = Revolved(ROTOR_R, ROTOR_BOTTOM, ROTOR_R, plate_bottom, 72)
@@ -200,46 +203,47 @@ def build_radome(col, parent):
 
 
 def build_radome_mount(col, parent, trim):
-    """Bolted base plate on the right drum half, a stub arm with a gusset, a flange on the radome's drum and two
-    lens pods on the arm. Built in a frame whose +X leaves the drum radially."""
+    """Bolted base plate on the right drum half, a stub arm with a gusset and a flange on the radome's drum. Built
+    in a frame whose +X leaves the drum radially."""
     frame = Matrix.Translation((0, AXIS_Y, 0)) @ Matrix.Rotation(math.pi + MOUNT_ANGLE, 4, 'Z')
     reach = -RADOME_INNER_X / math.cos(MOUNT_ANGLE) + 0.10
     bm = bmesh.new()
-    add_box(bm, reach - DRUM_R + 0.10, 0.40, 0.40, ((reach + DRUM_R - 0.10) / 2, 0, RADOME_Z))
+    add_box(bm, reach - DRUM_R + 0.10, MOUNT_ARM_W, 0.40, ((reach + DRUM_R - 0.10) / 2, 0, RADOME_Z))
     add_prism(bm, [(DRUM_R + 0.04, -0.03, RADOME_Z - 0.20), (DRUM_R + 0.50, -0.03, RADOME_Z - 0.20),
                    (DRUM_R + 0.04, -0.03, RADOME_Z - 0.55)], (0, -1, 0), 0.06)
     bm.transform(frame)
     finalize(bm, "Az_RadomeArm", col, "PaintedMetal_Colorable", parent, bevel=0.012)
     bm = bmesh.new()
-    add_box(bm, 0.07, 0.62, 0.66, (DRUM_R + 0.025, 0, RADOME_Z - 0.10))
+    add_box(bm, 0.07, MOUNT_BASE_W, 0.56, (DRUM_R + 0.025, 0, RADOME_Z - 0.15))   # top under the drum's top chamfer
     bm.transform(frame)
     finalize(bm, "Az_RadomeMountBase", col, "PaintedMetal_VeryDark", parent, bevel=0.008)
     bolts = bmesh.new()
-    for y in (-0.26, 0.26):
-        for z in (-0.38, 0.18):
+    for y in (0.045 - MOUNT_BASE_W / 2, MOUNT_BASE_W / 2 - 0.045):
+        for z in (-0.38, 0.06):
             add_bolt(bolts, (DRUM_R + 0.06, y, RADOME_Z + z), (1, 0, 0), 0.025, 0.012)
     bolts.transform(frame)
-    flange_y = RADOME_Y_FRONT + RADOME_CONE_LEN + RADOME_DRUM_LEN - 0.24
     for y in (-0.19, 0.19):
         for z in (-0.25, 0.25):
-            add_bolt(bolts, (RADOME_INNER_X + 0.06, flange_y + y, RADOME_Z + z), (1, 0, 0), 0.025, 0.012)
+            add_bolt(bolts, (RADOME_INNER_X + 0.06, FLANGE_Y + y, RADOME_Z + z), (1, 0, 0), 0.025, 0.012)
     finalize(bolts, "Az_RadomeBolts", col, "Metal_Dull", parent, recalc=False)
-    add_box(trim, 0.10, 0.48, 0.62, (RADOME_INNER_X + 0.01, flange_y, RADOME_Z))
+    add_box(trim, 0.10, 0.48, 0.62, (RADOME_INNER_X + 0.01, FLANGE_Y, RADOME_Z))
 
-    pods = bmesh.new()
-    lens = bmesh.new()
-    # twin scope tubes: lenses beside the radome, bodies running back along the drum top, thicker at the rear
-    pod_z, pod_front, pod_step, pod_rear = RADOME_Z + 0.36, flange_y - 0.09, AXIS_Y - 0.40, AXIS_Y
-    for x in (-1.13, -1.37):
-        add_cyl(pods, 0.11, 0.11, pod_step - pod_front, (x, (pod_front + pod_step) / 2, pod_z), 'Y', 16)
-        add_cyl(pods, 0.135, 0.135, pod_rear - pod_step, (x, (pod_step + pod_rear) / 2, pod_z), 'Y', 16)
-        add_cyl(lens, 0.085, 0.085, 0.012, (x, pod_front - 0.005, pod_z), 'Y', 16)
-    finalize(pods, "Az_RadomePods", col, "PaintedMetal_Colorable", parent, bevel=0.012)
-    clamp = bmesh.new()
-    for y in (pod_step - 0.30, pod_rear - 0.10):
-        add_box(clamp, 0.50, 0.07, 0.34, (-1.27, y, pod_z - 0.15))
-    finalize(clamp, "Az_RadomePodClamps", col, "PaintedMetal_VeryDark", parent, bevel=0.008)
-    finalize(lens, "Az_RadomePodLenses", col, "BlackMetal", parent)
+
+def move_sensor() -> None:
+    """Move the Artemis sensor pair to the same spot on the left drum half and enlarge it about its base centre.
+    The change goes into the mesh data, so the objects keep unit scale."""
+    parts = [bpy.data.objects[name] for name in SENSOR]
+    corners = [ob.matrix_world @ Vector(c) for ob in parts for c in ob.bound_box]
+    lo = Vector((min(p[i] for p in corners) for i in range(3)))
+    hi = Vector((max(p[i] for p in corners) for i in range(3)))
+    pivot = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    target = Vector((-pivot.x, pivot.y, pivot.z))
+    move = Matrix.Translation(target) @ Matrix.Scale(SENSOR_SCALE, 4) @ Matrix.Translation(-pivot)
+    for ob in parts:
+        ob.data.transform(ob.matrix_world.inverted() @ move @ ob.matrix_world)
+        ob.data.update()
+    size = (hi - lo) * SENSOR_SCALE
+    print("APOLLO sensor at x %.2f y %.2f z %.2f, size %.2f x %.2f x %.2f" % (*target, *size))
 
 
 def build_azimuth(col, parent, elevation):
@@ -248,3 +252,4 @@ def build_azimuth(col, parent, elevation):
     build_breech_pit(parts, parent, elevation)
     build_mantlet(col, elevation)
     build_radome(col, parent)
+    move_sensor()

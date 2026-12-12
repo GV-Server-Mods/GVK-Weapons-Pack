@@ -67,7 +67,7 @@ def ped_ring(t, z, name=PEDESTAL):
 def footprint():
     if VERSION == "B":
         reach = FOOT_CHANNEL_R
-        turns = [2 * math.pi * k / 64 for k in range(64)]
+        turns = [2 * math.pi * k / 128 for k in range(128)]
         return Footprint(front=reach, rear=reach,
                          channel=[(reach * math.cos(a), AXIS_Y + reach * math.sin(a)) for a in turns])
     foot = [(x, y) for x, y, _ in ped_ring(0, 0)]
@@ -167,7 +167,7 @@ def build_gear(col, parent, ring):
             r_in, r_out = ring.covered_r + 0.002, radius - 0.012
             dec.face(DARK_BANDS, [rim_point(r_in, a, top), rim_point(r_in, b, top), rim_point(r_out, b, top),
                                   rim_point(r_out, a, top)], uvs, UP)
-    dec.finish("Gear_", col, parent)
+    dec.finish("Gear_", col, parent, smooth=True)
 
 
 def foot_ring():
