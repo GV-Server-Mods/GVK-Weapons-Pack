@@ -261,3 +261,24 @@ Triangles: A base 8,452, turning parts 23,223; B base 7,874, turning parts 22,90
 Critics (one fresh critic per version, both sheets, the version's renders, the owner's words): no stacked slabs left on either. Version A: lines about half again too heavy and all one weight; full double frames on the pedestal's diagonal faces and the collar where the sheet has one line with a partial echo; collar panels all alike; no seam along the top of the plate's bevel; prow field and rear block plainer than the sheet; a slot mark crossing a panel line on two diagonal skirt panels; teeth leaning on the ring's top band. Version B: the pit reads as a raw box cut when the gun is off (no frame, plain walls); the deck round the ring is the emptiest area (no radial seams or shoulder panels); the circle line on the deck shows its segments; a paint tile step down the middle of a cone side panel; the same slot mark fault. Both verdicts: more work needed. These go into round 2.
 
 Renders: `renders/ab1_compare.png` (A at 0.66 m, A at 0.75 m, B: side, front, top and three-quarter at rest, side and two rear views at 45 degrees up), `ab1_A_*.png`, `ab1_A75_*.png`, `ab1_B_*.png` (persp, side45, behind45, rear45), and the bases with their turning plate: `vA1_sheet.png`, `vA1_persp.png`, `vA1_deck.png`, `vA1_pedestal.png`, `vA1_ring.png`, `vA1_rear.png`, `vA1_drive.png` and the same with `vB1_`.
+
+## 2026-12-12: Version A dropped; version C (stretched pedestal, low gun) against B
+
+The owner saw `ab1_compare.png` and dropped version A (2026-12-12): "that looks like utter trash"; "B looks good, I want to compare that to the original idea with the elongated octagonal base with clipping accepted at 45 degrees". A stays as a setting only; `APOLLO_VERSION` now defaults to B. Standing rule from the same message: one rough preview render and the owner's go before building out any option that changes the turret's look.
+
+**Version C** (`APOLLO_VERSION=C`): the gun at its original low height (no collar, overall height at rest 4.14 m) on the fixed eight-sided pedestal with a stretched foot (`APOLLO_PEDESTAL`, `long410` by default). The pit is still cut through what turns with the gun (saddle, turning plate, drum floor) and stops 2 cm above the fixed ring, so only the clipping into the fixed ring and pedestal is left, uncut and unhidden. Built from the round 3 base as it stands: no new seam work, no critic round, no sweep or winding check.
+
+| Foot (`APOLLO_PEDESTAL`) | Length x width | Flank front and back | Flank sides | Rear deck left behind the foot |
+|---|---|---|---|---|
+| `sheet` (unstretched) | 3.60 x 3.34 m | 21.7 degrees | 16.0 degrees | 0.72 m |
+| `long380` | 3.80 x 3.10 m | 26.1 degrees | 10.0 degrees | 0.62 m |
+| `long410` | 4.10 x 3.00 m | 32.2 degrees | 7.4 degrees | 0.47 m |
+| `long440` | 4.40 x 2.90 m | 37.5 degrees | 4.8 degrees | 0.32 m |
+
+Flank angles are from upright. The pedestal head (under the ring) is the same in all of them, so the stretch changes only the foot. The tail hatch decal is left off when less than 0.50 m of rear deck remains (`long410`, `long440`), and the longer the foot, the further its front runs onto the sloping prow deck.
+
+**Clipping in C** (points every 4 cm along the gun's edges, ray cast down onto the fixed parts): the gun's rear end first touches the fixed ring at 28 degrees up, at every heading. At 45 degrees it is through the 0.23 m ring and 0.54 m into the pedestal head with the turret facing forward, 0.53 m at 45 degrees, 0.52 m facing 90 degrees to the side; it never reaches the footplate. The numbers are the same for all three stretches, because the clipping is at the head. B clips nothing from -20 to +45 degrees at 8 headings (round 1 sweep).
+
+`tools/render_compare.py` takes `--heading` (turns the turret and the cameras with it); `tools/compose_compare.py` now reads a sheet description (blocks of labelled rows). Sheet: `renders/cb1_compare.png` (C at three stretches and B at rest: side, front, top, three-quarter; C `long410` and B at 45 degrees up from the side, directly behind and rear three-quarter, facing forward and facing 90 degrees to the side; nothing marked). Blends: `ApolloTurret_B.blend`, `ApolloTurret_C.blend` beside `ApolloTurret.blend` in the reference folder.
+
+The round 2 seam work (thinner lines, partial echoes, deck corner seams, rear block split, pit frame, ring band fan, cone UVs, the diagonal skirt slot's mirror fix) was not reviewed and is not in the builders; it is parked as `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\parked-round2-seams.patch` (against commit 097f521) for whichever version the owner picks.

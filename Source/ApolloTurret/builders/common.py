@@ -26,13 +26,17 @@ GEAR_BOTTOM = -0.98         # pedestal top lip, 0.04 m
 GEAR_TOP = -0.79            # fixed toothed bull gear on the pedestal (0.19 m)
 # The one setting that picks the design (env APOLLO_VERSION):
 #   A  fixed eight-sided pedestal with the toothed ring on top; the gun stands RISER higher on a turning collar
+#      (dropped by the owner on 2026-12-12; kept only as a setting)
 #   B  round cone pedestal that turns with the gun, the toothed ring under it on the footplate; gun at its low height
-VERSION = os.environ.get("APOLLO_VERSION", "A")
+#   C  fixed eight-sided pedestal stretched front to back, gun at its low height; above 27 degrees up the gun's rear
+#      end goes into the fixed ring and pedestal, which the owner accepts
+VERSION = os.environ.get("APOLLO_VERSION", "B")
 # How far the gun is raised (env APOLLO_RISER). At 45 degrees up the breech's rear cap needs 0.656 to stay out of
 # the pedestal (any variant) and the race under the collar, and 0.728 to stay off the ring's rim as well. 0.66 leaves
 # the cap dipping up to 0.07 into the ring's top band under itself above 43 degrees; 0.75 clears everything.
 RISER = float(os.environ.get("APOLLO_RISER", "0.66" if VERSION == "A" else "0.0"))
-PEDESTAL = os.environ.get("APOLLO_PEDESTAL", "sheet")  # the pedestal foot variant, a key of build_base.PEDESTALS
+# The pedestal foot variant (env APOLLO_PEDESTAL), a key of build_base.PEDESTALS
+PEDESTAL = os.environ.get("APOLLO_PEDESTAL", "long410" if VERSION == "C" else "sheet")
 ROTOR_BOTTOM = -0.76        # bearing race gap, 0.03 m
 ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Artemis drum bottom (1.87 m above the mount face)
 TURNING_PLATE_H = 0.13      # the dark plate under the drum; in A the collar and in B the cone carry it
