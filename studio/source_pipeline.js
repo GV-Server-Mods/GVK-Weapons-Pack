@@ -434,6 +434,23 @@ function parseCubeBlocks(xmlText2) {
   return out;
 }
 
+// A ModAdjuster patch (GVK_Settings Content/Data/ModAdjuster) on blocks already parsed: like ModAdjuster, only the
+// fields the patch names change. Kharak runs Kharak Arsenal's blocks with this patch on (hub GVK-Settings#864).
+function applyModAdjuster(blocks, xmlText2) {
+  const fields = { DisplayName: 'displayName', Description: 'description', Icon: 'icon', PCU: 'pcu',
+    BuildTimeSeconds: 'buildTimeSeconds', Components: 'components', CriticalComponent: 'criticalComponent' };
+  const patched = parseCubeBlocks(xmlText2);
+  const changed = [];
+  for (const d of xmlKids(xmlKid(parseXml(xmlText2), 'CubeBlocks'), 'Definition')) {
+    const sub = subId(d) || xmlText(xmlKid(xmlKid(d, 'Id'), 'TypeId'));
+    const block = blocks[sub];
+    if (!block) continue;
+    for (const tag of Object.keys(fields)) if (xmlKid(d, tag)) block[fields[tag]] = patched[sub][fields[tag]];
+    changed.push(sub);
+  }
+  return changed;
+}
+
 // ---------- Studio data-shape builders (match studio/data bundled shapes exactly) ----------
 function randStart(v) {
   if (v && v.__call === 'Random') return (v.args && v.args.start) || 0;
@@ -773,7 +790,40 @@ function magazineEntries(magSbc, blueprints, curation) {
 
 // Build the full Studio datasets. csSources: {file: text}; sbc: {magazines, blueprints, cubeBlocks:{file: text}};
 // curation (studio/data/curation.js): {weapons:{[subtypeId]:{id,name,icon}}, magazines:{[subtypeId]:{category,localIcon,...}}}.
-function buildStudioData(csSources, sbc, curation) {
+// Another CoreParts mod that Kharak loads beside GVK_Weapons (Kharak Arsenal, hub GVK-Settings#864): its own C# is parsed
+// on its own, since it repeats GVK_Weapons' names, and its weapons join the list. A helper or ammo both mods define must
+// match exactly (Kharak and the public mod share one set of WeaponCore values), and no block may be defined by both.
+function mergeMod(parsed, blocks, mod, errors, warnings) {
+  const p = parseAll(mod.cs);
+  for (const e of p.errors) errors.push(mod.name + ': ' + e);
+  for (const w of p.warnings) warnings.push(mod.name + ': ' + w);
+  for (const name of Object.keys(p.defs)) {
+    const d = p.defs[name], main = parsed.defs[name];
+    if (d.type === 'WeaponDefinition') continue;
+    if (!main) { parsed.defs[name] = d; continue; }
+    if (JSON.stringify(main.value) !== JSON.stringify(d.value))
+      errors.push(mod.name + ' ' + d.file + ': ' + name + ' differs from GVK_Weapons ' + main.file + ' (one set of WeaponCore values: change both)');
+  }
+  for (const name of Object.keys(p.ammos)) if (!parsed.ammos[name]) parsed.ammos[name] = p.ammos[name];
+  for (const w of p.weapons) { w.mod = mod.name; parsed.weapons.push(w); }
+  for (const kind of ['ammos', 'weapons', 'helpers']) {
+    for (const name of Object.keys(p.wcDefs[kind])) {
+      // The mod's own weapon tree wins: it is the one with the player block (the GVK_Weapons copy keeps the NPC block)
+      if (kind === 'weapons' || !parsed.wcDefs[kind][name])
+        parsed.wcDefs[kind][name] = Object.assign({}, p.wcDefs[kind][name], { file: mod.name + '/CoreParts/' + p.wcDefs[kind][name].file });
+    }
+  }
+  for (const f of Object.keys(mod.cubeBlocks || {})) {
+    const theirs = parseCubeBlocks(mod.cubeBlocks[f]);
+    for (const sub of Object.keys(theirs)) {
+      if (blocks[sub]) errors.push(mod.name + ' ' + f + ': block ' + sub + ' is also defined in GVK_Weapons');
+      blocks[sub] = theirs[sub];
+    }
+  }
+}
+
+// sbc.modAdjuster: ModAdjuster patch texts, applied after every mod's blocks are in (see applyModAdjuster).
+function buildStudioData(csSources, sbc, curation, extraMods) {
   curation = curation || {};
   const parsed = parseAll(csSources);
   const errors = parsed.errors.slice(), warnings = parsed.warnings.slice();
@@ -783,6 +833,8 @@ function buildStudioData(csSources, sbc, curation) {
   const blueprints = parseBlueprints(sbc.blueprints);
   const blocks = {};
   for (const f of Object.keys(sbc.cubeBlocks || {})) Object.assign(blocks, parseCubeBlocks(sbc.cubeBlocks[f]));
+  for (const mod of extraMods || []) mergeMod(parsed, blocks, mod, errors, warnings);
+  for (const t of sbc.modAdjuster || []) applyModAdjuster(blocks, t);
   const ammos = {}; // keyed by C# def name — unique, and what assignedAmmos/ammosDb reference
   for (const name of Object.keys(parsed.ammos)) {
     ammos[name] = ammoShape(name, parsed.ammos[name].def, parsed.defs[name] && parsed.defs[name].file);
@@ -799,6 +851,7 @@ function buildStudioData(csSources, sbc, curation) {
       const hp = inlineRef(w.def.HardPoint, parsed.defs) || {};
       const hw = inlineRef(hp.HardWare, parsed.defs) || inlineRef(w.def.HardWare, parsed.defs) || {};
       const ai = inlineRef(hp.Ai, parsed.defs) || inlineRef(w.def.Ai, parsed.defs) || {};
+      if (w.mod) entry.mod = w.mod;
       entry._suppressFire = ai.SuppressFire === true;
       entry._invSize = hw.InventorySize || 0;
       rawWeapons.push(entry);
@@ -1123,7 +1176,7 @@ const SourcePipeline = {
   serializeWcDef, csInline, inlineHelpers, collectWcDefs,
   extractWcSchema, diffWcSchema, diffWcTypes, normalizeWcTypes,
   stripComments, braceMatch, exprParser, extractDefs, evalGetter, resolveTree, parseAll,
-  parseXml, parseMagazines, parseBlueprints, parseCubeBlocks, ammoShape, weaponEntry, magazineEntries, buildStudioData, validateLiveData,
+  parseXml, parseMagazines, parseBlueprints, parseCubeBlocks, applyModAdjuster, mergeMod, ammoShape, weaponEntry, magazineEntries, buildStudioData, validateLiveData,
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = SourcePipeline;
 else root.SourcePipeline = SourcePipeline;

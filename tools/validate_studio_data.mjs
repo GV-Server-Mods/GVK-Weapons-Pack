@@ -5,31 +5,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import SP from '../studio/source_pipeline.js';
+import MS from './mod_sources.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const csSources = {};
-for (const f of fs.readdirSync(path.join(root, 'CoreParts'))) {
-  // Animation files use C# generics/#region the parser doesn't handle and contribute no studio data.
-  if (f.endsWith('.cs') && !/Animations/.test(f)) {
-    csSources[f] = fs.readFileSync(path.join(root, 'CoreParts', f), 'utf8');
-  }
-}
-const dataDir = path.join(root, 'Content', 'Data');
-const cubeBlocks = {};
-for (const f of fs.readdirSync(path.join(dataDir, 'CubeBlocks'))) {
-  if (f.endsWith('.sbc')) cubeBlocks[f] = fs.readFileSync(path.join(dataDir, 'CubeBlocks', f), 'utf8');
-}
+// GVK_Weapons, Kharak Arsenal and Kharak's ModAdjuster patch on it (tools/mod_sources.js)
+const { cs: csSources, sbc, extraMods } = MS.load();
 const curationSrc = fs.readFileSync(path.join(root, 'studio', 'data', 'curation.js'), 'utf8');
 const curation = JSON.parse(curationSrc.slice(curationSrc.indexOf('=') + 1).trim().replace(/;\s*$/, ''));
 
-const built = SP.buildStudioData(csSources, {
-  magazines: [
-    fs.readFileSync(path.join(dataDir, 'AmmoMagazines_Ship.sbc'), 'utf8'),
-    fs.readFileSync(path.join(dataDir, 'AmmoMagazines_Handheld.sbc'), 'utf8'),
-  ],
-  blueprints: fs.readFileSync(path.join(dataDir, 'Blueprints.sbc'), 'utf8'),
-  cubeBlocks,
-}, curation);
+const built = SP.buildStudioData(csSources, sbc, curation, extraMods);
 
 let fail = 0;
 const die = (msg) => { console.error('GATE FAIL: ' + msg); fail++; };
