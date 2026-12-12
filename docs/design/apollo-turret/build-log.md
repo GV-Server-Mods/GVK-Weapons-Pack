@@ -103,3 +103,19 @@ The critic put the silhouette within about 5% in all three views; its list is su
 Rejected: differences inside the gun (muzzle, breech, fans, top sensor) and the rust-streaked slot walls, because the brief keeps the Artemis gun (the streaks are its own `ExhaustPipe` material: a question for the owner); a narrower pedestal foot and a thinner plate (the sheet's own views disagree); a sight tube along the gunhouse top (not on the sheet's top view); trimming the plate to the cell grid (owner's call in stage 2).
 
 313 closed parts, none inside out. Sweep clear from -20 to +20 degrees. Top view frame widened to show the whole radome. Renders: `renders/r04_sheet.png`, `r04_persp.png`, `r04_radome.png`.
+
+## 2026-12-11: Round 5 (critic on round 4)
+
+The critic measured nine proportions (plate length and width, muzzle overhang, shoulder positions, total height, pedestal height, gear size, prow taper) within 3% of the sheet and the radome's shape and placement matching the old Apollo. It named three real differences and marked the rest as nitpicks.
+
+1. Radome 10% small (1.8 m wanted). **Not changed**: the critic notes the old screenshots are perspective views; rounds 1 and 2 measured 1.65 to 1.8 m, and the coordinator saw a smaller one as oversized. Left at 1.65 m for the owner.
+2. Pedestal too upright in the side view. **Changed** after re-measuring the sheet: foot 3.51 m, top 2.48 m, flanks 27° (were 3.47 m, 2.63 m, 22°).
+3. Scope tubes too short. **Changed**: the two tubes now run from their lenses beside the radome 0.9 m back along the drum top, thicker over the last 0.4 m, on two clamps.
+4. Pads (nitpick). **Lengthened** on the two diagonals so the three read closer to equal in the side view; the sheet's top and side views disagree on the middle one.
+5. Prow corner cuts (nitpick). The critic asked for 0.67 m cuts at 22°; a pixel scan of the sheet gives 0.22 by 0.25 m at about 45°. **Set** to that (was 0.15 by 0.20 m).
+6. Pedestal panels: drop the slots (nitpick). **Rejected**: round 4 asked for them.
+7. Rear plate corners rounder (nitpick). Left at the 0.07 m radius.
+8. Radome face lighter (nitpick). Left: round 4 asked for the dark bezel.
+9. Gear teeth not visible from above (nitpick). **Changed**: teeth 6 cm deep out to 2.62 m, upper rim and turning plate (2.47 m) stop at the tooth roots.
+
+317 closed parts, none inside out. Sweep clear from -20 to +20 degrees. Renders: `renders/r05_sheet.png`, `r05_persp.png`, `r05_radome.png`.

@@ -11,8 +11,8 @@ from mathutils import Matrix, Vector
 from common import (AXIS_Y, ROTOR_BOTTOM, ROTOR_TOP, Z_BORE, finalize, add_bolt, add_box, add_cyl, add_prism,
                     add_ring, loft_loops, strip)
 
-ROTOR_R = 1.25              # 5 cm inside the gear's tips, so the teeth show from above
-ROTOR_BOLTS, ROTOR_BOLT_R = 16, 1.185
+ROTOR_R = 1.235             # inside the gear's tooth roots, so the teeth show from above
+ROTOR_BOLTS, ROTOR_BOLT_R = 16, 1.18
 CHANNEL_HALF_W = 0.545      # the drum's central channel, where the breech pitches
 # Radome, as on the old Apollo: a drum at the rear, a cone narrowing forward to a flat grey face.
 RADOME_R = 0.825
@@ -140,11 +140,17 @@ def build_radome_mount(col, parent, trim):
 
     pods = bmesh.new()
     lens = bmesh.new()
-    pod_y, pod_z, pod_len = flange_y + 0.12, RADOME_Z + 0.31, 0.42
+    # twin scope tubes: lenses beside the radome, bodies running back along the drum top, thicker at the rear
+    pod_z, pod_front, pod_step, pod_rear = RADOME_Z + 0.36, flange_y - 0.09, AXIS_Y - 0.40, AXIS_Y
     for x in (-1.13, -1.37):
-        add_cyl(pods, 0.11, 0.11, pod_len, (x, pod_y, pod_z), 'Y', 16)
-        add_cyl(lens, 0.085, 0.085, 0.012, (x, pod_y - pod_len / 2 - 0.005, pod_z), 'Y', 16)
+        add_cyl(pods, 0.11, 0.11, pod_step - pod_front, (x, (pod_front + pod_step) / 2, pod_z), 'Y', 16)
+        add_cyl(pods, 0.135, 0.135, pod_rear - pod_step, (x, (pod_step + pod_rear) / 2, pod_z), 'Y', 16)
+        add_cyl(lens, 0.085, 0.085, 0.012, (x, pod_front - 0.005, pod_z), 'Y', 16)
     finalize(pods, "Az_RadomePods", col, "PaintedMetal_Colorable", parent, bevel=0.012)
+    clamp = bmesh.new()
+    for y in (pod_step - 0.30, pod_rear - 0.10):
+        add_box(clamp, 0.50, 0.07, 0.34, (-1.27, y, pod_z - 0.15))
+    finalize(clamp, "Az_RadomePodClamps", col, "PaintedMetal_VeryDark", parent, bevel=0.008)
     finalize(lens, "Az_RadomePodLenses", col, "BlackMetal", parent)
 
 

@@ -13,7 +13,7 @@ from common import (AXIS_Y, Z_BOTTOM, BASE_TOP, PED_TOP, GEAR_BOTTOM, GEAR_TOP, 
 UP = Vector((0, 0, 1))
 
 # Base plate outline (half-width on the gun's left, y), nose to rear; mirrored for the right side.
-PLATE_LEFT = [(0.75, -2.54), (0.90, -2.34), (1.40, 0.45), (2.255, 1.52), (2.255, 3.48), (1.60, 4.36),
+PLATE_LEFT = [(0.69, -2.54), (0.90, -2.30), (1.40, 0.45), (2.255, 1.52), (2.255, 3.48), (1.60, 4.36),
               (1.545, 5.02), (1.39, 5.40)]
 NECK = 2                    # outline index where the prow starts; ahead of it the plate top slopes down
 PLATE_BAND = 0.10           # vertical edge band under the chamfer
@@ -21,15 +21,15 @@ PLATE_INSET = 0.30          # chamfer width seen from above
 PROW_DROP = 0.16            # the plate thins from 0.46 m at the neck to 0.30 m at the nose
 PLATE_CORNER_R = 0.07       # the outline's vertices are rounded on the sheet
 # Dark pads on the chamfer: (left-side segment, t0, t1); mirrored to the right.
-PADS = [(2, 0.20, 0.86), (3, 0.12, 0.93), (4, 0.14, 0.86)]
+PADS = [(2, 0.14, 0.90), (3, 0.14, 0.86), (4, 0.06, 0.94)]
 
 # Pedestal octagons: (apothem, half-width of the side flats, half-width of the front and rear flats). The sheet's
 # top view draws the front flat 2.2 m wide and its front view 1.2 m; 1.6 m sits between them.
-PED_FOOT_DIMS = (1.735, 0.62, 0.80)
-PED_HEAD_DIMS = (1.315, 0.52, 0.648)
+PED_FOOT_DIMS = (1.755, 0.62, 0.80)
+PED_HEAD_DIMS = (1.24, 0.50, 0.61)
 PLINTH_OUT, PLINTH_Z = 0.08, 0.035      # dark channel strip round the pedestal foot
 KERB_OUT, KERB_Z = 0.12, 0.02           # low painted kerb outside the channel
-GEAR_R_ROOT, GEAR_R_TIP, GEAR_TEETH = 1.265, 1.30, 100
+GEAR_R_ROOT, GEAR_R_TIP, GEAR_TEETH = 1.25, 1.31, 100
 
 # Raised panel outlines in face fractions (s along the face, t up it), counter-clockwise from outside.
 FLAT_PANEL = [(0.14, 0.10), (0.38, 0.10), (0.42, 0.16), (0.58, 0.16), (0.62, 0.10), (0.86, 0.10), (0.90, 0.16),
@@ -341,8 +341,9 @@ def build_gear(col, parent):
     finalize(bm, "Base_BullGear", col, ["BlackMetal", "PaintedMetal_VeryDark"], parent, smooth_deg=20.0,
              mat_index_fn=steel, recalc=False)
     bm = bmesh.new()
-    for z in (GEAR_BOTTOM + rim / 2, GEAR_TOP - rim / 2):
-        add_cyl(bm, GEAR_R_TIP + 0.005, GEAR_R_TIP + 0.005, rim, (0, AXIS_Y, z), 'Z', 72)
+    # the upper rim stops at the tooth roots, so the teeth show from above as on the sheet's top view
+    for z, r in ((GEAR_BOTTOM + rim / 2, GEAR_R_TIP + 0.005), (GEAR_TOP - rim / 2, GEAR_R_ROOT + 0.005)):
+        add_cyl(bm, r, r, rim, (0, AXIS_Y, z), 'Z', 72)
     finalize(bm, "Base_BullGearRims", col, "PaintedMetal_VeryDark", parent, bevel=0.006)
     bm = bmesh.new()
     race_h = ROTOR_BOTTOM - GEAR_TOP
