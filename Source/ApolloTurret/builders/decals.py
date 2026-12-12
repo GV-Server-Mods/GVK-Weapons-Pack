@@ -76,8 +76,9 @@ def chamfered(pts, cut):
 
 
 def faceted(pts, start, closed=True):
-    """The polyline with each corner turned in steps of about 22.5 degrees, beginning start before the corner (how
-    Keen turns a panel line). A corner that turns less than 15 degrees stays as it is."""
+    """The polyline with each corner cut off by one straight piece, from start before the corner to start after
+    it: a hard 45 degree cut on a square corner (the owner found turns in 22.5 degree steps too soft,
+    2026-12-12). A corner that turns less than 35 degrees stays a plain kink."""
     pts = [Vector(p) for p in pts]
     n = len(pts)
     out = []
@@ -87,18 +88,12 @@ def faceted(pts, start, closed=True):
             continue
         to_prev, to_next = pts[i - 1] - p, pts[(i + 1) % n] - p
         a, b = to_prev.normalized(), to_next.normalized()
-        between = a.angle(b)
-        turn = math.pi - between
+        turn = math.pi - a.angle(b)
         reach = min(start, 0.45 * to_prev.length, 0.45 * to_next.length)
-        if turn < math.radians(15.0) or reach < 1e-4:
+        if turn < math.radians(35.0) or reach < 1e-4:
             out.append(p)
             continue
-        centre = p + (a + b).normalized() * (reach / math.cos(between / 2))
-        u, v = p + a * reach - centre, p + b * reach - centre
-        steps = max(1, round(math.degrees(turn) / 22.5))
-        for k in range(steps + 1):
-            f = k / steps
-            out.append(centre + (u * math.sin((1 - f) * turn) + v * math.sin(f * turn)) / math.sin(turn))
+        out += [p + a * reach, p + b * reach]
     return out
 
 
@@ -127,9 +122,11 @@ class Decals:
         for loop, st in zip(f.loops, uvs):
             loop[uv].uv = st
 
-    def seam(self, pts, nrm, closed=False, width=SEAM_W, material=SEAMS, tips=(False, False)):
+    def seam(self, pts, nrm, closed=False, width=SEAM_W, material=SEAMS, tips=(False, False), cuts=(None, None)):
         """A panel line along pts with mitred corners. tips: does the (start, end) stop on another line's centre?
-        Such an end closes in a point there instead of a square cut."""
+        Such an end closes in a point there instead of a square cut. cuts: the direction the (start, end) is cut
+        along instead of square across, for a line that goes on over a fold: the fold's direction, so the line
+        does not hang over the fold where it crosses at a slant."""
         ends = [Vector(p) for p in pts]
         nrm = Vector(nrm).normalized()
         n = len(ends)
@@ -146,6 +143,10 @@ class Decals:
             d_out = (after - p).normalized() if after is not None else d_in
             s_in, s_out = nrm.cross(d_in), nrm.cross(d_out)
             bisector = (s_in + s_out).normalized()
+            cut = cuts[0] if i == 0 else cuts[1] if i == n - 1 else None
+            if cut is not None and not closed:
+                along_fold = Vector(cut) - nrm * nrm.dot(cut)
+                bisector = along_fold.normalized() * (1.0 if along_fold.dot(s_in) > 0 else -1.0)
             sides.append(bisector * (width / 2 / max(bisector.dot(s_in), 0.3)))
         u0, v0, _, v1 = PANEL_LINE
         u = u0

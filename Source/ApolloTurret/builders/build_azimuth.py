@@ -17,7 +17,6 @@ from panels import diag_panel, flat_panel, front_panel
 from revolved import ConePatch, Revolved, wrap_uv
 
 ROTOR_R = 1.235             # inside the gear's tooth roots, so the teeth show from above
-ROTOR_BOLTS, ROTOR_BOLT_R = 16, 1.18
 SADDLE_TOP = Z_BORE - 0.62
 DRUM = "Receiver_Core"      # the Artemis drum (gunhouse) halves and their floor, on the azimuth part
 COLLAR_SEAMS = (32.5, 92.5, 147.5)          # upright seams, degrees each way from the front; the pit is behind
@@ -32,13 +31,14 @@ RADOME_X = RADOME_INNER_X - RADOME_R   # axis of the cone (gun's right = -X)
 RADOME_Z = Z_BORE + 0.33
 RADOME_Y_FRONT = 0.38       # 1.00 m ahead of the drum front; the radome's rear is 0.05 m behind it
 RADOME_SEGS = 48
-DRUM_R = 1.12               # the Artemis drum (gunhouse) radius
-FLANGE_Y = RADOME_Y_FRONT + RADOME_CONE_LEN + RADOME_DRUM_LEN - 0.24   # where the mount's arm meets the radome
-# The mount leaves the drum radially, this far forward of the gun's right, aimed at the flange's rear half so its
-# base plate stays clear of the channel between the drum halves.
-MOUNT_ANGLE = math.atan2(AXIS_Y - FLANGE_Y - 0.10, -RADOME_INNER_X)
-MOUNT_BASE_W = 0.52         # the base plate, kept clear of the channel between the drum halves
-MOUNT_ARM_W = 0.34          # the arm, narrow enough to leave the plate's bolts clear of it
+DRUM_R = 1.245              # the Artemis drum (gunhouse) radius at the height of its side vents
+# The radome's mount: a foot plate on the right drum half where its long side vent was, a beam straight out from
+# it and an elbow forward to the round plate on the radome's back.
+MOUNT_DEG = 15.0            # the foot's place on the drum, forward of the gun's right
+MOUNT_Z = Z_BORE + 0.21
+FOOT_LEN, FOOT_H, FOOT_T = 0.50, 0.36, 0.05     # along the drum, tall, thick
+BEAM_W, BEAM_H = 0.24, 0.24
+ELBOW_CUT = 0.10            # the elbow's outer corner is cut off this far along each leg
 MANTLET_R = 0.58
 # The Artemis sensor pair, moved from the right drum half's top to the left one's and doubled in size.
 SENSOR = ("Receiver_SensorAperture", "Receiver_SensorHoods", "Receiver_SensorHousing", "Receiver_SensorScanner",
@@ -56,13 +56,9 @@ def radome_profile():
 
 
 def turning_plate(col, parent):
-    """The dark bolted plate the drum stands on."""
+    """The dark plate the drum stands on; the drum covers its top, so it carries no bolts."""
     bm = bmesh.new()
     add_cyl(bm, ROTOR_R, ROTOR_R, TURNING_PLATE_H, (0, AXIS_Y, ROTOR_TOP - TURNING_PLATE_H / 2), 'Z', 72)
-    for k in range(ROTOR_BOLTS):
-        a = 2 * math.pi * (k + 0.5) / ROTOR_BOLTS
-        add_cyl(bm, 0.05, 0.035, 0.04, (ROTOR_BOLT_R * math.cos(a), AXIS_Y + ROTOR_BOLT_R * math.sin(a),
-                                        ROTOR_TOP + 0.02), 'Z', 8)
     return finalize(bm, "Az_TurningPlate", col, "PaintedMetal_VeryDark", parent, bevel=0.01)
 
 
@@ -70,8 +66,7 @@ def shell(surface, name, col, parent):
     """A Revolved surface as a closed, painted part."""
     bm = bmesh.new()
     loft_loops(bm, [surface.ring(0), surface.ring(1)])
-    return finalize(bm, name, col, ["PaintedMetal_Colorable", "PaintedMetal_VeryDark"], parent, bevel=0.012,
-                    bevel_segments=2)
+    return finalize(bm, name, col, ["PaintedMetal_Colorable", "PaintedMetal_VeryDark"], parent, bevel=0.01)
 
 
 def collar_decals(surface, dec):
@@ -198,35 +193,66 @@ def build_radome(col, parent):
     for z in (0.16, -0.16):
         add_cyl(bm, 0.06, 0.06, 0.03, (out_x + 0.008, drum_y0 + 0.14, RADOME_Z + z), 'X', 12)
     add_box(bm, 0.03, 0.25, 0.06, (out_x + 0.008, drum_y0 + 0.38, RADOME_Z))
-    build_radome_mount(col, parent, bm)
+    build_radome_mount(col, parent, rear_y + 0.08)
     finalize(bm, "Az_RadomeTrim", col, "PaintedMetal_VeryDark", parent, bevel=0.004)
 
 
-def build_radome_mount(col, parent, trim):
-    """Bolted base plate on the right drum half, a stub arm with a gusset and a flange on the radome's drum. Built
-    in a frame whose +X leaves the drum radially."""
-    frame = Matrix.Translation((0, AXIS_Y, 0)) @ Matrix.Rotation(math.pi + MOUNT_ANGLE, 4, 'Z')
-    reach = -RADOME_INNER_X / math.cos(MOUNT_ANGLE) + 0.10
+def beam_outline(start: Vector, elbow: Vector, end: Vector) -> list[Vector]:
+    """Plan outline of the beam along start-elbow-end (2D), counter-clockwise, its outer elbow corner cut off."""
+    d1, d2 = (elbow - start).normalized(), (end - elbow).normalized()
+    l1, l2 = Vector((-d1.y, d1.x)), Vector((-d2.y, d2.x))
+    half = BEAM_W / 2
+    mitre = (l1 + l2) * (half / (1 + l1.dot(l2)))
+    outer = elbow + mitre
+    return [start - l1 * half, elbow - mitre, end - l2 * half, end + l2 * half, outer + d2 * ELBOW_CUT,
+            outer - d1 * ELBOW_CUT, start + l1 * half]
+
+
+def clear_decals_under(frame: Matrix) -> None:
+    """Delete the Artemis decal faces the mount's foot plate covers (the long side vent and two panel bolts)."""
+    to_foot = frame.inverted()
+    for ob in bpy.data.objects:
+        if ob.type != 'MESH' or not ob.name.startswith("Decals_"):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        covered = []
+        for face in bm.faces:
+            p = to_foot @ (ob.matrix_world @ face.calc_center_median())
+            if abs(p.x - DRUM_R) < 0.08 and abs(p.y) < FOOT_LEN / 2 and abs(p.z - MOUNT_Z) < FOOT_H / 2:
+                covered.append(face)
+        if covered:
+            bmesh.ops.delete(bm, geom=covered, context='FACES')
+            bm.to_mesh(ob.data)
+        bm.free()
+
+
+def build_radome_mount(col, parent, slab_back: float) -> None:
+    """The radome's mount: a bolted foot plate on the right drum half in place of its long side vent, and a beam
+    from it straight out, then forward through an elbow to the round plate on the radome's back (slab_back is
+    that plate's rear face, y). The foot's frame has +X leaving the drum radially."""
+    frame = Matrix.Translation((0, AXIS_Y, 0)) @ Matrix.Rotation(math.pi + math.radians(MOUNT_DEG), 4, 'Z')
+    clear_decals_under(frame)
+    out = (frame.to_3x3() @ Vector((1, 0, 0))).to_2d()
+    axis = Vector((0.0, AXIS_Y))
+    elbow = axis + out * (RADOME_X / out.x)
+    outline = beam_outline(Vector((RADOME_X, slab_back - 0.01)), elbow, axis + out * (DRUM_R + FOOT_T / 2 - 0.01))
     bm = bmesh.new()
-    add_box(bm, reach - DRUM_R + 0.10, MOUNT_ARM_W, 0.40, ((reach + DRUM_R - 0.10) / 2, 0, RADOME_Z))
-    add_prism(bm, [(DRUM_R + 0.04, -0.03, RADOME_Z - 0.20), (DRUM_R + 0.50, -0.03, RADOME_Z - 0.20),
-                   (DRUM_R + 0.04, -0.03, RADOME_Z - 0.55)], (0, -1, 0), 0.06)
-    bm.transform(frame)
+    add_prism(bm, [(p.x, p.y, MOUNT_Z - BEAM_H / 2) for p in outline], (0, 0, 1), BEAM_H)
     finalize(bm, "Az_RadomeArm", col, "PaintedMetal_Colorable", parent, bevel=0.012)
     bm = bmesh.new()
-    add_box(bm, 0.07, MOUNT_BASE_W, 0.56, (DRUM_R + 0.025, 0, RADOME_Z - 0.15))   # top under the drum's top chamfer
+    add_box(bm, FOOT_T, FOOT_LEN, FOOT_H, (DRUM_R, 0, MOUNT_Z))
     bm.transform(frame)
     finalize(bm, "Az_RadomeMountBase", col, "PaintedMetal_VeryDark", parent, bevel=0.008)
     bolts = bmesh.new()
-    for y in (0.045 - MOUNT_BASE_W / 2, MOUNT_BASE_W / 2 - 0.045):
-        for z in (-0.38, 0.06):
-            add_bolt(bolts, (DRUM_R + 0.06, y, RADOME_Z + z), (1, 0, 0), 0.025, 0.012)
+    for y in (0.05 - FOOT_LEN / 2, FOOT_LEN / 2 - 0.05):
+        for z in (0.05 - FOOT_H / 2, FOOT_H / 2 - 0.05):
+            add_bolt(bolts, (DRUM_R + FOOT_T / 2, y, MOUNT_Z + z), (1, 0, 0), 0.025, 0.012)
     bolts.transform(frame)
-    for y in (-0.19, 0.19):
-        for z in (-0.25, 0.25):
-            add_bolt(bolts, (RADOME_INNER_X + 0.06, FLANGE_Y + y, RADOME_Z + z), (1, 0, 0), 0.025, 0.012)
+    for x in (-0.165, 0.165):
+        for z in (-0.165, 0.165):
+            add_bolt(bolts, (RADOME_X + x, slab_back, RADOME_Z + z), (0, 1, 0), 0.025, 0.012)
     finalize(bolts, "Az_RadomeBolts", col, "Metal_Dull", parent, recalc=False)
-    add_box(trim, 0.10, 0.48, 0.62, (RADOME_INNER_X + 0.01, FLANGE_Y, RADOME_Z))
 
 
 def move_sensor() -> None:

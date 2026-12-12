@@ -40,8 +40,8 @@ PEDESTAL = os.environ.get("APOLLO_PEDESTAL", "long410" if VERSION == "C" else "s
 ROTOR_BOTTOM = -0.76        # bearing race gap, 0.03 m
 ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Artemis drum bottom (1.87 m above the mount face)
 TURNING_PLATE_H = 0.13      # the dark plate under the drum; in A the collar and in B the cone carry it
-FOOT_CHANNEL_R = 1.82       # version B: outer edge of the dark channel sunk into the footplate round the cone
-CONE_BOTTOM_R = 1.68        # the cone's foot stops just short of the channel's visible band
+FOOT_CHANNEL_R = 1.78       # version B: outer edge of the dark channel sunk into the footplate round the cone
+CONE_BOTTOM_R = 1.74        # the cone's foot covers the channel but for a 4 cm rim (owner: barely any grey from above)
 CONE_BOTTOM = BASE_TOP + 0.09
 FOOT_RING_R = CONE_BOTTOM_R - 0.08      # the toothed ring: a thin band tucked under the cone's overhanging foot
 FOOT_RING_GAP = 0.01        # between the ring's top and the cone's foot
@@ -74,7 +74,7 @@ def apply_box_uv(bm, scale=0.40, origin=0.13):
 
 
 def finalize(bm, name, col, mats, parent=None, bevel=0.0, smooth_deg=30.0, mat_index_fn=None, recalc=False,
-             bevel_segments=1):
+             bevel_segments=1, bevel_angle=32.0):
     """bmesh -> object with vanilla materials, box UVs, optional angle bevel, smooth-by-angle + weighted normals.
     mats: one material name or a list; mat_index_fn(face) picks the slot per face. The builders set the winding
     (loft_loops, add_prism, add_box, add_cyl); recalc_face_normals is off by default because it turned a wide
@@ -101,7 +101,7 @@ def finalize(bm, name, col, mats, parent=None, bevel=0.0, smooth_deg=30.0, mat_i
     if bevel > 0:
         b = ob.modifiers.new("Bevel", 'BEVEL')
         b.width, b.segments, b.limit_method = bevel, bevel_segments, 'ANGLE'
-        b.angle_limit = math.radians(32.0)
+        b.angle_limit = math.radians(bevel_angle)
     me.set_sharp_from_angle(angle=math.radians(smooth_deg))
     wn = ob.modifiers.new("WeightedNormal", 'WEIGHTED_NORMAL')
     wn.keep_sharp = True
