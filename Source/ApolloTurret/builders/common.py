@@ -229,3 +229,18 @@ class Face:
 
     def poly(self, st):
         return [self.at(s, t) for s, t in st]
+
+
+def add_ring(bm, centre, r_in, r_out, y0, y1, segs=32):
+    """Closed annulus about a Y axis through centre (x, z), from y0 (front) to y1."""
+    cx, cz = centre
+
+    def ring(y, r):
+        return [(cx + r * math.cos(2 * math.pi * i / segs), y, cz + r * math.sin(2 * math.pi * i / segs))
+                for i in range(segs)]
+    loops = [bm.verts.new(p) for p in ring(y0, r_out)], [bm.verts.new(p) for p in ring(y0, r_in)], \
+        [bm.verts.new(p) for p in ring(y1, r_in)], [bm.verts.new(p) for p in ring(y1, r_out)]
+    for a, b in zip(loops, loops[1:] + loops[:1]):
+        for i in range(segs):
+            j = (i + 1) % segs
+            bm.faces.new((a[i], a[j], b[j], b[i]))

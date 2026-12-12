@@ -51,21 +51,14 @@ for m in list(bpy.data.materials):
         nt.links.new(mix.outputs[0], sock)
     m.user_remap(lm)
 
-# PlasticWhite has no texture in the SEUT library and renders blown out: give it an off-white.
+# PlasticWhite has no texture in the SEUT library and renders glossy and blown out: a matte off-white stand-in.
 for m in list(bpy.data.materials):
-    if m.name.startswith("PlasticWhite") and m.node_tree:
-        lm = m.copy()
-        grp = next((n for n in lm.node_tree.nodes if n.type == 'GROUP'), None)
-        sock = grp.inputs.get("CM Color") if grp else None
-        if sock and sock.is_linked:
-            mix = lm.node_tree.nodes.new("ShaderNodeMixRGB")
-            mix.blend_type = 'MULTIPLY'
-            mix.inputs[0].default_value = 1.0
-            mix.inputs[2].default_value = (0.66, 0.65, 0.60, 1.0)
-            lm.node_tree.links.new(sock.links[0].from_socket, mix.inputs[1])
-            lm.node_tree.links.new(mix.outputs[0], sock)
-        elif sock:
-            sock.default_value = (0.66, 0.65, 0.60, 1.0)
+    if m.name.startswith("PlasticWhite"):
+        lm = bpy.data.materials.new("render_radome_white")
+        lm.use_nodes = True
+        bsdf = next(n for n in lm.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        bsdf.inputs["Base Color"].default_value = (0.60, 0.59, 0.55, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.8
         m.user_remap(lm)
 
 # Light the emissive strips (WeaponCore drives Emissive3 in game; idle cyan here).
@@ -124,7 +117,7 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 
 ORTHO = {   # name: (location, rotation deg, width m, height m)
-    "top": ((0, 0, 20), (0, 0, -90), 13.2, 6.0),
+    "top": ((0, 0, 20), (0, 0, -90), 13.2, 6.6),
     "side": ((-20, 0, -0.65), (90, 0, -90), 13.2, 4.6),
     "front": ((-0.4, -20, -0.65), (90, 0, 0), 6.8, 4.6),
 }

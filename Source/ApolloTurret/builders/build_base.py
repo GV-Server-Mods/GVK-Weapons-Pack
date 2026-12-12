@@ -28,6 +28,7 @@ PADS = [(2, 0.20, 0.86), (3, 0.12, 0.93), (4, 0.14, 0.86)]
 PED_FOOT_DIMS = (1.735, 0.62, 0.80)
 PED_HEAD_DIMS = (1.315, 0.52, 0.648)
 PLINTH_OUT, PLINTH_Z = 0.08, 0.035      # dark channel strip round the pedestal foot
+KERB_OUT, KERB_Z = 0.12, 0.02           # low painted kerb outside the channel
 GEAR_R_ROOT, GEAR_R_TIP, GEAR_TEETH = 1.265, 1.30, 100
 
 # Raised panel outlines in face fractions (s along the face, t up it), counter-clockwise from outside.
@@ -41,7 +42,7 @@ DRIVE_PANEL = [(0.30, 0.07), (0.70, 0.07), (0.70, 0.40), (0.88, 0.58), (0.88, 0.
 CORNER_BOLTS = [(0.17, 0.18), (0.83, 0.18), (0.17, 0.82), (0.83, 0.82)]
 DRIVE_BOLTS = [(0.36, 0.13), (0.64, 0.13), (0.19, 0.84), (0.81, 0.84)]
 PANEL_H = 0.012
-SEAM_W = 0.020              # width of the dark line a panel's backing shows round it
+SEAM_W = 0.014              # width of the dark line a panel's backing shows round it
 
 
 class Parts:
@@ -70,7 +71,15 @@ def boss(parts, pts, nrm, lift=0.0, h=0.008):
     """Tone-on-tone raised detail: a paint slab on a grey backing that shows as its outline."""
     pts = ccw_about(pts, nrm)
     add_prism(parts.paint, pts, nrm, h, lift=lift + 0.003)
-    add_prism(parts.seam, offset_in_plane(pts, nrm, -0.018), nrm, 0.003, lift=lift)
+    add_prism(parts.seam, offset_in_plane(pts, nrm, -0.012), nrm, 0.003, lift=lift)
+
+
+def pocket(parts, pts, nrm):
+    """A dark fill inside a raised paint rim, which reads as a recess without cutting the mesh."""
+    pts = ccw_about(pts, nrm)
+    add_prism(parts.dark, pts, nrm, 0.002, lift=0.0005)
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        strip(parts.paint, a, b, nrm, w=0.018, h=0.008, lift=0.0005)
 
 
 def plate_outline():
@@ -121,11 +130,31 @@ def build_plate(col, parent):
             add_prism(parts.seam, pad, chamfer.nrm, 0.006, lift=0.001)
             for a, b in zip(pad[1:], pad[2:] + pad[:1]):
                 strip(parts.paint, a, b, chamfer.nrm, w=0.025, h=0.018, lift=0.001)
+            for s, t in ((u0 + 0.07, 0.12), (u1 - 0.07, 0.12), (u0 + 0.10, 0.68), (u1 - 0.10, 0.68)):
+                add_bolt(parts.metal, chamfer.at(s, t) + chamfer.nrm * 0.007, chamfer.nrm, 0.02, 0.008)
             band = Face(lo_pts[i], lo_pts[i + 1], band_pts[i], band_pts[i + 1])
             add_prism(parts.seam, band.poly([(u0 - 0.03, 0.0), (u1 + 0.03, 0.0), (u1 + 0.01, 1.0), (u0 - 0.01, 1.0)]),
                       band.nrm, 0.03)
+    for i in (1, n - 3):
+        prow_side_details(parts, Face(band_pts[i], band_pts[i + 1], top_pts[i], top_pts[i + 1]), mirrored=i != 1)
+    nose = Face(band_pts[n - 1], band_pts[0], top_pts[n - 1], top_pts[0])
+    boss(parts, nose.poly([(0.22, 0.22), (0.78, 0.22), (0.78, 0.78), (0.22, 0.78)]), nose.nrm, h=0.012)
+    pocket(parts, nose.poly([(0.38, 0.40), (0.62, 0.40), (0.62, 0.60), (0.38, 0.60)]), nose.nrm)
+    for s in (0.10, 0.90):
+        add_bolt(parts.metal, nose.at(s, 0.5), nose.nrm, 0.022, 0.010)
     deck_details(parts, top_pts, right_neck, col, parent)
     parts.finish("Base_Plate", col, parent)
+
+
+def prow_side_details(parts, side, mirrored):
+    """The prow's sloping side face: a handle step, a triangular pocket near the shoulder, a nose-cap seam."""
+    def st(s, t):
+        return (1 - s if mirrored else s, t)
+    boss(parts, side.poly([st(0.30, 0.32), st(0.80, 0.32), st(0.80, 0.52), st(0.30, 0.52)]), side.nrm, h=0.012)
+    pocket(parts, side.poly([st(0.84, 0.25), st(0.95, 0.25), st(0.95, 0.70)]), side.nrm)
+    strip(parts.seam, side.at(*st(0.13, 0.04)), side.at(*st(0.13, 0.96)), side.nrm, w=SEAM_W)
+    for s in (0.06, 0.24, 0.86):
+        add_bolt(parts.metal, side.at(*st(s, 0.80)), side.nrm, 0.02, 0.008)
 
 
 def deck_details(parts, top_pts, right_neck, col, parent):
@@ -135,7 +164,7 @@ def deck_details(parts, top_pts, right_neck, col, parent):
     for x0, x1, y0, y1 in ((foot + 0.015, foot + 0.105, -0.425, 0.425), (-foot - 0.105, -foot - 0.015, -0.425, 0.425),
                            (-0.425, 0.425, foot + 0.015, foot + 0.125), (-0.425, 0.425, -foot - 0.095, -foot - 0.015)):
         add_prism(parts.dark, [(x0, AXIS_Y + y0, BASE_TOP), (x1, AXIS_Y + y0, BASE_TOP), (x1, AXIS_Y + y1, BASE_TOP),
-                               (x0, AXIS_Y + y1, BASE_TOP)], UP, 0.004, lift=0.0005)
+                               (x0, AXIS_Y + y1, BASE_TOP)], UP, 0.004, lift=KERB_Z + 0.0005)
 
     rear_y = top_pts[len(top_pts) // 2].y
     tail_y0 = AXIS_Y + foot + 0.20
@@ -173,7 +202,7 @@ def deck_details(parts, top_pts, right_neck, col, parent):
     add_prism(parts.seam, offset_in_plane(panel, nrm, -SEAM_W), nrm, 0.003, lift=0.0005)
     neck_mid = (panel[2] + panel[3]) / 2
     top_lift = nrm * 0.0185
-    for t in (0.10, 0.62):
+    for t in (0.15,):
         p = panel[1].lerp(panel[2], t) + top_lift
         q = panel[-2].lerp(panel[3], t) + top_lift
         strip(parts.seam, p.lerp(q, 0.02), p.lerp(q, 0.98), nrm, w=SEAM_W)
@@ -188,14 +217,11 @@ def deck_details(parts, top_pts, right_neck, col, parent):
 
         def at(t, off):
             return base + along * (length * t) + inward * off
-        strip(parts.seam, at(0.04, 0.27), at(0.88, 0.27), nrm, w=SEAM_W)
-        boss(parts, [at(0.05, 0.06), at(0.18, 0.06), at(0.05, 0.24)], nrm, h=0.010)
-        boss(parts, [at(0.26, 0.08), at(0.80, 0.08), at(0.80, 0.16), at(0.26, 0.16)], nrm, h=0.008)
-        for t in (0.22, 0.84, 0.95):
-            add_bolt(parts.metal, at(t, 0.12), nrm, 0.022, 0.010)
-        port = at(0.70, 0.40)
-        add_bolt(parts.seam, port, nrm, 0.085, 0.006, segs=16)
-        add_bolt(parts.metal, port, nrm, 0.055, 0.012, segs=16)
+        strip(parts.seam, at(0.03, 0.29), at(0.85, 0.29), nrm, w=SEAM_W)
+        pocket(parts, [at(0.07, 0.06), at(0.19, 0.06), at(0.07, 0.24)], nrm)
+        pocket(parts, [at(0.44, 0.08), at(0.57, 0.08), at(0.57, 0.16), at(0.44, 0.16)], nrm)
+        for t in (0.26, 0.70, 0.92):
+            add_bolt(parts.metal, at(t, 0.12), nrm, 0.02, 0.010)
         label = Face(at(0.30, 0.44), at(0.60, 0.44), at(0.30, 0.50), at(0.60, 0.50))
         if label.nrm.dot(nrm) < 0:
             label = Face(at(0.30, 0.50), at(0.60, 0.50), at(0.30, 0.44), at(0.60, 0.44))
@@ -212,6 +238,9 @@ def build_pedestal(col, parent):
     loft_loops(bm, [ped_octagon(0, BASE_TOP, PLINTH_OUT), ped_octagon(0, BASE_TOP + PLINTH_Z - 0.01, PLINTH_OUT),
                     ped_octagon(0, BASE_TOP + PLINTH_Z, PLINTH_OUT - 0.01)])
     finalize(bm, "Base_PedestalPlinth", col, "PaintedMetal_VeryDark", parent, bevel=0.006)
+    bm = bmesh.new()
+    loft_loops(bm, [ped_octagon(0, BASE_TOP, PLINTH_OUT + KERB_OUT), ped_octagon(0, BASE_TOP + KERB_Z, PLINTH_OUT + KERB_OUT)])
+    finalize(bm, "Base_PedestalKerb", col, "PaintedMetal_Colorable", parent, bevel=0.008)
 
     lo = ped_octagon(PLINTH_Z / (PED_TOP - BASE_TOP), BASE_TOP + PLINTH_Z)
     hi = rings[1]
@@ -221,8 +250,8 @@ def build_pedestal(col, parent):
         corner = Vector(corner)
         out = (corner - axis).normalized()
         side = UP.cross(out) * 0.06
-        add_prism(feet, [corner - out * 0.10 - side, corner + out * 0.05 - side, corner + out * 0.05 + side,
-                         corner - out * 0.10 + side], UP, 0.09)
+        wedge = [corner - out * 0.10, corner + out * 0.11, corner - out * 0.10 + UP * 0.08]
+        loft_loops(feet, [[p + side * k for p in wedge] for k in (-1, 1)])
     finalize(feet, "Base_PedestalFeet", col, "PaintedMetal_Darker", parent, bevel=0.01, recalc=False)
     parts = Parts()
     for i in range(8):
@@ -232,19 +261,26 @@ def build_pedestal(col, parent):
             pedestal_panel(parts, face, DRIVE_PANEL, DRIVE_BOLTS)
             drive_details(parts, face)
             if i == 6:
-                stencil_text(col, parent, face, (0.50, 0.80), "AZIMUTH DRIVE", 0.06, PANEL_H + 0.005)
+                stencil_text(col, parent, face, (0.50, 0.79), "AZIMUTH DRIVE", 0.075, PANEL_H + 0.005)
         else:
-            pedestal_panel(parts, face, FLAT_PANEL if i % 2 == 0 else DIAG_PANEL, CORNER_BOLTS)
+            outline = FLAT_PANEL if i % 2 == 0 else DIAG_PANEL
+            if i in (1, 5):
+                outline = [(1 - s, t) for s, t in outline]     # notches face the front and rear flats
+            pedestal_panel(parts, face, outline, CORNER_BOLTS)
+            add_prism(parts.dark, face.poly([(0.47, 0.50), (0.53, 0.50), (0.53, 0.62), (0.47, 0.62)]), face.nrm,
+                      0.002, lift=PANEL_H + 0.004)
     parts.finish("Base_Pedestal", col, parent)
 
 
 def pedestal_panel(parts, face, outline, bolts):
     """A raised paint panel on a dark backing that shows as its outline, with bolts."""
-    pts = face.poly(outline)
+    pts = ccw_about(face.poly(outline), face.nrm)
     add_prism(parts.paint, pts, face.nrm, PANEL_H, lift=0.0035)
     add_prism(parts.seam, offset_in_plane(pts, face.nrm, -SEAM_W), face.nrm, 0.003, lift=0.0005)
+    top = face.nrm * (PANEL_H + 0.0035)
     for s, t in bolts:
-        add_bolt(parts.metal, face.at(s, t) + face.nrm * (PANEL_H + 0.0035), face.nrm, 0.022, 0.010)
+        add_bolt(parts.dark, face.at(s, t) + top, face.nrm, 0.034, 0.004, segs=12)
+        add_bolt(parts.metal, face.at(s, t) + top, face.nrm, 0.020, 0.011)
 
 
 def stencil_text(col, parent, face, st, text, size, lift):
@@ -302,7 +338,7 @@ def build_gear(col, parent):
     def steel(f):
         c = f.calc_center_median()
         return 1 if math.hypot(c.x, c.y - AXIS_Y) > GEAR_R_ROOT + 0.005 else 0
-    finalize(bm, "Base_BullGear", col, ["PaintedMetal_VeryDark", "Metal_Dull"], parent, smooth_deg=20.0,
+    finalize(bm, "Base_BullGear", col, ["BlackMetal", "PaintedMetal_VeryDark"], parent, smooth_deg=20.0,
              mat_index_fn=steel, recalc=False)
     bm = bmesh.new()
     for z in (GEAR_BOTTOM + rim / 2, GEAR_TOP - rim / 2):
@@ -311,7 +347,7 @@ def build_gear(col, parent):
     bm = bmesh.new()
     race_h = ROTOR_BOTTOM - GEAR_TOP
     add_cyl(bm, GEAR_R_ROOT - 0.02, GEAR_R_ROOT - 0.02, race_h, (0, AXIS_Y, GEAR_TOP + race_h / 2), 'Z', 64)
-    finalize(bm, "Base_BearingRace", col, "Metal_Dull", parent)
+    finalize(bm, "Base_BearingRace", col, "BlackMetal", parent)
 
 
 def build_base(col, parent):

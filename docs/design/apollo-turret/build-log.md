@@ -85,3 +85,21 @@ Also added from round 2's list: plate outline vertices rounded (0.07 m), pedesta
 Found by the new `tools/check_winding.py` (signed volume of every closed part): the mount arm and base plate came out inside out, because `recalc_face_normals` reads stale normals after `bm.transform`. The recalc is now off for every Apollo mesh; `loft_loops` sets the winding from the shell's signed volume. 212 closed parts, none inside out. Sweep clear from -20 to +20 degrees.
 
 Renders: `renders/r03_sheet.png`, `r03_persp.png`, `r03_radome.png`.
+
+## 2026-12-11: Round 4 (critic on round 3)
+
+The critic put the silhouette within about 5% in all three views; its list is surface detail, the gear band's tone and the radome.
+
+1. Prow deck layout unlike the sheet. **Re-laid**: nose-cap cross seam, one inboard seam per side, a triangular pocket and a handle-slot pocket per side (dark fill inside a raised rim), three bolts; the round ports are gone.
+2. Prow side faces and nose bare. **Added** a raised step, a triangular pocket, a nose-cap seam and bolts on each sloping side; a raised block with a pocket on the nose.
+3. Gear band too bright. **Changed**: teeth very dark on black roots, black race, very dark turning plate 2.50 m across with taller top bolts; the rim lugs round 3 added are gone.
+4. Radome plain. **Added** a seam ring at the cone/drum break, eight radial cone seams, a dark bezel with eight bolts round the 0.83 m face, rings round the two side ports.
+5. Radome too far back and its mount weak. **Moved** 0.45 m forward (face 1.00 m ahead of the drum front); arm 0.40 m square with a bigger gusset, base plate and flange, leaving the drum 33° forward of square; lens pods longer and in the body paint.
+6. Pedestal foot. **Added** a low painted kerb outside the dark channel, wedge feet at the corners, slots lifted onto the kerb.
+7. Pedestal panels. **Changed**: dark washers under the bolts, a handle slot per panel, diagonal panels mirrored so their notches face the front and rear flats, lettering 25% larger.
+8. Pads. **Added** four bolts each.
+9. Line weight. **Settled** at 14 mm in the darker paint (rounds 2 and 3 asked for 1 cm, then 2 to 3 cm).
+
+Rejected: differences inside the gun (muzzle, breech, fans, top sensor) and the rust-streaked slot walls, because the brief keeps the Artemis gun (the streaks are its own `ExhaustPipe` material: a question for the owner); a narrower pedestal foot and a thinner plate (the sheet's own views disagree); a sight tube along the gunhouse top (not on the sheet's top view); trimming the plate to the cell grid (owner's call in stage 2).
+
+313 closed parts, none inside out. Sweep clear from -20 to +20 degrees. Top view frame widened to show the whole radome. Renders: `renders/r04_sheet.png`, `r04_persp.png`, `r04_radome.png`.
