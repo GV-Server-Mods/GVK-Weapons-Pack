@@ -63,6 +63,7 @@ ORTHO = {   # name: (location, rotation deg, width m, height m)
 PERSP = {   # name: (eye, target, lens)
     "persp": ((12.5, -12.0, 6.0), (0, -0.9, -0.5), 50),
     "radome": ((-9.5, -6.0, 3.2), (-0.8, 1.6, -0.3), 40),
+    "low": ((9.5, -8.5, -0.9), (0, 0.5, -0.6), 50),          # low three-quarter: under the turning plate
 }
 if BASE_ONLY:
     ORTHO = {
@@ -74,7 +75,9 @@ if BASE_ONLY:
         "persp": ((8.5, -7.5, 4.2), (0, 1.3, -1.7), 50),
         "deck": ((2.6, -2.6, 0.6), (0.9, 0.6, -2.0), 50),        # prow seams, latch brackets, hatch
         "pedestal": ((3.6, -1.6, -0.9), (0.4, 1.9, -1.5), 50),   # pedestal panels and plate skirt pads
-        "drive": ((1.6, 0.4, 0.9), (0, 2.5, -0.9), 50),          # the drive inside the gear ring
+        "drive": ((1.6, 0.4, 0.9), (0, 2.5, -0.9), 50),          # the top of the ring
+        "ring": ((2.4, -0.3, -0.35), (0.75, 1.7, -0.95), 50),    # the ring's teeth band, close
+        "rear": ((-2.4, 7.2, 0.9), (-0.3, 4.2, -2.1), 50),       # rear block and rear diagonal skirt
     }
 for name, (loc, rot, w, h) in ORTHO.items():
     if ONLY and name not in ONLY:

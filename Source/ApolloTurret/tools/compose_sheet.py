@@ -31,7 +31,7 @@ for k, (x, y) in spots.items():
 sheet.convert("RGB").save(out)
 print(out, sheet.size)
 base = out[:-len("_sheet.png")] if out.endswith("_sheet.png") else out[:-4]
-for k in ("persp", "radome", "deck", "pedestal", "drive"):
+for k in ("persp", "radome", "low", "deck", "pedestal", "drive", "ring", "rear"):
     p = os.path.join(src, "%s_%s.png" % (prefix, k))
     if os.path.exists(p):
         im = Image.open(p).convert("RGBA")

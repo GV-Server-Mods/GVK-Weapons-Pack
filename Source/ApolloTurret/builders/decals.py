@@ -18,18 +18,47 @@ SUNKEN_BOLT = (0.9399, 0.7520, 0.9990, 0.8105)      # Atlas3 #14, domed head in 
 PILL_SLOT = (0.0049, 0.6929, 0.0586, 0.8071)        # Atlas3 #15, 110 x 234 px
 LONG_SLOT = (0.0049, 0.4429, 0.0586, 0.6826)        # Atlas3 #20, 110 x 491 px
 KEYED_BORE = (0.3774, 0.6899, 0.4976, 0.8105)       # Atlas3 #10, round bore with keyways
+# Atlas3 pieces that read as shallow recesses in the paint (light, not black); tall pieces run along V
+POCKET = (0.1782, 0.6880, 0.2480, 0.8105)           # #9, plain pocket, bottom corners clipped, 143 x 251 px
+PILL_POCKET = (0.5703, 0.6904, 0.6177, 0.8096)      # #12, plain pill pocket, 97 x 244 px
+CHANNEL_POCKET = (0.3164, 0.4404, 0.3730, 0.6846)   # #21, tall plain channel with rounded ends, 116 x 500 px
+HANDLE_POCKET = (0.9443, 0.5679, 0.9951, 0.6826)    # #27, pill pocket with a bar across it, 104 x 235 px
+LONG_BAR = (0.0088, 0.1890, 0.4912, 0.2485)         # #36, long bar with clipped ends, 988 x 122 px (long along U)
+WEDGE = (0.6504, 0.8179, 0.7310, 0.9946)            # #8, trapezoid wedge, one side clipped, 165 x 362 px
+STEP_RECESS = (0.8867, 0.2617, 0.9883, 0.3633)      # #35, square stepped recess
+HINGED_LID = (0.3799, 0.2559, 0.4951, 0.4312)       # #31, hinged lid with a handle slot and two screws
+ACCESS_PANEL = (0.6245, 0.2544, 0.7505, 0.4331)     # #33, access panel: two inset rectangles, screw, tab, rivets
+SCREW_PLATE = (0.5049, 0.2534, 0.6201, 0.4331)      # #32, plate with four corner screws and a tall slot
+GROOVE_PLATE = (0.7637, 0.2554, 0.8613, 0.4321)     # #34, tall plate with a groove and four corner screws
+HEX_TAB = (0.0864, 0.6924, 0.1631, 0.8076)          # #16, tab with a hex socket bolt
+SCREW_CAP = (0.2554, 0.6929, 0.3706, 0.8076)        # #17, cross-head screw cap
+GEAR_BAND = (0.0, 0.0166, 1.0, 0.1006)              # Atlas4 #6, band of eight raised square blocks, 1024 x 86 px
+BOLT_BAND = (0.0, 0.5693, 1.0, 0.6689)              # Atlas4 #2, band with eight recessed bolt holes, 1024 x 102 px
 
 SEAMS, DETAILS, DARK_DETAILS, TEXT = "Atlas4_Colorable", "Atlas3_Colorable", "Atlas3_Darker", "TextAtlasDark"
-MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT]
+DARK_BANDS = "Atlas4_Darker"
+MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS]
 
 GLYPH_CAP_PX = 123.0
-GLYPHS = {   # TextAtlas: letter -> (u0, v0, u1, v1, width px)
-    "A": (0.0205, 0.8604, 0.0977, 0.9805, 79), "D": (0.4639, 0.8604, 0.5420, 0.9805, 80),
-    "E": (0.6143, 0.8604, 0.6855, 0.9805, 73), "H": (0.0205, 0.6943, 0.0918, 0.8164, 73),
-    "I": (0.1680, 0.6943, 0.1836, 0.8145, 16), "M": (0.6348, 0.6943, 0.7500, 0.8164, 118),
-    "R": (0.4668, 0.5283, 0.5439, 0.6484, 79), "T": (0.7539, 0.5283, 0.8389, 0.6484, 87),
-    "U": (0.8984, 0.5283, 0.9746, 0.6504, 78), "V": (0.0156, 0.3623, 0.0986, 0.4844, 85),
+GLYPHS = {   # TextAtlas: character -> (u0, v0, u1, v1, width px)
+    "A": (0.0205, 0.8604, 0.0977, 0.9805, 79), "B": (0.1709, 0.8604, 0.2490, 0.9805, 80),
+    "C": (0.3203, 0.8604, 0.3994, 0.9805, 81), "D": (0.4639, 0.8604, 0.5420, 0.9805, 80),
+    "E": (0.6143, 0.8604, 0.6855, 0.9805, 73), "F": (0.7520, 0.8604, 0.8242, 0.9805, 74),
+    "G": (0.8828, 0.8604, 0.9609, 0.9805, 80), "H": (0.0205, 0.6943, 0.0918, 0.8164, 73),
+    "I": (0.1680, 0.6943, 0.1836, 0.8145, 16), "J": (0.2480, 0.6943, 0.3125, 0.8164, 66),
+    "K": (0.3857, 0.6943, 0.4600, 0.8164, 76), "L": (0.5215, 0.6943, 0.5801, 0.8164, 60),
+    "M": (0.6348, 0.6943, 0.7500, 0.8164, 118), "N": (0.8164, 0.6943, 0.8926, 0.8164, 78),
+    "O": (0.0195, 0.5283, 0.0986, 0.6484, 81), "P": (0.1709, 0.5283, 0.2471, 0.6484, 78),
+    "R": (0.4668, 0.5283, 0.5439, 0.6484, 79), "S": (0.6094, 0.5283, 0.7031, 0.6484, 96),
+    "T": (0.7539, 0.5283, 0.8389, 0.6484, 87), "U": (0.8984, 0.5283, 0.9746, 0.6504, 78),
+    "V": (0.0156, 0.3623, 0.0986, 0.4844, 85), "W": (0.1641, 0.3623, 0.2871, 0.4844, 126),
+    "X": (0.3516, 0.3623, 0.4375, 0.4844, 88), "Y": (0.4961, 0.3623, 0.5811, 0.4844, 87),
     "Z": (0.6416, 0.3623, 0.7266, 0.4824, 87),
+    "1": (0.0410, 0.1963, 0.0752, 0.3164, 35), "2": (0.1602, 0.1963, 0.2461, 0.3164, 88),
+    "3": (0.3037, 0.1963, 0.3867, 0.3164, 85), "4": (0.4521, 0.1963, 0.5342, 0.3164, 84),
+    "5": (0.5879, 0.1963, 0.6768, 0.3164, 91), "6": (0.7402, 0.1963, 0.8281, 0.3164, 90),
+    "7": (0.8779, 0.1963, 0.9648, 0.3164, 89), "8": (0.0156, 0.0215, 0.1016, 0.1416, 88),
+    "9": (0.1572, 0.0215, 0.2422, 0.1416, 87), "0": (0.3027, 0.0215, 0.3877, 0.1416, 87),
 }
 
 
@@ -105,7 +134,42 @@ class Decals:
         self.face(material, [c - a - b, c + a - b, c + a + b, c - a + b],
                   [(bu0, bv0), (bu1, bv0), (bu1, bv1), (bu0, bv1)], nrm)
 
-    def bolt(self, p, nrm, size=0.045, material=DETAILS):
+    def piece(self, p, nrm, along, box, length, width=None, material=DETAILS):
+        """An atlas piece whose texture V runs along a direction: length along it, width across (default: the
+        piece's own proportion)."""
+        nrm = Vector(nrm).normalized()
+        width = width or length * (box[2] - box[0]) / (box[3] - box[1])
+        self.quad(material, p, nrm, Vector(along).cross(nrm), width, length, box)
+
+    def loop(self, pts, nrm, inset=0.0, cut=0.0, width=SEAM_W):
+        """A closed panel line round a polygon, optionally clipped at the corners and moved inward by inset."""
+        pts = [Vector(p) for p in pts]
+        if inset:
+            newell = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector())
+            inward = Vector(nrm).normalized() * (1.0 if newell.dot(nrm) > 0 else -1.0)
+            moved = []
+            for i, p in enumerate(pts):
+                before, after = pts[i - 1], pts[(i + 1) % len(pts)]
+                s_in, s_out = inward.cross((p - before).normalized()), inward.cross((after - p).normalized())
+                bisector = (s_in + s_out).normalized()
+                moved.append(p + bisector * (inset / max(bisector.dot(s_in), 0.3)))
+            pts = moved
+        self.seam(chamfered(pts, cut) if cut else pts, nrm, closed=True, width=width)
+
+    def tick(self, p, nrm, along, length, width=0.012):
+        """A short thin line centred on p (the sheet's grey tick marks)."""
+        half = Vector(along).normalized() * (length / 2)
+        self.seam([Vector(p) - half, Vector(p) + half], nrm, width=width)
+
+    def outlined_slot(self, p, nrm, along, length, width, line=0.010):
+        """The outline of a shallow slot: a thin closed line round a long rectangle with clipped ends."""
+        nrm = Vector(nrm).normalized()
+        a = Vector(along).normalized() * (length / 2)
+        b = nrm.cross(Vector(along)).normalized() * (width / 2)
+        p = Vector(p)
+        self.seam(chamfered([p - a - b, p + a - b, p + a + b, p - a + b], width * 0.3), nrm, closed=True, width=line)
+
+    def bolt(self, p, nrm, size=0.034, material=DETAILS):
         """A sunken bolt head, turned to a random angle so the heads look individually tightened."""
         nrm = Vector(nrm).normalized()
         self.quad(material, p, nrm, nrm.orthogonal(), size, size, SUNKEN_BOLT, self.random.uniform(0, 360))
