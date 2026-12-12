@@ -22,21 +22,29 @@ Origin at the block centre; Blender `-Y` is the front (muzzle), `-X` the gun's r
 
 | What | Value | Why |
 |---|---|---|
-| Azimuth axis | `X 0, Y +2.50` | The Artemis drum centre. With the axis 3.75 m from the rear face, the barrel tip (8.70 m ahead) ends 5 cm inside the front face and the booms end on the rear face, so at rest the whole turret sits inside 5 cells. |
+| Azimuth axis | `X 0, Y +2.50` | The Artemis drum centre, where the concept puts the turntable. With the axis 3.75 m from the rear face, the barrel tip (8.70 m ahead) ends 5 cm inside the front face and the booms end on the rear face, so at rest the whole turret sits inside 5 cells. |
 | Length | 5 cells | Artemis gun 12.45 m long. |
-| Width | 3 cells | The rear booms' outer corners swing on a 3.95 m radius; 3 cells (3.75 m half-width) keeps everything but those corners inside the block at every azimuth (they pass 0.20 m outside on the diagonals). 2 cells would let them sweep 1.45 m into neighbours. The radome reaches 2.8 m from the axis. |
-| Height | 2 cells | Base underside to drum top 3.25 m (3.39 m to the top sensor). |
+| Width | 3 cells | The rear booms' outer corners swing on a 3.95 m radius; 3 cells (3.75 m half-width) keeps everything but those corners inside the block at every azimuth (they pass 0.20 m outside on the diagonals). 2 cells would let them sweep 1.45 m into neighbours. The radome reaches 3.4 m from the axis. |
+| Height | 2 cells | Base underside to drum top 3.63 m (3.77 m to the top sensor). |
 | Mount face | Bottom | The base plate's underside, `z = -2.50`. |
 
-Turret stack (from the concept's side and front views, scaled to the Artemis drum, which the concept shows at the same height as the Artemis's):
+## Measured targets (concept sheet)
 
-| Part | z (m) | Size (m) | Concept source |
-|---|---|---|---|
-| Base plate | -2.50 .. -2.10 | 4.60 W × 7.90 L; 0.14 vertical edge band, 45° chamfer to the top; elongated octagon round the pedestal tapering into a prow that runs 5.6 m forward of the axis | Plate 4.0 m (front view) to 4.75 m (top view) wide, 8.4 m long (side view) |
-| Pedestal | -2.10 .. -1.20 | Octagonal frustum, 3.70 m across the flats at the bottom, 2.70 m at the top, one chamfered panel per face | Side view 3.6 → 2.7 m, 0.95 m tall; front view shows the octagon's front flat and two angled faces |
-| Bull gear (fixed) | -1.20 .. -0.99 | 120 teeth, 2.65 m diameter | Toothed ring under the turning plate |
-| Turning plate (turns) | -0.99 .. -0.86 | 2.64 m diameter, 36 bolts | Thin dark plate between the teeth and the drum |
-| Artemis gun | bore at z = +0.20 | Artemis 1:1 | The drum, booms, breech and barrel |
+Scale: the Artemis gun is 12.45 m long and 1,832 px long on the sheet's top and side views, so 147.1 px/m; the boom width (2.50 m) and gear ring check out at that scale. The front view is drawn at about 152 px/m. Positions are metres from the azimuth axis (`Y +2.50`), forward positive.
+
+| Part | Concept | Model |
+|---|---|---|
+| Base plate length | 7.92 m: nose 5.02 m ahead of the axis, rear edge 2.90 m behind it | same (`Y -2.52 .. +5.40`) |
+| Base plate width | 4.51 m (top view); 4.18 m (front view) | 4.51 m |
+| Plate outline, half-width at station | nose 0.44; 0.92 at +4.67; 1.40 at +2.05; 2.255 from +0.88 to -0.90; 1.60 at -1.83; 1.39 at the rear edge | same |
+| Plate thickness | 0.47 m at the pedestal, thinning to about 0.30 m at the nose; 45 degree edge chamfer | 0.46 m to 0.30 m |
+| Dark pads | one on each side flat, one on each front and rear diagonal (side and front views; the top view shows only the side flats) | six pads |
+| Pedestal | octagonal frustum 0.95 m tall, 3.47 m across at the foot and 2.63 m at the top (side view; the front view draws the foot 3.04 m) | 0.95 m, 3.47 m, 2.63 m, with a 3.60 m foot flange |
+| Gear ring and turning plate | 2.49 m diameter, 0.37 m tall together, bolts on the turning plate | 2.50 m, 0.19 m gear + 0.02 m race + 0.16 m plate, 24 bolts |
+| Drum bottom above the mount face | 1.88 m | 1.82 m |
+| Gun bore above the mount face | (follows from the Artemis drum) | 2.88 m (`Z +0.38`) |
+
+The three views of the sheet disagree in places (pedestal foot width, pad positions); the model follows the top and side views, which share a scale, and takes the front view for the look of the pedestal's front face.
 
 ## Turret parts (the WeaponCore split)
 
@@ -45,12 +53,12 @@ Built in one scene as parent chains under marker empties; stage 2 turns them int
 | Part | Empty | Holds |
 |---|---|---|
 | Fixed base (`GVK_ApolloTurret`) | root | Base plate, pads and seams, pedestal, bull gear, bearing race, the Artemis's slimmed bottom conveyor port (`detector_conveyor_1`), centred under the axis |
-| Azimuth (turns) | `subpart_ApolloAzimuth` at `(0, 2.50, -0.99)` | Turning plate, both drum halves (the gunhouse), the rear fan/capacitor booms, trunnion bearing housings, the top sensor, the radome |
-| Elevation (pitches) | `subpart_ApolloElevation` at the trunnion axis `(0, 2.50, 0.20)` | Three-blade barrel, `Emissive3` rails, the whole coaxial breech and its trunnion axles; `muzzle_projectile_1` at `(0, -5.95, 0.20)` |
+| Azimuth (turns) | `subpart_ApolloAzimuth` at `(0, 2.50, -0.86)` | Turning plate, both drum halves (the gunhouse), the rear fan/capacitor booms, trunnion bearing housings, the top sensor, the radome |
+| Elevation (pitches) | `subpart_ApolloElevation` at the trunnion axis `(0, 2.50, 0.38)` | Three-blade barrel, `Emissive3` rails, the whole coaxial breech and its trunnion axles; `muzzle_projectile_1` at `(0, -5.95, 0.38)` |
 
 - **Why the drum does not pitch:** the drum is a vertical cylinder centred on the azimuth axis, so it reads the same at every azimuth, and its two halves are the natural supports for the gun. The Artemis already hangs its breech on trunnion axles in the drum walls (`Breech_TrunnionAxles` in `Breech_TrunnionHousings`, axis `Y 2.50`, bore height); the Apollo pitches the gun on exactly those. Pitching the drum would swing its lower rim into the turntable.
 - **Why the booms turn but do not pitch:** they sit outboard of the channel, at the same X as the drum halves, and run into the drum's rear. Pitching them would cut them through the drum halves; the breech pitches in the 1.08 m gap between them.
-- **Radome:** on the gun's right (`-X`), on the azimuth part, bolted to the right drum half by a stub arm with a collar and a gusset. It turns with the turret but does not pitch: on the elevation part it would hang outside the drum halves (the supports) and its arm would have to slide through the drum wall. A search radar that turns with the gun and does not pitch is also how such sensors usually work.
+- **Radome:** on the gun's right (`-X`), on the azimuth part, on a short arm from the right drum half. Shape from the old Apollo: a 1.50 m drum at the rear, a cone narrowing forward to a flat grey face 0.75 m across, centre 0.25 m above the bore, face 0.25 m ahead of the drum front. It turns with the turret but does not pitch: on the elevation part it would hang outside the drum halves (the supports) and its arm would have to slide through the drum wall. A search radar that turns with the gun and does not pitch is also how such sensors usually work. Its outer edge swings on a 3.4 m radius, inside the block's 3.75 m half-width.
 - **Removed from the Artemis:** its pedestal, the breech saddle post under the trunnions (the breech now hangs on its trunnions), and the keypad and inventory detectors, which would not work on a subpart (stage 2 puts the terminal and inventory on the base).
 
 ## Elevation range (open for stage 2)

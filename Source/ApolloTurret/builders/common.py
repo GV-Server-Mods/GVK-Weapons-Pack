@@ -20,13 +20,15 @@ SUBTYPE_ID = "GVK_ApolloTurret"
 # ---- Block and turret stack (metres) -------------------------------------------------------------
 Z_BOTTOM = -2.50            # block bottom face = base plate underside (mount face)
 AXIS_Y = 2.50               # azimuth axis and trunnion axis Y (the Artemis drum centre)
-BASE_TOP = -2.10            # base plate top (0.40 m plate)
-PED_TOP = -1.20             # pedestal top (0.90 m octagonal frustum)
-GEAR_TOP = -0.99            # fixed toothed bull gear on the pedestal (0.21 m)
+BASE_TOP = -2.04            # base plate top (0.46 m plate; concept side view 0.47)
+PED_TOP = -1.09             # pedestal top (0.95 m octagonal frustum; concept 0.95)
+GEAR_BOTTOM = -1.05         # pedestal top lip, 0.04 m
+GEAR_TOP = -0.86            # fixed toothed bull gear on the pedestal (0.19 m)
 RISER = float(os.environ.get("APOLLO_RISER", "0.0"))   # extra turning-collar height (elevation clearance study)
-ROTOR_TOP = -0.86 + RISER   # rotating plate under the drum = the Artemis drum bottom
+ROTOR_BOTTOM = -0.84        # bearing race gap, 0.02 m
+ROTOR_TOP = -0.68 + RISER   # rotating plate under the drum = the Artemis drum bottom
 ART_DRUM_BOTTOM = -1.06     # Artemis drum bottom relative to its bore
-Z_BORE = ROTOR_TOP - ART_DRUM_BOTTOM   # = 0.20: gun bore and trunnion height
+Z_BORE = ROTOR_TOP - ART_DRUM_BOTTOM   # = 0.38: gun bore and trunnion height
 PIVOT = (0.0, AXIS_Y, Z_BORE)
 
 
@@ -162,3 +164,42 @@ def panel_outline(bm, c00, c10, c01, c11, ms, mt, ch, w=0.025, h=0.003, mt_top=N
     nrm = (Vector(c10) - Vector(c00)).cross(Vector(c01) - Vector(c00)).normalized()
     for i in range(len(pts)):
         strip(bm, pts[i], pts[(i + 1) % len(pts)], nrm, w, h)
+
+
+def add_prism(bm, pts, nrm, h, lift=0.0):
+    """Closed slab: the polygon pts (3D, on a surface with normal nrm) raised from lift to lift + h."""
+    nrm = Vector(nrm).normalized()
+    lo = [Vector(p) + nrm * lift for p in pts]
+    hi = [p + nrm * h for p in lo]
+    loft_loops(bm, [lo, hi])
+
+
+def add_bolt(bm, p, nrm, r=0.02, h=0.012, segs=6):
+    """Bolt head standing on a surface point p along nrm."""
+    nrm = Vector(nrm).normalized()
+    m = Matrix.Translation(Vector(p) + nrm * (h / 2)) @ nrm.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r, radius2=r, depth=h,
+                          matrix=m)
+
+
+def offset_in_plane(pts, nrm, d):
+    """offset_poly for a planar 3D polygon that is counter-clockwise seen from nrm."""
+    pts = [Vector(p) for p in pts]
+    u = (pts[1] - pts[0]).normalized()
+    v = Vector(nrm).normalized().cross(u)
+    flat = [((p - pts[0]).dot(u), (p - pts[0]).dot(v)) for p in pts]
+    return [pts[0] + u * x + v * y for x, y in offset_poly(flat, d)]
+
+
+class Face:
+    """A planar quad (bottom edge c00-c10, top edge c01-c11) addressed by (s, t) fractions."""
+
+    def __init__(self, c00, c10, c01, c11):
+        self.corners = [Vector(c) for c in (c00, c10, c01, c11)]
+        self.nrm = (self.corners[1] - self.corners[0]).cross(self.corners[2] - self.corners[0]).normalized()
+
+    def at(self, s, t):
+        return face_point(*self.corners, s, t)
+
+    def poly(self, st):
+        return [self.at(s, t) for s, t in st]

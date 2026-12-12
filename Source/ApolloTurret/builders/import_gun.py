@@ -62,7 +62,7 @@ def import_gun(col, base_root, az_root, el_root):
     for n in ("Receiver_Core", "Receiver_ArmorTrim"):
         _keep_faces(objs[n], lambda c: not _in_saddle(c))
     for n in DECALS:
-        _keep_faces(objs[n], lambda c: c.z > PEDESTAL_Z)
+        _keep_faces(objs[n], lambda c: c.z > PEDESTAL_Z and not _in_saddle(c))
 
     lift_gun = Matrix.Translation((0, 0, Z_BORE))
     lift_port = Matrix.Translation((0, 0, Z_BOTTOM - (-1.25)))

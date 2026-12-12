@@ -20,7 +20,7 @@ ELEV = float(argv[argv.index("--elev") + 1]) if "--elev" in argv else 0.0
 AZ = float(argv[argv.index("--az") + 1]) if "--az" in argv else 0.0
 ONLY = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
 PPM = 100
-PAINT = (0.80, 0.82, 0.85, 1.0)
+PAINT = (0.40, 0.43, 0.47, 1.0)
 
 sc = bpy.context.scene
 os.makedirs(OUT, exist_ok=True)
@@ -45,7 +45,7 @@ for m in list(bpy.data.materials):
         src = sock.links[0].from_socket
         mix = nt.nodes.new("ShaderNodeMixRGB")
         mix.blend_type = 'MIX'
-        mix.inputs[0].default_value = 0.72
+        mix.inputs[0].default_value = 0.85
         mix.inputs[2].default_value = PAINT
         nt.links.new(src, mix.inputs[1])
         nt.links.new(mix.outputs[0], sock)
@@ -57,13 +57,13 @@ for m in list(bpy.data.materials):
         lm = m.copy()
         grp = next((n for n in lm.node_tree.nodes if n.type == 'GROUP'), None)
         if grp and grp.inputs.get("Emission Strength"):
-            grp.inputs["Emission Strength"].default_value = 2.5
+            grp.inputs["Emission Strength"].default_value = 1.8
         sock = grp.inputs.get("CM Color") if grp else None
         if m.name == "Emissive3" and sock and sock.is_linked:
             mix = lm.node_tree.nodes.new("ShaderNodeMixRGB")
             mix.blend_type = 'MULTIPLY'
             mix.inputs[0].default_value = 1.0
-            mix.inputs[2].default_value = (0.25, 0.85, 1.0, 1.0)
+            mix.inputs[2].default_value = (0.55, 0.90, 1.0, 1.0)
             lm.node_tree.links.new(sock.links[0].from_socket, mix.inputs[1])
             lm.node_tree.links.new(mix.outputs[0], sock)
         m.user_remap(lm)
@@ -111,7 +111,7 @@ ORTHO = {   # name: (location, rotation deg, width m, height m)
     "front": ((0, -20, -0.65), (90, 0, 0), 6.0, 4.6),
 }
 PERSP = {   # name: (eye, target, lens)
-    "persp": ((15.0, -13.5, 7.5), (0, -0.5, -0.6), 42),
+    "persp": ((12.5, -12.0, 6.0), (0, -0.9, -0.5), 50),
     "radome": ((-9.5, -6.0, 3.2), (-0.8, 1.6, -0.3), 40),
 }
 for name, (loc, rot, w, h) in ORTHO.items():
