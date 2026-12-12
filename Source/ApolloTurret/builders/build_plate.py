@@ -1,5 +1,6 @@
-"""The Apollo's footplate: outline, sloping skirt (hard folds, cut at 45 degrees at the nose's and the
-rear block's corners, on the deck's edge as on the foot's), two dark side pads and the channel round the cone's
+"""The Apollo's footplate: outline, sloping skirt (hard folds, every face at 45 degrees, a small bevel across
+each of the nose's corners and each of the rear block's, about 45 degrees off the edges it joins, on the
+deck's edge as on the foot's), two dark side pads and the channel round the cone's
 foot as geometry; its panel lines, bolts, slots and stencil as decals, laid out after the owner's drawing
 (docs/design/apollo-turret/refs/footplate-mockup-2026-12-12.png, not to scale). The lines keep Keen's habits as
 the se-dev-blender skill measured them (keen-style/panel-lines-bolts): one line weight, long strokes, every end
@@ -14,24 +15,21 @@ import bpy
 import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-from common import (AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, Face, add_prism, finalize, offset_poly,
-                    offset_poly_var)
+from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, Face, add_prism, finalize, offset_poly_var
 from decals import BOLT, DARK_DETAILS, SEAM_W, Decals
 
 UP = Vector((0, 0, 1))
 ACROSS = Vector((1, 0, 0))
 
-# Outline (half-width on the gun's left, y), nose to rear; mirrored for the right side.
+# Outline (half-width on the gun's left, y), nose to rear; mirrored for the right side. The nose's corner bevel
+# (the first edge) stays about 45 degrees off the nose's edge: a bevel turned to 22 degrees, to face mostly
+# forward, was built at the owner's request and he had it put back the same day (2026-12-12; renders h6_*).
 PLATE_LEFT = [(0.66, -2.54), (0.93, -2.29), (1.33, 0.55), (2.23, 1.57), (2.23, 3.45), (1.42, 4.46), (1.42, 5.10),
               (1.12, 5.40)]
 # Skirt width seen from above at the plate's full height, the same on every edge: every face slopes 45 degrees
 # and every corner edge halves its corner (the owner found faces of differing slope made the "corners angling in
-# different directions", 2026-12-12).
+# different directions", and flatter corner bevels came out as wide pads he rejected, 2026-12-12).
 SKIRT = 0.34
-# The two 45 degree corner cuts (left outline edges 0 and 6) lie flatter, at their skirt's width over the cosine of
-# the corner's turn: their side edges then run square to the cut and the face keeps its width from the floor up to
-# the deck (the owner's markup, 2026-12-12).
-CUT_SKIRT = {0: 0.45, 6: 0.48}
 NECK = 2                    # outline index where the prow starts; ahead of it the deck slopes down
 PLATE_BAND = 0.06           # vertical lip under the skirt
 PROW_SLOPE = 0.0385         # the plate thins from 0.40 m at the neck to 0.30 m at the nose, 2.6 m ahead
@@ -58,7 +56,10 @@ SLOT_BOX = 0.096            # the line boxing a slot in runs this far inside the
 SLOT_W = 0.06               # width of the slots that lie on a border line
 NECK_SEAM = 0.32            # the neck's seam across the skirt, from the neck's corner
 FLAT_FIT = 0.0004           # a decal corner this near the surface counts as lying on it
-CUT_SEAM = 0.12             # a corner cut's seams across the skirt, from the cut's ends
+CUT_SEAM = 0.12             # a corner bevel's seams across the skirt, from the bevel's ends
+FLANK_CUT_SEAM = 0.24       # the one on the prow's long side stands farther back (the owner's markup)
+SPLAY = 0.36                # a bracket's two returns spread apart toward the floor, this far along the face per
+                            # metre down it (20 degrees): every bracket in the owner's markup is this trapezoid
 STRIP_X = (0.56, 0.50)      # the prow strips' inner line, metres from the centre line at its root and its end
 STRIP_LEN = 1.80
 HATCH_HALF = 0.44
@@ -93,8 +94,7 @@ class Plate:
     def __init__(self):
         self.outline = plate_outline()
         self.n = len(self.outline)
-        left = [CUT_SKIRT.get(edge, SKIRT) for edge in range(self.n // 2 - 1)]
-        insets = left + [SKIRT] + left[::-1] + [SKIRT]
+        insets = [SKIRT] * self.n
         self.band = [Vector((x, y, Z_BOTTOM + PLATE_BAND)) for x, y in self.outline]
         self.slope = PROW_SLOPE
         self.y_neck = offset_poly_var(self.outline, insets)[NECK][1]
@@ -389,23 +389,29 @@ def boxed_slot(side: Side, on_line: Vector, along: Vector, inward: Vector, lengt
     side.seam(box, nrm, tips=(True, True))
 
 
-def cross_seam(side: Side, plate: Plate, skirt: Skirt, u: float, corner: Vector | None = None) -> Vector:
-    """A seam from the floor up a skirt face (parallel to the face's nearer end edge) and over the fold at u,
-    with a bolt each side of it near the foot and near the fold. On the deck it bends to the border line's
-    corner if one is given, and ends pointed there; otherwise it runs straight on, seen from above, to half a
-    line width past the border line's place, so the border can start from its side. Returns its point on the
-    border line."""
+SEAM_FINISH = {"past": SEAM_W / 2, "corner": 0.0, "butt": -SEAM_W / 2}
+
+
+def meet(p: Vector, d: Vector, q: Vector, e: Vector) -> tuple[float, float]:
+    """Where the line through p along d crosses the line through q along e, seen from above."""
+    t = ((q.x - p.x) * e.y - (q.y - p.y) * e.x) / (d.x * e.y - d.y * e.x)
+    return p.x + d.x * t, p.y + d.y * t
+
+
+def cross_seam(side: Side, plate: Plate, skirt: Skirt, u: float, finish: str = "past") -> Vector:
+    """A seam from the floor up a skirt face (parallel to the face's nearer end edge), over the fold at u and
+    straight on across the deck, seen from above, to the border line, with a bolt each side of it near the foot
+    and near the fold. It ends half a line width past the border line's place, so the border can start from its
+    side ("past"), pointed on the line where the border turns a corner ("corner"), or against the border's near
+    edge ("butt"). Returns its point on the border line."""
     fall = skirt.fall(u)
     fold = fall.at(0.0)
-    if corner is None:
-        heading = fold - fall.at(1.0)
-        heading.z = 0.0
-        heading.normalize()
-        reach = BORDER_INSET / heading.dot(skirt.inward())
-        on_border, end = fold + heading * reach, fold + heading * (reach + SEAM_W / 2)
-    else:
-        on_border = end = corner
-    side.over_folds(fall.to_floor()[::-1] + [fold, deck_point(plate, end.x, end.y)], tip=corner is not None)
+    heading = fold - fall.at(1.0)
+    heading.z = 0.0
+    heading.normalize()
+    reach = BORDER_INSET / heading.dot(skirt.inward())
+    on_border, end = fold + heading * reach, fold + heading * (reach + SEAM_FINISH[finish])
+    side.over_folds(fall.to_floor()[::-1] + [fold, deck_point(plate, end.x, end.y)], tip=finish == "corner")
     flanks = (fall.beside(-BOLT_INSET), fall.beside(BOLT_INSET))
     # the foot pair moves up the face together until both heads lie flat; where one side
     # never clears (the rear block's short side), only the other side gets its foot bolt
@@ -427,11 +433,9 @@ def bracket(side: Side, returns: tuple[Fall, Fall], rise: float) -> None:
 
 def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
     """One side of the prow: the seam across the skirt at the neck, the seam from its end back to the channel,
-    the seams beside the nose's corner face, the strip panel beside the border, the border's boxed slot and the
+    the seams beside the nose's corner bevel, the strip panel beside the border, the border's boxed slot and the
     skirt's bracket. Returns that side's half of the border line, neck to nose (left side coordinates)."""
     flank, nose = skirt_of(plate, 1), skirt_of(plate, plate.n - 1)
-    border = offset_poly([(p.x, p.y) for p in plate.top], BORDER_INSET)
-    cut_rear, cut_front = deck_point(plate, *border[1]), deck_point(plate, *border[0])
     nrm = deck_normal(plate, plate.top[0].y)
     ahead = -flank.along
     # neck: the seam up the skirt ends half a line width past the border's start, so the corner is whole
@@ -446,10 +450,12 @@ def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
         side.bolt(Vector((spot.x, spot.y, BASE_TOP)))
     side.bolt(joint + ahead * BOLT_INSET + flank.inward() * BOLT_INSET)
     side.bolt(joint - ahead * 0.07)
-    # corner face: a seam beside each of its side edges, bent on the deck to the border's corner, and a bolt on
-    # the deck inside each of those corners
-    cross_seam(side, plate, flank, CUT_SEAM, cut_rear)
-    cross_seam(side, plate, nose, nose.length - CUT_SEAM, cut_front)
+    # corner bevel: a seam beside each of its side edges. The nose's runs into the border's corner, and the
+    # border cuts its corner parallel to the bevel from there; the flank's stands farther back and ends on the
+    # border. A bolt on the deck inside each border corner.
+    cross_seam(side, plate, flank, FLANK_CUT_SEAM, "butt")
+    cut_front = cross_seam(side, plate, nose, nose.length - CUT_SEAM, "corner")
+    cut_rear = deck_point(plate, *meet(cut_front, plate.top[1] - plate.top[0], joint, flank.along))
     side.bolt(cut_rear + Vector((-BOLT_INSET, 0.03, 0)))
     side.bolt(cut_front + Vector((-0.03, BOLT_INSET, 0)))
 
@@ -465,24 +471,22 @@ def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
     side.bolt(deck_point(plate, STRIP_X[0] + BOLT_INSET, y_root - BOLT_INSET))
     side.bolt(deck_point(plate, (STRIP_X[1] + border_x(y_end)) / 2, y_end + 0.07))
     side.bolt(deck_point(plate, (STRIP_X[1] + border_x(y_end)) / 2, y_end - 0.15))
-    # skirt: a low bracket, straight down at its nose end and slanting down toward the neck at the other, with a
-    # slot under its neck end
-    u_rear, u_front, rise = flank.length - 0.75, 0.55, 0.15
-    bracket(side, (flank.fall_through(u_front, 0.0, lean=0.0), flank.fall_through(u_rear, rise, lean=1.0)), rise)
+    # skirt: a low bracket with a slot under its neck end
+    u_rear, u_front, rise = flank.length - 0.75, 0.50, 0.15
+    bracket(side, (flank.fall_through(u_front, rise, -SPLAY), flank.fall_through(u_rear, rise, SPLAY)), rise)
     side.slot(flank.above(u_rear - 0.17, 0.097), flank.along, 0.18, 0.04)
     boxed_slot(side, joint + ahead * 0.65, ahead, flank.inward(), 0.30, nrm)
     return [start, cut_rear, cut_front, deck_point(plate, 0.0, cut_front.y)]
 
 
 def rear_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
-    """One side of the rear block: the seams beside the corner face and their bolts, and the border from the
-    channel's rim round the corner. Returns that side's half of the border line, channel to centre line."""
+    """One side of the rear block: the seams beside the corner bevel and their bolts, and the border from the
+    channel's rim round the corner, which it cuts from one seam's end to the other's. Returns that side's half of
+    the border line, channel to centre line."""
     half = plate.n // 2
     block, tail = skirt_of(plate, half - 3), skirt_of(plate, half - 1)
-    border = offset_poly([(p.x, p.y) for p in plate.top], BORDER_INSET)
-    cut_front, cut_rear = (Vector((x, y, BASE_TOP)) for x, y in border[half - 2:half])
-    cross_seam(side, plate, block, block.length - CUT_SEAM, cut_front)
-    cross_seam(side, plate, tail, CUT_SEAM, cut_rear)
+    cut_front = cross_seam(side, plate, block, block.length - CUT_SEAM, "corner")
+    cut_rear = cross_seam(side, plate, tail, CUT_SEAM, "corner")
     run_x = cut_front.x - 0.07
     rim_y = AXIS_Y + math.sqrt(channel_r ** 2 - run_x ** 2)
     step_y = plate.top[half - 3].y + 0.02
@@ -496,7 +500,7 @@ def rear_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
 
 def diagonal_decals(side: Side, plate: Plate, edge: int, pad_first: bool) -> None:
     """A diagonal skirt face: a bolt as near each end of its foot as the face's ends allow, two nested
-    brackets between the bolts (their returns parallel to the face's end edges) and a slot at each end of the
+    brackets between the bolts (their returns spread apart toward the floor) and a slot at each end of the
     band between the brackets. Positions are metres from the face's pad end."""
     skirt = skirt_of(plate, edge)
     length = skirt.length
@@ -519,10 +523,12 @@ def diagonal_decals(side: Side, plate: Plate, edge: int, pad_first: bool) -> Non
     near, far = first_clear(0.08, 0.01), first_clear(length - 0.08, -0.01)
     for w in (near, far):
         side.bolt(skirt.above(u_of(w), foot))
-    # the returns pass the bolts at the bolts' own height, so they keep clear of the face's ends all the way down
-    outer = (skirt.fall_through(u_of(near + 0.07), foot), skirt.fall_through(u_of(far - 0.08), foot))
+    # the returns pass the bolts at the bolts' own height; out is the lean that carries one toward the pad end
+    out = -SPLAY if pad_first else SPLAY
+    outer = (skirt.fall_through(u_of(near + 0.07), foot, out), skirt.fall_through(u_of(far - 0.08), foot, -out))
     bracket(side, outer, high)
-    bracket(side, (skirt.fall_through(u_of(near + 0.19), foot), skirt.fall_through(u_of(far - 0.20), foot)), low_rise)
+    inner = (skirt.fall_through(u_of(near + 0.19), foot, out), skirt.fall_through(u_of(far - 0.20), foot, -out))
+    bracket(side, inner, low_rise)
     toward_far = 1.0 if pad_first else -1.0
     band = (high + low_rise) / 2
     for ret, gap in zip(outer, (0.13, -0.13)):
@@ -567,7 +573,7 @@ def centre_decals(dec: Decals, tree: BVHTree, plate: Plate, foot) -> None:
     nose, tail = skirt_of(plate, plate.n - 1), skirt_of(plate, plate.n // 2 - 1)
     for skirt, half, rise in ((nose, 0.185, 0.13), (tail, 0.30, 0.15)):
         mid = skirt.length / 2
-        legs = (skirt.fall_through(mid - half, 0.0, lean=0.0), skirt.fall_through(mid + half, 0.0, lean=0.0))
+        legs = (skirt.fall_through(mid - half, rise, -SPLAY), skirt.fall_through(mid + half, rise, SPLAY))
         bracket(side, legs, rise)
 
 

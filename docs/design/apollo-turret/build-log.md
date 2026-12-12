@@ -363,3 +363,19 @@ The owner on the `h2` build (2026-12-12): "Some of those outer edge corners seem
 **Checks** on the saved build: height 4.14 m; triangles base 4,346, azimuth 20,233, elevation 17,322. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear. `check_winding.py`: 47 closed parts, 0 inside out. `check_decal_fit.py`: 370 footplate decal faces, 0 off the surface.
 
 Renders: `renders/h5_sheet.png`, `h5_persp.png`, `h5_deck.png`, `h5_rear.png`, `h5_pedestal.png`, `h5_ring.png`, `h5_drive.png`, `h5w_sheet.png`, `h5w_persp.png`, `h5w_radome.png`, `h5w_low.png`, close-ups `h5_closeup_neck.png`, `h5_closeup_nose.png`, `h5_closeup_rearblock.png`, `h5_closeup_diag.png`, `h5_closeup_pad.png`. `h4_*` is the same shape with border corners drawn too large (they crowded the nose slot's box); `h3_*` is the preview. Renders already shown to the owner are kept: deleting the first `h1` set mid-review blanked them in the chat, and five of its close-ups could not be restored.
+
+## 2026-12-12: Footplate corrected against the owner's markup laid over the build; nose bevels tried turned forward, then put back
+
+The owner on the `h5` build (2026-12-12): "you made literally everything worse", "the seams on the nose look all jacked up, you didn't do any of the angled faces I want, and you have misshapen lines everywhere", "I want those bevels on the nose to be more forward angled". He also could not see the pictures: the report listed file paths only. From this round on, renders are shown in the chat itself.
+
+**What `h5` got wrong.** The markup's strokes were laid over a render from the same camera (`renders/h7_markup_overlay.png` shows the result on this round's build; the markup was drawn on `h3_persp.png`, scale 0.8525). That showed three misreadings in the entry above:
+
+- The flatter corner faces (`CUT_SKIRT`) were not what the red lines asked for. They doubled the bevels' width on the deck and pushed every seam near them out of place. Removed: every skirt face, corner bevels included, slopes 45 degrees again.
+- Every bracket in the markup is a trapezoid: its two returns spread apart toward the floor, about 20 degrees each. `h5` had returns parallel to the face's end edges (both leaning the same way on the diagonal faces), a straight and a 45 degree return on the prow's sides, and straight ones at the nose and tail. Now `SPLAY` 0.36 on all of them.
+- The seam beside the nose bevel on the prow's long side stands 0.24 m back from the bevel (`FLANK_CUT_SEAM`), not 0.12 m, and ends on the border line. Seams beside the bevels no longer bend on the deck: each runs straight on, seen from above, and the border cuts its corner from where the nose's (or the tail's) seam ends, parallel to the bevel on the prow.
+
+**Nose bevels.** Three previews of bevels turned to face more forward were shown beside the markup (`renders/h6_nose_options.png`); the owner picked "1 but turned even more forward". Built at 22 degrees off the nose's edge (`renders/h6_*`), and on seeing it: "I'm not loving the front nose bevels turned forward any more, lets put them back to 45 degrees". The outline is back as it was; `h7` is the current build.
+
+**Checks** on the saved `h7` build: `check_decal_fit.py`: 368 footplate decal faces, 0 off the surface. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear. `check_winding.py`: 47 closed parts, 0 inside out.
+
+Renders: `renders/h7_sheet.png`, `h7_persp.png`, `h7_deck.png`, `h7_rear.png`, `h7_pedestal.png`, `h7_ring.png`, `h7_drive.png`, `h7_markup_overlay.png`, `h7w_sheet.png`, `h7w_persp.png`, `h7w_radome.png`, `h7w_low.png`, close-ups `h7_closeup_neck.png`, `h7_closeup_nose.png`, `h7_closeup_rearblock.png`, `h7_closeup_diag.png`, `h7_closeup_pad.png`. `h6_*` is the turned-bevel build.
