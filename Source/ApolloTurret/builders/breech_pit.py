@@ -94,10 +94,11 @@ def raised_to(profile: Profile, floor_min: float) -> Profile:
     return out
 
 
-def pit_outline(pit: Pit, floor_min: float, top_z: float) -> Profile:
-    """The pit's side view as a closed, convex outline: open to the rear and no deeper than floor_min."""
+def pit_outline(pit: Pit, floor_min: float, top_z: float, open_to: float = 0.0) -> Profile:
+    """The pit's side view as a closed, convex outline: no deeper than floor_min and open to the rear, reaching at
+    least open_to behind the turning axis so no wall is left standing behind it."""
     floor = raised_to(pit.floor, floor_min)
-    front, rear = floor[0][0] - BIN / 2 - PIT_MARGIN, floor[-1][0] + BIN / 2 + PIT_MARGIN
+    front, rear = floor[0][0] - BIN / 2 - PIT_MARGIN, max(floor[-1][0] + BIN / 2 + PIT_MARGIN, open_to)
     return [(front, top_z + 0.2), (front, floor[0][1])] + floor + [(rear, floor[-1][1]), (rear, top_z + 0.2)]
 
 
@@ -133,8 +134,9 @@ def carve_pit(ob, pit: Pit, outline: Profile) -> None:
     bm.free()
 
 
-def cut_pit(parts, pit: Pit, outline: Profile) -> None:
-    """Cut the pit out of the turning parts (one boolean each; the cutter stays out of the export)."""
+def cut_pit(parts, pit: Pit, outline: Profile, parent) -> None:
+    """Cut the pit out of the turning parts (one boolean each; the cutter stays out of the export). The cutter is
+    parented to the turning part: left on the base, the pit stays behind when the turret is turned in the scene."""
     bm = bmesh.new()
     sides = [[bm.verts.new((x, AXIS_Y + y, z)) for y, z in outline] for x in (-pit.half_width, pit.half_width)]
     n = len(outline)
@@ -152,6 +154,8 @@ def cut_pit(parts, pit: Pit, outline: Profile) -> None:
     bpy.data.scenes[SUBTYPE_ID].collection.objects.link(helper)
     helper.hide_render = True
     helper.display_type = 'WIRE'
+    helper.parent = parent
+    helper.matrix_parent_inverse = parent.matrix_world.inverted()
     for part in parts:
         mod = part.modifiers.new("BreechPit", 'BOOLEAN')
         mod.operation, mod.solver, mod.object = 'DIFFERENCE', 'EXACT', helper

@@ -118,7 +118,7 @@ def build_rotor(col, parent):
     return parts
 
 
-def build_breech_pit(parts, elevation):
+def build_breech_pit(parts, parent, elevation):
     """Cut the pit the gun's rear end swings into at high elevation through the turning parts under it: the drum's
     floor, the saddle, the turning plate and the collar or cone. In A it stops just above the fixed ring. It is as
     wide as the channel between the drum halves."""
@@ -126,8 +126,11 @@ def build_breech_pit(parts, elevation):
     top = SADDLE_TOP + 0.05
     pit = measure_pit(elevation, top, CHANNEL_HALF_W)
     pit.half_width = CHANNEL_HALF_W + 0.002
-    outline = pit_outline(pit, CONE_BOTTOM + 0.04 if VERSION == "B" else ROTOR_BOTTOM + 0.02, top)
-    cut_pit(parts, pit, outline)
+    if VERSION == "B":
+        outline = pit_outline(pit, CONE_BOTTOM + 0.04, top, open_to=CONE_BOTTOM_R + 0.05)
+    else:
+        outline = pit_outline(pit, ROTOR_BOTTOM + 0.02, top)
+    cut_pit(parts, pit, outline, parent)
     pit.half_width = CHANNEL_HALF_W - 0.001
     carve_pit(bpy.data.objects[DRUM], pit, outline)
     print("APOLLO pit half width %.2f, floor %s" % (pit.half_width, [(round(y, 2), round(z, 2)) for y, z in pit.floor]))
@@ -242,6 +245,6 @@ def build_radome_mount(col, parent, trim):
 def build_azimuth(col, parent, elevation):
     parts = build_rotor(col, parent)
     parts.append(build_saddle(col, parent))
-    build_breech_pit(parts, elevation)
+    build_breech_pit(parts, parent, elevation)
     build_mantlet(col, elevation)
     build_radome(col, parent)

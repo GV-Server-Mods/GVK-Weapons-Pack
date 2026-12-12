@@ -40,10 +40,11 @@ PEDESTAL = os.environ.get("APOLLO_PEDESTAL", "long410" if VERSION == "C" else "s
 ROTOR_BOTTOM = -0.76        # bearing race gap, 0.03 m
 ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Artemis drum bottom (1.87 m above the mount face)
 TURNING_PLATE_H = 0.13      # the dark plate under the drum; in A the collar and in B the cone carry it
-FOOT_RING_R = 1.70          # version B: the toothed ring on the footplate
-FOOT_RING_TOP = BASE_TOP + 0.22
-CONE_BOTTOM = FOOT_RING_TOP + 0.03
-CONE_BOTTOM_R = FOOT_RING_R - 0.105
+FOOT_CHANNEL_R = 1.82       # version B: outer edge of the dark channel sunk into the footplate round the cone
+CONE_BOTTOM_R = 1.68        # the cone's foot stops just short of the channel's visible band
+CONE_BOTTOM = BASE_TOP + 0.09
+FOOT_RING_R = CONE_BOTTOM_R - 0.08      # the toothed ring: a thin band tucked under the cone's overhanging foot
+FOOT_RING_GAP = 0.01        # between the ring's top and the cone's foot
 MAX_ELEVATION = 45.0        # degrees up; the breech pit is cut for this
 ART_DRUM_BOTTOM = -1.06     # Artemis drum bottom relative to its bore
 Z_BORE = ROTOR_TOP - ART_DRUM_BOTTOM   # = 0.43: gun bore and trunnion height

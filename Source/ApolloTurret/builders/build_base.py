@@ -10,8 +10,8 @@ import math
 from dataclasses import dataclass
 import bmesh
 from mathutils import Vector
-from common import (AXIS_Y, BASE_TOP, CONE_BOTTOM_R, FOOT_RING_R, PED_TOP, PEDESTAL, VERSION, add_cyl, finalize,
-                    loft_closed, loft_loops, octagon_xy, offset_poly, Face)
+from common import (AXIS_Y, BASE_TOP, CONE_BOTTOM, FOOT_CHANNEL_R, FOOT_RING_GAP, FOOT_RING_R, PED_TOP, PEDESTAL,
+                    VERSION, add_cyl, finalize, loft_closed, loft_loops, octagon_xy, offset_poly, Face)
 from build_plate import CHANNEL_DEPTH, Footprint, build_plate
 from decals import DARK_BANDS, GEAR_BAND, THIN_W, Decals
 from panels import FlatPatch, diag_panel, flat_panel, front_panel
@@ -38,7 +38,7 @@ GEAR_R, GEAR_H, GEAR_SEGS = 1.34, 0.23, 96      # the ring: a plain disc
 TEETH_PER_SEGMENT = 2                           # the band decal carries eight teeth per repeat: 192 teeth
 RACE_H = 0.03
 TURNING_PLATE_R = 1.235                         # build_azimuth.ROTOR_R: what covers the disc's top
-FOOT_RING_SEGS = 120                            # version B's wider ring keeps the tooth size: 240 teeth
+FOOT_RING_SEGS = 100                            # version B's thin ring under the cone: 200 teeth, 5 cm apart
 
 def pedestal_dims(name=PEDESTAL):
     """The foot's (half width, half length, half side flat, half end flat); the diagonal faces stay flat because
@@ -66,7 +66,7 @@ def ped_ring(t, z, name=PEDESTAL):
 
 def footprint():
     if VERSION == "B":
-        reach = FOOT_RING_R + CHANNEL_OUT
+        reach = FOOT_CHANNEL_R
         turns = [2 * math.pi * k / 64 for k in range(64)]
         return Footprint(front=reach, rear=reach,
                          channel=[(reach * math.cos(a), AXIS_Y + reach * math.sin(a)) for a in turns])
@@ -131,27 +131,31 @@ def rim_point(radius, angle, z):
 
 @dataclass
 class Ring:
-    """The toothed ring: where it stands, its size and the radius of the turning part that covers its top."""
+    """The toothed ring: where it stands, its size, the teeth band's height on its rim (from, to) and the radius of
+    the turning part on its top; None when that part hides the whole top."""
     z0: float
+    height: float
     radius: float
-    covered_r: float
     segs: int
+    band: tuple[float, float]
+    covered_r: float | None = None
 
 
 def build_gear(col, parent, ring):
     """The toothed ring: a plain disc whose rim carries the vanilla gear band decal (Atlas4 cell 6, a band of
     raised square blocks), with the same band on the part of its top that shows round the turning part."""
     z0, radius = ring.z0, ring.radius
-    top = z0 + GEAR_H
+    top = z0 + ring.height
     bm = bmesh.new()
-    add_cyl(bm, radius, radius, GEAR_H + 0.01, (0, AXIS_Y, z0 + (GEAR_H - 0.01) / 2), 'Z', ring.segs)
-    add_cyl(bm, ring.covered_r - 0.005, ring.covered_r - 0.005, RACE_H, (0, AXIS_Y, top + RACE_H / 2), 'Z', ring.segs)
+    add_cyl(bm, radius, radius, ring.height + 0.01, (0, AXIS_Y, z0 + (ring.height - 0.01) / 2), 'Z', ring.segs)
+    if ring.covered_r is not None:
+        add_cyl(bm, ring.covered_r - 0.005, ring.covered_r - 0.005, RACE_H, (0, AXIS_Y, top + RACE_H / 2), 'Z',
+                ring.segs)
     finalize(bm, "Base_BullGear", col, "PaintedMetal_VeryDark", parent, bevel=0.008, bevel_segments=2)
     dec = Decals()
     u0, v0, u1, v1 = GEAR_BAND
     step = 2 * math.pi / ring.segs
-    z_lo, z_hi = z0 + 0.045, top - 0.035
-    r_in, r_out = ring.covered_r + 0.002, radius - 0.012
+    z_lo, z_hi = ring.band
     for k in range(ring.segs):
         a, b = k * step, (k + 1) * step
         ua, ub = (u0 + (u1 - u0) * i * TEETH_PER_SEGMENT / 8 for i in (k, k + 1))
@@ -159,15 +163,25 @@ def build_gear(col, parent, ring):
         outward = rim_point(1.0, (a + b) / 2, 0) - Vector((0, AXIS_Y, 0))
         dec.face(DARK_BANDS, [rim_point(radius, a, z_lo), rim_point(radius, b, z_lo), rim_point(radius, b, z_hi),
                               rim_point(radius, a, z_hi)], uvs, outward)
-        dec.face(DARK_BANDS, [rim_point(r_in, a, top), rim_point(r_in, b, top), rim_point(r_out, b, top),
-                              rim_point(r_out, a, top)], uvs, UP)
+        if ring.covered_r is not None:
+            r_in, r_out = ring.covered_r + 0.002, radius - 0.012
+            dec.face(DARK_BANDS, [rim_point(r_in, a, top), rim_point(r_in, b, top), rim_point(r_out, b, top),
+                                  rim_point(r_out, a, top)], uvs, UP)
     dec.finish("Gear_", col, parent)
+
+
+def foot_ring():
+    """Version B's ring: from the channel's floor to just under the cone's foot, teeth from deck level up."""
+    z0 = BASE_TOP - 0.01
+    top = CONE_BOTTOM - FOOT_RING_GAP
+    return Ring(z0, top - z0, FOOT_RING_R, FOOT_RING_SEGS, (BASE_TOP + 0.002, top - 0.008))
 
 
 def build_base(col, parent):
     build_plate(col, parent, footprint())
     if VERSION == "B":
-        build_gear(col, parent, Ring(BASE_TOP - 0.01, FOOT_RING_R, CONE_BOTTOM_R, FOOT_RING_SEGS))
+        build_gear(col, parent, foot_ring())
         return
     build_pedestal(col, parent)
-    build_gear(col, parent, Ring(PED_TOP, GEAR_R, TURNING_PLATE_R, GEAR_SEGS))
+    build_gear(col, parent, Ring(PED_TOP, GEAR_H, GEAR_R, GEAR_SEGS, (PED_TOP + 0.045, PED_TOP + GEAR_H - 0.035),
+                                 TURNING_PLATE_R))
