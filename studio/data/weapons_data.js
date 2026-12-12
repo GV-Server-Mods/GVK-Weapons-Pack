@@ -6795,164 +6795,9 @@ const BUNDLED_WEAPONS_DATA = [
     }
   },
   {
-    "id": "L__Gatling_Turret",
-    "defName": "SentinelTurret",
-    "mountIndex": 0,
-    "pdProjectiles": true,
-    "pdSmartOnly": false,
-    "name": "(L) Gatling Turret",
-    "grid": "Large",
-    "type": "Turret",
-    "isHandheld": false,
-    "rateOfFire": 1500,
-    "shotsInBurst": 0,
-    "barrelsPerShot": 1,
-    "delayAfterBurst": 0,
-    "reloadTime": 192,
-    "magsToLoad": 4,
-    "maxActiveProjectiles": 0,
-    "delayUntilFire": 0,
-    "trajectilesPerBarrel": 1,
-    "maxTargetDistance": 1500,
-    "shootBlanks": false,
-    "rotateBarrelAxis": 3,
-    "barrelSpinRate": 0,
-    "deterministicSpin": false,
-    "muzzleCount": 1,
-    "barrelSpin": true,
-    "validControlModes": [
-      "Automatic",
-      "Manual",
-      "Painter"
-    ],
-    "deviateShotAngle": 0.15,
-    "aimingTolerance": 30,
-    "addToleranceToTracking": false,
-    "rotateRate": 0.03,
-    "elevateRate": 0.03,
-    "minAzimuth": -180,
-    "maxAzimuth": 180,
-    "minElevation": -20,
-    "maxElevation": 90,
-    "heatPerShot": 0,
-    "maxHeat": 0,
-    "cooldown": 0,
-    "heatSinkRate": 0,
-    "degradeRof": false,
-    "degradeRofSettings": {
-      "heatThresholdStart": 0,
-      "heatThresholdEnd": 0,
-      "rofAt0Heat": 0,
-      "rofAt100Heat": 0
-    },
-    "allowOverheatShooting": false,
-    "heatSinkRateOverheatMult": 0,
-    "fireFull": false,
-    "energyCost": 0,
-    "magazineSize": 30,
-    "baseDamage": 100,
-    "maxTrajectory": 1700,
-    "desiredSpeed": 1000,
-    "detRadius": 0,
-    "detDamage": 0,
-    "fragments": 0,
-    "fragmentDegrees": 0,
-    "shrapnelBaseDmg": 0,
-    "shrapnelDetRadius": 0,
-    "shrapnelDetDmg": 0,
-    "chanceToHit": 1,
-    "durabilityMod": 0.5,
-    "idlePower": 0.01,
-    "criticalReaction": false,
-    "components": [
-      {
-        "name": "SteelPlate",
-        "count": 78,
-        "deconstructSubtype": null,
-        "deconstructType": null
-      },
-      {
-        "name": "PrototechMachinery",
-        "count": 3,
-        "deconstructSubtype": null,
-        "deconstructType": null
-      },
-      {
-        "name": "Construction",
-        "count": 470,
-        "deconstructSubtype": null,
-        "deconstructType": null
-      },
-      {
-        "name": "SmallTube",
-        "count": 93,
-        "deconstructSubtype": null,
-        "deconstructType": null
-      },
-      {
-        "name": "Motor",
-        "count": 130,
-        "deconstructSubtype": null,
-        "deconstructType": null
-      },
-      {
-        "name": "Computer",
-        "count": 160,
-        "deconstructSubtype": null,
-        "deconstructType": null
-      },
-      {
-        "name": "MetalGrid",
-        "count": 240,
-        "deconstructSubtype": null,
-        "deconstructType": null
-      },
-      {
-        "name": "SteelPlate",
-        "count": 240,
-        "deconstructSubtype": null,
-        "deconstructType": null
-      }
-    ],
-    "icon": "icons/L__Gatling_Turret.png",
-    "subtypeId": "SentinelTurret",
-    "blockTypeId": "LargeMissileTurret",
-    "blockSubtypeId": "SentinelTurret",
-    "ammoName": "NATO_25x184mm",
-    "buildTimeSeconds": 81,
-    "pcu": 3,
-    "assignedAnimation": null,
-    "assignedAmmos": [
-      "NATO_25x184mm"
-    ],
-    "allAmmos": [
-      "NATO_25x184mm"
-    ],
-    "helpers": {
-      "targeting": "Ballistics_Gatlings_Targeting",
-      "hardware": "Ballistics_Gatlings_Hardpoint_HardWare",
-      "loading": "Ballistics_Gatlings_Hardpoint_Loading",
-      "ui": "Common_Weapons_Hardpoint_Ui_FullDisable",
-      "ai": "Common_Weapons_Hardpoint_Ai_BasicTurret",
-      "audio": "Ballistics_Gatlings_Hardpoint_Audio",
-      "other": "Ballistics_Gatlings_Hardpoint_Other",
-      "graphics": null
-    },
-    "displayName": "*Gatling* Sentinel Turret",
-    "gridSize": "Large",
-    "cubeSize": "Large",
-    "description": "Close-in weapon system for defense against small vehicles, ships, personnel, and anti-ship missiles. Extended range and Rate of fire over the basic variant.\n\t\t\t\t[Uses 25mm KE]",
-    "criticalComponent": "Computer",
-    "size": {
-      "x": 3,
-      "y": 3,
-      "z": 3
-    }
-  },
-  {
     "id": "L__Gatling_Turret_NPC",
     "defName": "SentinelTurret",
-    "mountIndex": 1,
+    "mountIndex": 0,
     "pdProjectiles": true,
     "pdSmartOnly": false,
     "name": "(L) Gatling Turret [NPC]",
@@ -23039,5 +22884,161 @@ const BUNDLED_WEAPONS_DATA = [
       "y": 3,
       "z": 2
     }
+  },
+  {
+    "id": "L__Gatling_Turret",
+    "defName": "SentinelTurret",
+    "mountIndex": 0,
+    "pdProjectiles": true,
+    "pdSmartOnly": false,
+    "name": "(L) Gatling Turret",
+    "grid": "Large",
+    "type": "Turret",
+    "isHandheld": false,
+    "rateOfFire": 1500,
+    "shotsInBurst": 0,
+    "barrelsPerShot": 1,
+    "delayAfterBurst": 0,
+    "reloadTime": 192,
+    "magsToLoad": 4,
+    "maxActiveProjectiles": 0,
+    "delayUntilFire": 0,
+    "trajectilesPerBarrel": 1,
+    "maxTargetDistance": 1500,
+    "shootBlanks": false,
+    "rotateBarrelAxis": 3,
+    "barrelSpinRate": 0,
+    "deterministicSpin": false,
+    "muzzleCount": 1,
+    "barrelSpin": true,
+    "validControlModes": [
+      "Automatic",
+      "Manual",
+      "Painter"
+    ],
+    "deviateShotAngle": 0.15,
+    "aimingTolerance": 30,
+    "addToleranceToTracking": false,
+    "rotateRate": 0.03,
+    "elevateRate": 0.03,
+    "minAzimuth": -180,
+    "maxAzimuth": 180,
+    "minElevation": -20,
+    "maxElevation": 90,
+    "heatPerShot": 0,
+    "maxHeat": 0,
+    "cooldown": 0,
+    "heatSinkRate": 0,
+    "degradeRof": false,
+    "degradeRofSettings": {
+      "heatThresholdStart": 0,
+      "heatThresholdEnd": 0,
+      "rofAt0Heat": 0,
+      "rofAt100Heat": 0
+    },
+    "allowOverheatShooting": false,
+    "heatSinkRateOverheatMult": 0,
+    "fireFull": false,
+    "energyCost": 0,
+    "magazineSize": 30,
+    "baseDamage": 100,
+    "maxTrajectory": 1700,
+    "desiredSpeed": 1000,
+    "detRadius": 0,
+    "detDamage": 0,
+    "fragments": 0,
+    "fragmentDegrees": 0,
+    "shrapnelBaseDmg": 0,
+    "shrapnelDetRadius": 0,
+    "shrapnelDetDmg": 0,
+    "chanceToHit": 1,
+    "durabilityMod": 0.5,
+    "idlePower": 0.01,
+    "criticalReaction": false,
+    "components": [
+      {
+        "name": "SteelPlate",
+        "count": 78,
+        "deconstructSubtype": null,
+        "deconstructType": null
+      },
+      {
+        "name": "PrototechMachinery",
+        "count": 3,
+        "deconstructSubtype": null,
+        "deconstructType": null
+      },
+      {
+        "name": "Construction",
+        "count": 470,
+        "deconstructSubtype": null,
+        "deconstructType": null
+      },
+      {
+        "name": "SmallTube",
+        "count": 93,
+        "deconstructSubtype": null,
+        "deconstructType": null
+      },
+      {
+        "name": "Motor",
+        "count": 130,
+        "deconstructSubtype": null,
+        "deconstructType": null
+      },
+      {
+        "name": "Computer",
+        "count": 160,
+        "deconstructSubtype": null,
+        "deconstructType": null
+      },
+      {
+        "name": "MetalGrid",
+        "count": 240,
+        "deconstructSubtype": null,
+        "deconstructType": null
+      },
+      {
+        "name": "SteelPlate",
+        "count": 240,
+        "deconstructSubtype": null,
+        "deconstructType": null
+      }
+    ],
+    "icon": "icons/L__Gatling_Turret.png",
+    "subtypeId": "SentinelTurret",
+    "blockTypeId": "LargeMissileTurret",
+    "blockSubtypeId": "SentinelTurret",
+    "ammoName": "NATO_25x184mm",
+    "buildTimeSeconds": 81,
+    "pcu": 3,
+    "assignedAnimation": null,
+    "assignedAmmos": [
+      "NATO_25x184mm"
+    ],
+    "allAmmos": [
+      "NATO_25x184mm"
+    ],
+    "helpers": {
+      "targeting": "Ballistics_Gatlings_Targeting",
+      "hardware": "Ballistics_Gatlings_Hardpoint_HardWare",
+      "loading": "Ballistics_Gatlings_Hardpoint_Loading",
+      "ui": "Common_Weapons_Hardpoint_Ui_FullDisable",
+      "ai": "Common_Weapons_Hardpoint_Ai_BasicTurret",
+      "audio": "Ballistics_Gatlings_Hardpoint_Audio",
+      "other": "Ballistics_Gatlings_Hardpoint_Other",
+      "graphics": null
+    },
+    "displayName": "*Gatling* Sentinel Turret",
+    "gridSize": "Large",
+    "cubeSize": "Large",
+    "description": "Close-in weapon system for defense against small vehicles, ships, personnel, and anti-ship missiles. Extended range and Rate of fire over the basic variant.\n\t\t\t\t[Uses 25mm KE]",
+    "criticalComponent": "Computer",
+    "size": {
+      "x": 3,
+      "y": 3,
+      "z": 3
+    },
+    "mod": "Kharak Arsenal"
   }
 ];

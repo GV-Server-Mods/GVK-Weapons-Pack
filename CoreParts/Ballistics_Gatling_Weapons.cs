@@ -185,22 +185,14 @@ namespace Scripts
 		};
 
 
-		WeaponDefinition SentinelTurret => new WeaponDefinition 
+		// The player SentinelTurret is in Kharak Arsenal (hub GVK-Settings#864), with this same PartName and values;
+		// change both together. This copy keeps the NPC block, and LargeGatlingTurret below starts from it.
+		WeaponDefinition SentinelTurret => new WeaponDefinition
 		{
             Assignments = new ModelAssignmentsDef
             {
                 MountPoints = new[]
                 {
-                    new MountPointDef
-                    {
-                        SubtypeId = "SentinelTurret",
-                        SpinPartId = "SentinelBarrel",
-                        MuzzlePartId = "MissileTurretBarrels",
-                        AzimuthPartId = "MissileTurretBase1",
-                        ElevationPartId = "MissileTurretBarrels",
-                        DurabilityMod = 0.5f,
-                        IconName = "None",
-                    },
                     new MountPointDef
                     {
                         SubtypeId = "SentinelTurret_NPC",
