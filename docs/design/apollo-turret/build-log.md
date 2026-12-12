@@ -366,7 +366,7 @@ Renders: `renders/h5_sheet.png`, `h5_persp.png`, `h5_deck.png`, `h5_rear.png`, `
 
 ## 2026-12-12: Footplate corrected against the owner's markup laid over the build; nose bevels tried turned forward, then put back
 
-The owner on the `h5` build (2026-12-12): "you made literally everything worse", "the seams on the nose look all jacked up, you didn't do any of the angled faces I want, and you have misshapen lines everywhere", "I want those bevels on the nose to be more forward angled". He also could not see the pictures: the report listed file paths only. From this round on, renders are shown in the chat itself.
+The owner on the `h5` build (2026-12-12): "you made literally everything worse", "the seams on the nose look all jacked up, you didn't do any of the angled faces I want, and you have misshapen lines everywhere", "I want those bevels on the nose to be more forward angled". The owner also could not see the pictures: the report listed file paths only. From this round on, renders are shown in the chat itself.
 
 **What `h5` got wrong.** The markup's strokes were laid over a render from the same camera (`renders/h7_markup_overlay.png` shows the result on this round's build; the markup was drawn on `h3_persp.png`, scale 0.8525). That showed three misreadings in the entry above:
 
@@ -379,3 +379,29 @@ The owner on the `h5` build (2026-12-12): "you made literally everything worse",
 **Checks** on the saved `h7` build: `check_decal_fit.py`: 368 footplate decal faces, 0 off the surface. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear. `check_winding.py`: 47 closed parts, 0 inside out.
 
 Renders: `renders/h7_sheet.png`, `h7_persp.png`, `h7_deck.png`, `h7_rear.png`, `h7_pedestal.png`, `h7_ring.png`, `h7_drive.png`, `h7_markup_overlay.png`, `h7w_sheet.png`, `h7w_persp.png`, `h7w_radome.png`, `h7w_low.png`, close-ups `h7_closeup_neck.png`, `h7_closeup_nose.png`, `h7_closeup_rearblock.png`, `h7_closeup_diag.png`, `h7_closeup_pad.png`. `h6_*` is the turned-bevel build.
+
+## 2026-12-12: Footplate's inside corners moved out; the wide middle centred on the turning axis
+
+The owner on the `h7` build (2026-12-12), with a top-view markup (`refs/footplate-markup-3-2026-12-12.png`: a red outline, green arrows across the front and rear inside corners, yellow arrows at the tail's corners): "I want to move these corners outward a little to give the center of the turret base a wider look without changing the outermost dimensions", and "Also I want to ensure the widest portion of the foot plate is centered with the middle of the turret body which also must be centered on the block cell so that the conveyor port is straight underneath". After the first build to the red line: "my markup was not to scale btw".
+
+**How far out.** The red line taken as drawn puts the inside corners (where the prow and the rear block join the wide middle) 1.52 m from the centre line. Since the markup is not to scale, two more amounts were built into scratch files and all three shown on one labelled sheet beside the `h7` outline (`renders/h9_outline_options.png`: 1 = 1.43 m, 2 = 1.52 m, 3 = 1.62 m). The owner picked 2.
+
+**Outline** (`build_plate.py`, `PLATE_LEFT`; half-widths, the other side mirrors). The outermost size is unchanged: 4.46 m wide, 7.94 m long.
+
+| Point | `h7` | `h8` |
+| :--- | :--- | :--- |
+| Front inside corner | 1.33 m out, y 0.55 | 1.52 m out, y 0.55 |
+| Side flat | y 1.57 to 3.45 | y 1.56 to 3.44 |
+| Rear inside corner | 1.42 m out, y 4.46 | 1.52 m out, y 4.45 |
+| Rear block, tail end | 1.42 m out | 1.35 m out |
+| Tail corner | 1.12 m out | 1.05 m out |
+
+The wide middle is now the same ahead of the turning axis (y 2.50) as behind it: side flats 0.94 m each way, inside corners 1.95 m each way (it was 1 cm off). The rear block narrows 7 cm a side toward the tail; that is a reading of the yellow arrows, not something the owner said in words.
+
+**Centring.** Read from the saved build: bounding box 3 x 5 x 2 large cells with the origin at the block's centre, so cell centres lie at y 0, 2.5 and 5. The turning axis is at (0, 2.50), a cell centre. `detector_conveyor_1` is at (0.000, 2.500, -2.385) and the port mesh spans x -0.68 to 0.68, y 1.82 to 3.18: straight under the axis. Nothing had to move.
+
+**Seams that follow the outline.** The prow's strip panels keep their look on the wider neck (`STRIP_W`: 0.33 m wide at the neck, 0.21 m at the nose, measured in from the border, replacing fixed x positions). The rear block's border follows its slanted side. The channel rim's side runs stand at 0.65 m (0.55 m).
+
+**Checks** on the saved `h8` build: height 4.14 m; triangles base 4,330, azimuth 20,233, elevation 17,322. `check_decal_fit.py`: 368 footplate decal faces, 0 off the surface. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear. `check_winding.py`: 47 closed parts, 0 inside out. The owner's red outline laid over the new top view coincides with the footplate's edge all the way round (`renders/h8_markup_overlay.png`; scale 1.095).
+
+Renders: `renders/h8_sheet.png`, `h8_persp.png`, `h8_deck.png`, `h8_rear.png`, `h8_pedestal.png`, `h8_ring.png`, `h8_drive.png`, `h8_markup_overlay.png`, `h8w_sheet.png`, `h8w_persp.png`, `h8w_radome.png`, `h8w_low.png`, close-ups `h8_closeup_neck.png`, `h8_closeup_nose.png`, `h8_closeup_rearblock.png`, `h8_closeup_diag.png`, `h8_closeup_pad.png`; `h9_outline_options.png` is the three amounts.

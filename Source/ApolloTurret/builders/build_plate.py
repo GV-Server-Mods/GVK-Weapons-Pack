@@ -24,8 +24,15 @@ ACROSS = Vector((1, 0, 0))
 # Outline (half-width on the gun's left, y), nose to rear; mirrored for the right side. The nose's corner bevel
 # (the first edge) stays about 45 degrees off the nose's edge: a bevel turned to 22 degrees, to face mostly
 # forward, was built at the owner's request and he had it put back the same day (2026-12-12; renders h6_*).
-PLATE_LEFT = [(0.66, -2.54), (0.93, -2.29), (1.33, 0.55), (2.23, 1.57), (2.23, 3.45), (1.42, 4.46), (1.42, 5.10),
-              (1.12, 5.40)]
+# The four inside corners (where the prow and the rear block join the wide middle) stand 1.52 m out, the front
+# ones 0.19 m and the rear ones 0.10 m farther than before, and the rear block narrows 7 cm a side toward the
+# tail: the owner's outline drawing, "move these corners outward a little to give the center of the turret base a
+# wider look without changing the outermost dimensions" (2026-12-12, refs/footplate-markup-3-2026-12-12.png).
+# The wide middle is the same ahead of the turning axis (y 2.50) as behind it: side flats 0.94 m each way, inside
+# corners 1.95 m each way. The axis is the centre of a block cell (3 x 5 cells, origin at the block's centre), and
+# the conveyor port lies straight under it.
+PLATE_LEFT = [(0.66, -2.54), (0.93, -2.29), (1.52, 0.55), (2.23, 1.56), (2.23, 3.44), (1.52, 4.45), (1.35, 5.10),
+              (1.05, 5.40)]
 # Skirt width seen from above at the plate's full height, the same on every edge: every face slopes 45 degrees
 # and every corner edge halves its corner (the owner found faces of differing slope made the "corners angling in
 # different directions", and flatter corner bevels came out as wide pads he rejected, 2026-12-12).
@@ -60,7 +67,7 @@ CUT_SEAM = 0.12             # a corner bevel's seams across the skirt, from the 
 FLANK_CUT_SEAM = 0.24       # the one on the prow's long side stands farther back (the owner's markup)
 SPLAY = 0.36                # a bracket's two returns spread apart toward the floor, this far along the face per
                             # metre down it (20 degrees): every bracket in the owner's markup is this trapezoid
-STRIP_X = (0.56, 0.50)      # the prow strips' inner line, metres from the centre line at its root and its end
+STRIP_W = (0.33, 0.21)      # the prow strips' width, border to inner line, at the strip's root and at its end
 STRIP_LEN = 1.80
 HATCH_HALF = 0.44
 
@@ -441,7 +448,7 @@ def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
     # neck: the seam up the skirt ends half a line width past the border's start, so the corner is whole
     joint = cross_seam(side, plate, flank, flank.length - NECK_SEAM)
     start = joint + ahead * (SEAM_W / 2)
-    rim_x = 0.55
+    rim_x = 0.65
     rim = Vector((rim_x, AXIS_Y - math.sqrt(channel_r ** 2 - rim_x ** 2), BASE_TOP))
     back = (rim - joint).normalized()
     side.over_folds([rim - back * RIM_GAP, joint], tip=True)
@@ -465,12 +472,13 @@ def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
     # strip panel between the border and a line inside it, closed at the root onto the seam to the channel
     y_root, y_end = joint.y + 0.10, joint.y - STRIP_LEN
     root_x = joint.x + (rim.x - joint.x) * (y_root - joint.y) / (rim.y - joint.y)
-    strip = [deck_point(plate, root_x, y_root), deck_point(plate, STRIP_X[0], y_root),
-             deck_point(plate, STRIP_X[1], y_end), deck_point(plate, border_x(y_end - 0.08), y_end - 0.08)]
+    inner = (border_x(y_root) - STRIP_W[0], border_x(y_end) - STRIP_W[1])
+    strip = [deck_point(plate, root_x, y_root), deck_point(plate, inner[0], y_root),
+             deck_point(plate, inner[1], y_end), deck_point(plate, border_x(y_end - 0.08), y_end - 0.08)]
     side.seam(strip, nrm, tips=(True, True))
-    side.bolt(deck_point(plate, STRIP_X[0] + BOLT_INSET, y_root - BOLT_INSET))
-    side.bolt(deck_point(plate, (STRIP_X[1] + border_x(y_end)) / 2, y_end + 0.07))
-    side.bolt(deck_point(plate, (STRIP_X[1] + border_x(y_end)) / 2, y_end - 0.15))
+    side.bolt(deck_point(plate, inner[0] + BOLT_INSET, y_root - BOLT_INSET))
+    side.bolt(deck_point(plate, (inner[1] + border_x(y_end)) / 2, y_end + 0.07))
+    side.bolt(deck_point(plate, (inner[1] + border_x(y_end)) / 2, y_end - 0.15))
     # skirt: a low bracket with a slot under its neck end
     u_rear, u_front, rise = flank.length - 0.75, 0.50, 0.15
     bracket(side, (flank.fall_through(u_front, rise, -SPLAY), flank.fall_through(u_rear, rise, SPLAY)), rise)
@@ -487,15 +495,17 @@ def rear_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
     block, tail = skirt_of(plate, half - 3), skirt_of(plate, half - 1)
     cut_front = cross_seam(side, plate, block, block.length - CUT_SEAM, "corner")
     cut_rear = cross_seam(side, plate, tail, CUT_SEAM, "corner")
-    run_x = cut_front.x - 0.07
-    rim_y = AXIS_Y + math.sqrt(channel_r ** 2 - run_x ** 2)
+    # the border comes straight back from the channel's rim, steps out at 45 degrees and follows the block's side
     step_y = plate.top[half - 3].y + 0.02
+    step = cut_front + block.along * ((step_y - cut_front.y) / block.along.y)
+    run_x = step.x - 0.07
+    rim_y = AXIS_Y + math.sqrt(channel_r ** 2 - run_x ** 2)
     for sideways in (-BOLT_INSET, BOLT_INSET):
         side.bolt(Vector((run_x + sideways, rim_y + 0.07, BASE_TOP)))
     side.bolt(Vector((cut_front.x - BOLT_INSET, cut_front.y - 0.03, BASE_TOP)))
     side.bolt(Vector((cut_rear.x - 0.03, cut_rear.y - BOLT_INSET, BASE_TOP)))
     return [Vector((run_x, rim_y + RIM_GAP, BASE_TOP)), Vector((run_x, step_y - 0.07, BASE_TOP)),
-            Vector((cut_front.x, step_y, BASE_TOP)), cut_front, cut_rear, Vector((0.0, cut_rear.y, BASE_TOP))]
+            step, cut_front, cut_rear, Vector((0.0, cut_rear.y, BASE_TOP))]
 
 
 def diagonal_decals(side: Side, plate: Plate, edge: int, pad_first: bool) -> None:
