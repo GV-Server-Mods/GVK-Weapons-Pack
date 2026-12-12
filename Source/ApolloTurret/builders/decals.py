@@ -10,10 +10,11 @@ import bmesh
 from mathutils import Vector
 
 DL = 0.0015                 # stand-off from the surface
-SEAM_W = 0.016              # panel line width
+SEAM_W = 0.018              # panel line width
+THIN_W = 0.011              # secondary lines: inner outlines, ticks, slot outlines
 SEAM_U_PER_M = 0.5          # the line texture repeats along U
 
-PANEL_LINE = (0.0, 0.4834, 1.0, 0.5166)             # Atlas4 #3, 1024 x 34 px
+PANEL_LINE = (0.0, 0.4927, 1.0, 0.5073)             # Atlas4 #3, its middle 15 of 34 px: the dark core and inner flanks
 SUNKEN_BOLT = (0.9399, 0.7520, 0.9990, 0.8105)      # Atlas3 #14, domed head in a counterbore
 PILL_SLOT = (0.0049, 0.6929, 0.0586, 0.8071)        # Atlas3 #15, 110 x 234 px
 LONG_SLOT = (0.0049, 0.4429, 0.0586, 0.6826)        # Atlas3 #20, 110 x 491 px
@@ -32,7 +33,7 @@ SCREW_PLATE = (0.5049, 0.2534, 0.6201, 0.4331)      # #32, plate with four corne
 GROOVE_PLATE = (0.7637, 0.2554, 0.8613, 0.4321)     # #34, tall plate with a groove and four corner screws
 HEX_TAB = (0.0864, 0.6924, 0.1631, 0.8076)          # #16, tab with a hex socket bolt
 SCREW_CAP = (0.2554, 0.6929, 0.3706, 0.8076)        # #17, cross-head screw cap
-GEAR_BAND = (0.0, 0.0166, 1.0, 0.1006)              # Atlas4 #6, band of eight raised square blocks, 1024 x 86 px
+GEAR_BAND = (0.0, 0.0322, 1.0, 0.0869)              # Atlas4 #6, eight raised square blocks per repeat, without its rails
 BOLT_BAND = (0.0, 0.5693, 1.0, 0.6689)              # Atlas4 #2, band with eight recessed bolt holes, 1024 x 102 px
 
 SEAMS, DETAILS, DARK_DETAILS, TEXT = "Atlas4_Colorable", "Atlas3_Colorable", "Atlas3_Darker", "TextAtlasDark"
@@ -156,12 +157,12 @@ class Decals:
             pts = moved
         self.seam(chamfered(pts, cut) if cut else pts, nrm, closed=True, width=width)
 
-    def tick(self, p, nrm, along, length, width=0.012):
+    def tick(self, p, nrm, along, length, width=THIN_W):
         """A short thin line centred on p (the sheet's grey tick marks)."""
         half = Vector(along).normalized() * (length / 2)
         self.seam([Vector(p) - half, Vector(p) + half], nrm, width=width)
 
-    def outlined_slot(self, p, nrm, along, length, width, line=0.010):
+    def outlined_slot(self, p, nrm, along, length, width, line=THIN_W):
         """The outline of a shallow slot: a thin closed line round a long rectangle with clipped ends."""
         nrm = Vector(nrm).normalized()
         a = Vector(along).normalized() * (length / 2)
@@ -169,7 +170,7 @@ class Decals:
         p = Vector(p)
         self.seam(chamfered([p - a - b, p + a - b, p + a + b, p - a + b], width * 0.3), nrm, closed=True, width=line)
 
-    def bolt(self, p, nrm, size=0.034, material=DETAILS):
+    def bolt(self, p, nrm, size=0.024, material=DETAILS):
         """A sunken bolt head, turned to a random angle so the heads look individually tightened."""
         nrm = Vector(nrm).normalized()
         self.quad(material, p, nrm, nrm.orthogonal(), size, size, SUNKEN_BOLT, self.random.uniform(0, 360))

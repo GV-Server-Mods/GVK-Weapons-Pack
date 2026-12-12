@@ -10,7 +10,7 @@ import bpy
 import bmesh
 from mathutils import Matrix, Vector
 from common import (AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, Face, add_prism, finalize, offset_poly_var)
-from decals import (CHANNEL_POCKET, DARK_DETAILS, LONG_BAR, LONG_SLOT, PILL_POCKET, WEDGE, Decals)
+from decals import DARK_DETAILS, THIN_W, Decals
 
 UP = Vector((0, 0, 1))
 ACROSS = Vector((1, 0, 0))
@@ -28,7 +28,7 @@ SIDE_FLAT, SHOULDER, REAR_DIAGONAL, BLOCK_SIDE = 3, 2, 4, 5     # left outline e
 PAD = (0.09, 0.91)          # the dark pad's reach along the side flat
 PAD_DEPTH = 0.022
 CHANNEL_DEPTH = 0.02
-THIN = 0.010
+THIN = THIN_W
 
 
 @dataclass
@@ -152,9 +152,9 @@ def build_pockets(plate, plate_ob, dec, foot, col, parent):
         sunk = face.nrm * (0.008 - PAD_DEPTH)
         along = face.corners[1] - face.corners[0]
         for s in (u0 + 0.09, u1 - 0.09):
-            dec.bolt(face.at(s, 0.78) + sunk, face.nrm, 0.03, DARK_DETAILS)
+            dec.bolt(face.at(s, 0.78) + sunk, face.nrm, 0.024, DARK_DETAILS)
         for s in (0.36, 0.64):
-            dec.piece(face.at(s, 0.80) + sunk, face.nrm, along, LONG_SLOT, 0.16, 0.022, DARK_DETAILS)
+            dec.tick(face.at(s, 0.80) + sunk, face.nrm, along, 0.16)
     finalize(floor, "Base_PlatePads", col, "PaintedMetal_VeryDark", parent)
     finalize(lip, "Base_PlatePadLips", col, "PaintedMetal_Darker", parent, bevel=0.004)
     me = bpy.data.meshes.new("Helper_PadCutter")
@@ -170,119 +170,145 @@ def build_pockets(plate, plate_ob, dec, foot, col, parent):
 
 
 def hatch(dec, plate, a0, a1, half, nrm, label):
-    """A deck hatch: double outline with clipped corners, a tick in each corner, a handle recess and a label."""
+    """A deck hatch: outline with clipped corners, a tick in each corner, a thin line inside its nose-side edge and a
+    small stencil label."""
     ahead = (plate.at(1, 0) - plate.at(0, 0)).normalized()
     corners = [plate.at(a0, half), plate.at(a1, half), plate.at(a1, -half), plate.at(a0, -half)]
     dec.loop(corners, nrm, cut=0.05)
-    dec.loop(corners, nrm, inset=0.04, cut=0.035, width=THIN)
+    dec.seam([plate.at(a1 - 0.05, half - 0.09), plate.at(a1 - 0.05, -(half - 0.09))], nrm, width=THIN)
     for a, da in ((a0, 1), (a1, -1)):
         for side in (1, -1):
-            dec.tick(plate.at(a + da * 0.11, side * (half - 0.11)), nrm, ahead * da + ACROSS * side, 0.07)
-    dec.piece(plate.at(a0 + 0.105, 0), nrm, ACROSS, CHANNEL_POCKET, 0.50, 0.05)
-    dec.text(plate.at((a0 + a1) / 2 + 0.06, 0), nrm, ACROSS, label, 0.024)
+            dec.tick(plate.at(a + da * 0.10, side * (half - 0.10)), nrm, ahead * da + ACROSS * side, 0.07)
+    dec.text(plate.at((a0 + a1) / 2, 0), nrm, ACROSS, label, 0.024)
 
 
 def prow_decals(plate, dec, foot):
-    """The prow deck: root line, centre panel with its stepped head, hatch, border strips with a recess outline and
-    a label each, and the nose cap."""
+    """The prow deck: root line, two long seams that close in toward the nose with one small step each, hatch,
+    border strips with a recess outline and a label each, and the nose cap."""
     n0, tip = max(plate.neck, foot.front) + 0.07, plate.tip
     cap = tip - 0.34
     nrm = plate.nrm(tip)
     hw, at = plate.half_width, plate.at
     ahead = (at(1, 0) - at(0, 0)).normalized()
-    jog, k = n0 + 0.70 * (cap - n0), cap - 0.26
-    r0 = hw(n0) - 0.33
-    left = [(n0 + 0.008, r0), (jog, r0 - 0.04), (jog + 0.08, hw(jog + 0.08) - 0.06), (k, hw(k) - 0.06), (cap, 0.46)]
+    jog, k = n0 + 0.66 * (cap - n0), cap - 0.24
+    left = [(n0 + 0.008, hw(n0) - 0.33), (jog, hw(jog) - 0.30), (jog + 0.05, hw(jog + 0.05) - 0.23),
+            (k, hw(k) - 0.21), (cap, 0.42)]
     dec.seam([at(a, s) for a, s in left] + [at(a, -s) for a, s in reversed(left)], nrm)
     dec.seam([at(n0, hw(n0) - 0.03), at(n0, -(hw(n0) - 0.03))], nrm)
     hatch(dec, plate, n0 + 0.12, n0 + 0.74, 0.48, nrm, "ACCESS 01")
-    dec.piece(at(cap + 0.075, 0), nrm, ACROSS, CHANNEL_POCKET, 0.42, 0.05)
+    dec.outlined_slot(at(cap + 0.075, 0), nrm, ACROSS, 0.40, 0.045)
     for side in (1, -1):
-        head = [(jog + 0.17, hw(jog + 0.17) - 0.12), (k - 0.02, hw(k - 0.02) - 0.12), (cap - 0.07, 0.40)]
-        dec.seam([at(a, side * s) for a, s in head], nrm, width=THIN)
-        for a in (jog + 0.21, k - 0.05):
-            dec.bolt(at(a, side * (hw(a) - 0.21)), nrm)
+        dec.tick(at(jog + 0.14, side * (hw(jog + 0.14) - 0.30)), nrm, ahead, 0.09)
+        for a in (jog + 0.20, k - 0.03):
+            dec.bolt(at(a, side * (hw(a) - 0.115)), nrm)
         a0 = n0 + 0.50
         recess = [(a0, 0.025), (a0 + 0.05, 0.085), (a0 + 0.37, 0.085), (a0 + 0.42, 0.025)]
         dec.seam([at(a, side * (hw(a) - d)) for a, d in recess], nrm, width=THIN)
-        dec.seam([at(cap + 0.008, side * 0.46), at(tip - 0.03, side * 0.36)], nrm)
-        dec.piece(at(cap + 0.17, side * (hw(cap + 0.17) - 0.10)), nrm, ahead, PILL_POCKET, 0.10)
-        dec.bolt(at(cap + 0.09, side * 0.36), nrm, 0.028)
-    dec.piece(at(n0 + 0.40, r0 + 0.075), nrm, ahead, LONG_SLOT, 0.26, 0.022)
-    dec.text(at(n0 + 0.42, -(r0 + 0.08)), nrm, ACROSS, "AZIMUTH DRIVE", 0.03)
+        dec.seam([at(a0 + 0.08, side * (hw(a0 + 0.08) - 0.055)), at(a0 + 0.34, side * (hw(a0 + 0.34) - 0.055))], nrm,
+                 width=THIN)
+        dec.seam([at(cap + 0.008, side * 0.42), at(tip - 0.03, side * 0.36)], nrm)
+        dec.tick(at(cap + 0.17, side * (hw(cap + 0.17) - 0.10)), nrm, ahead, 0.08)
+        dec.bolt(at(cap + 0.09, side * 0.30), nrm)
+    dec.text(at(n0 + 0.36, hw(n0) - 0.25), nrm, ACROSS, "AZ LOCK 02", 0.024)
+    dec.text(at(n0 + 0.42, -(hw(n0) - 0.25)), nrm, ACROSS, "AZIMUTH DRIVE", 0.03)
 
 
 def rear_decals(plate, dec, foot):
-    """The rear block: a tail panel with a double outline inside a frame that runs on over the rear skirt."""
+    """The rear block: a tail hatch with bolted corners inside a frame that runs on over the rear skirt, and a
+    stepped cross seam between the hatch and the channel."""
     rear, kerb = plate.rear, foot.rear
     if rear - kerb < 0.50:
         return      # a long pedestal leaves no room for the tail panel
     at = plate.at
     inner = [at(-(rear - 0.03), 0.70), at(-(rear - 0.40), 0.70), at(-(rear - 0.40), -0.70), at(-(rear - 0.03), -0.70)]
-    dec.loop(inner, UP, cut=0.04)
-    dec.loop(inner, UP, inset=0.035, cut=0.03, width=THIN)
-    dec.piece(at(-(rear - 0.215), 0), UP, ACROSS, CHANNEL_POCKET, 0.60, 0.045)
+    dec.loop(inner, UP, cut=0.05)
+    step = [(kerb + 0.17, 0.50), (kerb + 0.17, 0.20), (kerb + 0.12, 0.15)]
+    dec.seam([at(-a, s) for a, s in step] + [at(-a, -s) for a, s in reversed(step)], UP, width=THIN)
     for side in (1, -1):
-        dec.seam([at(-(rear - 0.01), side * 0.78), at(-(kerb + 0.22), side * 0.78), at(-(kerb + 0.07), side * 0.64),
+        dec.seam([at(-(rear - 0.01), side * 0.78), at(-(kerb + 0.24), side * 0.78), at(-(kerb + 0.09), side * 0.64),
                   at(-(kerb + 0.02), side * 0.64)], UP)
-        dec.bolt(at(-(rear - 0.335), side * 0.625), UP, 0.028)
-        dec.bolt(at(-(kerb + 0.13), side * 0.56), UP)
+        for a in (rear - 0.10, rear - 0.33):
+            dec.bolt(at(-a, side * 0.63), UP)
+        dec.bolt(at(-(kerb + 0.14), side * 0.58), UP)
         dec.bolt(at(-(rear - 0.22), side * (plate.half_width(-rear) - 0.12)), UP)
-        dec.piece(at(-(rear - 0.22), side * 0.92), UP, UP.cross(ACROSS), PILL_POCKET, 0.10)
+        dec.tick(at(-(rear - 0.22), side * 0.90), UP, UP.cross(ACROSS), 0.10)
 
 
-def shelf_decals(plate, dec):
-    """Two bolts on each diagonal shelf of the deck round the pedestal."""
+def shelf_decals(plate, dec, foot):
+    """The deck round the pedestal: a lip line just outside the channel and two bolts on each diagonal shelf."""
+    if foot.front < plate.neck + 0.10:
+        lip = []
+        for x, y in foot.channel:
+            p = Vector((x, y, 0)) + Vector((x, y - AXIS_Y, 0)).normalized() * 0.035
+            lip.append(Vector((p.x, p.y, plate.deck_z(p.y))))
+        dec.seam(lip, UP, closed=True, width=THIN)
     axis = Vector((0, AXIS_Y, BASE_TOP))
     for edge in (SHOULDER, REAR_DIAGONAL, plate.mirror_edge(SHOULDER), plate.mirror_edge(REAR_DIAGONAL)):
         a, b = plate.top[edge], plate.top[(edge + 1) % plate.n]
         for t in (0.3, 0.7):
             p = a.lerp(b, t)
-            dec.bolt(p + (axis - p).normalized() * 0.09, UP, 0.028)
+            dec.bolt(p + (axis - p).normalized() * 0.07, UP)
 
 
 def diagonal_skirt_panel(dec, face, mirrored):
-    """A diagonal skirt as the sheet's top view draws it: an outlined panel with a notched top edge, a long
-    recessed bar, two bolts and two ticks."""
+    """A diagonal skirt as the sheet's top view draws it: an outlined panel with a notched top edge, a small tab in
+    the notch, two ticks and two bolts."""
     def st(s, t):
         return face.at(1 - s if mirrored else s, t)
-    up = (face.at(0.5, 1) - face.at(0.5, 0)).normalized()
     along = face.corners[1] - face.corners[0]
-    outline = [(0.08, 0.14), (0.92, 0.14), (0.92, 0.86), (0.62, 0.86), (0.585, 0.76), (0.215, 0.76), (0.18, 0.86),
+    outline = [(0.08, 0.14), (0.92, 0.14), (0.92, 0.86), (0.62, 0.86), (0.585, 0.74), (0.215, 0.74), (0.18, 0.86),
                (0.08, 0.86)]
     dec.loop([st(s, t) for s, t in outline], face.nrm, cut=0.02)
-    dec.piece(face.at(0.5, 0.40), face.nrm, up, LONG_BAR, 0.085, along.length * 0.46)
+    dec.outlined_slot(face.at(0.40, 0.82), face.nrm, along, 0.14, 0.03)
     for s in (0.13, 0.87):
-        dec.bolt(st(s, 0.74), face.nrm, 0.03)
+        dec.bolt(st(s, 0.76), face.nrm)
     for s in (0.30, 0.70):
-        dec.tick(st(s, 0.22), face.nrm, along, 0.10)
+        dec.tick(st(s, 0.28), face.nrm, along, 0.10)
+    dec.seam([st(0.20, 0.50), st(0.80, 0.50)], face.nrm, width=THIN)
+
+
+def end_skirt(dec, face, seam_x, slot):
+    """The nose or tail skirt: two upright seams, a shallow centred trapezoid outline with an inner line, ticks."""
+    up = (face.at(0.5, 1) - face.at(0.5, 0)).normalized()
+    half = slot / 2
+    mid = face.at(0.5, 0.0)
+    rise = face.at(0.5, 1) - mid
+    shape = [(-half, 0.10), (-half + 0.06, 0.58), (half - 0.06, 0.58), (half, 0.10)]
+    dec.seam([mid + ACROSS * x + rise * t for x, t in shape], face.nrm, width=THIN)
+    dec.seam([mid + ACROSS * x + rise * 0.36 for x in (-half + 0.07, half - 0.07)], face.nrm, width=THIN)
+    for x in (-half * 0.4, 0.0, half * 0.4):
+        dec.tick(mid + ACROSS * x + rise * 0.76, face.nrm, up, 0.05)
+    for side in (1, -1):
+        lo = edge_point(face.corners[0], face.corners[1], side * seam_x)
+        hi = edge_point(face.corners[2], face.corners[3], side * seam_x)
+        dec.seam([lo.lerp(hi, 0.08), lo.lerp(hi, 0.94)], face.nrm)
+        dec.bolt(lo.lerp(hi, 0.5) + ACROSS * side * 0.09, face.nrm)
+
+
+def prow_skirt(dec, face, mirrored, cap):
+    """A long prow side: cross seam near the nose with a small mark, a slim outlined slot with a stepped end, two
+    ticks over it and a small outlined triangle at the shoulder."""
+    def st(s, t):
+        return face.at(1 - s if mirrored else s, t)
+    along = face.corners[1] - face.corners[0]
+    dec.seam([st(cap, 0.08), st(cap, 0.94)], face.nrm)
+    dec.tick(st(cap * 0.5, 0.5), face.nrm, along, 0.07)
+    slot = [(0.24, 0.32), (0.70, 0.32), (0.70, 0.42), (0.675, 0.50), (0.24, 0.50)]
+    dec.loop([st(s, t) for s, t in slot], face.nrm, cut=0.012, width=THIN)
+    dec.seam([st(0.27, 0.41), st(0.64, 0.41)], face.nrm, width=THIN)
+    for s in (0.30, 0.62):
+        dec.tick(st(s, 0.68), face.nrm, along, 0.09)
+    dec.loop([st(0.845, 0.30), st(0.925, 0.30), st(0.925, 0.70)], face.nrm, cut=0.02, width=THIN)
 
 
 def skirt_decals(plate, dec):
     """The skirt: nose and tail faces, the long prow sides, the diagonal panels and the rear block's sides."""
-    nose, tail = plate.skirt(plate.n - 1), plate.skirt(plate.n // 2 - 1)
-    for face, x, bar in ((nose, 0.36, 0.46), (tail, 0.78, 0.85)):
-        up = (face.at(0.5, 1) - face.at(0.5, 0)).normalized()
-        dec.piece(face.at(0.5, 0.48), face.nrm, up, LONG_BAR, 0.075, bar)
-        for side in (1, -1):
-            lo = edge_point(face.corners[0], face.corners[1], side * x)
-            hi = edge_point(face.corners[2], face.corners[3], side * x)
-            dec.seam([lo.lerp(hi, 0.08), lo.lerp(hi, 0.94)], face.nrm)
-            dec.bolt(lo.lerp(hi, 0.5) + ACROSS * side * 0.10, face.nrm, 0.028)
+    end_skirt(dec, plate.skirt(plate.n - 1), 0.36, 0.46)
+    end_skirt(dec, plate.skirt(plate.n // 2 - 1), 0.78, 0.90)
     prow = plate.outline[1][1], plate.outline[2][1]
     cap = (prow[0] - (plate.y_nose + 0.34)) / (prow[0] - prow[1])
     for face, mirrored in plate.both_sides(1):
-        def st(s, t):
-            return face.at(1 - s if mirrored else s, t)
-        up = (face.at(0.5, 1) - face.at(0.5, 0)).normalized()
-        along = face.corners[1] - face.corners[0]
-        dec.seam([st(cap, 0.08), st(cap, 0.94)], face.nrm)
-        dec.seam([st(0.968, 0.08), st(0.945, 0.94)], face.nrm)
-        dec.piece(st(cap * 0.5, 0.5), face.nrm, along, PILL_POCKET, 0.10)
-        dec.piece(st(0.875, 0.50), face.nrm, along * (-1 if mirrored else 1), WEDGE, 0.30)
-        dec.piece(st(0.47, 0.40), face.nrm, up, LONG_BAR, 0.10, along.length * 0.42)
-        for s in (0.30, 0.64):
-            dec.tick(st(s, 0.66), face.nrm, along, 0.09)
+        prow_skirt(dec, face, mirrored, cap)
     for edge in (SHOULDER, REAR_DIAGONAL):
         for face, mirrored in plate.both_sides(edge):
             diagonal_skirt_panel(dec, face, mirrored)
@@ -292,10 +318,10 @@ def skirt_decals(plate, dec):
     for face, _ in plate.both_sides(BLOCK_SIDE):
         along = face.corners[1] - face.corners[0]
         dec.loop(face.poly([(0.14, 0.18), (0.86, 0.18), (0.86, 0.84), (0.14, 0.84)]), face.nrm, cut=0.025)
-        dec.piece(face.at(0.5, 0.52), face.nrm, along, PILL_POCKET, 0.20)
+        dec.outlined_slot(face.at(0.5, 0.52), face.nrm, along, 0.20, 0.035)
     for edge in (0, BLOCK_SIDE + 1):
         for face, _ in plate.both_sides(edge):
-            dec.bolt(face.at(0.5, 0.5), face.nrm, 0.03)
+            dec.bolt(face.at(0.5, 0.5), face.nrm)
 
 
 def build_plate(col, parent, foot):
@@ -305,7 +331,7 @@ def build_plate(col, parent, foot):
     build_pockets(plate, plate_ob, dec, foot, col, parent)
     prow_decals(plate, dec, foot)
     rear_decals(plate, dec, foot)
-    shelf_decals(plate, dec)
+    shelf_decals(plate, dec, foot)
     skirt_decals(plate, dec)
     dec.finish("Plate_", col, parent)
     return plate
