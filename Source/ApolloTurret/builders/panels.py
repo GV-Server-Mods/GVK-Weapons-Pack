@@ -5,7 +5,7 @@ from the foot to the top.
 from common import Face
 from decals import SEAM_W, THIN_W, Decals
 
-CORNER = 0.04       # a panel outline starts its corner turn this far before the corner
+CORNER = 0.0        # panel outlines turn sharp: the owner did not want cut corners on the seams (2026-12-12)
 # Outlines in patch fractions, counter-clockwise.
 FLAT_PANEL = [(0.10, 0.07), (0.20, 0.07), (0.27, 0.19), (0.73, 0.19), (0.80, 0.07), (0.90, 0.07), (0.90, 0.93),
               (0.70, 0.93), (0.66, 0.86), (0.34, 0.86), (0.30, 0.93), (0.10, 0.93)]
