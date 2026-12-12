@@ -36,3 +36,26 @@ Critic's findings, most important first, and what was done:
 19. Gun-internal differences from the sheet. **Rejected**: the brief keeps the Artemis gun.
 
 Stack is 0.18 m taller (bore at `Z +0.38`). Sweep still clear from -20 to +20 degrees. Renders: `renders/r01_sheet.png`, `r01_persp.png`, `r01_radome.png`.
+
+## 2026-12-11: Round 2 (critic on round 1)
+
+1. Radome standoff and mount (0.33 m gap on a bare tube). **Changed**: 0.18 m outside the boom line, on a boxy body-coloured bracket with two sensor balls above it.
+2. Radome surface (paintable, featureless, centre pin). **Changed**: shell is fixed white `PlasticWhite`; added a seam, two ports and a slot on the band; pin removed.
+3. Plate top detail a third of the concept's density, dark fills. **Changed** to tone-on-tone: border seam, tail panel, capsule panels on the diagonals, prow seams, raised triangles and slots, bolts, two plate labels.
+4. See-through slot under the gun, no dark mantlet. **Added** a dark belly on the elevation part, round about the trunnion axis (0.58 m radius), over the saddle ridge.
+5. Gear reads as a plain band, plate too tall and black, pegs. **Changed**: 100 teeth 3.5 cm deep with lighter crowns, 2.60 m across; turning plate 0.13 m, dark grey, 2.44 m, so the teeth show from above; low dome bolts in the plate colour.
+6. Pedestal foot band too wide and black. **Changed** to a 0.05 m grey lip.
+7. Rust-streaked inner walls of the drum slot. **Rejected**: that is the Artemis's own scorch material (`ExhaustPipe`) on the gun the brief keeps; owner's call.
+8. Stance 0.15 m low. **Changed**: pedestal 1.02 m, ring stack 0.39 m; drum bottom 1.87 m above the mount face (concept 1.88 to 1.91), bore at `Z +0.43`.
+9. Radome size and station. **Changed** to 1.65 m, face 0.55 m ahead of the drum front (two critics measured the old Apollo's at 1.65 to 1.8 m).
+10. Pedestal outline in the top view (wide front and rear flats). **Compromise**: front and rear flats 1.6 m, side flats 1.24 m (top view 2.2 m, front view 1.2 m).
+11. Plate nose too narrow. **Fixed**: outline tip 1.50 m.
+12. Plate octagon 0.08 m too far forward, hard vertices. **Shifted**; vertices not rounded yet.
+13. Pads not inset. Not changed yet.
+14, 15, 17, 20. Head side face, top sensor, fan pods, the gun itself. **Rejected**: Artemis parts the brief keeps.
+16. Labels faint. **Changed**: larger pedestal lettering, labels on the plate.
+18, 19. Side-view lighting, radome segments. **Changed** in the render; radome already 32 segments.
+
+Found while checking: `recalc_face_normals` had turned the wide 15 mm prow panel inside out (it would be invisible in game). Slab winding is now set by the builder (`ccw_about`) and those meshes skip the recalc.
+
+Sweep clear from -20 to +20 degrees. Renders: `renders/r02_sheet.png`, `r02_persp.png`, `r02_radome.png`.

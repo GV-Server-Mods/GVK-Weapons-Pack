@@ -21,14 +21,14 @@ SUBTYPE_ID = "GVK_ApolloTurret"
 Z_BOTTOM = -2.50            # block bottom face = base plate underside (mount face)
 AXIS_Y = 2.50               # azimuth axis and trunnion axis Y (the Artemis drum centre)
 BASE_TOP = -2.04            # base plate top (0.46 m plate; concept side view 0.47)
-PED_TOP = -1.09             # pedestal top (0.95 m octagonal frustum; concept 0.95)
-GEAR_BOTTOM = -1.05         # pedestal top lip, 0.04 m
-GEAR_TOP = -0.86            # fixed toothed bull gear on the pedestal (0.19 m)
+PED_TOP = -1.02             # pedestal top (1.02 m octagonal frustum; concept 0.95 to 1.05)
+GEAR_BOTTOM = -0.98         # pedestal top lip, 0.04 m
+GEAR_TOP = -0.79            # fixed toothed bull gear on the pedestal (0.19 m)
 RISER = float(os.environ.get("APOLLO_RISER", "0.0"))   # extra turning-collar height (elevation clearance study)
-ROTOR_BOTTOM = -0.84        # bearing race gap, 0.02 m
-ROTOR_TOP = -0.68 + RISER   # rotating plate under the drum = the Artemis drum bottom
+ROTOR_BOTTOM = -0.76        # bearing race gap, 0.03 m
+ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Artemis drum bottom (1.87 m above the mount face)
 ART_DRUM_BOTTOM = -1.06     # Artemis drum bottom relative to its bore
-Z_BORE = ROTOR_TOP - ART_DRUM_BOTTOM   # = 0.38: gun bore and trunnion height
+Z_BORE = ROTOR_TOP - ART_DRUM_BOTTOM   # = 0.43: gun bore and trunnion height
 PIVOT = (0.0, AXIS_Y, Z_BORE)
 
 
@@ -54,10 +54,12 @@ def apply_box_uv(bm, scale=0.40, origin=0.13):
                 lp[uv].uv = (c.x * scale + origin, c.z * scale + origin)
 
 
-def finalize(bm, name, col, mats, parent=None, bevel=0.0, smooth_deg=30.0, mat_index_fn=None):
+def finalize(bm, name, col, mats, parent=None, bevel=0.0, smooth_deg=30.0, mat_index_fn=None, recalc=True):
     """bmesh -> object with vanilla materials, box UVs, optional angle bevel, smooth-by-angle + weighted normals.
-    mats: one material name or a list; mat_index_fn(face) picks the slot per face."""
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mats: one material name or a list; mat_index_fn(face) picks the slot per face. recalc=False keeps the
+    builder's winding: recalc_face_normals turned a wide 15 mm slab inside out."""
+    if recalc:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if mat_index_fn:
         for f in bm.faces:
             f.material_index = mat_index_fn(f)
@@ -129,10 +131,12 @@ def offset_poly(pts, d):
     return out
 
 
-def octagon(apothem, half_flat, z):
-    """Octagon with flats facing +-X and +-Y (flat half-width half_flat), centred on the azimuth axis, CCW."""
+def octagon(apothem, half_flat, z, half_flat_y=None):
+    """Octagon with flats facing +-X (half-width half_flat) and +-Y (half_flat_y, default the same), centred on
+    the azimuth axis, counter-clockwise."""
     a, h = apothem, half_flat
-    pts = [(a, -h), (a, h), (h, a), (-h, a), (-a, h), (-a, -h), (-h, -a), (h, -a)]
+    w = half_flat if half_flat_y is None else half_flat_y
+    pts = [(a, -h), (a, h), (w, a), (-w, a), (-a, h), (-a, -h), (-w, -a), (w, -a)]
     return [(x, y + AXIS_Y, z) for x, y in pts]
 
 
@@ -143,9 +147,7 @@ def strip(bm, p, q, nrm, w=0.025, h=0.003, lift=0.0005):
     side = d.cross(nrm).normalized() * (w / 2)
     ext = d.normalized() * (w / 2)
     p, q = p - ext, q + ext
-    lo = [p - side + nrm * lift, q - side + nrm * lift, q + side + nrm * lift, p + side + nrm * lift]
-    hi = [v + nrm * h for v in lo]
-    loft_loops(bm, [lo, hi])
+    add_prism(bm, [p - side, q - side, q + side, p + side], nrm, h, lift)
 
 
 def face_point(c00, c10, c01, c11, s, t):
@@ -169,9 +171,18 @@ def panel_outline(bm, c00, c10, c01, c11, ms, mt, ch, w=0.025, h=0.003, mt_top=N
 def add_prism(bm, pts, nrm, h, lift=0.0):
     """Closed slab: the polygon pts (3D, on a surface with normal nrm) raised from lift to lift + h."""
     nrm = Vector(nrm).normalized()
-    lo = [Vector(p) + nrm * lift for p in pts]
+    lo = [Vector(p) + nrm * lift for p in ccw_about(pts, nrm)]
     hi = [p + nrm * h for p in lo]
     loft_loops(bm, [lo, hi])
+
+
+def ccw_about(pts, nrm):
+    """pts ordered counter-clockwise seen from nrm (by the polygon's Newell normal)."""
+    pts = [Vector(p) for p in pts]
+    newell = Vector((0, 0, 0))
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        newell += a.cross(b)
+    return pts if newell.dot(nrm) >= 0 else list(reversed(pts))
 
 
 def add_bolt(bm, p, nrm, r=0.02, h=0.012, segs=6):

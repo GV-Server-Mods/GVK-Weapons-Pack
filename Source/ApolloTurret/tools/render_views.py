@@ -51,6 +51,23 @@ for m in list(bpy.data.materials):
         nt.links.new(mix.outputs[0], sock)
     m.user_remap(lm)
 
+# PlasticWhite has no texture in the SEUT library and renders blown out: give it an off-white.
+for m in list(bpy.data.materials):
+    if m.name.startswith("PlasticWhite") and m.node_tree:
+        lm = m.copy()
+        grp = next((n for n in lm.node_tree.nodes if n.type == 'GROUP'), None)
+        sock = grp.inputs.get("CM Color") if grp else None
+        if sock and sock.is_linked:
+            mix = lm.node_tree.nodes.new("ShaderNodeMixRGB")
+            mix.blend_type = 'MULTIPLY'
+            mix.inputs[0].default_value = 1.0
+            mix.inputs[2].default_value = (0.62, 0.63, 0.64, 1.0)
+            lm.node_tree.links.new(sock.links[0].from_socket, mix.inputs[1])
+            lm.node_tree.links.new(mix.outputs[0], sock)
+        elif sock:
+            sock.default_value = (0.62, 0.63, 0.64, 1.0)
+        m.user_remap(lm)
+
 # Light the emissive strips (WeaponCore drives Emissive3 in game; idle cyan here).
 for m in list(bpy.data.materials):
     if m.name.startswith("Emissive") and m.node_tree:
@@ -99,6 +116,7 @@ def light(name, rot, energy, kind='SUN', size=0.3):
 light("key", (40, 0, 35), 3.2)
 light("fill", (60, 0, 200), 1.0)
 light("rim", (75, 0, 120), 0.8)
+light("side", (72, 0, -90), 1.3)
 
 cam_d = bpy.data.cameras.new("cam")
 cam = bpy.data.objects.new("cam", cam_d)
