@@ -119,3 +119,20 @@ The critic measured nine proportions (plate length and width, muzzle overhang, s
 9. Gear teeth not visible from above (nitpick). **Changed**: teeth 6 cm deep out to 2.62 m, upper rim and turning plate (2.47 m) stop at the tooth roots.
 
 317 closed parts, none inside out. Sweep clear from -20 to +20 degrees. Renders: `renders/r05_sheet.png`, `r05_persp.png`, `r05_radome.png`.
+
+## 2026-12-11: Round 6 (critic on round 5)
+
+The critic measured plate length, width and thickness, the axis position, bore height, drum base height and pedestal height within 1% of the sheet, every break point of the plate outline within 1%, and the radome's station, offset, face size and height matching the old Apollo. One real difference; the rest marked as nitpicks.
+
+1. Radome too long for its diameter (0.75 against the old one's 0.58) and its diameter short. **Changed** after checking the old side view (about 0.6): 1.75 m across, 1.05 m long (drum 0.56 m, cone 0.49 m), face 0.88 m; front face station kept; mount arm now leaves the drum 40° forward of square to meet the shorter drum. Four of six critics asked for 1.75 to 1.85 m.
+2. Pedestal flanks 27° against 24° (nitpick). Left: round 5's critic measured 29°, my scan 27°.
+3. Gear ring 5% wide in the side view (nitpick). Left: the sheet's top view draws it 2.67 m and its side view 2.5 m; the model is 2.62 m so the teeth show from above.
+4. Pedestal narrower in the front view (nitpick). Left: the sheet's top and front views disagree; the model follows the top view.
+5. Diagonal pads charcoal, centre pad mid-grey (nitpick). **Changed**: diagonal pads and their foot blocks in the very dark paint.
+6. Long inset on the prow's side face (nitpick). Left: round 4 asked for it.
+7. Radome seams bold (nitpick). **Thinned** to 8 mm.
+8. Plate side bevel in the front view (nitpick). Left: the top view agrees with the model.
+
+The critic also notes the sheet's front view draws the gun about 20% wider against the plate than the Artemis is; the brief keeps the Artemis, so that stays.
+
+317 closed parts, none inside out. Sweep clear from -20 to +20 degrees. Renders: `renders/r06_sheet.png`, `r06_persp.png`, `r06_radome.png`.

@@ -127,13 +127,14 @@ def build_plate(col, parent):
         for i, u0, u1 in ((seg, t0, t1), (n - 2 - seg, 1 - t1, 1 - t0)):
             chamfer = Face(band_pts[i], band_pts[i + 1], top_pts[i], top_pts[i + 1])
             pad = chamfer.poly([(u0, 0.0), (u1, 0.0), (u1 - 0.06, 0.80), (u0 + 0.06, 0.80)])
-            add_prism(parts.seam, pad, chamfer.nrm, 0.006, lift=0.001)
+            fill = parts.seam if seg == 3 else parts.dark      # the sheet's diagonal pads are charcoal
+            add_prism(fill, pad, chamfer.nrm, 0.006, lift=0.001)
             for a, b in zip(pad[1:], pad[2:] + pad[:1]):
                 strip(parts.paint, a, b, chamfer.nrm, w=0.025, h=0.018, lift=0.001)
             for s, t in ((u0 + 0.07, 0.12), (u1 - 0.07, 0.12), (u0 + 0.10, 0.68), (u1 - 0.10, 0.68)):
                 add_bolt(parts.metal, chamfer.at(s, t) + chamfer.nrm * 0.007, chamfer.nrm, 0.02, 0.008)
             band = Face(lo_pts[i], lo_pts[i + 1], band_pts[i], band_pts[i + 1])
-            add_prism(parts.seam, band.poly([(u0 - 0.03, 0.0), (u1 + 0.03, 0.0), (u1 + 0.01, 1.0), (u0 - 0.01, 1.0)]),
+            add_prism(fill, band.poly([(u0 - 0.03, 0.0), (u1 + 0.03, 0.0), (u1 + 0.01, 1.0), (u0 - 0.01, 1.0)]),
                       band.nrm, 0.03)
     for i in (1, n - 3):
         prow_side_details(parts, Face(band_pts[i], band_pts[i + 1], top_pts[i], top_pts[i + 1]), mirrored=i != 1)

@@ -15,16 +15,16 @@ ROTOR_R = 1.235             # inside the gear's tooth roots, so the teeth show f
 ROTOR_BOLTS, ROTOR_BOLT_R = 16, 1.18
 CHANNEL_HALF_W = 0.545      # the drum's central channel, where the breech pitches
 # Radome, as on the old Apollo: a drum at the rear, a cone narrowing forward to a flat grey face.
-RADOME_R = 0.825
-RADOME_FACE_R = 0.415
-RADOME_CONE_LEN, RADOME_DRUM_LEN = 0.59, 0.61
+RADOME_R = 0.875
+RADOME_FACE_R = 0.44
+RADOME_CONE_LEN, RADOME_DRUM_LEN = 0.49, 0.56
 RADOME_INNER_X = -1.47      # 0.22 m outside the boom line
 RADOME_X = RADOME_INNER_X - RADOME_R   # axis of the cone (gun's right = -X)
 RADOME_Z = Z_BORE + 0.33
-RADOME_Y_FRONT = 0.38       # 1.00 m ahead of the drum front; the radome's rear is 0.22 m behind it
+RADOME_Y_FRONT = 0.38       # 1.00 m ahead of the drum front; the radome's rear is 0.05 m behind it
 RADOME_SEGS = 48
 DRUM_R = 1.12               # the Artemis drum (gunhouse) radius
-MOUNT_ANGLE = math.radians(33)   # the mount leaves the drum radially, this far forward of the gun's right
+MOUNT_ANGLE = math.radians(40)   # the mount leaves the drum radially, this far forward of the gun's right
 MANTLET_R = 0.58
 
 
@@ -97,7 +97,7 @@ def build_radome(col, parent):
         axis = Vector((RADOME_X, 0, RADOME_Z))
         p = axis + radial * ((RADOME_FACE_R + 0.06) * chord) + Vector((0, RADOME_Y_FRONT + 0.06 / math.tan(slope), 0))
         q = axis + radial * ((RADOME_R - 0.01) * chord) + Vector((0, drum_y0 - 0.01 / math.tan(slope), 0))
-        strip(seams, p, q, radial * math.cos(slope) + Vector((0, -math.sin(slope), 0)), w=0.012, h=0.003)
+        strip(seams, p, q, radial * math.cos(slope) + Vector((0, -math.sin(slope), 0)), w=0.008, h=0.003)
         rim = axis + radial * (RADOME_FACE_R + 0.018) + Vector((0, RADOME_Y_FRONT - 0.008, 0))
         add_bolt(seams, rim, (0, -1, 0), 0.016, 0.008)
     for z in (0.16, -0.16):
@@ -131,7 +131,7 @@ def build_radome_mount(col, parent, trim):
         for z in (-0.38, 0.18):
             add_bolt(bolts, (DRUM_R + 0.06, y, RADOME_Z + z), (1, 0, 0), 0.025, 0.012)
     bolts.transform(frame)
-    flange_y = RADOME_Y_FRONT + RADOME_CONE_LEN + RADOME_DRUM_LEN - 0.26
+    flange_y = RADOME_Y_FRONT + RADOME_CONE_LEN + RADOME_DRUM_LEN - 0.24
     for y in (-0.19, 0.19):
         for z in (-0.25, 0.25):
             add_bolt(bolts, (RADOME_INNER_X + 0.06, flange_y + y, RADOME_Z + z), (1, 0, 0), 0.025, 0.012)
