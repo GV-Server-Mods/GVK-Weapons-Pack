@@ -15,7 +15,8 @@ import sys
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import BLEND_PATH, SUBTYPE_ID, AXIS_Y, GEAR_TOP, PIVOT, Z_BORE, link_vanilla_materials
+from common import (BLEND_PATH, SUBTYPE_ID, AXIS_Y, GEAR_TOP, PEDESTAL, PIVOT, RISER, VERSION, Z_BORE, Z_BOTTOM,
+                    link_vanilla_materials)
 from import_gun import import_gun
 from build_base import build_base
 from build_azimuth import build_azimuth
@@ -74,15 +75,18 @@ def build_all():
     bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
     dg = bpy.context.evaluated_depsgraph_get()
     tris = {"base": 0, "az": 0, "el": 0}
+    top = Z_BOTTOM
     for o in main.objects:
         if o.type != 'MESH':
             continue
         me = o.evaluated_get(dg).to_mesh()
         t = sum(len(p.vertices) - 2 for p in me.polygons)
+        top = max([top] + [(o.matrix_world @ v.co).z for v in me.vertices])
         o.evaluated_get(dg).to_mesh_clear()
         p = o.parent
         tris["el" if p is el else "az" if p is az else "base"] += t
-    print("APOLLO saved %s pivot=%s tris=%s" % (BLEND_PATH, PIVOT, tris))
+    print("APOLLO saved %s version=%s pedestal=%s riser=%.2f pivot=%s height=%.2f tris=%s" % (
+        BLEND_PATH, VERSION, PEDESTAL, RISER, PIVOT, top - Z_BOTTOM, tris))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
-"""New azimuth parts of the Apollo: the turning plate under the drum, the trunnion saddle between the drum
-halves, and the conical radome on the gun's right.
+"""New azimuth parts of the Apollo: the turning plate under the drum on its collar (version A) or cone (version B),
+the trunnion saddle between the drum halves, and the conical radome on the gun's right.
 
 The radome rides the azimuth part: it bolts to the right drum half, which turns but does not pitch. On the
 elevation part it would hang outside the drum halves (the supports) and its arm would have to pass through the
@@ -7,12 +7,21 @@ drum wall as the gun pitches.
 """
 import math
 import bmesh
+import bpy
 from mathutils import Matrix, Vector
-from common import (AXIS_Y, ROTOR_BOTTOM, ROTOR_TOP, Z_BORE, finalize, add_bolt, add_box, add_cyl, add_prism,
-                    add_ring, loft_loops, strip)
+from breech_pit import carve_pit, cut_pit, measure_pit, pit_outline
+from common import (AXIS_Y, CONE_BOTTOM, CONE_BOTTOM_R, ROTOR_BOTTOM, ROTOR_TOP, TURNING_PLATE_H, VERSION, Z_BORE,
+                    finalize, add_bolt, add_box, add_cyl, add_prism, add_ring, loft_loops, strip)
+from decals import THIN_W, Decals
+from panels import diag_panel, flat_panel, front_panel
+from revolved import ConePatch, Revolved
 
 ROTOR_R = 1.235             # inside the gear's tooth roots, so the teeth show from above
 ROTOR_BOLTS, ROTOR_BOLT_R = 16, 1.18
+SADDLE_TOP = Z_BORE - 0.62
+DRUM = "Receiver_Core"      # the Artemis drum (gunhouse) halves and their floor, on the azimuth part
+COLLAR_SEAMS = (32.5, 92.5, 147.5)          # upright seams, degrees each way from the front; the pit is behind
+CONE_SEAMS = (25.3125, 87.1875, 143.4375)   # the same on the cone, on facet centres
 CHANNEL_HALF_W = 0.545      # the drum's central channel, where the breech pitches
 # Radome, as on the old Apollo: a drum at the rear, a cone narrowing forward to a flat grey face.
 RADOME_R = 0.875
@@ -37,24 +46,100 @@ def radome_profile():
             (y1, RADOME_R), (y2, RADOME_R), (y2 + 0.03, RADOME_R - 0.04)]
 
 
-def build_rotor(col, parent):
+def turning_plate(col, parent):
+    """The dark bolted plate the drum stands on."""
     bm = bmesh.new()
-    depth = ROTOR_TOP - ROTOR_BOTTOM
-    add_cyl(bm, ROTOR_R, ROTOR_R, depth, (0, AXIS_Y, ROTOR_BOTTOM + depth / 2), 'Z', 72)
+    add_cyl(bm, ROTOR_R, ROTOR_R, TURNING_PLATE_H, (0, AXIS_Y, ROTOR_TOP - TURNING_PLATE_H / 2), 'Z', 72)
     for k in range(ROTOR_BOLTS):
         a = 2 * math.pi * (k + 0.5) / ROTOR_BOLTS
         add_cyl(bm, 0.05, 0.035, 0.04, (ROTOR_BOLT_R * math.cos(a), AXIS_Y + ROTOR_BOLT_R * math.sin(a),
                                         ROTOR_TOP + 0.02), 'Z', 8)
-    finalize(bm, "Az_TurningPlate", col, "PaintedMetal_VeryDark", parent, bevel=0.01)
+    return finalize(bm, "Az_TurningPlate", col, "PaintedMetal_VeryDark", parent, bevel=0.01)
+
+
+def shell(surface, name, col, parent):
+    """A Revolved surface as a closed, painted part."""
+    bm = bmesh.new()
+    loft_loops(bm, [surface.ring(0), surface.ring(1)])
+    return finalize(bm, name, col, ["PaintedMetal_Colorable", "PaintedMetal_VeryDark"], parent, bevel=0.012,
+                    bevel_segments=2)
+
+
+def collar_decals(surface, dec):
+    """Version A's collar: two belt lines, upright seams, and in each panel a double outline with corner bolts."""
+    for t in (0.10, 0.90):
+        surface.path(dec, [(-COLLAR_SEAMS[-1], t), (COLLAR_SEAMS[-1], t)], width=THIN_W)
+    for side in (1, -1):
+        for deg in COLLAR_SEAMS:
+            surface.path(dec, [(side * deg, 0.10), (side * deg, 0.90)])
+    edges = [-d for d in reversed(COLLAR_SEAMS)] + list(COLLAR_SEAMS)
+    outline = [(0.10, 0.24), (0.90, 0.24), (0.90, 0.76), (0.10, 0.76)]
+    for d0, d1 in zip(edges, edges[1:]):
+        patch = ConePatch(surface, d0, d1)
+        patch.loop(dec, outline, cut=0.03)
+        patch.loop(dec, outline, inset=0.025, cut=0.02, width=THIN_W)
+        for s, t in ((0.05, 0.18), (0.95, 0.18), (0.05, 0.82), (0.95, 0.82)):
+            patch.bolt(dec, s, t)
+        patch.tick(dec, 0.5, 0.17, True, 0.20)
+    surface.text(dec, 0.0, 0.83, "TRAVERSE 01", 0.03)
+
+
+def cone_decals(surface, dec):
+    """Version B's cone: the pedestal's panels round the front and sides, a belt line at the foot and under the
+    plate, and bolts down each side of the pit."""
+    front, side = CONE_SEAMS[0], CONE_SEAMS[-1]
+    for t in (0.03, 0.97):
+        surface.path(dec, [(-side, t), (side, t)], width=THIN_W)
+    for hand in (1, -1):
+        for deg in CONE_SEAMS:
+            surface.path(dec, [(hand * deg, 0.03), (hand * deg, 0.97)])
+        flat_panel(dec, ConePatch(surface, hand * CONE_SEAMS[0], hand * CONE_SEAMS[1], mirrored=hand < 0))
+        diag_panel(dec, ConePatch(surface, hand * CONE_SEAMS[1], hand * CONE_SEAMS[2], mirrored=hand < 0))
+        for t in (0.30, 0.55, 0.80):
+            surface.bolt(dec, hand * (side + 6.0), t)
+    front_panel(dec, ConePatch(surface, -front, front))
+
+
+def build_rotor(col, parent):
+    """The turning plate and what carries it: a short collar on the fixed ring (A) or the cone that stands on the
+    footplate's ring (B). Returns the parts."""
+    plate_bottom = ROTOR_TOP - TURNING_PLATE_H
+    parts = [turning_plate(col, parent)]
+    dec = Decals()
+    if VERSION == "B":
+        cone = Revolved(CONE_BOTTOM_R, CONE_BOTTOM, ROTOR_R, plate_bottom, 64)
+        parts.append(shell(cone, "Az_Cone", col, parent))
+        cone_decals(cone, dec)
+    elif plate_bottom - ROTOR_BOTTOM > 0.05:
+        collar = Revolved(ROTOR_R, ROTOR_BOTTOM, ROTOR_R, plate_bottom, 72)
+        parts.append(shell(collar, "Az_Collar", col, parent))
+        collar_decals(collar, dec)
+    dec.finish("Rotor_", col, parent)
+    return parts
+
+
+def build_breech_pit(parts, elevation):
+    """Cut the pit the gun's rear end swings into at high elevation through the turning parts under it: the drum's
+    floor, the saddle, the turning plate and the collar or cone. In A it stops just above the fixed ring. It is as
+    wide as the channel between the drum halves."""
+    bpy.context.view_layer.update()
+    top = SADDLE_TOP + 0.05
+    pit = measure_pit(elevation, top, CHANNEL_HALF_W)
+    pit.half_width = CHANNEL_HALF_W + 0.002
+    outline = pit_outline(pit, CONE_BOTTOM + 0.04 if VERSION == "B" else ROTOR_BOTTOM + 0.02, top)
+    cut_pit(parts, pit, outline)
+    pit.half_width = CHANNEL_HALF_W - 0.001
+    carve_pit(bpy.data.objects[DRUM], pit, outline)
+    print("APOLLO pit half width %.2f, floor %s" % (pit.half_width, [(round(y, 2), round(z, 2)) for y, z in pit.floor]))
 
 
 def build_saddle(col, parent):
     """Low ridge across the channel under the trunnion axis; its 24 degree flanks clear the gun at +-20."""
-    profile = [(AXIS_Y - 0.70, Z_BORE - 0.93), (AXIS_Y - 0.06, Z_BORE - 0.62), (AXIS_Y + 0.06, Z_BORE - 0.62),
+    profile = [(AXIS_Y - 0.70, Z_BORE - 0.93), (AXIS_Y - 0.06, SADDLE_TOP), (AXIS_Y + 0.06, SADDLE_TOP),
                (AXIS_Y + 0.70, Z_BORE - 0.93)]
     bm = bmesh.new()
     loft_loops(bm, [[(x, y, z) for y, z in profile] for x in (-CHANNEL_HALF_W, CHANNEL_HALF_W)])
-    finalize(bm, "Az_TrunnionSaddle", col, "PaintedMetal_Colorable", parent, bevel=0.01)
+    return finalize(bm, "Az_TrunnionSaddle", col, "PaintedMetal_Colorable", parent, bevel=0.01)
 
 
 def _ring(y, r, segs=RADOME_SEGS):
@@ -155,7 +240,8 @@ def build_radome_mount(col, parent, trim):
 
 
 def build_azimuth(col, parent, elevation):
-    build_rotor(col, parent)
-    build_saddle(col, parent)
+    parts = build_rotor(col, parent)
+    parts.append(build_saddle(col, parent))
+    build_breech_pit(parts, elevation)
     build_mantlet(col, elevation)
     build_radome(col, parent)

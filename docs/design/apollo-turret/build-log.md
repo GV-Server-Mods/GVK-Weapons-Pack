@@ -191,3 +191,73 @@ Critic on round 1 (fresh, shown both sheets, these renders and the owner's words
 7. Rear block panel too thin; bolts read as glossy domes and a third too big; second "AZIMUTH DRIVE" label not on the sheet.
 
 Sheet against itself: its top view shows dark pads on the two side flats only and light outlined panels on the four diagonals; its side and front views show dark pads on the diagonals too. The model follows the side and front views.
+
+## 2026-12-12: Stage 1b, job 2, base round 2: drive removed, ring as a disc with a decal band
+
+Owner, by mail during round 1: "I don't need all of those motor and gear details on top, no one is going to see those parts underneath the gun body"; "the gear ring should use a decal around a simple disc, not hundreds of small teeth models. The panel seams still are very lacking in detail compared to the concept art. also note the concept art is not to scale, it was AI generated."
+
+What changed:
+
+- **Drive removed.** Everything inside the ring (hub, C-plate, motor, pinions, pad, flange bolts) is gone; the ring is one plain 96-sided disc with a plain cap and a 3 cm race under the turning plate. Base triangles 16,536 to 7,860; the model's closed parts 105 to 76. `renders/b02_cap_check.png` shows the whole turret from above and from a low three-quarter angle at 20 down and 45 up: nothing missing or see-through.
+- **Ring teeth are a decal.** The vanilla Atlas4 cell 6 (a band of raised square blocks, eight per repeat) on `Atlas4_Darker`, wrapped round the disc's rim and laid on the part of its top that shows round the turning plate. The owner confirmed this cell. Next-best candidates looked at: Decals_Atlas_A_01 cell 36 (a zipper strip) and Atlas4 cell 1 (recessed trapezoid pockets).
+- **Sheets are not to scale.** Pixel measurements are no longer targets; sizes are set by the 3 x 2 x 5 footprint, the Artemis gun and what looks right.
+- **Softer plate.** Corner radius 0.14 m in five segments, rim bevel 0.04 m in three, vertical lip 0.115 to 0.06 m.
+- **Seams.** A denser pass over the deck, prow, skirt and every pedestal face; channel round the foot 0.20 to 0.12 m wide; the latch wedges became two low hollow clasps at the front only; bolts smaller.
+
+Checks: 76 closed parts, none inside out; sweep clear from -20 to +22.5 degrees.
+
+Critic on round 2 (fresh): outlines now read as surface marks, not slabs. Its real items: the pale Atlas3 pocket pieces (long bar, wedge, channel pocket, pill pocket) read as embossed slabs or lenses; seams faint; ring teeth too coarse; black slots read as holes.
+
+Renders: `renders/b02_sheet.png`, `b02_persp.png`, `b02_deck.png`, `b02_pedestal.png`, `b02_drive.png`, `b02_ring.png`, `b02_rear.png`, `b02_cap_check.png`.
+
+## 2026-12-12: Stage 1b, job 2, base round 3: outline marks only
+
+- Every pale pocket piece and black slot is replaced by thin dark outline marks (`Decals.loop`, `tick`, `outlined_slot`), small bolts and stencil text. The panel line is cropped to the dark core of Atlas4 cell 3.
+- Ring: 192 teeth (two per segment), the band's rails cropped off, a wider band on the top; ring radius 1.31 to 1.34 m and the pedestal head grown to match, so the disc does not overhang.
+- Clasps lower, slimmer and darker; the prow's long seams close in with one small step; nose and tail skirts get a trapezoid outline with ticks; rear block gets a stepped cross seam and bolted hatch corners; front pedestal face gets a double outline, a waist seam and a "TRAVERSE LOCK" strip; a belt seam round the pedestal's foot and a lip line outside the channel.
+- The model now follows the sheet's top view for the skirt pads: a sunk dark pad on the two side flats only, outlined panels on the four diagonals (the sheet's side and front views show dark pads on the diagonals too).
+
+Could not be done as decals, and why:
+
+- The slight value change between a panel and its inset sub-panel: a decal can only add a mark, and the vanilla atlases have no flat tint piece that tiles; it would need separate faces with another material, which is geometry.
+- Wear and scratch blotches: they come from the vanilla paint texture, not from the model.
+- Flatter bolt heads: the vanilla Atlas3 bolt is a domed head in a counterbore; no flatter vanilla bolt was found.
+
+Real geometry left on the base: the plate's outline and sloping skirt, the two sunk side pads, the channel round the foot, the pedestal's eight planes, two clasps and the ring disc.
+
+Renders: `renders/b03_sheet.png`, `b03_persp.png`, `b03_deck.png`, `b03_pedestal.png`, `b03_drive.png`, `b03_ring.png`, `b03_rear.png`.
+
+## 2026-12-12: Versions A and B, round 1
+
+Owner, 2026-12-12: "For now, Option 3 [45 up like the old Apollo]. I actually don't mind if it clips through the bottom some at severe angles... I think we could look at an alternative version where the octagonal pedestal is turned into a cone shape, has that cutout and the pedestal has the toothed ring below it and rotates on the footplate. This would not work with the elongated front/back pedestal sides though. I want to compare both".
+
+One setting picks the design: `APOLLO_VERSION` (`common.VERSION`), A by default. `APOLLO_RISER` sets A's raise, `APOLLO_PEDESTAL` A's foot variant, `APOLLO_BLEND` where the .blend is saved.
+
+**The breech pit (both versions).** Above about 26 degrees the gun's rear end swings down through the drum's floor, the saddle and the turning plate. `builders/breech_pit.py` measures what the gun sweeps from level to 45 degrees (points every 4 cm along every edge of the elevation part, one degree steps), takes the lower convex hull plus 5 cm, and cuts that pit, as wide as the channel between the drum halves, through the saddle, the turning plate and the collar or cone (booleans; cutter `Helper_PitCutter` outside Main) and through the drum's floor (`carve_pit`: the Artemis drum mesh is not closed, so it is split along the pit's planes and the faces inside are deleted; that cut is left open and needs caps before the freeze). The pit turns with the gun, so it lines up at every heading.
+
+**Version A: fixed eight-sided pedestal, gun raised.** What was raised: the turning plate now stands on a round painted collar (`Az_Collar`, radius 1.235 m, the plate's own) between the fixed ring and the dark bolted plate; drum, cheeks, gun and radome ride up unchanged. The pit stops 2 cm above the fixed ring. Raise needed at 45 degrees, measured the same way as the pit:
+
+| Raise | Fixed parts clear up to | At 45 degrees up |
+|---|---|---|
+| 0 | 27 degrees | 0.73 m into the ring's rim, 0.65 m into the pedestal |
+| 0.40 m | 38 degrees | 0.33 m into the ring's rim, 0.25 m into the pedestal top |
+| 0.50 m | 40 degrees | 0.23 m into the ring's rim, 0.15 m into the pedestal top |
+| 0.66 m | 43 degrees | the rear cap dips up to 0.07 m into the ring's top band, under itself; pedestal and race clear |
+| 0.75 m | 45 degrees | nothing clips |
+
+0.656 m clears the pedestal with every foot variant and the race under the collar; the ring's rim (radius 1.34 m, the visible tooth band) needs 0.728 m. A is built at 0.66 m (overall height at rest 4.80 m; the block is 5.00 m); 0.75 m (4.89 m) is the no-clip raise. The earlier 0.78 m figure treated the turning plate as solid; the pit removes that. Sweep with the fixed base tried at 8 headings, -20 to +45 degrees in 2.5 degree steps: at 0.66 m clear to 42.5, at 45 only the rear cap against the ring's top band and the pit floor (1.4 cm); at 0.75 m clear throughout.
+
+**Version B: round cone that turns with the gun.** The fixed part is the footplate and a toothed ring on it (radius 1.70 m, 0.23 m high, 240 teeth, the same Atlas4 cell 6 band, in the same sunk channel). On it turns a cone (`Az_Cone`, radius 1.595 m at the foot to 1.235 m under the dark plate, 1.09 m high, flank 18 degrees) that carries the pedestal's panels as decals laid facet by facet (`builders/revolved.py`, `builders/panels.py`): the "AZIMUTH DRIVE" panel on the front, notched panels on the sides, stepped panels beside the pit. The gun stays at its low height (overall height at rest 4.14 m). The pit runs down the cone's rear to 0.10 m above its foot and is open to the rear; at 45 degrees the rear cap stands about 5 cm proud of the cone's flank, 0.17 m above the ring. No clasps (they would bridge a turning part and a fixed one); "TRAVERSE LOCK" stays as a label at the cone's foot. No stretched foot. Sweep at 8 headings, -20 to +45 degrees: clear throughout.
+
+What B does to the block:
+
+- WeaponCore parts: the main model shrinks to the footplate and ring; the cone joins the azimuth subpart (`subpart_ApolloAzimuth`) with the drum, booms and radome. Nothing changes in the part definition: same azimuth and elevation subparts, same muzzle.
+- Collision: turret subparts get no collision of their own (se-dev-blender, weapons-turrets: "put collision on the base"), so the main model's collision must cover the cone. A round cone looks the same at every heading, so a fixed cone-shaped hull does it; the pit gets no collision hole.
+- Conveyor port and control panel empties belong on the main model, as on the pack's other turrets, so in B they can only go on the footplate (the rear block's deck or skirt, or the mount face underneath). In A they can go on a pedestal face.
+- The "AZIMUTH DRIVE" panel and the panel marks turn with the gun in B, so the front panel always faces the muzzle. Build stages and LODs: the cone needs its place in the azimuth subpart's LODs; build stages of the main model show only the footplate and ring.
+
+Triangles: A base 8,452, turning parts 23,223; B base 7,874, turning parts 22,905; gun 17,322 in both. Closed parts none inside out (A 75, B 68).
+
+Critics (one fresh critic per version, both sheets, the version's renders, the owner's words): no stacked slabs left on either. Version A: lines about half again too heavy and all one weight; full double frames on the pedestal's diagonal faces and the collar where the sheet has one line with a partial echo; collar panels all alike; no seam along the top of the plate's bevel; prow field and rear block plainer than the sheet; a slot mark crossing a panel line on two diagonal skirt panels; teeth leaning on the ring's top band. Version B: the pit reads as a raw box cut when the gun is off (no frame, plain walls); the deck round the ring is the emptiest area (no radial seams or shoulder panels); the circle line on the deck shows its segments; a paint tile step down the middle of a cone side panel; the same slot mark fault. Both verdicts: more work needed. These go into round 2.
+
+Renders: `renders/ab1_compare.png` (A at 0.66 m, A at 0.75 m, B: side, front, top and three-quarter at rest, side and two rear views at 45 degrees up), `ab1_A_*.png`, `ab1_A75_*.png`, `ab1_B_*.png` (persp, side45, behind45, rear45), and the bases with their turning plate: `vA1_sheet.png`, `vA1_persp.png`, `vA1_deck.png`, `vA1_pedestal.png`, `vA1_ring.png`, `vA1_rear.png`, `vA1_drive.png` and the same with `vB1_`.

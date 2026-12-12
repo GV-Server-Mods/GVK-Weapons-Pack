@@ -6,8 +6,8 @@
 
 Top: barrel to the right, gun's left up. Side: from the gun's right (barrel to the right, as on the sheet).
 Front: looking into the muzzle. All three at 100 px/m, so they compose into one sheet (compose_sheet.py).
---base hides the turret (azimuth and elevation parts), as the base-only concept sheet draws it, and adds base
-close-ups. Paintable materials get a light grey-white paint, as on the concept sheet (render-only copies).
+--base hides the turret (the gun and the azimuth parts above the turning plate), as the base-only concept sheet
+draws it, and adds base close-ups; the turning plate with its collar or cone stays. Paintable materials get a light grey-white paint, as on the concept sheet (render-only copies).
 """
 import math
 import os
@@ -46,9 +46,10 @@ def under(o, root):
     return False
 
 
+ROTOR = ("Az_TurningPlate", "Az_Collar", "Az_Cone", "Decals_Rotor_")
 if BASE_ONLY:
     for o in sc.objects:
-        if under(o, az):
+        if under(o, az) and not o.name.startswith(ROTOR):
             o.hide_render = True
 
 paint_for_render()

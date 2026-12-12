@@ -182,17 +182,31 @@ class Decals:
         nrm = Vector(nrm).normalized()
         self.quad(material, p, nrm, nrm.cross(Vector(along)), width, length, box)
 
+    @staticmethod
+    def _letters(string, height):
+        """(letter, offset of its centre along the line, width), with the string centred on offset 0."""
+        gap, space = 0.20 * height, 0.55 * height
+        widths = [space if ch == " " else height * GLYPHS[ch][4] / GLYPH_CAP_PX for ch in string]
+        x = -(sum(widths) + gap * (len(string) - 1)) / 2
+        letters = []
+        for ch, w in zip(string, widths):
+            if ch != " ":
+                letters.append((ch, x + w / 2, w))
+            x += w + gap
+        return letters
+
     def text(self, centre, nrm, up, string, height):
         """Dark stencil lettering centred on a point; up is the direction of the letters' tops."""
         nrm = Vector(nrm).normalized()
         read = Vector(up).cross(nrm).normalized()
-        gap, space = 0.20 * height, 0.55 * height
-        widths = [space if ch == " " else height * GLYPHS[ch][4] / GLYPH_CAP_PX for ch in string]
-        x = -(sum(widths) + gap * (len(string) - 1)) / 2
-        for ch, w in zip(string, widths):
-            if ch != " ":
-                self.quad(TEXT, Vector(centre) + read * (x + w / 2), nrm, read, w, height, GLYPHS[ch][:4])
-            x += w + gap
+        for ch, x, w in self._letters(string, height):
+            self.quad(TEXT, Vector(centre) + read * x, nrm, read, w, height, GLYPHS[ch][:4])
+
+    def text_on(self, string, height, locate):
+        """Lettering along a line that is not straight: locate(offset) gives (point, normal, reading direction)."""
+        for ch, x, w in self._letters(string, height):
+            p, nrm, read = locate(x)
+            self.quad(TEXT, p, nrm, read, w, height, GLYPHS[ch][:4])
 
     def finish(self, prefix, col, parent):
         for material, (bm, _) in self.meshes.items():

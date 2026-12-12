@@ -1,0 +1,140 @@
+"""A faceted cylinder or cone about the turning axis, and decals that follow its facets.
+
+A decal must lie flat on one facet, so lines are split where they cross from one facet to the next and letters are
+placed one by one.
+"""
+import math
+from dataclasses import dataclass
+from mathutils import Vector
+from common import AXIS_Y, offset_poly
+from decals import SEAM_W, THIN_W, Decals, chamfered
+
+Waypoint = tuple[float, float]      # (degrees from the front, positive toward the gun's left; height fraction)
+
+
+@dataclass
+class Revolved:
+    """Radius r0 at height z0 (t = 0) to r1 at z1 (t = 1), in segs flat facets."""
+    r0: float
+    z0: float
+    r1: float
+    z1: float
+    segs: int = 64
+
+    @property
+    def step(self) -> float:
+        return 360.0 / self.segs
+
+    @property
+    def slant(self) -> float:
+        return math.hypot(self.r1 - self.r0, self.z1 - self.z0)
+
+    def radius(self, t: float) -> float:
+        return self.r0 + (self.r1 - self.r0) * t
+
+    def rim(self, deg: float, t: float) -> Vector:
+        a = math.radians(deg - 90.0)
+        r = self.radius(t)
+        return Vector((r * math.cos(a), AXIS_Y + r * math.sin(a), self.z0 + (self.z1 - self.z0) * t))
+
+    def ring(self, t: float) -> list[Vector]:
+        """The vertex ring at height fraction t, counter-clockwise seen from above."""
+        return [self.rim(k * self.step, t) for k in range(self.segs)]
+
+    def facet(self, deg: float) -> int:
+        return math.floor(round(deg / self.step, 9))
+
+    def facet_normal(self, k: int) -> Vector:
+        a, b = k * self.step, (k + 1) * self.step
+        return (self.rim(b, 0) - self.rim(a, 0)).cross(self.rim(a, 1) - self.rim(a, 0)).normalized()
+
+    def tangent(self, deg: float) -> Vector:
+        """Along the facet toward larger angles: the reading direction of lettering seen from outside."""
+        a = self.facet(deg) * self.step
+        return (self.rim(a + self.step, 0) - self.rim(a, 0)).normalized()
+
+    def point(self, deg: float, t: float) -> Vector:
+        a = self.facet(deg) * self.step
+        return self.rim(a, t).lerp(self.rim(a + self.step, t), (deg - a) / self.step)
+
+    def _leg(self, start: Waypoint, end: Waypoint) -> list[Waypoint]:
+        """start to end with a point wherever the line crosses to the next facet."""
+        (d0, t0), (d1, t1) = start, end
+        lo, hi = min(d0, d1), max(d0, d1)
+        cuts = [k * self.step for k in range(self.facet(lo) + 1, math.ceil(round(hi / self.step, 9)))]
+        if d1 < d0:
+            cuts.reverse()
+        return [start] + [(d, t0 + (t1 - t0) * (d - d0) / (d1 - d0)) for d in cuts] + [end]
+
+    def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float = SEAM_W) -> None:
+        """A panel line through the waypoints, one mitred run per facet."""
+        pts = list(waypoints)
+        if closed:
+            mid = ((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2)
+            pts = [mid] + pts[1:] + [pts[0], mid]
+        pieces: list[tuple[Waypoint, Waypoint]] = []
+        for start, end in zip(pts, pts[1:]):
+            leg = self._leg(start, end)
+            pieces += zip(leg, leg[1:])
+        run: list[Vector] = []
+        facet = None
+        for p, q in pieces:
+            k = self.facet((p[0] + q[0]) / 2)
+            if run and k != facet:
+                dec.seam(run, self.facet_normal(facet), width=width)
+                run = []
+            if not run:
+                run = [self.point(*p)]
+            facet = k
+            run.append(self.point(*q))
+        if run:
+            dec.seam(run, self.facet_normal(facet), width=width)
+
+    def bolt(self, dec: Decals, deg: float, t: float, size: float = 0.024) -> None:
+        dec.bolt(self.point(deg, t), self.facet_normal(self.facet(deg)), size)
+
+    def text(self, dec: Decals, deg: float, t: float, string: str, height: float) -> None:
+        """Lettering centred on (deg, t), each letter on its own facet."""
+        per_metre = math.degrees(1.0 / self.radius(t))
+
+        def locate(x: float) -> tuple[Vector, Vector, Vector]:
+            d = deg + x * per_metre
+            return self.point(d, t), self.facet_normal(self.facet(d)), self.tangent(d)
+        dec.text_on(string, height, locate)
+
+
+class ConePatch:
+    """A panel of a Revolved surface from angle d0 to d1, addressed by (s, t) fractions like common.Face."""
+
+    def __init__(self, surface: Revolved, d0: float, d1: float, mirrored: bool = False):
+        self.surface, self.d0, self.d1, self.mirrored = surface, d0, d1, mirrored
+        self.width = math.radians(abs(d1 - d0)) * surface.radius(0.5)
+        self.height = surface.slant
+
+    def _waypoint(self, s: float, t: float) -> Waypoint:
+        s = 1 - s if self.mirrored else s
+        return self.d0 + (self.d1 - self.d0) * s, t
+
+    def _from_metres(self, pts) -> list[Waypoint]:
+        return [self._waypoint(x / self.width, y / self.height) for x, y in pts]
+
+    def loop(self, dec: Decals, st, cut: float = 0.0, inset: float = 0.0, width: float = SEAM_W) -> None:
+        pts = [(s * self.width, t * self.height) for s, t in st]
+        if inset:
+            pts = offset_poly(pts, inset)
+        if cut:
+            pts = chamfered(pts, cut)
+        self.surface.path(dec, self._from_metres(pts), closed=True, width=width)
+
+    def seam(self, dec: Decals, st, width: float = SEAM_W) -> None:
+        self.surface.path(dec, [self._waypoint(s, t) for s, t in st], width=width)
+
+    def tick(self, dec: Decals, s: float, t: float, across: bool, length: float, width: float = THIN_W) -> None:
+        ds, dt = (length / 2 / self.width, 0.0) if across else (0.0, length / 2 / self.height)
+        self.surface.path(dec, [self._waypoint(s - ds, t - dt), self._waypoint(s + ds, t + dt)], width=width)
+
+    def bolt(self, dec: Decals, s: float, t: float) -> None:
+        self.surface.bolt(dec, *self._waypoint(s, t))
+
+    def text(self, dec: Decals, s: float, t: float, string: str, height: float) -> None:
+        self.surface.text(dec, *self._waypoint(s, t), string, height)

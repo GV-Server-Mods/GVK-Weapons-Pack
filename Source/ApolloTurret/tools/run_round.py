@@ -4,6 +4,8 @@
 
 Writes <tag>_sheet.png (top, side, front like the concept sheet), <tag>_persp.png and <tag>_radome.png; with
 --base the base alone, with <tag>_deck.png, <tag>_pedestal.png and <tag>_drive.png close-ups.
+The version, raise, pedestal variant and .blend come from the environment (APOLLO_VERSION, APOLLO_RISER,
+APOLLO_PEDESTAL, APOLLO_BLEND; see builders/common.py).
 """
 import os
 import subprocess
@@ -13,7 +15,7 @@ import tempfile
 BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-BLEND = r"C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\ApolloTurret.blend"
+BLEND = os.environ.get("APOLLO_BLEND", r"C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\ApolloTurret.blend")
 OUT = os.path.join(REPO, "docs", "design", "apollo-turret", "renders")
 
 tag = sys.argv[1]

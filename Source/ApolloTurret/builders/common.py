@@ -14,7 +14,7 @@ from mathutils import Matrix, Vector
 MATERIALS_BLEND = r"C:\SE_Assets\Materials\Materials.blend"
 REF_DIR = r"C:\Users\blayl\source\reference\GVK_Weapons"
 ARTEMIS_BLEND = os.path.join(REF_DIR, "artemis-railgun", "ArtemisRailgun_before_freeze.blend")
-BLEND_PATH = os.path.join(REF_DIR, "apollo-turret", "ApolloTurret.blend")
+BLEND_PATH = os.environ.get("APOLLO_BLEND", os.path.join(REF_DIR, "apollo-turret", "ApolloTurret.blend"))
 SUBTYPE_ID = "GVK_ApolloTurret"
 
 # ---- Block and turret stack (metres) -------------------------------------------------------------
@@ -24,10 +24,23 @@ BASE_TOP = -2.10            # base plate top (0.40 m plate on the base-only shee
 PED_TOP = -1.02             # pedestal top (1.08 m octagonal frustum; base-only sheet 0.99 to 1.05)
 GEAR_BOTTOM = -0.98         # pedestal top lip, 0.04 m
 GEAR_TOP = -0.79            # fixed toothed bull gear on the pedestal (0.19 m)
-RISER = float(os.environ.get("APOLLO_RISER", "0.0"))   # extra turning-collar height (elevation clearance study)
+# The one setting that picks the design (env APOLLO_VERSION):
+#   A  fixed eight-sided pedestal with the toothed ring on top; the gun stands RISER higher on a turning collar
+#   B  round cone pedestal that turns with the gun, the toothed ring under it on the footplate; gun at its low height
+VERSION = os.environ.get("APOLLO_VERSION", "A")
+# How far the gun is raised (env APOLLO_RISER). At 45 degrees up the breech's rear cap needs 0.656 to stay out of
+# the pedestal (any variant) and the race under the collar, and 0.728 to stay off the ring's rim as well. 0.66 leaves
+# the cap dipping up to 0.07 into the ring's top band under itself above 43 degrees; 0.75 clears everything.
+RISER = float(os.environ.get("APOLLO_RISER", "0.66" if VERSION == "A" else "0.0"))
 PEDESTAL = os.environ.get("APOLLO_PEDESTAL", "sheet")  # the pedestal foot variant, a key of build_base.PEDESTALS
 ROTOR_BOTTOM = -0.76        # bearing race gap, 0.03 m
 ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Artemis drum bottom (1.87 m above the mount face)
+TURNING_PLATE_H = 0.13      # the dark plate under the drum; in A the collar and in B the cone carry it
+FOOT_RING_R = 1.70          # version B: the toothed ring on the footplate
+FOOT_RING_TOP = BASE_TOP + 0.22
+CONE_BOTTOM = FOOT_RING_TOP + 0.03
+CONE_BOTTOM_R = FOOT_RING_R - 0.105
+MAX_ELEVATION = 45.0        # degrees up; the breech pit is cut for this
 ART_DRUM_BOTTOM = -1.06     # Artemis drum bottom relative to its bore
 Z_BORE = ROTOR_TOP - ART_DRUM_BOTTOM   # = 0.43: gun bore and trunnion height
 PIVOT = (0.0, AXIS_Y, Z_BORE)
