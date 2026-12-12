@@ -123,7 +123,36 @@ namespace Scripts
 			GoHomeToReload = false,
 			DropTargetUntilLoaded = false,
 		};
-		private HardPointAudioDef Ballistics_Gatlings_Hardpoint_Audio = new HardPointAudioDef 
+		// Sentinel only (hub GVK-Settings#864): 120 shots, a 3.2 s pause and a near-instant reload, so a 30-round
+		// Kharak box and a 140-round vanilla box fire the same rhythm. Kharak Arsenal has an identical copy.
+		private LoadingDef Ballistics_Gatlings_Sentinel_Loading = new LoadingDef
+		{
+			RateOfFire = 1500,
+			BarrelSpinRate = 0,
+			BarrelsPerShot = 1,
+			TrajectilesPerBarrel = 1,
+			SkipBarrels = 0,
+			ReloadTime = 4,
+			DelayUntilFire = 0,
+			HeatPerShot = 0,
+			MaxHeat = 0,
+			Cooldown = 0f,
+			HeatSinkRate = 0,
+			DegradeRof = false,
+			ShotsInBurst = 120,
+			DelayAfterBurst = 192,
+			FireFull = false,
+			GiveUpAfter = false,
+			DeterministicSpin = false,
+			MagsToLoad = 4,
+			SpinFree = true,
+			StayCharged = false,
+			MaxActiveProjectiles = 0,
+			MaxReloads = 0,
+			GoHomeToReload = false,
+			DropTargetUntilLoaded = false,
+		};
+		private HardPointAudioDef Ballistics_Gatlings_Hardpoint_Audio = new HardPointAudioDef
 		{
 			PreFiringSound = "", 
 			FiringSound = "MD_GatlingLoopFire", // MD_GatlingBlisterFire, WepTurretInteriorFire, ArcWepShipGatlingShot, MD_GatlingLoop
@@ -224,7 +253,7 @@ namespace Scripts
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = Ballistics_Gatlings_Hardpoint_HardWare,
 				Other = Ballistics_Gatlings_Hardpoint_Other,
-                Loading = Ballistics_Gatlings_Hardpoint_Loading,
+                Loading = Ballistics_Gatlings_Sentinel_Loading,
 				Audio = Ballistics_Gatlings_Hardpoint_Audio,
                 Graphics = new HardPointParticleDef
                 {
@@ -306,6 +335,7 @@ namespace Scripts
 				};
 				weapon.HardPoint.PartName = "CIWS Large";
 				weapon.HardPoint.Graphics = Ballistics_Gatlings_Hardpoint_Graphics;
+				weapon.HardPoint.Loading = Ballistics_Gatlings_Hardpoint_Loading; // keeps the shared reload, not the Sentinel's bursts
                 return weapon;
             }
         }
