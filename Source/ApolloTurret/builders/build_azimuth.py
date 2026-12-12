@@ -7,21 +7,24 @@ drum wall as the gun pitches.
 """
 import math
 import bmesh
-from mathutils import Matrix
-from common import AXIS_Y, ROTOR_BOTTOM, ROTOR_TOP, Z_BORE, finalize, add_box, add_cyl, loft_loops
+from mathutils import Matrix, Vector
+from common import (AXIS_Y, ROTOR_BOTTOM, ROTOR_TOP, Z_BORE, finalize, add_bolt, add_box, add_cyl, add_prism,
+                    loft_loops)
 
-ROTOR_R = 1.22              # inside the gear's 1.30 m tips, so the teeth show from above
-ROTOR_BOLTS, ROTOR_BOLT_R = 24, 1.165
+ROTOR_R = 1.27              # 3 cm inside the gear's tips, so the teeth show from above
+ROTOR_BOLTS, ROTOR_BOLT_R = 16, 1.19
 CHANNEL_HALF_W = 0.545      # the drum's central channel, where the breech pitches
 # Radome, as on the old Apollo: a drum at the rear, a cone narrowing forward to a flat grey face.
 RADOME_R = 0.825
 RADOME_FACE_R = 0.41
 RADOME_CONE_LEN, RADOME_DRUM_LEN = 0.59, 0.61
-RADOME_X = -1.43 - RADOME_R  # axis of the cone (gun's right = -X): 0.18 m outside the boom line
-RADOME_Z = Z_BORE + 0.25
+RADOME_INNER_X = -1.47      # 0.22 m outside the boom line
+RADOME_X = RADOME_INNER_X - RADOME_R   # axis of the cone (gun's right = -X)
+RADOME_Z = Z_BORE + 0.33
 RADOME_Y_FRONT = 0.83       # 0.55 m ahead of the drum front
-RADOME_SEGS = 32
-BRACKET_Y = 1.78
+RADOME_SEGS = 48
+DRUM_R = 1.12               # the Artemis drum (gunhouse) radius
+MOUNT_ANGLE = math.radians(25)   # the mount leaves the drum radially, this far forward of the gun's right
 MANTLET_R = 0.58
 
 
@@ -30,7 +33,7 @@ def radome_profile():
     y0 = RADOME_Y_FRONT
     y1 = y0 + RADOME_CONE_LEN
     y2 = y1 + RADOME_DRUM_LEN
-    return [(y0 + 0.025, RADOME_FACE_R - 0.05), (y0, RADOME_FACE_R - 0.03), (y0, RADOME_FACE_R),
+    return [(y0 + 0.03, RADOME_FACE_R - 0.017), (y0, RADOME_FACE_R - 0.015), (y0, RADOME_FACE_R),
             (y1, RADOME_R), (y2, RADOME_R), (y2 + 0.03, RADOME_R - 0.04)]
 
 
@@ -42,6 +45,8 @@ def build_rotor(col, parent):
         a = 2 * math.pi * (k + 0.5) / ROTOR_BOLTS
         add_cyl(bm, 0.045, 0.03, 0.03, (ROTOR_BOLT_R * math.cos(a), AXIS_Y + ROTOR_BOLT_R * math.sin(a),
                                         ROTOR_TOP + 0.015), 'Z', 8)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        add_bolt(bm, Vector((0, AXIS_Y, ROTOR_BOTTOM + depth / 2)) + out * (ROTOR_R - 0.005), out, 0.05, 0.03, segs=8)
     finalize(bm, "Az_TurningPlate", col, "PaintedMetal_Darker", parent, bevel=0.01)
 
 
@@ -71,7 +76,7 @@ def build_mantlet(col, elevation):
 def build_radome(col, parent):
     bm = bmesh.new()
     loft_loops(bm, [_ring(y, r) for y, r in radome_profile()])
-    face_y = RADOME_Y_FRONT + 0.025
+    face_y = RADOME_Y_FRONT + 0.03
     finalize(bm, "Az_RadomeShell", col, ["PlasticWhite", "PaintedMetal_Darker"], parent, bevel=0.006,
              smooth_deg=25.0, mat_index_fn=lambda f: 1 if f.normal.y < -0.99 and
              abs(f.calc_center_median().y - face_y) < 0.005 else 0)
@@ -86,20 +91,45 @@ def build_radome(col, parent):
     for z in (0.16, -0.16):
         add_cyl(bm, 0.06, 0.06, 0.03, (out_x + 0.008, drum_y0 + 0.14, RADOME_Z + z), 'X', 12)
     add_box(bm, 0.03, 0.25, 0.06, (out_x + 0.008, drum_y0 + 0.38, RADOME_Z))
+    build_radome_mount(col, parent, bm)
     finalize(bm, "Az_RadomeTrim", col, "PaintedMetal_VeryDark", parent, bevel=0.004)
 
-    # Boxy body-coloured bracket from the right drum half into the radome's drum, two sensor balls above it.
-    x0, x1 = -0.72, RADOME_X + RADOME_R - 0.06
+
+def build_radome_mount(col, parent, trim):
+    """Bolted base plate on the right drum half, a stub arm with a gusset, a flange on the radome's drum and two
+    lens pods on the arm. Built in a frame whose +X leaves the drum radially."""
+    frame = Matrix.Translation((0, AXIS_Y, 0)) @ Matrix.Rotation(math.pi + MOUNT_ANGLE, 4, 'Z')
+    reach = -RADOME_INNER_X / math.cos(MOUNT_ANGLE) + 0.10
     bm = bmesh.new()
-    add_box(bm, x0 - x1, 0.35, 0.25, ((x0 + x1) / 2, BRACKET_Y, RADOME_Z))
-    finalize(bm, "Az_RadomeBracket", col, "PaintedMetal_Colorable", parent, bevel=0.012)
+    add_box(bm, reach - DRUM_R + 0.10, 0.40, 0.30, ((reach + DRUM_R - 0.10) / 2, 0, RADOME_Z))
+    add_prism(bm, [(DRUM_R + 0.04, -0.03, RADOME_Z - 0.15), (DRUM_R + 0.46, -0.03, RADOME_Z - 0.15),
+                   (DRUM_R + 0.04, -0.03, RADOME_Z - 0.47)], (0, -1, 0), 0.06)
+    bm.transform(frame)
+    finalize(bm, "Az_RadomeArm", col, "PaintedMetal_Colorable", parent, bevel=0.012)
     bm = bmesh.new()
-    top = RADOME_Z + 0.125
-    for y in (BRACKET_Y - 0.09, BRACKET_Y + 0.09):
-        add_cyl(bm, 0.022, 0.022, 0.12, (-1.34, y, top + 0.06), 'Z', 8)
-        bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.075,
-                                  matrix=Matrix.Translation((-1.34, y, top + 0.17)))
-    finalize(bm, "Az_RadomeSensors", col, "Metal_Dull", parent)
+    add_box(bm, 0.07, 0.62, 0.50, (DRUM_R + 0.025, 0, RADOME_Z - 0.06))
+    bm.transform(frame)
+    finalize(bm, "Az_RadomeMountBase", col, "PaintedMetal_VeryDark", parent, bevel=0.008)
+    bolts = bmesh.new()
+    for y in (-0.26, 0.26):
+        for z in (-0.26, 0.14):
+            add_bolt(bolts, (DRUM_R + 0.06, y, RADOME_Z + z), (1, 0, 0), 0.025, 0.012)
+    bolts.transform(frame)
+    flange_y = AXIS_Y - math.sin(MOUNT_ANGLE) * (reach - 0.10)
+    for y in (-0.24, 0.24):
+        for z in (-0.19, 0.19):
+            add_bolt(bolts, (RADOME_INNER_X + 0.06, flange_y + y, RADOME_Z + z), (1, 0, 0), 0.025, 0.012)
+    finalize(bolts, "Az_RadomeBolts", col, "Metal_Dull", parent, recalc=False)
+    add_box(trim, 0.10, 0.60, 0.48, (RADOME_INNER_X + 0.01, flange_y, RADOME_Z))
+
+    pods = bmesh.new()
+    lens = bmesh.new()
+    pod_y, pod_z = flange_y + 0.02, RADOME_Z + 0.26
+    for x in (-1.13, -1.37):
+        add_cyl(pods, 0.11, 0.11, 0.25, (x, pod_y, pod_z), 'Y', 16)
+        add_cyl(lens, 0.085, 0.085, 0.012, (x, pod_y - 0.125 - 0.005, pod_z), 'Y', 16)
+    finalize(pods, "Az_RadomePods", col, "PaintedMetal_VeryDark", parent, bevel=0.012)
+    finalize(lens, "Az_RadomePodLenses", col, "BlackMetal", parent)
 
 
 def build_azimuth(col, parent, elevation):

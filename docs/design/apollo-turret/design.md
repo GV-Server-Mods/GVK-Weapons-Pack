@@ -25,7 +25,7 @@ Origin at the block centre; Blender `-Y` is the front (muzzle), `-X` the gun's r
 | Azimuth axis | `X 0, Y +2.50` | The Artemis drum centre, where the concept puts the turntable. With the axis 3.75 m from the rear face, the barrel tip (8.70 m ahead) ends 5 cm inside the front face and the booms end on the rear face, so at rest the whole turret sits inside 5 cells. |
 | Length | 5 cells | Artemis gun 12.45 m long. |
 | Width | 3 cells | The rear booms' outer corners swing on a 3.95 m radius; 3 cells (3.75 m half-width) keeps everything but those corners inside the block at every azimuth (they pass 0.20 m outside on the diagonals). 2 cells would let them sweep 1.45 m into neighbours. The radome reaches 3.3 m from the axis. |
-| Height | 2 cells | Base underside to drum top 3.48 m (3.62 m to the top sensor, 3.76 m to the radome top). |
+| Height | 2 cells | Base underside to drum top 3.48 m (3.62 m to the top sensor, 3.84 m to the radome top). |
 | Mount face | Bottom | The base plate's underside, `z = -2.50`. |
 
 ## Measured targets (concept sheet)
@@ -58,7 +58,7 @@ Built in one scene as parent chains under marker empties; stage 2 turns them int
 
 - **Why the drum does not pitch:** the drum is a vertical cylinder centred on the azimuth axis, so it reads the same at every azimuth, and its two halves are the natural supports for the gun. The Artemis already hangs its breech on trunnion axles in the drum walls (`Breech_TrunnionAxles` in `Breech_TrunnionHousings`, axis `Y 2.50`, bore height); the Apollo pitches the gun on exactly those. Pitching the drum would swing its lower rim into the turntable.
 - **Why the booms turn but do not pitch:** they sit outboard of the channel, at the same X as the drum halves, and run into the drum's rear. Pitching them would cut them through the drum halves; the breech pitches in the 1.08 m gap between them.
-- **Radome:** on the gun's right (`-X`), on the azimuth part, on a short boxy bracket from the right drum half. Shape from the old Apollo: a 1.65 m white drum at the rear, a cone narrowing forward to a flat grey face 0.82 m across, centre 0.25 m above the bore, face 0.55 m ahead of the drum front. It turns with the turret but does not pitch: on the elevation part it would hang outside the drum halves (the supports) and its arm would have to slide through the drum wall. A search radar that turns with the gun and does not pitch is also how such sensors usually work. Its outer edge swings on a 3.3 m radius, inside the block's 3.75 m half-width.
+- **Radome:** on the gun's right (`-X`), on the azimuth part, on a bolted stub arm from the right drum half, with two lens pods on the arm. Shape from the old Apollo: a 1.65 m white drum at the rear, a cone narrowing forward to a flat grey face 0.82 m across, centre 0.33 m above the bore, face 0.55 m ahead of the drum front. It turns with the turret but does not pitch: on the elevation part it would hang outside the drum halves (the supports) and its arm would have to slide through the drum wall. A search radar that turns with the gun and does not pitch is also how such sensors usually work. Its outer edge swings on a 3.3 m radius, inside the block's 3.75 m half-width.
 - **Removed from the Artemis:** its pedestal, the breech saddle post under the trunnions (the breech now hangs on its trunnions), and the keypad and inventory detectors, which would not work on a subpart (stage 2 puts the terminal and inventory on the base).
 
 ## Elevation range (open for stage 2)
@@ -69,11 +69,13 @@ Reaching more needs a breech well cut through the turning plate and drum floor b
 
 ## Materials
 
-The Artemis's own vanilla materials, plus `PaintedMetal_Colorable` (paintable armour: base plate, pedestal, radome shell), `PaintedMetal_Darker` (turning plate, radome face), `PaintedMetal_VeryDark` (bull gear, pads, panel seams, radome mount) and `Metal_Dull` (bolts, bearing race). The renders paint the colorable surfaces light grey-white, as on the concept sheet.
+The Artemis's own vanilla materials, plus `PaintedMetal_Colorable` (paintable armour: base plate, pedestal, raised panels, radome arm), `PaintedMetal_Darker` (panel lines, pads, turning plate, radome face), `PaintedMetal_VeryDark` (gear rims, foot channel, mantlet belly, radome trim), `Metal_Dull` (gear teeth, bolts, bearing race), `PlasticWhite` (radome shell: fixed white, does not take paint, as on the old Apollo) and `BlackMetal` (pod lenses). The renders paint the colorable surfaces light grey, as on the concept sheet.
+
+Panel lines, pads and lettering are thin closed slabs for now; stage 2 decides which become vanilla decals (the se-dev-blender rule) and which stay geometry.
 
 ## Source
 
 - Builders: `Source/ApolloTurret/builders/` (`build_all.py` rebuilds everything headless in about 5 s).
-- Tools: `Source/ApolloTurret/tools/run_round.py` (rebuild, render, compose the critic sheet), `render_views.py`, `compose_sheet.py`, `sweep_check.py`.
+- Tools: `Source/ApolloTurret/tools/run_round.py` (rebuild, render, compose the critic sheet), `render_views.py`, `compose_sheet.py`, `sweep_check.py` (elevation clearance), `check_winding.py` (no inside-out parts).
 - `.blend` (outside git): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\ApolloTurret.blend`.
 - Renders: `docs/design/apollo-turret/renders/`; round log: `build-log.md`.

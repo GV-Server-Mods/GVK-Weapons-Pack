@@ -59,3 +59,29 @@ Stack is 0.18 m taller (bore at `Z +0.38`). Sweep still clear from -20 to +20 de
 Found while checking: `recalc_face_normals` had turned the wide 15 mm prow panel inside out (it would be invisible in game). Slab winding is now set by the builder (`ccw_about`) and those meshes skip the recalc.
 
 Sweep clear from -20 to +20 degrees. Renders: `renders/r02_sheet.png`, `r02_persp.png`, `r02_radome.png`.
+
+## 2026-12-11: Round 3 (critic on round 2)
+
+The critic measured plate length, width, thickness, shoulder, pedestal height, bore height and glow colour within 0.1 m (or a few RGB points) of the sheet, so its list is surface build-up and the radome's fit.
+
+1. Radome mount a bare box. **Rebuilt**: bolted base plate on the right drum half, a stub arm with a gusset leaving the drum radially, a bolted flange on the radome's drum; gap to the boom line 0.22 m.
+2. Deck relief too faint (1 cm hairlines, nested rectangles). **Changed**: lines 2 cm in the darker paint; border loop and second prow seam dropped; one 1.4 m raised strip and a larger raised triangle per prow side, a round port, dark slots at the pedestal foot.
+3. Pads read as stickers. **Changed**: pads start at the edge band and stop 0.09 m below the top, framed on three sides so they sit inset, with a protruding foot block down to the underside. Not cut into the mesh (stage 2 can, with the collision).
+4. Pedestal foot. **Changed** to a dark 0.08 m channel strip, slots on the four flats, corner gusset feet.
+5. Radome shell tone. Already fixed white (`PlasticWhite`); render tint warmed.
+6. Sensor pods. **Changed** the two balls to two dark forward-facing lens pods side by side on the mount arm.
+7. Gear and flange. **Changed**: steel teeth 0.12 m tall caged between two dark rims; turning plate 2.54 m with 16 dome bolts on top and 16 on its rim.
+8. Razor edges. **Changed**: plate and pedestal edges rounded at 25 mm with three facets.
+9. Pedestal panels. Covered by the 2 cm lines.
+10. Radome face. **Changed**: recessed 3 cm behind a 1.5 cm lip. Ring groove not added.
+11. Radome height. **Raised** to 0.33 m above the bore.
+12. Radome roundness. **Changed** to 48 segments.
+13. Paint tone. Render paint desaturated.
+14. Side flat 0.25 m short. **Extended** forward to 1.96 m. Pedestal foot width left (the sheet's views disagree).
+15. Front frame clipped the radome. **Widened**.
+
+Also added from round 2's list: plate outline vertices rounded (0.07 m), pedestal corner feet.
+
+Found by the new `tools/check_winding.py` (signed volume of every closed part): the mount arm and base plate came out inside out, because `recalc_face_normals` reads stale normals after `bm.transform`. The recalc is now off for every Apollo mesh; `loft_loops` sets the winding from the shell's signed volume. 212 closed parts, none inside out. Sweep clear from -20 to +20 degrees.
+
+Renders: `renders/r03_sheet.png`, `r03_persp.png`, `r03_radome.png`.

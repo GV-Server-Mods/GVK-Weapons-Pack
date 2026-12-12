@@ -54,12 +54,15 @@ def apply_box_uv(bm, scale=0.40, origin=0.13):
                 lp[uv].uv = (c.x * scale + origin, c.z * scale + origin)
 
 
-def finalize(bm, name, col, mats, parent=None, bevel=0.0, smooth_deg=30.0, mat_index_fn=None, recalc=True):
+def finalize(bm, name, col, mats, parent=None, bevel=0.0, smooth_deg=30.0, mat_index_fn=None, recalc=False,
+             bevel_segments=1):
     """bmesh -> object with vanilla materials, box UVs, optional angle bevel, smooth-by-angle + weighted normals.
-    mats: one material name or a list; mat_index_fn(face) picks the slot per face. recalc=False keeps the
-    builder's winding: recalc_face_normals turned a wide 15 mm slab inside out."""
+    mats: one material name or a list; mat_index_fn(face) picks the slot per face. The builders set the winding
+    (loft_loops, add_prism, add_box, add_cyl); recalc_face_normals is off by default because it turned a wide
+    15 mm slab and parts moved with bm.transform inside out. tools/check_winding.py checks the result."""
     if recalc:
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.normal_update()
     if mat_index_fn:
         for f in bm.faces:
             f.material_index = mat_index_fn(f)
@@ -78,7 +81,7 @@ def finalize(bm, name, col, mats, parent=None, bevel=0.0, smooth_deg=30.0, mat_i
         p.use_smooth = True
     if bevel > 0:
         b = ob.modifiers.new("Bevel", 'BEVEL')
-        b.width, b.segments, b.limit_method = bevel, 1, 'ANGLE'
+        b.width, b.segments, b.limit_method = bevel, bevel_segments, 'ANGLE'
         b.angle_limit = math.radians(32.0)
     me.set_sharp_from_angle(angle=math.radians(smooth_deg))
     wn = ob.modifiers.new("WeightedNormal", 'WEIGHTED_NORMAL')
@@ -105,15 +108,27 @@ def loft_loops(bm, loops, cap_bottom=True, cap_top=True):
     """Join vertex rings (lists of 3D points, same count, same winding) with quads; cap the ends."""
     rings = [[bm.verts.new(p) for p in lp] for lp in loops]
     n = len(loops[0])
+    faces = []
     for a, b in zip(rings, rings[1:]):
         for i in range(n):
             j = (i + 1) % n
-            bm.faces.new((a[i], a[j], b[j], b[i]))
+            faces.append(bm.faces.new((a[i], a[j], b[j], b[i])))
     if cap_bottom:
-        bm.faces.new(list(reversed(rings[0])))
+        faces.append(bm.faces.new(list(reversed(rings[0]))))
     if cap_top:
-        bm.faces.new(rings[-1])
+        faces.append(bm.faces.new(rings[-1]))
+    if cap_bottom and cap_top and _signed_volume(faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=faces)
     return rings
+
+
+def _signed_volume(faces):
+    total = 0.0
+    for f in faces:
+        v = [lp.vert.co for lp in f.loops]
+        for i in range(1, len(v) - 1):
+            total += v[0].dot(v[i].cross(v[i + 1]))
+    return total
 
 
 def offset_poly(pts, d):

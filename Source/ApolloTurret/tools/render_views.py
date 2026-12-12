@@ -20,7 +20,7 @@ ELEV = float(argv[argv.index("--elev") + 1]) if "--elev" in argv else 0.0
 AZ = float(argv[argv.index("--az") + 1]) if "--az" in argv else 0.0
 ONLY = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
 PPM = 100
-PAINT = (0.40, 0.43, 0.47, 1.0)
+PAINT = (0.42, 0.44, 0.46, 1.0)
 
 sc = bpy.context.scene
 os.makedirs(OUT, exist_ok=True)
@@ -61,11 +61,11 @@ for m in list(bpy.data.materials):
             mix = lm.node_tree.nodes.new("ShaderNodeMixRGB")
             mix.blend_type = 'MULTIPLY'
             mix.inputs[0].default_value = 1.0
-            mix.inputs[2].default_value = (0.62, 0.63, 0.64, 1.0)
+            mix.inputs[2].default_value = (0.66, 0.65, 0.60, 1.0)
             lm.node_tree.links.new(sock.links[0].from_socket, mix.inputs[1])
             lm.node_tree.links.new(mix.outputs[0], sock)
         elif sock:
-            sock.default_value = (0.62, 0.63, 0.64, 1.0)
+            sock.default_value = (0.66, 0.65, 0.60, 1.0)
         m.user_remap(lm)
 
 # Light the emissive strips (WeaponCore drives Emissive3 in game; idle cyan here).
@@ -126,7 +126,7 @@ sc.camera = cam
 ORTHO = {   # name: (location, rotation deg, width m, height m)
     "top": ((0, 0, 20), (0, 0, -90), 13.2, 6.0),
     "side": ((-20, 0, -0.65), (90, 0, -90), 13.2, 4.6),
-    "front": ((0, -20, -0.65), (90, 0, 0), 6.0, 4.6),
+    "front": ((-0.4, -20, -0.65), (90, 0, 0), 6.8, 4.6),
 }
 PERSP = {   # name: (eye, target, lens)
     "persp": ((12.5, -12.0, 6.0), (0, -0.9, -0.5), 50),
