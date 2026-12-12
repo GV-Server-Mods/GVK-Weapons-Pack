@@ -136,3 +136,16 @@ The critic measured plate length, width and thickness, the axis position, bore h
 The critic also notes the sheet's front view draws the gun about 20% wider against the plate than the Artemis is; the brief keeps the Artemis, so that stays.
 
 317 closed parts, none inside out. Sweep clear from -20 to +20 degrees. Renders: `renders/r06_sheet.png`, `r06_persp.png`, `r06_radome.png`.
+
+## 2026-12-11: Round 7 (critic on round 6): no changes, loop ended
+
+The critic measured the plate, pedestal height and top, gear ring, bore height, overall height and the radome's station, height and face within 5% of the references. Its two real items both contradict earlier rounds, so nothing was changed:
+
+1. Pedestal too wide in the front and top views (flanks 25° against 19°). The sheet's front view draws the foot 3.04 m and its side view 3.51 m; rounds 5 and 6 called this the sheet disagreeing with itself. An owner's call: the pedestal can take a narrower foot across the plate than along it.
+2. Radome too short (0.60 length to diameter against 0.73). Round 6 measured the old one at 0.58 and asked for this shortening; my own reading of the old side view is about 0.6.
+
+Nitpicks, not changed: asymmetric front and rear flanks; diagonal pads as light panels (the sheet's top and side views disagree); pedestal panel slots and filled prow triangles (round 4 asked for both); rounder plate corners; gear ring tone (rounds 3 and 4 swung it both ways); a heavier radome bracket.
+
+Rounds 5 to 7 found three, one and no new real differences. `keen_check.py` on the round 6 model: all rows pass except two warnings, smooth shading under 35° (75%, band 83 to 99) and decal cover (92%), the second from the Artemis's own decals.
+
+Final renders at 160 px/m: `renders/final_top.png`, `final_side.png`, `final_front.png`, `final_persp.png`, `final_radome.png`, `final_sheet.png`.

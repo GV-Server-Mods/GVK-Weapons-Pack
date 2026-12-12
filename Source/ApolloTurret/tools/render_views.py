@@ -1,7 +1,7 @@
 """Render the Apollo critic views: orthographic top / side / front framed like the concept sheet, a perspective
 3/4 view and a radome-side view. Never saves the .blend.
 
-    blender.exe -b ApolloTurret.blend --python render_views.py -- <out_dir> [--prefix r01] [--elev DEG] [--az DEG]
+    blender.exe -b ApolloTurret.blend --python render_views.py -- <out_dir> [--prefix r01] [--elev DEG] [--az DEG] [--final]
 
 Top: barrel to the right, gun's left up. Side: from the gun's right (barrel to the right, as on the sheet).
 Front: looking into the muzzle. All three at 100 px/m, so they compose into one sheet (compose_sheet.py).
@@ -19,7 +19,8 @@ PREFIX = argv[argv.index("--prefix") + 1] if "--prefix" in argv else "view"
 ELEV = float(argv[argv.index("--elev") + 1]) if "--elev" in argv else 0.0
 AZ = float(argv[argv.index("--az") + 1]) if "--az" in argv else 0.0
 ONLY = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
-PPM = 100
+FINAL = "--final" in argv       # full-quality renders: finer scale, more samples
+PPM = 160 if FINAL else 100
 PAINT = (0.42, 0.44, 0.46, 1.0)
 
 sc = bpy.context.scene
@@ -82,7 +83,7 @@ for m in list(bpy.data.materials):
 r = sc.render
 r.engine = 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in [e.identifier for e in r.bl_rna.properties['engine'].enum_items] \
     else 'BLENDER_EEVEE_NEXT'
-sc.eevee.taa_render_samples = 24
+sc.eevee.taa_render_samples = 96 if FINAL else 24
 r.film_transparent = True
 r.image_settings.file_format = 'PNG'
 r.image_settings.color_mode = 'RGBA'
@@ -141,7 +142,7 @@ for name, (eye, tgt, lens) in PERSP.items():
         continue
     cam_d.type = 'PERSP'
     cam_d.lens = lens
-    r.resolution_x, r.resolution_y = 1400, 900
+    r.resolution_x, r.resolution_y = (2240, 1440) if FINAL else (1400, 900)
     cam.location = eye
     d = Vector(tgt) - Vector(eye)
     cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
