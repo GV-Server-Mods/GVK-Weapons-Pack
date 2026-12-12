@@ -1,8 +1,9 @@
 """Rebuild the Apollo, render the critic views and write them to docs/design/apollo-turret/renders/.
 
-    python Source/ApolloTurret/tools/run_round.py <round-tag> [--no-build] [--elev DEG]
+    python Source/ApolloTurret/tools/run_round.py <round-tag> [--no-build] [--elev DEG] [--base] [--final]
 
-Writes <tag>_sheet.png (top, side, front like the concept sheet), <tag>_persp.png and <tag>_radome.png.
+Writes <tag>_sheet.png (top, side, front like the concept sheet), <tag>_persp.png and <tag>_radome.png; with
+--base the base alone, with <tag>_deck.png, <tag>_pedestal.png and <tag>_drive.png close-ups.
 """
 import os
 import subprocess
@@ -32,6 +33,7 @@ if "--no-build" not in args:
     run([BLENDER, "-b", "--python", os.path.join(HERE, "..", "builders", "build_all.py")])
 tmp = tempfile.mkdtemp(prefix="apollo_")
 extra = ["--elev", args[args.index("--elev") + 1]] if "--elev" in args else []
+extra += [flag for flag in ("--base", "--final") if flag in args]
 run([BLENDER, "-b", BLEND, "--python", os.path.join(HERE, "render_views.py"), "--", tmp, "--prefix", tag] + extra)
 os.makedirs(OUT, exist_ok=True)
 subprocess.run([sys.executable, os.path.join(HERE, "compose_sheet.py"), tmp, tag,

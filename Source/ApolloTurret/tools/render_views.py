@@ -25,7 +25,7 @@ AZ = float(argv[argv.index("--az") + 1]) if "--az" in argv else 0.0
 ONLY = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
 FINAL = "--final" in argv       # full-quality renders: finer scale, more samples
 BASE_ONLY = "--base" in argv
-PPM = 160 if FINAL else 100
+PPM = 200 if BASE_ONLY else 160 if FINAL else 100     # the base views are small and carry thin decal seams
 
 sc = bpy.context.scene
 os.makedirs(OUT, exist_ok=True)
@@ -84,5 +84,5 @@ for name, (eye, tgt, lens) in PERSP.items():
     if ONLY and name not in ONLY:
         continue
     shoot_persp(sc, cam, os.path.join(OUT, "%s_%s.png" % (PREFIX, name)), eye, tgt, lens,
-                (2240, 1440) if FINAL else (1400, 900))
+                (2240, 1440) if FINAL or BASE_ONLY else (1400, 900))
 print("RENDERED", OUT, PREFIX)

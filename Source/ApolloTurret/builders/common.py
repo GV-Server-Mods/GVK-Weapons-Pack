@@ -20,11 +20,12 @@ SUBTYPE_ID = "GVK_ApolloTurret"
 # ---- Block and turret stack (metres) -------------------------------------------------------------
 Z_BOTTOM = -2.50            # block bottom face = base plate underside (mount face)
 AXIS_Y = 2.50               # azimuth axis and trunnion axis Y (the Artemis drum centre)
-BASE_TOP = -2.04            # base plate top (0.46 m plate; concept side view 0.47)
-PED_TOP = -1.02             # pedestal top (1.02 m octagonal frustum; concept 0.95 to 1.05)
+BASE_TOP = -2.10            # base plate top (0.40 m plate on the base-only sheet's side view)
+PED_TOP = -1.02             # pedestal top (1.08 m octagonal frustum; base-only sheet 0.99 to 1.05)
 GEAR_BOTTOM = -0.98         # pedestal top lip, 0.04 m
 GEAR_TOP = -0.79            # fixed toothed bull gear on the pedestal (0.19 m)
 RISER = float(os.environ.get("APOLLO_RISER", "0.0"))   # extra turning-collar height (elevation clearance study)
+PEDESTAL = os.environ.get("APOLLO_PEDESTAL", "sheet")  # the pedestal foot variant, a key of build_base.PEDESTALS
 ROTOR_BOTTOM = -0.76        # bearing race gap, 0.03 m
 ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Artemis drum bottom (1.87 m above the mount face)
 ART_DRUM_BOTTOM = -1.06     # Artemis drum bottom relative to its bore
@@ -244,3 +245,56 @@ def add_ring(bm, centre, r_in, r_out, y0, y1, segs=32):
         for i in range(segs):
             j = (i + 1) % segs
             bm.faces.new((a[i], a[j], b[j], b[i]))
+
+
+def octagon_xy(half_width, half_length, half_flat_side, half_flat_end, z):
+    """Octagon about the turning axis: side flats (+-X) half_flat_side long each way, end flats (+-Y)
+    half_flat_end wide each way. Counter-clockwise; face i runs from point i to i + 1 (0 = gun's left flat,
+    2 = rear flat, 4 = gun's right flat, 6 = front flat)."""
+    a, b, s, e = half_width, half_length, half_flat_side, half_flat_end
+    pts = [(a, -s), (a, s), (e, b), (-e, b), (-a, s), (-a, -s), (-e, -b), (e, -b)]
+    return [(x, y + AXIS_Y, z) for x, y in pts]
+
+
+def offset_poly_var(pts, insets):
+    """Miter-offset a counter-clockwise 2D polygon inward; insets[i] belongs to the edge from pts[i] to pts[i+1]."""
+    n = len(pts)
+    out = []
+    for i in range(n):
+        p0, p1, p2 = Vector(pts[i - 1]), Vector(pts[i]), Vector(pts[(i + 1) % n])
+        e0, e1 = (p1 - p0).normalized(), (p2 - p1).normalized()
+        n0, n1 = Vector((-e0.y, e0.x)), Vector((-e1.y, e1.x))
+        d0, d1 = insets[i - 1], insets[i]
+        det = n0.x * n1.y - n0.y * n1.x
+        if abs(det) < 1e-6:
+            out.append(tuple(p1 + n0 * d0))
+            continue
+        # the point v with v.n0 = d0 and v.n1 = d1
+        v = Vector(((d0 * n1.y - d1 * n0.y) / det, (d1 * n0.x - d0 * n1.x) / det))
+        out.append(tuple(p1 + v))
+    return out
+
+
+def loft_closed(bm, loops):
+    """Join vertex rings with quads, the last ring back to the first (a closed ring-shaped solid)."""
+    rings = [[bm.verts.new(p) for p in lp] for lp in loops]
+    n = len(loops[0])
+    faces = []
+    for a, b in zip(rings, rings[1:] + rings[:1]):
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append(bm.faces.new((a[i], a[j], b[j], b[i])))
+    if _signed_volume(faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=faces)
+    return rings
+
+
+def circle(r, z, segs, centre=(0.0, AXIS_Y)):
+    return [(centre[0] + r * math.cos(2 * math.pi * i / segs), centre[1] + r * math.sin(2 * math.pi * i / segs), z)
+            for i in range(segs)]
+
+
+def add_tube(bm, r_in, r_out, z0, z1, segs=64, centre=(0.0, AXIS_Y)):
+    """Closed ring about a vertical axis: inner radius r_in, outer r_out, from z0 up to z1."""
+    loft_closed(bm, [circle(r_in, z0, segs, centre), circle(r_out, z0, segs, centre),
+                     circle(r_out, z1, segs, centre), circle(r_in, z1, segs, centre)])

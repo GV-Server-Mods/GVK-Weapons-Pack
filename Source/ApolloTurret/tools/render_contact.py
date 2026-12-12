@@ -19,7 +19,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "builders"))
-from build_base import ped_octagon
+from build_base import ped_ring
 from common import AXIS_Y, BASE_TOP, GEAR_TOP, PED_TOP, ROTOR_BOTTOM, ROTOR_TOP, add_cyl, loft_loops
 from render_common import add_camera, paint_for_render, setup_scene, shoot_ortho, shoot_persp
 
@@ -28,7 +28,7 @@ OUT = argv[0]
 MAX_DEG = float(argv[argv.index("--max") + 1]) if "--max" in argv else 45.0
 CLEAR_DEG = 20.0
 PLATE_R, GEAR_R = 1.235, 1.32                 # turning plate and gear ring radii
-PED_HEAD_R, PED_FOOT_R = 1.24, 1.755          # pedestal apothems (top, foot)
+PED_HEAD_R, PED_FOOT_R = 1.31, 1.725          # pedestal apothems along the gun (top, foot)
 RED = (1.0, 0.03, 0.02, 1.0)
 
 sc = bpy.context.scene
@@ -261,7 +261,7 @@ def build_sections(half):
         "Section_GearRing": ((0.16, 0.16, 0.17, 1.0), lambda bm: add_cyl(
             bm, GEAR_R, GEAR_R, GEAR_TOP - PED_TOP, (0, AXIS_Y, (GEAR_TOP + PED_TOP) / 2), 'Z', 64)),
         "Section_Pedestal": ((0.62, 0.64, 0.66, 1.0), lambda bm: loft_loops(
-            bm, [ped_octagon(0, BASE_TOP), ped_octagon(1, PED_TOP)])),
+            bm, [ped_ring(0, BASE_TOP), ped_ring(1, PED_TOP)])),
     }
     made = []
     for name, (colour, build) in shapes.items():

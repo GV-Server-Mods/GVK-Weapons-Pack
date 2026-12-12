@@ -19,9 +19,10 @@ from common import BLEND_PATH, SUBTYPE_ID, AXIS_Y, GEAR_TOP, PIVOT, Z_BORE, link
 from import_gun import import_gun
 from build_base import build_base
 from build_azimuth import build_azimuth
+from decals import MATERIALS as DECAL_MATERIALS
 
 MATS = ["PaintedMetal_Colorable", "PaintedMetal_Darker", "PaintedMetal_VeryDark", "Metal_Dull", "BlackMetal",
-        "PlasticWhite"]
+        "PlasticWhite"] + DECAL_MATERIALS
 
 
 def seut_scene():
