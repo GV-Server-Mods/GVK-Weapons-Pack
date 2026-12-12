@@ -1,17 +1,21 @@
 """Render the Apollo critic views: orthographic top / side / front framed like the concept sheet, a perspective
 3/4 view and a radome-side view. Never saves the .blend.
 
-    blender.exe -b ApolloTurret.blend --python render_views.py -- <out_dir> [--prefix r01] [--elev DEG] [--az DEG] [--final]
+    blender.exe -b ApolloTurret.blend --python render_views.py -- <out_dir> [--prefix r01] [--elev DEG] [--az DEG]
+                                                                   [--final] [--only top,side] [--base]
 
 Top: barrel to the right, gun's left up. Side: from the gun's right (barrel to the right, as on the sheet).
 Front: looking into the muzzle. All three at 100 px/m, so they compose into one sheet (compose_sheet.py).
-Paintable materials get a light grey-white paint, as on the concept sheet (render-only copies).
+--base hides the turret (azimuth and elevation parts), as the base-only concept sheet draws it, and adds base
+close-ups. Paintable materials get a light grey-white paint, as on the concept sheet (render-only copies).
 """
 import math
 import os
 import sys
 import bpy
-from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from render_common import add_camera, paint_for_render, setup_scene, shoot_ortho, shoot_persp
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = argv[0]
@@ -20,13 +24,12 @@ ELEV = float(argv[argv.index("--elev") + 1]) if "--elev" in argv else 0.0
 AZ = float(argv[argv.index("--az") + 1]) if "--az" in argv else 0.0
 ONLY = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
 FINAL = "--final" in argv       # full-quality renders: finer scale, more samples
+BASE_ONLY = "--base" in argv
 PPM = 160 if FINAL else 100
-PAINT = (0.42, 0.44, 0.46, 1.0)
 
 sc = bpy.context.scene
 os.makedirs(OUT, exist_ok=True)
 
-# Pose the turret.
 az = bpy.data.objects.get("subpart_ApolloAzimuth")
 el = bpy.data.objects.get("subpart_ApolloElevation")
 if az:
@@ -34,88 +37,23 @@ if az:
 if el:
     el.rotation_euler.x = math.radians(-ELEV)     # muzzle toward -Y: negative X rotation raises it
 
-# Paint the colorable materials (local copies, this session only).
-for m in list(bpy.data.materials):
-    if "Colorable" not in m.name or not m.node_tree:
-        continue
-    lm = m.copy()
-    nt = lm.node_tree
-    grp = next((n for n in nt.nodes if n.type == 'GROUP'), None)
-    sock = grp.inputs.get("CM Color") if grp else None
-    if sock and sock.is_linked:
-        src = sock.links[0].from_socket
-        mix = nt.nodes.new("ShaderNodeMixRGB")
-        mix.blend_type = 'MIX'
-        mix.inputs[0].default_value = 0.85
-        mix.inputs[2].default_value = PAINT
-        nt.links.new(src, mix.inputs[1])
-        nt.links.new(mix.outputs[0], sock)
-    m.user_remap(lm)
 
-# PlasticWhite has no texture in the SEUT library and renders glossy and blown out: a matte off-white stand-in.
-for m in list(bpy.data.materials):
-    if m.name.startswith("PlasticWhite"):
-        lm = bpy.data.materials.new("render_radome_white")
-        lm.use_nodes = True
-        bsdf = next(n for n in lm.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-        bsdf.inputs["Base Color"].default_value = (0.60, 0.59, 0.55, 1.0)
-        bsdf.inputs["Roughness"].default_value = 0.8
-        m.user_remap(lm)
-
-# Light the emissive strips (WeaponCore drives Emissive3 in game; idle cyan here).
-for m in list(bpy.data.materials):
-    if m.name.startswith("Emissive") and m.node_tree:
-        lm = m.copy()
-        grp = next((n for n in lm.node_tree.nodes if n.type == 'GROUP'), None)
-        if grp and grp.inputs.get("Emission Strength"):
-            grp.inputs["Emission Strength"].default_value = 1.8
-        sock = grp.inputs.get("CM Color") if grp else None
-        if m.name == "Emissive3" and sock and sock.is_linked:
-            mix = lm.node_tree.nodes.new("ShaderNodeMixRGB")
-            mix.blend_type = 'MULTIPLY'
-            mix.inputs[0].default_value = 1.0
-            mix.inputs[2].default_value = (0.55, 0.90, 1.0, 1.0)
-            lm.node_tree.links.new(sock.links[0].from_socket, mix.inputs[1])
-            lm.node_tree.links.new(mix.outputs[0], sock)
-        m.user_remap(lm)
-
-# Render settings.
-r = sc.render
-r.engine = 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in [e.identifier for e in r.bl_rna.properties['engine'].enum_items] \
-    else 'BLENDER_EEVEE_NEXT'
-sc.eevee.taa_render_samples = 96 if FINAL else 24
-r.film_transparent = True
-r.image_settings.file_format = 'PNG'
-r.image_settings.color_mode = 'RGBA'
-sc.view_settings.view_transform = 'Standard'
-world = bpy.data.worlds.new("apollo_world")
-world.use_nodes = True
-bg = next(n for n in world.node_tree.nodes if n.type == 'BACKGROUND')
-bg.inputs[0].default_value = (0.42, 0.45, 0.50, 1.0)
-bg.inputs[1].default_value = 0.9
-sc.world = world
+def under(o, root):
+    while o is not None:
+        if o is root:
+            return True
+        o = o.parent
+    return False
 
 
-def light(name, rot, energy, kind='SUN', size=0.3):
-    ld = bpy.data.lights.new(name, kind)
-    ld.energy = energy
-    if kind == 'SUN':
-        ld.angle = size
-    o = bpy.data.objects.new(name, ld)
-    sc.collection.objects.link(o)
-    o.rotation_euler = [math.radians(a) for a in rot]
-    return o
+if BASE_ONLY:
+    for o in sc.objects:
+        if under(o, az):
+            o.hide_render = True
 
-
-light("key", (40, 0, 35), 3.2)
-light("fill", (60, 0, 200), 1.0)
-light("rim", (75, 0, 120), 0.8)
-light("side", (72, 0, -90), 1.3)
-
-cam_d = bpy.data.cameras.new("cam")
-cam = bpy.data.objects.new("cam", cam_d)
-sc.collection.objects.link(cam)
-sc.camera = cam
+paint_for_render()
+setup_scene(sc, samples=96 if FINAL else 24)
+cam = add_camera(sc)
 
 ORTHO = {   # name: (location, rotation deg, width m, height m)
     "top": ((0, 0, 20), (0, 0, -90), 13.2, 6.6),
@@ -126,26 +64,25 @@ PERSP = {   # name: (eye, target, lens)
     "persp": ((12.5, -12.0, 6.0), (0, -0.9, -0.5), 50),
     "radome": ((-9.5, -6.0, 3.2), (-0.8, 1.6, -0.3), 40),
 }
+if BASE_ONLY:
+    ORTHO = {
+        "top": ((0, 1.43, 20), (0, 0, -90), 8.6, 5.0),
+        "side": ((-20, 1.43, -1.55), (90, 0, -90), 8.6, 2.3),
+        "front": ((0, -20, -1.55), (90, 0, 0), 5.0, 2.3),
+    }
+    PERSP = {
+        "persp": ((8.5, -7.5, 4.2), (0, 1.3, -1.7), 50),
+        "deck": ((2.6, -2.6, 0.6), (0.9, 0.6, -2.0), 50),        # prow seams, latch brackets, hatch
+        "pedestal": ((3.6, -1.6, -0.9), (0.4, 1.9, -1.5), 50),   # pedestal panels and plate skirt pads
+        "drive": ((1.6, 0.4, 0.9), (0, 2.5, -0.9), 50),          # the drive inside the gear ring
+    }
 for name, (loc, rot, w, h) in ORTHO.items():
     if ONLY and name not in ONLY:
         continue
-    cam_d.type = 'ORTHO'
-    cam_d.ortho_scale = max(w, h)
-    cam_d.clip_end = 100
-    r.resolution_x, r.resolution_y = int(w * PPM), int(h * PPM)
-    cam.location = loc
-    cam.rotation_euler = [math.radians(a) for a in rot]
-    r.filepath = os.path.join(OUT, "%s_%s.png" % (PREFIX, name))
-    bpy.ops.render.render(write_still=True)
+    shoot_ortho(sc, cam, os.path.join(OUT, "%s_%s.png" % (PREFIX, name)), loc, rot, w, h, PPM)
 for name, (eye, tgt, lens) in PERSP.items():
     if ONLY and name not in ONLY:
         continue
-    cam_d.type = 'PERSP'
-    cam_d.lens = lens
-    r.resolution_x, r.resolution_y = (2240, 1440) if FINAL else (1400, 900)
-    cam.location = eye
-    d = Vector(tgt) - Vector(eye)
-    cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-    r.filepath = os.path.join(OUT, "%s_%s.png" % (PREFIX, name))
-    bpy.ops.render.render(write_still=True)
+    shoot_persp(sc, cam, os.path.join(OUT, "%s_%s.png" % (PREFIX, name)), eye, tgt, lens,
+                (2240, 1440) if FINAL else (1400, 900))
 print("RENDERED", OUT, PREFIX)

@@ -1,0 +1,31 @@
+{
+ "clear_deg": 20.0,
+ "first_contact_deg": 23.3,
+ "first_contact_pairs": [
+  [
+   "Breech_DorsalCore",
+   "Az_TurningPlate"
+  ]
+ ],
+ "first_contact_without_bolts_deg": 23.3,
+ "first_contact_without_bolts_pairs": [
+  [
+   "Breech_DorsalCore",
+   "Az_TurningPlate"
+  ]
+ ],
+ "max_deg": 45.0,
+ "sweep": {
+  "depth_below_plate_top": 1.0740481567382814,
+  "lowest_z": -1.7040481567382812,
+  "max_radius": 1.5774847119681916,
+  "half_width": 0.49924758076667786,
+  "raise_to_clear": 0.7841346216201782,
+  "slot_in_plate_last_clear_deg": 29.5
+ },
+ "plate_radius": 1.235,
+ "gear_radius": 1.32,
+ "plate_top_z": -0.63,
+ "plate_bottom_z": -0.76,
+ "pedestal_top_z": -1.02
+}

@@ -149,3 +149,16 @@ Nitpicks, not changed: asymmetric front and rear flanks; diagonal pads as light 
 Rounds 5 to 7 found three, one and no new real differences. `keen_check.py` on the round 6 model: all rows pass except two warnings, smooth shading under 35° (75%, band 83 to 99) and decal cover (92%), the second from the Artemis's own decals.
 
 Final renders at 160 px/m: `renders/final_top.png`, `final_side.png`, `final_front.png`, `final_persp.png`, `final_radome.png`, `final_sheet.png`.
+
+## 2026-12-12: Stage 1b, job 1: where the gun meets the base
+
+The owner reviewed the stage 1 renders: overall shape approved, 3 x 2 x 5 footprint settled, base detail to be redone as decals from a new base-only sheet (`concept-sheet-base-only.png`), and "show me up close where it will hit the turning plate".
+
+`tools/render_contact.py` (numbers in `contact/contact.json`, sheets by `tools/compose_contact.py`):
+
+- Clear up to 23.2 degrees. At **23.3 degrees** the breech's underside (`Breech_DorsalCore`) meets the turning plate's top, 0.9 m behind the turning axis.
+- At 45 degrees the breech's rear end is 1.07 m below the turning plate's top and 1.58 m behind the axis: past the plate's edge (1.24 m) and the gear ring (1.32 m), 0.68 m into the pedestal.
+- A slot through the turning plate alone (it turns with the gun) reaches about 29 degrees; below it sit the bearing race, gear ring and pedestal, which do not turn, so a pit in them would only line up at one heading.
+- Reaching 45 degrees at every heading needs the gun 0.78 m higher (or a breech 1.3 m shorter behind the trunnions).
+
+Images: `contact/contact_sheet.png` (20, 23.3 and 45 degrees, side and three-quarter, turret cut away on the gun's left), `contact/contact_pit_sheet.png` (the pit at 45 degrees), and the single frames beside them.
