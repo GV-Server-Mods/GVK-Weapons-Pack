@@ -823,6 +823,10 @@ function mergeMod(parsed, blocks, mod, errors, warnings) {
 }
 
 // sbc.modAdjuster: ModAdjuster patch texts, applied after every mod's blocks are in (see applyModAdjuster).
+// Hidden legacy blocks Kharak keeps for grids placed before a block id changed (hub GVK-Settings#869). Each is mounted
+// on the same WeaponCore definition as its renamed block, so the Studio lists the weapon once, under the new id.
+const LEGACY_BLOCKS = new Set(['SentinelTurret']);
+
 function buildStudioData(csSources, sbc, curation, extraMods) {
   curation = curation || {};
   const parsed = parseAll(csSources);
@@ -846,6 +850,7 @@ function buildStudioData(csSources, sbc, curation, extraMods) {
   for (const w of parsed.weapons) {
     const subs = w.subtypeIds.length ? w.subtypeIds : [null];
     subs.forEach((sub, idx) => {
+      if (LEGACY_BLOCKS.has(sub)) return;
       const cur = (curation.weapons || {})[sub] || {};
       const entry = weaponEntry(w, sub, idx, sub ? blocks[sub] : null, magByKey, parsed.defs, ammos, cur);
       const hp = inlineRef(w.def.HardPoint, parsed.defs) || {};

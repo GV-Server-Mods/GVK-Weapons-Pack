@@ -20,7 +20,7 @@ const iconDiff = missing.length ? [] : twins.filter((n) => hash(n.icon) !== hash
 check(`Every player weapon shows the same icon image as its NPC twin (${twins.length} pairs)`, twins.length > 40 && iconDiff.length === 0, iconDiff);
 const sameImage = (a, b) => !missing.length && hash(bySub[a].icon) === hash(bySub[b].icon);
 check('Hydra Turret [Large] and CIWS Turret [Large] no longer borrow the Griffin / Sentinel icons',
-  !sameImage('LargeMissileTurret', 'GVK_GriffinMissileTurret') && !sameImage('LargeGatlingTurret', 'SentinelTurret'));
+  !sameImage('LargeMissileTurret', 'GVK_GriffinMissileTurret') && !sameImage('LargeGatlingTurret', 'KharakArsenal_SentinelTurret'));
 
 // --- Class filter bar (the four glossary Classes) ---
 const f = studio.run(`(() => {

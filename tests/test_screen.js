@@ -95,7 +95,7 @@ check('Blast lines: XFEL-H has no area blast; SRBM lists its fragments',
 check('PD-only hero: 2.5 PD hp/s, VS MUNITIONS, hits per missile; ×4 battery 10 PD hp/s',
   r.pd.sus === '2.5 PD hp/s' && r.pd.type === 'VS MUNITIONS (PD)' && /1\.25 PD hp per hit/.test(r.pd.eff) && /160 hits per Offense Falcon V2/.test(r.pd.eff)
   && !/All Blocks \(×0\)/.test(r.pd.eff) && r.pd4 === '10 PD hp/s', [r.pd, r.pd4]);
-check('PD turret with block damage keeps the normal hero (Gatling 1,636 hp/s)', r.pdCtl.sus === '1,636 hp/s' && /Effective against Heavy Armor/.test(r.pdCtl.eff), r.pdCtl);
+check('PD turret with block damage keeps the normal hero (Sentinel 1,640 hp/s)', r.pdCtl.sus === '1,640 hp/s' && /Effective against Heavy Armor/.test(r.pdCtl.eff), r.pdCtl);
 check('MAC is a fixed mount: no traverse, boresight only, tracking 0',
   eq([r.mac.trav, r.mac.az, r.mac.tol, r.mac.tolD, r.mac.track], ['Fixed Mount', 'Fires Along Block Facing', 'Fixed', 'Fixed (boresight only)', 0]), r.mac);
 check('Gimbal keeps its steering cone (34.4°/s)', r.gimbal.trav === '34.4°/s' && r.gimbal.az === 'Gimbal Steering Cone', r.gimbal);
@@ -103,7 +103,7 @@ check('Magazine lines: 155 mm effective first, base second, never mixed',
   r.magCannon.eff === 'Alpha: 18,000 hp · × 2 loaded = 36,000 hp' && r.magCannon.base === 'Base (×1): 6,000 hp/mag · Alpha 6,000 · × 2 loaded = 12,000', r.magCannon);
 check('Magazine lines: Hurricane 160,000 alpha; base line 80,000/mag',
   r.magHurricane.eff === 'Alpha: 160,000 hp · × 2 loaded = 320,000 hp' && /^Base \(×1\): 80,000 hp\/mag/.test(r.magHurricane.base), r.magHurricane);
-check('Magazine lines: Gatling (×1) has no base line', r.magGat.eff === 'Alpha: 100 hp · × 4 loaded = 12,000 hp' && r.magGat.base === '', r.magGat);
+check('Magazine lines: Sentinel (×1) has no base line', r.magGat.eff === 'Alpha: 12,000 hp · × 4 loaded = 12,000 hp' && r.magGat.base === '', r.magGat);
 check('Cargo: continuous fire per gun (ARYX 23 s, MAC 6m 0s, small Gatling 18 s; battery ×4 unchanged)',
   r.cargoAryx === '1.2 m³ cargo (23s continuous fire)' && r.mac.cargo === '6.754 m³ cargo (6m 0s continuous fire)'
   && r.cargoSg === '0.3 m³ cargo (18s continuous fire)' && r.cargoAryx4 === r.cargoAryx, [r.cargoAryx, r.mac.cargo, r.cargoSg, r.cargoAryx4]);
@@ -140,7 +140,7 @@ const link = (search) => {
     return o;
   })()`);
 };
-const p = link('?gun=LargeBlockMediumCalibreTurret&vs=SentinelTurret&ammo=Ballistics_Flak_HE');
+const p = link('?gun=LargeBlockMediumCalibreTurret&vs=KharakArsenal_SentinelTurret&ammo=Ballistics_Flak_HE');
 check('Share link opens the gun, ammo and benchmark it names',
   p.gun === 'L__Flak_Turret' && p.ammo === 'Ballistics_Flak_HE' && p.select === 'Ballistics_Flak_HE' && /^3,005/.test(trim(p.mag))
   && p.bench === 'L__Gatling_Turret' && p.benchAmmo === 'NATO_25x184mm' && p.legend === '*Gatling* Sentinel Turret [NATO 25mm]', p);

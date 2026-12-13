@@ -216,7 +216,7 @@ const STUDIO_CURATION = {
       "name": "(S) Flak Gun Type II [NPC]",
       "icon": "icons/SmallBlockMediumCalibreGunType2_NPC.png"
     },
-    "SentinelTurret": {
+    "KharakArsenal_SentinelTurret": {
       "id": "L__Gatling_Turret",
       "name": "(L) Gatling Turret",
       "icon": "icons/L__Gatling_Turret.png"
