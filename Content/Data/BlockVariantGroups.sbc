@@ -235,7 +235,7 @@
 				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="SmallExplosiveBarrel"/>
 			</Blocks>
 		</BlockVariantGroup>
-		<!-- NPC-only copies stay Public for the MES weapon randomizer; one group keeps them to one Home icon -->
+		<!-- NPC-only copies stay Public for the MES weapon randomizer (the Sentinel's is not Public: GVK_Derelicts has a Weapon Mod Rules profile for it); one group keeps them to one Home icon -->
 		<BlockVariantGroup>
 			<Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GVK_NPC_Weapons"/>
 			<DisplayName>NPC Weapons</DisplayName>

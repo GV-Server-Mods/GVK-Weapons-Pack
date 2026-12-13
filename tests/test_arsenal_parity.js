@@ -38,9 +38,32 @@ check('the NPC Sentinel definition mounts KharakArsenal_SentinelTurret_NPC and t
 const gatlingSbc = src.sbc.cubeBlocks['CubeBlocks_Ballistics_Gatlings.sbc'];
 const legacy = SP.parseCubeBlocks(gatlingSbc).SentinelTurret;
 const legacyText = (gatlingSbc.match(/<Definition\b(?:(?!<\/Definition>)[\s\S])*?<SubtypeId>SentinelTurret<\/SubtypeId>[\s\S]*?<\/Definition>/) || [''])[0];
-check('the legacy SentinelTurret has Kharak\'s name, 3 PrototechMachinery and 81 s weld, and is hidden from the G-menu',
-  legacy && legacy.displayName === '*Gatling* Sentinel Turret' && proto(legacy) === 3 && legacy.buildTimeSeconds === 81 && /<GuiVisible>false<\/GuiVisible>/.test(legacyText),
+check('the legacy SentinelTurret has Kharak\'s parts and 81 s weld, is not Public and its name leaves out "Sentinel" (a G-menu search for "sentinel" lists only the player block, hub GVK-Settings#869)',
+  legacy && legacy.displayName === '*Gatling* Legacy Turret' && proto(legacy) === 3 && legacy.buildTimeSeconds === 81 &&
+  /<GuiVisible>false<\/GuiVisible>/.test(legacyText) && /<Public>false<\/Public>/.test(legacyText),
   legacy && [legacy.displayName, proto(legacy), legacy.buildTimeSeconds, legacyText.length]);
+// The game's G-menu text search lists every Public, enabled block whose name matches, whatever its GuiVisible or variant group
+// (MyGuiScreenToolbarConfigBase.AddCubeDefinitionsToBlocks). Kharak's names are the ModAdjuster patch's.
+{
+  const patchNames = {};
+  for (const m of src.sbc.modAdjuster.join('\n').matchAll(/<SubtypeId>([^<]+)<\/SubtypeId>[\s\S]*?<DisplayName>([^<]*)<\/DisplayName>/g)) patchNames[m[1]] = m[2];
+  const searchable = [];
+  for (const files of [src.sbc.cubeBlocks, src.extraMods[0].cubeBlocks]) {
+    for (const text of Object.values(files)) {
+      for (const m of text.matchAll(/<Definition\b[^>]*>(?:(?!<\/Definition>)[\s\S])*?<\/Definition>/g)) {
+        const sub = (m[0].match(/<SubtypeId>([^<]*)<\/SubtypeId>/) || [])[1];
+        const name = patchNames[sub] || (m[0].match(/<DisplayName>([^<]*)<\/DisplayName>/) || [])[1] || '';
+        if (/sentinel/i.test(name) && !/<Public>false<\/Public>/.test(m[0]) && !/<Enabled>false<\/Enabled>/.test(m[0])) searchable.push(sub);
+      }
+    }
+  }
+  check('a G-menu search for "sentinel" lists one block on Kharak: the player Sentinel (the legacy and NPC blocks are not Public)',
+    searchable.length === 1 && searchable[0] === 'KharakArsenal_SentinelTurret', searchable);
+  const groups = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'BlockVariantGroups.sbc'), 'utf8');
+  const gatlings = (groups.match(/Subtype="GVK_Ballistics_Gatlings"[\s\S]*?<\/BlockVariantGroup>/) || [''])[0];
+  check('the Gatlings variant group lists the player Sentinel and neither the legacy nor the NPC block',
+    /Subtype="KharakArsenal_SentinelTurret"/.test(gatlings) && !/Subtype="SentinelTurret"/.test(gatlings) && !/_NPC"/.test(gatlings), gatlings.length);
+}
 check('Kharak\'s patch gives the player Sentinel 3 PrototechMachinery, 81 s weld and its Kharak name',
   player && proto(player) === 3 && player.buildTimeSeconds === 81 && player.displayName === '*Gatling* Sentinel Turret',
   player && [proto(player), player.buildTimeSeconds, player.displayName]);

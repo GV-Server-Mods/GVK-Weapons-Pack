@@ -697,14 +697,16 @@
 			<Public>true</Public>
 		</Definition>
 		<!-- Legacy player Sentinel (hub GVK-Settings#869): the id Kharak grids and blueprints placed before the player block became
-		     KharakArsenal_SentinelTurret in Kharak Arsenal. Hidden from the G-menu; the NPC Sentinel's WeaponCore definition mounts it too.
-		     Goes away at a season wipe. -->
+		     KharakArsenal_SentinelTurret in Kharak Arsenal. Not Public, so no G-menu search lists it (the game's text search
+		     ignores GuiVisible), and its name leaves out "Sentinel" so Block Restrictions, which makes terminal blocks Public again
+		     for an admin, still leaves a search for "sentinel" with the one player block. Grids, blueprints and projections still
+		     load it (the game keeps non-Public blocks). The NPC Sentinel's WeaponCore definition mounts it too. Goes away at a season wipe. -->
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
 				<TypeId>LargeMissileTurret</TypeId>
 				<SubtypeId>SentinelTurret</SubtypeId>
 			</Id>
-			<DisplayName>*Gatling* Sentinel Turret</DisplayName>
+			<DisplayName>*Gatling* Legacy Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\GVK_GatlingTurret.png</Icon>
 			<Description>Close-in weapon system for defense against small vehicles, ships, personnel, and anti-ship missiles. Extended range and Rate of fire over the basic variant.
 				[Uses 25mm KE]
@@ -784,7 +786,7 @@
 				<string>Weapons</string>
 			</TargetingGroups>
 			<GuiVisible>false</GuiVisible>
-			<Public>true</Public>
+			<Public>false</Public>
 		</Definition>
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
@@ -873,7 +875,7 @@
 				<string>Weapons</string>
 			</TargetingGroups>
 			<GuiVisible>false</GuiVisible>
-			<Public>true</Public>
+			<Public>false</Public>
 		</Definition>
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
