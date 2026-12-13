@@ -5,21 +5,25 @@ placed one by one.
 """
 import math
 from dataclasses import dataclass
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from common import AXIS_Y, offset_poly
-from decals import BOLT, SEAM_W, THIN_W, Decals, RecessPiece, faceted
+from decals import BOLT, DETAILS, SEAMS, SEAM_W, THIN_W, Decals, RecessPiece, faceted
 
 Waypoint = tuple[float, float]      # (degrees from the front, positive toward the gun's left; height fraction)
 
 
 @dataclass
 class Revolved:
-    """Radius r0 at height z0 (t = 0) to r1 at z1 (t = 1), in segs flat facets."""
+    """Radius r0 at height z0 (t = 0) to r1 at z1 (t = 1), in segs flat facets about the turning axis, or about
+    another axis that frame carries the turning axis onto. The first facet edge is at phase degrees: half a step
+    puts a facet's middle at 0."""
     r0: float
     z0: float
     r1: float
     z1: float
     segs: int = 64
+    phase: float = 0.0
+    frame: Matrix | None = None
 
     @property
     def step(self) -> float:
@@ -35,39 +39,45 @@ class Revolved:
     def rim(self, deg: float, t: float) -> Vector:
         a = math.radians(deg - 90.0)
         r = self.radius(t)
-        return Vector((r * math.cos(a), AXIS_Y + r * math.sin(a), self.z0 + (self.z1 - self.z0) * t))
+        p = Vector((r * math.cos(a), AXIS_Y + r * math.sin(a), self.z0 + (self.z1 - self.z0) * t))
+        return p if self.frame is None else self.frame @ p
 
     def ring(self, t: float) -> list[Vector]:
         """The vertex ring at height fraction t, counter-clockwise seen from above."""
-        return [self.rim(k * self.step, t) for k in range(self.segs)]
+        return [self.rim(self.edge(k), t) for k in range(self.segs)]
+
+    def edge(self, k: int) -> float:
+        """The angle of facet k's first edge."""
+        return self.phase + k * self.step
 
     def facet(self, deg: float) -> int:
-        return math.floor(round(deg / self.step, 9))
+        return math.floor(round((deg - self.phase) / self.step, 9))
 
     def facet_normal(self, k: int) -> Vector:
-        a, b = k * self.step, (k + 1) * self.step
+        a, b = self.edge(k), self.edge(k + 1)
         return (self.rim(b, 0) - self.rim(a, 0)).cross(self.rim(a, 1) - self.rim(a, 0)).normalized()
 
     def tangent(self, deg: float) -> Vector:
         """Along the facet toward larger angles: the reading direction of lettering seen from outside."""
-        a = self.facet(deg) * self.step
+        a = self.edge(self.facet(deg))
         return (self.rim(a + self.step, 0) - self.rim(a, 0)).normalized()
 
     def point(self, deg: float, t: float) -> Vector:
-        a = self.facet(deg) * self.step
+        a = self.edge(self.facet(deg))
         return self.rim(a, t).lerp(self.rim(a + self.step, t), (deg - a) / self.step)
 
     def _leg(self, start: Waypoint, end: Waypoint) -> list[Waypoint]:
         """start to end with a point wherever the line crosses to the next facet."""
         (d0, t0), (d1, t1) = start, end
         lo, hi = min(d0, d1), max(d0, d1)
-        cuts = [k * self.step for k in range(self.facet(lo) + 1, math.ceil(round(hi / self.step, 9)))]
+        cuts = [self.edge(k) for k in range(self.facet(lo) + 1, math.ceil(round((hi - self.phase) / self.step, 9)))]
         if d1 < d0:
             cuts.reverse()
         return [start] + [(d, t0 + (t1 - t0) * (d - d0) / (d1 - d0)) for d in cuts] + [end]
 
-    def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float = SEAM_W) -> None:
-        """A panel line through the waypoints, one mitred run per facet."""
+    def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float = SEAM_W,
+             material: str = SEAMS) -> None:
+        """A panel line through the waypoints, one mitred run per plane: per facet, or one run on a flat ring."""
         pts = list(waypoints)
         if closed:
             mid = ((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2)
@@ -80,18 +90,34 @@ class Revolved:
         facet = None
         for p, q in pieces:
             k = self.facet((p[0] + q[0]) / 2)
-            if run and k != facet:
-                dec.seam(run, self.facet_normal(facet), width=width)
+            if run and k != facet and self.facet_normal(k).dot(self.facet_normal(facet)) < 1 - 1e-9:
+                dec.seam(run, self.facet_normal(facet), width=width, material=material)
                 run = []
             if not run:
                 run = [self.point(*p)]
             facet = k
             run.append(self.point(*q))
         if run:
-            dec.seam(run, self.facet_normal(facet), width=width)
+            dec.seam(run, self.facet_normal(facet), width=width, material=material)
 
-    def bolt(self, dec: Decals, deg: float, t: float, size: float = BOLT) -> None:
-        dec.bolt(self.point(deg, t), self.facet_normal(self.facet(deg)), size)
+    def bolt(self, dec: Decals, deg: float, t: float, size: float = BOLT, material: str = DETAILS) -> None:
+        dec.bolt(self.point(deg, t), self.facet_normal(self.facet(deg)), size, material)
+
+    def wrapped(self, dec: Decals, material: str, deg: float, t: float, size: tuple[float, float],
+                box: tuple[float, float, float, float]) -> None:
+        """An upright piece size (round, up the slope) metres centred on (deg, t), split where it crosses from one
+        facet to the next, so a piece wider than a facet still lies on the surface. U runs round, V up."""
+        u0, v0, u1, v1 = box
+        half = math.degrees(size[0] / 2 / self.radius(t))
+        t0, t1 = t - size[1] / 2 / self.slant, t + size[1] / 2 / self.slant
+        lo, hi = deg - half, deg + half
+        for k in range(self.facet(lo), self.facet(hi) + 1):
+            a, b = max(self.edge(k), lo), min(self.edge(k + 1), hi)
+            if b <= a:
+                continue
+            ua, ub = (u0 + (u1 - u0) * (d - lo) / (hi - lo) for d in (a, b))
+            dec.face(material, [self.point(a, t0), self.point(b, t0), self.point(b, t1), self.point(a, t1)],
+                     [(ua, v0), (ub, v0), (ub, v1), (ua, v1)], self.facet_normal(k))
 
     def recess(self, dec: Decals, deg: float, t0: float, t1: float, toward: float, piece: RecessPiece) -> None:
         """A recess piece with its wide edge on the upright line at deg from t0 to t1, reaching toward the angle

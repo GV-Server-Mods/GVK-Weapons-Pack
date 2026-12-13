@@ -11,8 +11,9 @@ import bpy
 from mathutils import Matrix, Vector
 from breech_pit import carve_pit, cut_pit, measure_pit, pit_outline
 from common import (AXIS_Y, CONE_BOTTOM, CONE_BOTTOM_R, ROTOR_BOTTOM, ROTOR_TOP, TURNING_PLATE_H, VERSION, Z_BORE,
-                    finalize, add_bolt, add_box, add_cyl, add_prism, add_ring, loft_loops, strip)
-from decals import DETAILS, HAZARD, HAZARD_PAIRS, LONG_RECESS, PILL_SLOT, SIGNS, THIN_W, Decals
+                    finalize, add_box, add_cyl, add_prism, loft_loops)
+from decals import (BOLT, DARK_BANDS, DARK_DETAILS, DETAILS, HAZARD, HAZARD_PAIRS, KEYED_BORE, LONG_RECESS, PILL_SLOT,
+                    ROUND_GRILLE, SIGNS, THIN_W, Decals)
 from panels import CORNER
 from revolved import ConePatch, Revolved, wrap_uv
 
@@ -31,10 +32,10 @@ BOLT_IN = (0.08, 0.045)                     # a bolt in each panel corner: metre
                                             # 3.7 degrees) and from the belt
 PULL_LENGTH = 0.45                          # a #36 pull recess at mid-height on the front side of each upright seam,
                                             # its wide edge on the seam, as the footplate lays #36 beside its seams
-VENT = (0.068, 0.160, 24.0, (-4.0, 0.0, 4.0), 0.22)  # the drum's slanted slots (Atlas3 #15), three centred low on
-                                            # each side's middle panel: width, length, tilt (top toward the front),
-                                            # degrees from the panel's middle (each on a facet's middle), metres above
-                                            # the foot belt. Four would sit off the middle: an even group's middle is a
+VENT = (0.068, 0.160, 24.0, (-1, 0, 1), 0.22)  # the drum's slanted slots (Atlas3 #15), three centred low on each
+                                            # side's middle panel: width, length, tilt (top toward the front), facets
+                                            # from the panel's middle (each on a facet's middle), metres above the
+                                            # foot belt. Four would sit off the middle: an even group's middle is a
                                             # facet's edge
 LIP_R, LIP_H, LIP_CHAMFER = 1.755, 0.07, 0.012     # the lip round the cone's foot (the owner: "a small lip at the
                                                    # bottom edge of the cone with a hazard stripe decal")
@@ -52,17 +53,59 @@ RADOME_FACE_R = 0.44
 RADOME_CONE_LEN, RADOME_DRUM_LEN = 0.49, 0.56
 RADOME_INNER_X = -1.12      # the radome's near side; the gun and the drum ahead of its middle stay inside 0.90
 RADOME_X = RADOME_INNER_X - RADOME_R   # axis of the cone (gun's right = -X)
-RADOME_Z = Z_BORE + 0.33
-RADOME_Y_FRONT = 0.38       # 1.00 m ahead of the drum front; the radome's rear is 0.05 m behind it
+RADOME_Z = Z_BORE + 0.27    # 6 cm lower than first placed, so the arm can meet its middle with a flat foot plate on
+                            # the drum's upright wall (the owner's pick of three, 2026-12-13)
+RADOME_Y_FRONT = 0.38       # the cone's front edge, 1.00 m ahead of the drum front; the radome's rear is 0.05 m
+                            # behind it
 RADOME_SEGS = 48
+RADOME_PHASE = 180.0 / RADOME_SEGS          # half a facet: a facet's middle at the top, the sides and the bottom
+# Radome angles in degrees: 0 the top, -90 the outboard side, 90 the inboard side; its heights run rearward (+Y).
+RADOME_FRAME = (Matrix.Translation((RADOME_X, 0.0, RADOME_Z)) @ Matrix.Rotation(-math.pi / 2, 4, 'X')
+                @ Matrix.Translation((0.0, -AXIS_Y, 0.0)))
+# Its panel lines are the dark decal variant on its fixed white (the owner's pick: "Keep fixed white, dark seams").
+RADOME_SEAMS = (45.0, 135.0)                # four seams, each way from the top, on facet middles: the outboard
+                                            # side's middle is a panel's middle, the service hatch (the owner, of
+                                            # eight: "way too many radial seam lines on that radome")
+RADOME_REAR_BELT = 0.10                     # the drum's belt seam, metres ahead of its rear end. At the front the
+                                            # seams run on from the cone over the edge onto the drum, one line each
+                                            # (the owner, of cone seams that stopped at the edge and drum seams behind
+                                            # a belt: "they STILL don't connect with the barrel portion")
+RADOME_BEVEL = 0.006                        # the shell's bevel: a seam crosses the cone's edge onto the drum on it
+CONE_BELT = 0.14                            # the cone's belt, metres up the slope from its front edge, where its
+                                            # seams start
+DRUM_FRONT = 0.015                          # the drum's front edge with its bevel: the hatch's pulls are centred
+                                            # between it and the rear belt
+RADOME_BOLT_IN = 0.045                      # a bolt in each panel's corners, this far from the cone's belt and the
+                                            # drum's rear belt and one facet from the seams
+REAR_COVER = (0.60, 0.55)                   # the rear face's round cover: its seam's radius, and its eight bolts',
+                                            # four in line with the drum's seams
+RADOME_SLAB = (0.025, 0.035)                # the front: a solid grey slab this much wider than the cone's front
+                                            # edge, this thick (the owner: "the front should be more of a slab
+                                            # rather than a clamp plate", of a dark bezel bolted round a recessed face;
+                                            # then of 0.07 m: "too thick and needs details")
+SLAB_FACE = (0.05, 0.40)                    # on it: a seam ring this far in from its edge, the radome's four seams
+                                            # carried in from the ring to a round grille (Atlas3 #2) this wide
+HATCH = -90.0
+HATCH_PORTS = (10.0, 0.145, 0.13)           # two round ports (Atlas3 #10): degrees each way from the hatch's middle,
+                                            # metres behind the drum's front edge, across
+HATCH_VENT = (0.31, 0.75)                   # the drum's three slanted slots: metres behind the drum's front edge,
+                                            # scale: full size, they crowd a panel this small
+HATCH_PULL = 0.32                           # a #36 pull on each of the hatch's seams, reaching into it
 DRUM_R = 1.245              # the Artemis drum (gunhouse) radius at the height of its side vents
 # The radome's mount: a foot plate on the right drum half where its long side vent was, a beam straight out from
 # it and an elbow forward to the round plate on the radome's back.
 MOUNT_DEG = 15.0            # the foot's place on the drum, forward of the gun's right
-MOUNT_Z = Z_BORE + 0.21
-FOOT_LEN, FOOT_H, FOOT_T = 0.50, 0.36, 0.05     # along the drum, tall, thick
+MOUNT_Z = RADOME_Z          # the beam level with the radome's middle (the owner: "the arm is too low")
+FOOT_LEN, FOOT_H, FOOT_T = 0.50, 0.30, 0.05     # along the drum, tall, thick: its top stays under z 0.86, where the
+                                                # drum's wall turns in to its top chamfer
 BEAM_W, BEAM_H = 0.24, 0.24
 ELBOW_CUT = 0.10            # the elbow's outer corner is cut off this far along each leg
+MOUNT_BOLT = (0.20, 0.10)   # the foot plate's bolts, metres along the drum and up from its middle
+BACK_BOLT = (0.17, 0.12)    # the back plate's bolts, metres across and up from the radome's axis, either side of the
+                            # beam, which meets the plate in its middle
+ARM_SEAM_END = 0.015        # the beam's seams stop this far short of each edge, clear of its 12 mm bevels
+ARM_JOINT = 0.03            # the elbow is a corner piece: a seam round each leg this far beyond the inner corner
+ARM_BOLT_Z = 0.07           # two bolts on the corner piece's cut-off face, this far above and below its middle
 MANTLET_R = 0.58
 # The Artemis sensor pair, moved from the right drum half's top to the left one's and doubled in size.
 SENSOR = ("Receiver_SensorAperture", "Receiver_SensorHoods", "Receiver_SensorHousing", "Receiver_SensorScanner",
@@ -70,13 +113,17 @@ SENSOR = ("Receiver_SensorAperture", "Receiver_SensorHoods", "Receiver_SensorHou
 SENSOR_SCALE = 2.0
 
 
+def radome_surface(r0: float, y0: float, r1: float, y1: float) -> Revolved:
+    """A surface about the radome's axis, radius r0 at y0 to r1 at y1, on the shell's facets."""
+    return Revolved(r0, y0, r1, y1, RADOME_SEGS, RADOME_PHASE, RADOME_FRAME)
+
+
 def radome_profile():
-    """(y, radius) front to rear: recessed grey face, rim, cone, drum, rear chamfer."""
+    """(y, radius) front to rear: cone, drum, rear chamfer."""
     y0 = RADOME_Y_FRONT
     y1 = y0 + RADOME_CONE_LEN
     y2 = y1 + RADOME_DRUM_LEN
-    return [(y0 + 0.03, RADOME_FACE_R - 0.017), (y0, RADOME_FACE_R - 0.015), (y0, RADOME_FACE_R),
-            (y1, RADOME_R), (y2, RADOME_R), (y2 + 0.03, RADOME_R - 0.04)]
+    return [(y0, RADOME_FACE_R), (y1, RADOME_R), (y2, RADOME_R), (y2 + 0.03, RADOME_R - 0.04)]
 
 
 def turning_plate(col, parent):
@@ -162,16 +209,19 @@ def corner_bolts(cone: Revolved, dec: Decals, d0: float, d1: float, belts: tuple
             cone.bolt(dec, deg, t, PANEL_BOLT)
 
 
-def side_vent(cone: Revolved, dec: Decals, middle: float, t: float, hand: int) -> None:
-    """The drum's four slanted slots, each on its own facet, tops leaning toward the front."""
+def side_vent(surface: Revolved, dec: Decals, middle: float, t: float, hand: int, material: str = DETAILS,
+              scale: float = 1.0) -> None:
+    """The drum's three slanted slots, each on its own facet, tops leaning toward the front."""
     width, length, tilt, offsets, _ = VENT
+    width, length = width * scale, length * scale
+    slope = surface.rim(middle, 1) - surface.rim(middle, 0)
     for offset in offsets:
-        deg = middle + hand * offset
-        nrm = cone.facet_normal(cone.facet(deg))
-        u_dir, turn = cone.tangent(deg) * hand, tilt          # u along the facet toward the rear
-        if nrm.cross(u_dir).z < 0:                              # keep the slot's V up the slope
+        deg = middle + hand * offset * surface.step
+        nrm = surface.facet_normal(surface.facet(deg))
+        u_dir, turn = surface.tangent(deg) * hand, tilt         # u along the facet toward the rear
+        if nrm.cross(u_dir).dot(slope) < 0:                     # keep the slot's V up the slope
             u_dir, turn = -u_dir, -tilt
-        dec.quad(DETAILS, cone.point(deg, t), nrm, u_dir, width, length, PILL_SLOT, turn)
+        dec.quad(material, surface.point(deg, t), nrm, u_dir, width, length, PILL_SLOT, turn)
 
 
 def hazard_stripe(lip: Revolved, dec: Decals) -> None:
@@ -184,7 +234,7 @@ def hazard_stripe(lip: Revolved, dec: Decals) -> None:
     end = 180.0 - math.degrees(math.asin((PIT_HALF_W + STRIPE_CLEAR) / LIP_R))
     run = 0.0
     for k in range(lip.facet(-end), lip.facet(end) + 1):
-        a, b = max(k * lip.step, -end), min((k + 1) * lip.step, end)
+        a, b = max(lip.edge(k), -end), min(lip.edge(k + 1), end)
         if b <= a:
             continue
         pts = [lip.point(a, t0), lip.point(b, t0), lip.point(b, t1), lip.point(a, t1)]
@@ -240,11 +290,6 @@ def build_saddle(col, parent):
     return finalize(bm, "Az_TrunnionSaddle", col, "PaintedMetal_Colorable", parent, bevel=0.01)
 
 
-def _ring(y, r, segs=RADOME_SEGS):
-    return [(RADOME_X + r * math.cos(2 * math.pi * i / segs), y, RADOME_Z + r * math.sin(2 * math.pi * i / segs))
-            for i in range(segs)]
-
-
 def build_mantlet(col, elevation):
     """Dark belly under the breech, round about the trunnion axis so it clears the saddle at every elevation."""
     arc = [math.radians(200 + 140 * i / 12) for i in range(13)]
@@ -255,43 +300,82 @@ def build_mantlet(col, elevation):
 
 
 def build_radome(col, parent):
+    """The radome's white shell, the grey slab on its front and the round plate on its back, its mount, and their
+    decals."""
     bm = bmesh.new()
-    loft_loops(bm, [_ring(y, r) for y, r in radome_profile()])
-    face_y = RADOME_Y_FRONT + 0.03
-    finalize(bm, "Az_RadomeShell", col, ["PlasticWhite", "PaintedMetal_Darker"], parent, bevel=0.006,
-             smooth_deg=25.0, mat_index_fn=lambda f: 1 if f.normal.y < -0.99 and
-             abs(f.calc_center_median().y - face_y) < 0.005 else 0)
-
-    # Band details: a seam ahead of the rear rim, and two ports and a slot on the outboard side.
-    drum_y0 = RADOME_Y_FRONT + RADOME_CONE_LEN
-    rear_y = drum_y0 + RADOME_DRUM_LEN
-    out_x = RADOME_X - RADOME_R
+    loft_loops(bm, [radome_surface(r, y, r, y).ring(0) for y, r in radome_profile()])
+    finalize(bm, "Az_RadomeShell", col, "PlasticWhite", parent, bevel=RADOME_BEVEL, smooth_deg=25.0)
+    wider, thick = RADOME_SLAB
     bm = bmesh.new()
-    for y in (rear_y - 0.10, drum_y0):
-        add_cyl(bm, RADOME_R + 0.002, RADOME_R + 0.002, 0.012, (RADOME_X, y, RADOME_Z), 'Y', RADOME_SEGS)
-    add_ring(bm, (RADOME_X, RADOME_Z), RADOME_FACE_R - 0.012, RADOME_FACE_R + 0.045, RADOME_Y_FRONT - 0.008,
-             RADOME_Y_FRONT + 0.012, RADOME_SEGS)
-    slope = math.atan2(RADOME_R - RADOME_FACE_R, RADOME_CONE_LEN)
-    seams = bmesh.new()
-    for k in range(8):
-        a = 2 * math.pi * (6 * k + 0.5) / RADOME_SEGS
-        radial = Vector((math.cos(a), 0, math.sin(a)))
-        chord = math.cos(math.pi / RADOME_SEGS)
-        axis = Vector((RADOME_X, 0, RADOME_Z))
-        p = axis + radial * ((RADOME_FACE_R + 0.06) * chord) + Vector((0, RADOME_Y_FRONT + 0.06 / math.tan(slope), 0))
-        q = axis + radial * ((RADOME_R - 0.01) * chord) + Vector((0, drum_y0 - 0.01 / math.tan(slope), 0))
-        strip(seams, p, q, radial * math.cos(slope) + Vector((0, -math.sin(slope), 0)), w=0.008, h=0.003)
-        rim = axis + radial * (RADOME_FACE_R + 0.018) + Vector((0, RADOME_Y_FRONT - 0.008, 0))
-        add_bolt(seams, rim, (0, -1, 0), 0.016, 0.008)
-    for z in (0.16, -0.16):
-        add_cyl(seams, 0.085, 0.085, 0.02, (out_x + 0.006, drum_y0 + 0.14, RADOME_Z + z), 'X', 12)
-    finalize(seams, "Az_RadomeSeams", col, "PaintedMetal_Darker", parent)
+    add_cyl(bm, RADOME_FACE_R + wider, RADOME_FACE_R + wider, thick, (RADOME_X, RADOME_Y_FRONT - thick / 2, RADOME_Z),
+            'Y', RADOME_SEGS)
+    finalize(bm, "Az_RadomeFace", col, "PaintedMetal_Darker", parent, bevel=0.008)
+    rear_y = RADOME_Y_FRONT + RADOME_CONE_LEN + RADOME_DRUM_LEN
+    bm = bmesh.new()
     add_cyl(bm, 0.30, 0.26, 0.05, (RADOME_X, rear_y + 0.055, RADOME_Z), 'Y', RADOME_SEGS)
-    for z in (0.16, -0.16):
-        add_cyl(bm, 0.06, 0.06, 0.03, (out_x + 0.008, drum_y0 + 0.14, RADOME_Z + z), 'X', 12)
-    add_box(bm, 0.03, 0.25, 0.06, (out_x + 0.008, drum_y0 + 0.38, RADOME_Z))
-    build_radome_mount(col, parent, rear_y + 0.08)
-    finalize(bm, "Az_RadomeTrim", col, "PaintedMetal_VeryDark", parent, bevel=0.004)
+    finalize(bm, "Az_RadomeBackPlate", col, "PaintedMetal_VeryDark", parent, bevel=0.004)
+    dec = Decals()
+    radome_decals(dec)
+    build_radome_mount(col, parent, rear_y + 0.08, dec)
+    dec.finish("Radome_", col, parent, smooth=True)
+
+
+def radome_point(deg: float, r: float, y: float) -> Vector:
+    return radome_surface(r, y, r, y).rim(deg, 0)
+
+
+def radome_decals(dec: Decals) -> None:
+    """Four seams out from the front slab's grille to a seam ring on the slab, and on from a belt on the cone over its
+    edge and along the drum to its rear belt; a bolt in each panel's corners and eight round a cover on the rear face;
+    the outboard panel made a service hatch."""
+    y1 = RADOME_Y_FRONT + RADOME_CONE_LEN
+    y2 = y1 + RADOME_DRUM_LEN
+    cone = radome_surface(RADOME_FACE_R, RADOME_Y_FRONT, RADOME_R, y1)
+    drum = radome_surface(RADOME_R, y1, RADOME_R, y2)
+    cap_y, (cover_r, cover_bolt_r) = y2 + 0.03, REAR_COVER
+    rear = radome_surface(cover_r + 0.1, cap_y, cover_r, cap_y)        # outer edge first: faces rearward
+    seams = [-d for d in reversed(RADOME_SEAMS)] + list(RADOME_SEAMS)
+    slab_r, face_y = RADOME_FACE_R + RADOME_SLAB[0], RADOME_Y_FRONT - RADOME_SLAB[1]
+    ring_in, grille = SLAB_FACE
+    face = radome_surface(grille / 2 + 0.01, face_y, slab_r - ring_in, face_y)    # inner edge first: faces forward
+    belt = CONE_BELT / cone.slant
+    back = 1 - RADOME_REAR_BELT / drum.slant
+    for surface, t in ((face, 1.0), (cone, belt), (drum, back), (rear, 1.0)):
+        surface.path(dec, [(-180.0, t), (180.0, t)], material=DARK_BANDS)
+    for deg in seams:
+        face.path(dec, [(deg, 0.0), (deg, 1.0)], material=DARK_BANDS)
+        over_edge(cone, drum, dec, deg, belt, back)
+    dec.quad(DARK_DETAILS, radome_point(0.0, 0.0, face_y), (0, -1, 0), (1, 0, 0), grille, grille, ROUND_GRILLE)
+    for k in range(8):
+        dec.bolt(radome_point(45.0 * k, cover_bolt_r, cap_y), (0, 1, 0), PANEL_BOLT, DARK_DETAILS)
+    for d0, d1 in zip(seams, seams[1:] + [seams[0] + 360.0]):
+        for surface, t in ((cone, belt + RADOME_BOLT_IN / cone.slant), (drum, back - RADOME_BOLT_IN / drum.slant)):
+            for deg in (d0 + surface.step, d1 - surface.step):
+                surface.bolt(dec, deg, t, PANEL_BOLT, DARK_DETAILS)
+    hatch(drum, dec, seams)
+
+
+def over_edge(cone: Revolved, drum: Revolved, dec: Decals, deg: float, start: float, end: float) -> None:
+    """One seam from start up the cone, over the bevel of its edge onto the drum and along it to end: a run on each
+    face, meeting where the bevel meets the cone and the drum."""
+    on_cone, on_drum = 1 - RADOME_BEVEL / cone.slant, RADOME_BEVEL / drum.slant
+    cone.path(dec, [(deg, start), (deg, on_cone)], material=DARK_BANDS)
+    bevel = cone.facet_normal(cone.facet(deg)) + drum.facet_normal(drum.facet(deg))
+    dec.seam([cone.point(deg, on_cone), drum.point(deg, on_drum)], bevel.normalized(), material=DARK_BANDS)
+    drum.path(dec, [(deg, on_drum), (deg, end)], material=DARK_BANDS)
+
+
+def hatch(drum: Revolved, dec: Decals, seams: list[float]) -> None:
+    """The outboard panel: two round ports ahead, the drum's slanted slots behind them and a #36 pull on each of
+    its seams, reaching into it."""
+    spread, at, size = HATCH_PORTS
+    for side in (1, -1):
+        drum.wrapped(dec, DARK_DETAILS, HATCH + side * spread, at / drum.slant, (size, size), KEYED_BORE)
+    side_vent(drum, dec, HATCH, HATCH_VENT[0] / drum.slant, 1, DARK_DETAILS, HATCH_VENT[1])
+    mid = (DRUM_FRONT + RADOME_DRUM_LEN - RADOME_REAR_BELT) / 2 / drum.slant
+    half = HATCH_PULL / 2 / drum.slant
+    for seam in (max(d for d in seams if d < HATCH), min(d for d in seams if d > HATCH)):
+        drum.recess(dec, seam, mid - half, mid + half, HATCH, LONG_RECESS)
 
 
 def beam_outline(start: Vector, elbow: Vector, end: Vector) -> list[Vector]:
@@ -324,7 +408,7 @@ def clear_decals_under(frame: Matrix) -> None:
         bm.free()
 
 
-def build_radome_mount(col, parent, slab_back: float) -> None:
+def build_radome_mount(col, parent, slab_back: float, dec: Decals) -> None:
     """The radome's mount: a bolted foot plate on the right drum half in place of its long side vent, and a beam
     from it straight out, then forward through an elbow to the round plate on the radome's back (slab_back is
     that plate's rear face, y). The foot's frame has +X leaving the drum radially."""
@@ -341,15 +425,36 @@ def build_radome_mount(col, parent, slab_back: float) -> None:
     add_box(bm, FOOT_T, FOOT_LEN, FOOT_H, (DRUM_R, 0, MOUNT_Z))
     bm.transform(frame)
     finalize(bm, "Az_RadomeMountBase", col, "PaintedMetal_VeryDark", parent, bevel=0.008)
-    bolts = bmesh.new()
-    for y in (0.05 - FOOT_LEN / 2, FOOT_LEN / 2 - 0.05):
-        for z in (0.05 - FOOT_H / 2, FOOT_H / 2 - 0.05):
-            add_bolt(bolts, (DRUM_R + FOOT_T / 2, y, MOUNT_Z + z), (1, 0, 0), 0.025, 0.012)
-    bolts.transform(frame)
-    for x in (-0.165, 0.165):
-        for z in (-0.165, 0.165):
-            add_bolt(bolts, (RADOME_X + x, slab_back, RADOME_Z + z), (0, 1, 0), 0.025, 0.012)
-    finalize(bolts, "Az_RadomeBolts", col, "Metal_Dull", parent, recalc=False)
+    mount_decals(dec, frame, outline, slab_back)
+
+
+def mount_decals(dec: Decals, frame: Matrix, outline: list[Vector], slab_back: float) -> None:
+    """Bolts round the foot plate's corners and the radome's back plate, clear of the beam; the beam's elbow made
+    a corner piece, a seam round each leg beside it and two bolts on its cut-off face."""
+    out = frame.to_3x3() @ Vector((1, 0, 0))
+    for y in (MOUNT_BOLT[0], -MOUNT_BOLT[0]):
+        for z in (MOUNT_BOLT[1], -MOUNT_BOLT[1]):
+            dec.bolt(frame @ Vector((DRUM_R + FOOT_T / 2, y, MOUNT_Z + z)), out, PANEL_BOLT, DARK_DETAILS)
+    for x in (BACK_BOLT[0], -BACK_BOLT[0]):
+        for z in (BACK_BOLT[1], -BACK_BOLT[1]):
+            dec.bolt(Vector((RADOME_X + x, slab_back, RADOME_Z + z)), (0, 1, 0), PANEL_BOLT, DARK_DETAILS)
+    inner, cut = outline[1], (outline[4] + outline[5]) / 2
+    d1, d2 = (outline[1] - outline[0]).normalized(), (outline[2] - outline[1]).normalized()
+    top, bottom, end = MOUNT_Z + BEAM_H / 2, MOUNT_Z - BEAM_H / 2, ARM_SEAM_END
+    for d, near in ((d1, inner - d1 * ARM_JOINT), (d2, inner + d2 * ARM_JOINT)):
+        side = Vector((-d.y, d.x))                  # toward the leg's outer side
+        far = near + side * BEAM_W
+        for z, nrm in ((top, (0, 0, 1)), (bottom, (0, 0, -1))):
+            dec.seam([at_height(near + side * end, z), at_height(far - side * end, z)], nrm)
+        for p, nrm in ((near, -side), (far, side)):
+            dec.seam([at_height(p, bottom + end), at_height(p, top - end)], nrm.to_3d())
+    corner = (cut - inner).normalized().to_3d()
+    for z in (ARM_BOLT_Z, -ARM_BOLT_Z):
+        dec.bolt(at_height(cut, MOUNT_Z + z), corner, BOLT, DETAILS)
+
+
+def at_height(p: Vector, z: float) -> Vector:
+    return Vector((p.x, p.y, z))
 
 
 def move_sensor() -> None:

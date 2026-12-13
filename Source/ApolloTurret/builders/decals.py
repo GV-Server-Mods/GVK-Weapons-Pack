@@ -22,6 +22,7 @@ SUNKEN_BOLT = (0.9399, 0.7520, 0.9990, 0.8105)      # Atlas3 #14, domed head in 
 PILL_SLOT = (0.0049, 0.6929, 0.0586, 0.8071)        # Atlas3 #15, 110 x 234 px
 LONG_SLOT = (0.0049, 0.4429, 0.0586, 0.6826)        # Atlas3 #20, 110 x 491 px
 KEYED_BORE = (0.3774, 0.6899, 0.4976, 0.8105)       # Atlas3 #10, round bore with keyways
+ROUND_GRILLE = (0.7529, 0.8164, 0.9331, 0.9966)     # Atlas3 #2, round plate with rings of curved slots round a boss
 # Atlas3 pieces that read as shallow recesses in the paint (light, not black); tall pieces run along V
 POCKET = (0.1782, 0.6880, 0.2480, 0.8105)           # #9, plain pocket, bottom corners clipped, 143 x 251 px
 PILL_POCKET = (0.5703, 0.6904, 0.6177, 0.8096)      # #12, plain pill pocket, 97 x 244 px

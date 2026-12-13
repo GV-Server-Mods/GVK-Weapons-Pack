@@ -861,3 +861,40 @@ The owner on `h35`: "The seams don't match between the gun body and the cone ped
 **Checks** on the saved `h36` build: height 4.14 m; triangles base 4,005, azimuth 21,815, elevation 17,322. Cone decal fit: 301 faces, 0 off. `Az_Cone` and the evaluated `Base_Plate`: 0 open or non-manifold edges. Footplate decal fit: 458 faces, 114 lines ending against a pad's wall, 0 off. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees.
 
 Renders: `renders/h36_cone_frontleft.png`, `h36_cone_left.png`, `h36_cone_rearleft.png`, `h36_cone_front.png`, `h36_cone_lip.png`, `h36_cone_seam.png` (with the gun), `h36_top.png` (straight down, 320 px per metre), `h36_sheet.png`, `h36_persp.png`, `h36_pedestal.png`, `h36_deck.png`, `h36_rear.png`, `h36_ring.png`, `h36_drive.png`, `h36_front.png`, `h36_side.png`, close-ups `h36_closeup_neck.png`, `h36_closeup_nose.png`, `h36_closeup_rearblock.png`, `h36_closeup_diag.png`, `h36_closeup_pad.png`.
+
+## 2026-12-13: Radome detail as decals, a slab nose, the arm at the radome's middle
+
+The owner, choosing what comes next: "Radome look pass: give the radome and its arm seams, bolts and decals in the same style as the cone and footplate". On paint they kept the shell fixed white, with seams in the dark decal variant, "so they read as darker, heavier lines than the gun body's".
+
+**Change** (`build_azimuth.build_radome`, `radome_decals`, `hatch`, `over_edge`, `mount_decals`):
+- **Decals, not geometry.** The 3D seam strips, rim bolts, port rings, slot, belts and mount bolts are gone. Seams are Atlas4_Darker and bolts, ports, slots and pulls are Atlas3_Darker on the white shell, as the owner picked. On the paintable arm they are the Colorable variants.
+- **Four seams**, at 45 and 135 degrees each way from the top. They start at a belt on the cone, 0.14 m up from the nose, cross the cone's bevelled edge onto the drum (a short run lies on the bevel) and run to a belt 0.10 m ahead of the drum's rear end. There were eight at first; the owner: "way too many radial seam lines on that radome". The drum also had a front belt at first, which cut each line in two at the edge; the owner: "they STILL don't connect with the barrel portion of the radome".
+- **Bolts:** a 45 mm bolt in each panel's four corners: at the cone's belt and at the drum's rear belt, one facet in from the seams.
+- **Hatch:** the outboard panel. It has two round ports (Atlas3 #10, 0.13 m), the gun drum's three slanted slots at 75%, and a #36 pull, 0.32 m long, on each of its two seams, reaching into it.
+- **Nose:** a solid grey slab, 0.93 m across and 3.5 cm thick. On its face are a seam ring 5 cm in from the edge, the four seams carried in from the ring, and a round slotted grille 0.40 m across (Atlas3 #2). It replaces the dark bolted bezel round a recessed face. The owner: "the front should be more of a slab rather than a clamp plate". A first slab, 7 cm thick and plain, drew "too thick and needs details".
+- **Rear face:** a round cover, a seam ring at 0.60 m with eight bolts inside it.
+- **Arm:** the owner: "the arm is too low, I want it level with the middle height of the radome". The gun body's wall stands upright only to z 0.86, then turns in to its top chamfer, so a 24 cm beam at the old radome height left no room for a flat foot plate above it. Three ways were drawn to scale (`h37_foot_options.png`): a foot block reaching over the chamfer, a beam 14 cm tall, or the radome 6 cm lower. The owner picked "C": the radome is 6 cm lower (centre 0.27 m above the bore) and the arm 6 cm higher, so they meet. The foot is a flat plate 0.30 m tall with a bolt in each corner beside the beam. The elbow is a bolted corner piece, with a seam round each leg 3 cm beyond the inner corner and two bolts on the cut-off face. The back plate has four bolts either side of the beam.
+- `Revolved` gained a frame (a surface about another axis, the radome's), a phase (facet middles at the top and sides), `wrapped` (a piece split over facets), and one mitred run per plane on a flat ring.
+
+**Critic rounds** (one Fable critic, kept across rounds, shown the cone pedestal's renders, the old Apollo radome and the owner's words):
+- **r2:** the pulls were too short and the slots too big for the panel. Facet joins showed as ticks on the curved seams. The rear face's spokes floated. The arm's single mitre line read as a stray line. All fixed.
+- **r3:** "ready to show the owner". The owner then changed the seams, nose and arm as above.
+- **r7:** "ready for the owner's final round". The front corner bolts floated mid-panel once the drum's front belt went, so they moved to the cone's belt. The hatch's ports and slots moved 4.5 cm forward to centre them on the panel.
+- **Not taken:** bolts round the slab's rim, which is the clamp plate the owner turned down. A stencil code on the top panel was not taken either.
+- **Open for the owner:** the critic thought the slab's four seams round the round grille could read as a loudspeaker. The alternative is to stop them short as tabs, so the grille sits on an unbroken disc.
+
+**Checks** on the saved `h37` build:
+- Height 4.07 m (the radome top was the highest point). Triangles: base 3,999, azimuth 20,079, elevation 17,322.
+- Radome decal fit: 264 faces, every corner its stand-off above the evaluated `Az_Radome*` parts.
+- Cone decal fit: 301 faces, 0 off. `Az_Cone` and the evaluated `Base_Plate`: 0 open or non-manifold edges.
+- Footplate decal fit: 458 faces, 114 lines ending against a pad's wall, 0 off.
+- `check_winding.py`: 11 closed parts, 0 inside out. It was 42; the 3D radome bolts, strips and rings were closed parts.
+- `sweep_check.py`: 27 angles clear from -20 to +45 degrees.
+
+`design.md`: the radome paragraph, the radome top's height (4.08 m) and the materials list are brought up to date. Bolts are decals now, so the Apollo's own parts no longer use `Metal_Dull`.
+
+Renders:
+- Radome: `renders/h37_radome_right.png`, `h37_radome_frontright.png`, `h37_radome_rearright.png`, `h37_radome_front.png`, `h37_radome_top.png`, `h37_radome_mount.png`, `h37_radome_sheet.png`.
+- Base set: `h37_top.png` (straight down, 320 px per metre), `h37_sheet.png`, `h37_persp.png`, `h37_pedestal.png`, `h37_deck.png`, `h37_rear.png`, `h37_ring.png`, `h37_drive.png`, `h37_front.png`, `h37_side.png`.
+- Previews the owner saw: `h37_preview_radome_*` (four seams, thick slab), `h37_preview2_radome_*` (thin slab, raised arm on a deep foot block), `h37_preview3_radome_*` (seams over the edge).
+- `../h37_foot_options.png`: the foot choice.
