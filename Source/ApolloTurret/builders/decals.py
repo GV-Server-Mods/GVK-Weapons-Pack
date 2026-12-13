@@ -57,6 +57,7 @@ class RecessPiece:
     length_px: float
     depth_px: float
     cap_px: float                   # each slanted end
+    whole: bool = False             # the whole piece is scaled to the length asked for, ends included
 
     def uv(self, s: float, t: float) -> tuple[float, float]:
         return (self.origin[0] + self.along[0] * s + self.across[0] * t,
@@ -74,6 +75,9 @@ LONG_RECESS = RecessPiece((0.0088, 0.2485 - 90 / ATLAS3_PX), (0.4824, 0.0), (0.0
 # wide end fading (2026-12-12).
 SHORT_RECESS = RecessPiece((0.6504 + 66 / ATLAS3_PX, 0.8179), (0.0, 0.1767), (0.731 - 0.6504 - 66 / ATLAS3_PX, 0.0),
                            362, 99, 120)
+# The same piece uncut and scaled as one, for a big recess against a skirt's bottom edge (the owner's choice for
+# the diagonal faces, 2026-12-12)
+WHOLE_WEDGE = RecessPiece((0.6504, 0.8179), (0.0, 0.1767), (0.731 - 0.6504, 0.0), 362, 165, 120, whole=True)
 
 GLYPH_CAP_PX = 123.0
 GLYPHS = {   # TextAtlas: character -> (u0, v0, u1, v1, width px)
@@ -271,8 +275,8 @@ class Decals:
         if piece.handed() * run.cross(reach).dot(nrm) < 0:
             a, run = b, -run        # the piece reads the same from both ends; unmirrored, its relief stays a recess
         length = run.length
-        cap = min(piece.cap_px * depth / piece.depth_px, length / 2)
         cap_s = piece.cap_px / piece.length_px
+        cap = length * cap_s if piece.whole else min(piece.cap_px * depth / piece.depth_px, length / 2)
         stops = [(0.0, 0.0), (cap, cap_s), (length - cap, 1 - cap_s), (length, 1.0)]
         for (d0, s0), (d1, s1) in zip(stops, stops[1:]):
             if d1 - d0 < 1e-5:

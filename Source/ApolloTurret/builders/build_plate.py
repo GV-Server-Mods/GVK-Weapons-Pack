@@ -17,7 +17,7 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, Face, add_prism, finalize, offset_poly_var
-from decals import BOLT, DARK_DETAILS, LONG_RECESS, SEAM_W, SHORT_RECESS, Decals, RecessPiece
+from decals import BOLT, DARK_DETAILS, LONG_RECESS, SEAM_W, SHORT_RECESS, WHOLE_WEDGE, Decals, RecessPiece
 
 UP = Vector((0, 0, 1))
 ACROSS = Vector((1, 0, 0))
@@ -530,12 +530,14 @@ def rear_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
 
 
 def diagonal_decals(side: Side, plate: Plate, edge: int, pad_first: bool) -> None:
-    """A diagonal skirt face: a bolt as near each end of its foot as the face's ends allow, a bracket between
-    the bolts (its returns spread apart toward the floor), a long recess against the bottom edge inside it and a
-    slot at each end of the band between the two. Positions are metres from the face's pad end."""
+    """A diagonal skirt face: a bolt as near each end of its foot as the face's ends allow, and between the
+    bolts one whole wedge recess (Atlas3 #8, uncut) with its wide edge on the bottom edge. It takes the place and
+    the overall size of the bracket, two slots and long recess that h10 had there: the owner found the cut and
+    stretched #36 no good on these faces and asked for "the full #8, scaled to the same overall size"
+    (2026-12-12, refs/footplate-markup-5-2026-12-12.png). Positions are metres from the face's pad end."""
     skirt = skirt_of(plate, edge)
     length = skirt.length
-    high, low_rise = skirt.bottom(length / 2) - BORDER_INSET, 0.15
+    high = skirt.bottom(length / 2) - BORDER_INSET
     foot = FOLD + BOLT_INSET
 
     def u_of(w: float) -> float:
@@ -554,15 +556,12 @@ def diagonal_decals(side: Side, plate: Plate, edge: int, pad_first: bool) -> Non
     near, far = first_clear(0.08, 0.01), first_clear(length - 0.08, -0.01)
     for w in (near, far):
         side.bolt(skirt.above(u_of(w), foot))
-    # the returns pass the bolts at the bolts' own height; out is the lean that carries one toward the pad end
+    # the recess's wide edge runs between the points where the old bracket's returns met the bottom edge: they
+    # passed the bolts at the bolts' own height and spread apart toward the floor
     out = -SPLAY if pad_first else SPLAY
-    outer = (skirt.fall_through(u_of(near + 0.07), foot, out), skirt.fall_through(u_of(far - 0.08), foot, -out))
-    bracket(side, outer, high)
-    edge_recess(side, skirt, (u_of(near + 0.16), u_of(far - 0.17)), low_rise - EDGE_GAP, LONG_RECESS)
-    toward_far = 1.0 if pad_first else -1.0
-    band = (high + low_rise) / 2
-    for ret, gap in zip(outer, (0.13, -0.13)):
-        side.slot(ret.beside(toward_far * gap).above(band), skirt.along, 0.10, 0.045)
+    returns = (skirt.fall_through(u_of(near + 0.07), foot, out), skirt.fall_through(u_of(far - 0.08), foot, -out))
+    reach = tuple(ret.u + ret.lean * ret.depth() for ret in returns)
+    edge_recess(side, skirt, reach, high - EDGE_GAP, WHOLE_WEDGE)
 
 
 def pad_decals(side: Side, plate: Plate) -> None:

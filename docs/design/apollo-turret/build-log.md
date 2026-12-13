@@ -447,3 +447,15 @@ Which piece goes where is the builder's choice, by proportion: #8 for the two sh
 **Checks** on the saved `h10` build: height 4.14 m; triangles base 4,094, azimuth 20,237, elevation 17,322. `check_decal_fit.py`: 246 footplate decal faces, 0 off the surface. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear. `check_winding.py`: 47 closed parts, 0 inside out.
 
 Renders: `renders/h10_sheet.png`, `h10_persp.png`, `h10_recess_labels.png` (which piece is where), `h10_deck.png`, `h10_rear.png`, `h10_pedestal.png`, `h10_ring.png`, `h10_drive.png`, `h10w_sheet.png`, `h10w_persp.png`, `h10w_radome.png`, `h10w_low.png`, close-ups `h10_closeup_neck.png`, `h10_closeup_nose.png`, `h10_closeup_rearblock.png`, `h10_closeup_diag.png`, `h10_closeup_pad.png`.
+
+## 2026-12-12: Diagonal skirt faces: one whole #8 recess in place of the bracket, vents and #36
+
+The owner on the `h10` build (2026-12-12), with the two visible diagonal faces circled on `h10_recess_labels.png` (`refs/footplate-markup-5-2026-12-12.png`): "uncut 36 looks good butted up against the seam decals, it doesn't look good cut and stretched though on the diagonal faces on the bottom edge. Can you replace that entire decal combo on those faces (seams, vents and # 36 decals circled in red) with the full #8, scaled to the same overall size?"
+
+**Change** (`build_plate.py` `diagonal_decals`, `decals.py` `WHOLE_WEDGE`). On each of the four diagonal skirt faces the seam bracket, its two pill slots and the #36 recess are gone. One Atlas3 #8 on `Atlas3_Darker` takes their place: the whole piece, uncut, scaled as one (no stretched middle), its wide edge on the face's bottom edge between the points where the bracket's returns met it, reaching up to where the bracket's top line ran. That is about 0.88 m wide by 0.48 m up the face, against the piece's own 2.2 to 1, so it is stretched about a fifth in height.
+
+The #36 recesses against the deck's border lines, the small one under each prow bracket and the cut #8 on the nose's and tail's skirt are as in `h10`. Footplate bolts are still off.
+
+**Checks** on the saved `h11` build: height 4.14 m; triangles base 4,006, azimuth 20,237, elevation 17,322. `check_decal_fit.py`: 202 footplate decal faces, 0 off the surface. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear. `check_winding.py`: 47 closed parts, 0 inside out.
+
+Renders: `renders/h11_sheet.png`, `h11_persp.png`, `h11_deck.png`, `h11_rear.png`, `h11_pedestal.png`, `h11_ring.png`, `h11_drive.png`, `h11w_sheet.png`, `h11w_persp.png`, `h11w_radome.png`, `h11w_low.png`, close-ups `h11_closeup_neck.png`, `h11_closeup_nose.png`, `h11_closeup_rearblock.png`, `h11_closeup_diag.png`, `h11_closeup_pad.png`.
