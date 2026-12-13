@@ -691,3 +691,28 @@ Where the cut edge lies is unchanged: on the seam's centre line, over the seam's
 **Checks** on the saved `h26` build: height 4.14 m; triangles base 3,828, azimuth 20,327, elevation 17,322 (all unchanged). `check_decal_fit.py`: 161 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py` not rerun: only decals on the base changed, no solid.
 
 Renders: flat-on before and after, 1,000 px per metre, `renders/h26_flat_deck.png` (the hatch and a prow recess, straight down) and `h26_flat_side.png` (the side flat's dark panel, square on); `h26_top.png` (straight down, orthographic, 320 px per metre), `h26_sheet.png`, `h26_persp.png`, `h26_deck.png`, `h26_rear.png`, `h26_pedestal.png`, `h26_ring.png`, `h26_drive.png`, close-ups `h26_closeup_neck.png`, `h26_closeup_nose.png`, `h26_closeup_rearblock.png`, `h26_closeup_diag.png`, `h26_closeup_pad.png`.
+
+## 2026-12-12: The dark ring is an eight-sided panel, the rear block's lines redrawn, the six panels shorter
+
+The owner on the `h26` straight-down view (2026-12-12, `refs/footplate-markup-9-2026-12-12.png`): "I want to adjust the seams and grey ring below the pedestal to match the red and dark grey markups in this image. Also I want to shorten the 6 side face trapezoids to the mark up in green", "again, not precisely to scale".
+
+**Measured.** The markup was matched to the `h26` top view on the hatch (227 px per metre) and its strokes read off in metres.
+
+- Red, round the cone: eight sides. Two lie 0.06 m in from the side flats' folds and four 0.07 m in from the diagonal faces' folds. The other two run straight across the deck, 1.77 m ahead of the turning axis and 1.77 m behind it (the two beside the side flats are 1.76 m from it).
+- Dark grey: everything inside the red, out from the pedestal.
+- Red, rear block: the border leaves the ring 0.85 m from the centre line, runs back 0.22 m, steps square out to the line along the block's side and follows it round the corner as before. A new line each side, 0.66 m from the centre line, runs from the ring straight back to the tail's border.
+- Green, three of the six panels: the top line 0.18 to 0.21 m below the fold (it was 0.075 m). The legs are where they were.
+
+**Reading.** The ring is dark metal flush on the deck, bounded by a seam, like the dark corners and panels; it is not a sunk pocket. The lighter patch the owner painted in the middle stands for the pedestal, which stays as it is.
+
+**Change.**
+
+- `build_plate.py` `ring_outline`, `RING_INSET` (0.06 m): the ring's sides run 0.06 m in from the six folds; its front and rear sides run straight across, 1.762 m from the axis like the sides beside the flats. The main deck's mesh is split along it (the ring dark, a light strip to each fold, the rear block's deck). Its two corners at each end turn 58 degrees and take the small chamfer; the other four turn 31 degrees and stay kinks.
+- `common.py` `FOOT_CHANNEL_R` 1.78 to 1.74 m: the sunk channel under the cone ends at the cone's foot. At 1.78 m its rim would cut through the ring's line beside each side flat (the line's inner edge is 1.754 m out).
+- Prow: the neck's seam and the strip panel's line end on the ring's front side, where they ran on to the channel's rim (`NECK_RIM` 0.735 m keeps the neck seam's direction). Each closes in a point on the ring's line.
+- Rear (`REAR_RUN_X` 0.85, `REAR_STEP` 0.22, `REAR_BOX_X` 0.66): as measured. The step is square (it was a 45 degree step 0.07 m out), its two corners chamfered.
+- `PANEL_LINE_DROP` 0.075 to 0.19 m: the six panels' top line. A panel is 0.49 m up the face (0.60 before); between its top corners a diagonal's is 0.72 m and a side flat's 0.97 m.
+
+**Checks** on the saved `h27` build: height 4.14 m; triangles base 3,882 (54 more), azimuth 20,327, elevation 17,322. `check_decal_fit.py`: 185 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
+
+Renders: `renders/h27_top.png` (straight down, orthographic, 320 px per metre), `h27_sheet.png`, `h27_persp.png`, `h27_deck.png`, `h27_rear.png`, `h27_pedestal.png`, `h27_ring.png`, `h27_drive.png`, close-ups `h27_closeup_neck.png`, `h27_closeup_nose.png`, `h27_closeup_rearblock.png`, `h27_closeup_diag.png`, `h27_closeup_pad.png`.
