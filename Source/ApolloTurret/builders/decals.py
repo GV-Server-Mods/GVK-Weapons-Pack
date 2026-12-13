@@ -22,7 +22,10 @@ SUNKEN_BOLT = (0.9399, 0.7520, 0.9990, 0.8105)      # Atlas3 #14, domed head in 
 PILL_SLOT = (0.0049, 0.6929, 0.0586, 0.8071)        # Atlas3 #15, 110 x 234 px
 LONG_SLOT = (0.0049, 0.4429, 0.0586, 0.6826)        # Atlas3 #20, 110 x 491 px
 KEYED_BORE = (0.3774, 0.6899, 0.4976, 0.8105)       # Atlas3 #10, round bore with keyways
-ROUND_GRILLE = (0.7529, 0.8164, 0.9331, 0.9966)     # Atlas3 #2, round plate with rings of curved slots round a boss
+RECT_VENT = (0.6543, 0.1543, 0.8457, 0.2207)        # the black rectangular opening inside Atlas3 #38 (0.6274,
+                                                    # 0.1274 to 0.8726, 0.2476, a rounded frame round it), 392 x 136
+                                                    # px with its inner wall, without the frame (the owner: "get the
+                                                    # inner black rect opening of #1, cut out the outline")
 # Atlas3 pieces that read as shallow recesses in the paint (light, not black); tall pieces run along V
 POCKET = (0.1782, 0.6880, 0.2480, 0.8105)           # #9, plain pocket, bottom corners clipped, 143 x 251 px
 PILL_POCKET = (0.5703, 0.6904, 0.6177, 0.8096)      # #12, plain pill pocket, 97 x 244 px
@@ -48,7 +51,18 @@ HAZARD = (0.0, 0.0, 0.25, 0.0498)                    # Atlas2 #66, yellow and bl
 HAZARD_PAIRS = 5                                     # it holds five stripe pairs along U and tiles along U
 SEAMS, DETAILS, DARK_DETAILS, TEXT = "Atlas4_Colorable", "Atlas3_Colorable", "Atlas3_Darker", "TextAtlasDark"
 DARK_BANDS, SIGNS = "Atlas4_Darker", "Atlas2"
-MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS]
+# The radome's fixed white shell: Keen's classic panel seam (Decals_Atlas_A_01 #58, a groove with one bevelled
+# side, 2048 x 34 px) on the plain decal material, a fixed mid grey lighter than Atlas4 #3 in its Darker variant
+# (the owner: "they look too contrasted right now", "go with Keen's classic seam", 2026-12-13)
+LIGHT_BANDS = "Decals"
+CLASSIC_SEAM = (0.0, 0.0073, 1.0, 0.0239)
+LINE_PIECES = {LIGHT_BANDS: CLASSIC_SEAM}            # the line piece each material draws seams with; else PANEL_LINE
+MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS, LIGHT_BANDS]
+
+
+def line_piece(material: str) -> tuple[float, float, float, float]:
+    """The atlas box a seam on this material is drawn with."""
+    return LINE_PIECES.get(material, PANEL_LINE)
 
 
 @dataclass(frozen=True)
@@ -279,7 +293,7 @@ class Decals:
                 along_fold = Vector(cut) - nrm * nrm.dot(cut)
                 bisector = along_fold.normalized() * (1.0 if along_fold.dot(s_in) > 0 else -1.0)
             sides.append(bisector * (width / 2 / max(bisector.dot(s_in), 0.3)))
-        u0, v0, _, v1 = PANEL_LINE
+        u0, v0, _, v1 = line_piece(material)
         u = u0
         for i in range(n if closed else n - 1):
             j = (i + 1) % n

@@ -898,3 +898,30 @@ Renders:
 - Base set: `h37_top.png` (straight down, 320 px per metre), `h37_sheet.png`, `h37_persp.png`, `h37_pedestal.png`, `h37_deck.png`, `h37_rear.png`, `h37_ring.png`, `h37_drive.png`, `h37_front.png`, `h37_side.png`.
 - Previews the owner saw: `h37_preview_radome_*` (four seams, thick slab), `h37_preview2_radome_*` (thin slab, raised arm on a deep foot block), `h37_preview3_radome_*` (seams over the edge).
 - `../h37_foot_options.png`: the foot choice.
+
+## 2026-12-13: Radome slab as on the old Apollo, an edge belt, a rectangular vent, lighter seams
+
+The owner, on the h37 radome: "the radome front slab still needs more work, it still doesn't match the game screenshots", then "the slab is too large, too thick, and needs the 4 notches around it", "I want a seam centered on that edge between the barrel and the cone transition", "remove the 3 angled pill vents, I want a rectangular looking vent hole", "get the inner black rect opening of #1, cut out the outline", "move it left so it is butted up against the seam", and on the seams "they look too contrasted right now", "go with Keen's classic seam".
+
+**Change** (`build_azimuth.build_radome`, `slab_outline`, `slab_loops`, `radome_decals`, `edge_belt`, `mitred_lift`, `hatch`; `decals.line_piece`):
+- **Slab:** 0.72 m across (was 0.88 m, flush with the cone's front edge), so an 8 cm white margin of the cone's front face shows round it, as on the old Apollo's front screenshot. It stands 1.6 cm proud (was 3 cm) with an 8 mm chamfer on its front edge. Four notches, one 7.5 degree facet wide and 2.5 cm deep, are cut straight into its rim at the top, the bottom and both sides, between the four seams. The slab is one lofted outline: back ring 1 cm inside the cone, side, chamfered front. Its round grille and the four seams across it are gone (the r8 preview); a dark seam ring sits 6 cm in from its edge, clear of the notches.
+- **Edge belt:** a belt centred on the cone's edge onto the drum, folded over the shell's 6 mm bevel there: per facet a strip on the cone, one on the bevel and one on the drum, sharing the line's width (and its V across) by their length across it. The folds are mitred (`mitred_lift`), so the strips meet without a crack. The four lengthwise seams cross it.
+- **Hatch vent:** the three slanted pill slots are replaced by one rectangular vent hole: only the black opening inside Atlas3 #38 with its inner wall (uv 0.6543, 0.1543 to 0.8457, 0.2207, 392 x 136 px), the rounded frame cut off. It is 0.22 m long and 0.076 m tall, lying along the drum on the hatch's middle facet, its rear end butted against the rear belt's front edge (worked out from the belt, so it follows it). A sheet of seven rectangular vent pieces is `renders/h38_vent_candidates.png`; the owner took #1 (Atlas3 #38).
+- **Lighter seams:** every seam on the white shell (the cone belt, the edge belt, the four lengthwise seams, the drum's rear belt and the rear face's ring) is now Keen's classic panel seam, `Decals_Atlas_A_01` #58, on the plain `Decals` material: a groove with one bevelled side in a fixed mid grey, its colour independent of paint. Atlas4 #3 in its Darker variant read too dark on the white. The ring on the dark slab keeps Atlas4_Darker, matching the slab. `decals.LINE_PIECES` maps a material to its line piece; `Decals.seam` and `edge_belt` take their V box from it. The options rendered on the radome: `renders/h38_seam_options.png` (1 the old seams, 2 #58, the pick, 3 Decals #52, 4 Atlas4 #3 Colorable).
+
+**Checks** on the saved `h38` build:
+- Height 4.07 m. Triangles: base 4,001, azimuth 20,769, elevation 17,322.
+- Radome decal fit: 401 faces, 0 off the evaluated `Az_Radome*` parts.
+- Cone decal fit: 301 faces, 0 off. `Az_Cone` and the evaluated `Base_Plate`: 0 open or non-manifold edges.
+- Footplate decal fit: 458 faces, 114 lines ending against a pad's wall, 0 off.
+- `check_winding.py`: 11 closed parts, 0 inside out.
+- `sweep_check.py`: 27 angles clear from -20 to +45 degrees.
+
+**Critic** (Fable, round r8): ready. The notches, the even white margin, the concentric ring and the edge belt's folds read cleanly, and the lengthwise seams cross the belt unbroken. Its notes: the vent's rear end touches the rear belt (it abuts by construction, the vent ending at the belt's front edge, so the two decals do not overlap); the bolts and the hatch's pulls, still the dark variant, are now the darkest marks on the white shell (left to the owner); and `h38_persp.png` matches `h36_persp.png` because the base set's perspective view shows only the fixed base, which has not changed since h36.
+
+`design.md`: the radome's slab, its decal scheme and the panel line paragraph (the radome's classic seams) are brought up to date.
+
+Renders:
+- Radome: `renders/h38_radome_right.png`, `h38_radome_frontright.png`, `h38_radome_rearright.png`, `h38_radome_front.png`, `h38_radome_top.png`, `h38_radome_mount.png`, `h38_radome_sheet.png`.
+- Base set: `h38_top.png` (straight down, 320 px per metre), `h38_sheet.png`, `h38_persp.png`, `h38_pedestal.png`, `h38_deck.png`, `h38_rear.png`, `h38_ring.png`, `h38_drive.png`, `h38_front.png`, `h38_side.png`.
+- Previews the owner saw: `h38_preview_slab_*` (flush 3 cm slab), `h38_preview2_slab_*` (the 0.72 m notched slab and the edge belt, with the old Apollo compared), `h38_preview3_vent_*` (#38 whole), `h38_preview4_vent_*` (its opening only), `h38_preview5_vent_*` (butted against the rear belt), `h38_vent_candidates.png`, `h38_seam_options.png`.
