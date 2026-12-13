@@ -630,3 +630,13 @@ The amount is my choice: 0.15 m makes the six faces about one length along the d
 **Checks** on the saved `h20` build: height 4.14 m; triangles base 3,742. `check_decal_fit.py`: 130 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
 
 Renders: `renders/h20_top.png` (straight down, orthographic, 320 px per metre), `h20_sheet.png`, `h20_persp.png`, `h20_deck.png`, `h20_rear.png`, `h20_pedestal.png`, `h20_ring.png`, `h20_drive.png`, close-ups `h20_closeup_neck.png`, `h20_closeup_nose.png`, `h20_closeup_rearblock.png`, `h20_closeup_diag.png`, `h20_closeup_pad.png`.
+
+## 2026-12-12: A #36 at the foot of each dark trapezoid
+
+The owner on the `h20` build (2026-12-12): "I want a #36 decal on the bottom of those 6 dark trapezoids too".
+
+**Change** (`build_plate.py` `panel_recess_length`, `plate_decals`): each of the six dark panels has the Atlas3 #36 recess at its foot, centred, its wide edge along the plate's bottom edge where that edge's chamfer ends, like the nose's and the tail's. All six are one size, 0.83 m: the size that keeps `RECESS_MARGIN` (0.12 m) clear of each leg on the narrowest panel, a diagonal face's, 1.07 m across at the floor. The side flats' panels would have had room for the whole 1.00 m piece; one size for the six is my choice, after the owner's rule for the prow's three ("should all be the same size (the smaller size of the 3)").
+
+**Checks** on the saved `h21` build: height 4.14 m; triangles base 3,754. `check_decal_fit.py`: 136 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. The sweep was not rerun: no solid changed since `h20`.
+
+Renders: `renders/h21_top.png` (straight down, orthographic, 320 px per metre), `h21_sheet.png`, `h21_persp.png`, `h21_deck.png`, `h21_rear.png`, `h21_pedestal.png`, `h21_ring.png`, `h21_drive.png`, close-ups `h21_closeup_neck.png`, `h21_closeup_nose.png`, `h21_closeup_rearblock.png`, `h21_closeup_diag.png`, `h21_closeup_pad.png`.

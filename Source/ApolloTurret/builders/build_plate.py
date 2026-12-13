@@ -80,7 +80,11 @@ DARK_METAL = "PaintedMetal_VeryDark"
 # had from the start), and everything inside the line is one flat dark face, down to the bottom edge. Build h18
 # had a sunk pad inside the line, with a lighter step along its foot and two slots; the owner: "these faces look
 # stupid af", "The entire trapezoid should be dark grey". A diagonal face is shorter and one of its ends draws in
-# toward the floor, so its panel is narrower: 0.46 m along the top against the side flat's 1.14 m.
+# toward the floor, so its panel is narrower: 0.58 m along the top against the side flat's 0.84 m.
+# Each panel has a #36 recess at its foot, its wide edge along the plate's bottom edge: the owner, "I want a #36
+# decal on the bottom of those 6 dark trapezoids too" (2026-12-12). All six are one size, the one that keeps
+# RECESS_MARGIN clear of each leg on the narrowest panel (0.83 m), as the owner had the prow's three made one
+# size, the smallest's.
 PANEL_FACES = (SHOULDER, SIDE_FLAT, REAR_DIAGONAL)
 PANEL_FOOT_END = 0.148      # each leg meets the floor this far in from the face's bottom corner
 PANEL_LINE_DROP = 0.075     # the line's top side, below the face's top fold
@@ -597,6 +601,13 @@ def ring_panels(plate: Plate) -> list[Panel]:
     return [ring_panel(skirt_of(plate, edge)) for edge in PANEL_FACES]
 
 
+def panel_recess_length(panels: list[Panel]) -> float:
+    """The one length of the recess at every panel's foot: the whole piece's, or what the narrowest panel has room
+    for between its legs."""
+    narrowest = min((foot1 - foot0).length for foot0, foot1, _, _ in (panel.outline() for panel in panels))
+    return min(RECESS_LENGTH, narrowest - 2 * RECESS_MARGIN)
+
+
 def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, length: float, nrm: Vector) -> None:
     """A long dark recess on the inner side of a seam, centred on on_line, with its wide edge on the seam's centre
     line, over the seam's inner half: the owner wanted them "even closer to the seam lines so they are on top,
@@ -751,17 +762,18 @@ def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
     the skirt at the neck and beside each corner face, with bolts beside them; a strip panel each side of the
     prow; a hatch; a bracket on each of the prow's long skirt faces and a recess at the foot of the nose's and the
     tail's (each fits between its two seams, RECESS_MARGIN clear of each: the owner's blue mark on the nose's is
-    that size); the line round each of the six dark panels round the cone, which take the place of the
-    one recess each diagonal face had at its foot. One line weight, sharp corners, and every line ends on an edge
-    or on another line."""
+    that size); the line round each of the six dark panels round the cone and the recess at each one's foot. One
+    line weight, sharp corners, and every line ends on an edge or on another line."""
     bpy.context.view_layer.update()
     tree = BVHTree.FromObject(plate_ob, bpy.context.evaluated_depsgraph_get())
     halves = {}
+    panels = ring_panels(plate)
     for sign in (1, -1):
         side = Side(dec, tree, sign)
         halves[sign] = (prow_decals(side, plate, foot.front), rear_decals(side, plate, foot.rear))
-        for panel in ring_panels(plate):
+        for panel in panels:
             panel_decals(side, panel)
+            foot_recess(side, panel.skirt, panel_recess_length(panels))
     centre_decals(dec, plate, foot)
     prow, rear = halves[1]
     whole = Side(dec, tree, 1)
