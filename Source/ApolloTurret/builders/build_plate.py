@@ -34,11 +34,16 @@ BOLTS = False               # the owner: "do bolts after I'm happy with the seam
 # ones 0.19 m and the rear ones 0.10 m farther than before, and the rear block narrows 7 cm a side toward the
 # tail: the owner's outline drawing, "move these corners outward a little to give the center of the turret base a
 # wider look without changing the outermost dimensions" (2026-12-12, refs/footplate-markup-3-2026-12-12.png).
-# The wide middle is the same ahead of the turning axis (y 2.50) as behind it: side flats 0.94 m each way, inside
+# The wide middle is the same ahead of the turning axis (y 2.50) as behind it: side flats 0.79 m each way, inside
 # corners 1.95 m each way. The axis is the centre of a block cell (3 x 5 cells, origin at the block's centre), and
 # the conveyor port lies straight under it.
+# Each side flat ends 0.15 m nearer its middle than it did, so the diagonal faces turn 3.6 degrees and the six
+# faces round the cone are about one length along the deck (1.35 m the flats, 1.32 m the diagonals; they were
+# 1.62 m and 1.19 m): the owner, "adjust the angle of the faces to make the green faces a little longer and the
+# red faces a little shorter, without changing the outermost width of the model", the diagonals circled green
+# and a side flat red (2026-12-12).
 # These points are the slope's line OUTLINE_RISE above the floor, where the slope used to end on an upright lip.
-PLATE_LEFT = [(0.66, -2.54), (0.93, -2.29), (1.52, 0.55), (2.23, 1.56), (2.23, 3.44), (1.52, 4.45), (1.35, 5.10),
+PLATE_LEFT = [(0.66, -2.54), (0.93, -2.29), (1.52, 0.55), (2.23, 1.71), (2.23, 3.29), (1.52, 4.45), (1.35, 5.10),
               (1.05, 5.40)]
 # The plate is 0.48 m thick, 20% more than the 0.40 m it began with (the owner, 2026-12-12), and the prow's
 # thinning grew by the same fifth.

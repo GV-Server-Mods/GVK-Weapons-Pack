@@ -610,3 +610,23 @@ The owner on the `h18` build (2026-12-12): "ok the grey corners are good. these 
 **Checks** on the saved `h19` build: height 4.14 m; triangles base 3,742 (384 fewer). `check_decal_fit.py`: 130 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
 
 Renders: `renders/h19_top.png` (straight down, orthographic, 320 px per metre), `h19_sheet.png`, `h19_persp.png`, `h19_deck.png`, `h19_rear.png`, `h19_pedestal.png`, `h19_ring.png`, `h19_drive.png`, close-ups `h19_closeup_neck.png`, `h19_closeup_nose.png`, `h19_closeup_rearblock.png`, `h19_closeup_diag.png`, `h19_closeup_pad.png`.
+
+## 2026-12-12: Longer diagonal faces, shorter side flats, same width
+
+The owner on the `h19` build (2026-12-12), the two diagonal faces circled green and the side flat between them red: "can we adjust the angle of the faces to make the green faces a little longer and the red faces a little shorter, without changing the outermost width of the model?" On the preview: "oh yeah this is starting to look good".
+
+**Change** (`build_plate.py` `PLATE_LEFT`): each side flat ends 0.15 m nearer its middle (outline points (2.23, 1.56) and (2.23, 3.44) are now (2.23, 1.71) and (2.23, 3.29)). The plate's greatest width, the inside corners and everything ahead of and behind them in the outline are where they were. The diagonal faces turn 3.6 degrees in plan.
+
+| Face | Along the deck, was | now | Along the floor, was | now |
+| --- | --- | --- | --- | --- |
+| Side flat | 1.62 m | 1.35 m | 1.93 m | 1.62 m |
+| Front diagonal | 1.19 m | 1.32 m | 1.24 m | 1.37 m |
+| Rear diagonal | 1.18 m | 1.31 m | 1.24 m | 1.37 m |
+
+The amount is my choice: 0.15 m makes the six faces about one length along the deck.
+
+**What moved with it.** The dark panels follow their faces: about 0.83 m along the top on a side flat, 0.58 m on a diagonal. The deck's fold on a diagonal face is 1.91 m from the turning axis at its nearest (it was 1.96 m), still clear of the channel round the cone. The deck's corner at the neck moved 13 mm toward the nose, and the prow's lines measured from it (the neck's seam, the strip line) moved with it.
+
+**Checks** on the saved `h20` build: height 4.14 m; triangles base 3,742. `check_decal_fit.py`: 130 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
+
+Renders: `renders/h20_top.png` (straight down, orthographic, 320 px per metre), `h20_sheet.png`, `h20_persp.png`, `h20_deck.png`, `h20_rear.png`, `h20_pedestal.png`, `h20_ring.png`, `h20_drive.png`, close-ups `h20_closeup_neck.png`, `h20_closeup_nose.png`, `h20_closeup_rearblock.png`, `h20_closeup_diag.png`, `h20_closeup_pad.png`.
