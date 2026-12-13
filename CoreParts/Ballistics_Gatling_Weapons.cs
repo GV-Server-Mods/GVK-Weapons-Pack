@@ -290,7 +290,7 @@ namespace Scripts
                 },
 			},
             Ammos = new [] {
-                NATO_25x184mm,
+                NATO_25x184mm_Sentinel,
             },
         };
 
@@ -353,6 +353,7 @@ namespace Scripts
 				weapon.HardPoint.Graphics = Ballistics_Gatlings_Hardpoint_Graphics;
 				weapon.HardPoint.Loading = Ballistics_Gatlings_Hardpoint_Loading; // keeps the shared reload, not the Sentinel's bursts
 				weapon.HardPoint.Audio = Ballistics_Gatlings_Hardpoint_Audio; // keeps the firing loop, not the Sentinel's per-shot sound
+				weapon.Ammos = new[] { NATO_25x184mm }; // keeps the 70% visuals, not the Sentinel's 100%
                 return weapon;
             }
         }

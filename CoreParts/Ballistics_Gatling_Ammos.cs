@@ -248,5 +248,18 @@ namespace Scripts
                 return ammo;
             }
         }
+
+		// Sentinel only (hub GVK-Settings#864): WeaponCore plays the per-shot firing sound only for shots it draws
+		// (Projectile.cs:130, 322-327), so every Sentinel shot is drawn. Same AmmoRound and magazine as NATO_25x184mm.
+		// Kharak Arsenal has an identical copy.
+		private AmmoDef NATO_25x184mm_Sentinel
+		{
+			get
+			{
+				var ammo = NATO_25x184mm;
+				ammo.AmmoGraphics.VisualProbability = 1f;
+				return ammo;
+			}
+		}
     }
 }
