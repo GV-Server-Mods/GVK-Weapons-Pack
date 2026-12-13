@@ -5,6 +5,7 @@ Every piece is a flat face 1.5 mm off its surface with UVs on a vanilla decal ma
 """
 import math
 import random
+from dataclasses import dataclass
 import bpy
 import bmesh
 from mathutils import Vector
@@ -40,6 +41,39 @@ BOLT_BAND = (0.0, 0.5693, 1.0, 0.6689)              # Atlas4 #2, band with eight
 SEAMS, DETAILS, DARK_DETAILS, TEXT = "Atlas4_Colorable", "Atlas3_Colorable", "Atlas3_Darker", "TextAtlasDark"
 DARK_BANDS = "Atlas4_Darker"
 MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS]
+
+ATLAS3_PX = 2048.0
+
+
+@dataclass(frozen=True)
+class RecessPiece:
+    """A trapezoid recess on Atlas3 as it is laid against a line: s runs along its wide edge, t from the wide edge
+    to the narrow one. The piece's own wide side is cut off, so the seam or edge it lies against stands in for it
+    (the owner, 2026-12-12: "stretched and/or cut so they combine nicely with the seam on their wider edge").
+    Only the middle stretches; each slanted end keeps its proportions."""
+    origin: tuple[float, float]     # uv at s 0, t 0
+    along: tuple[float, float]      # uv step over the whole of s
+    across: tuple[float, float]     # uv step over the whole of t
+    length_px: float
+    depth_px: float
+    cap_px: float                   # each slanted end
+
+    def uv(self, s: float, t: float) -> tuple[float, float]:
+        return (self.origin[0] + self.along[0] * s + self.across[0] * t,
+                self.origin[1] + self.along[1] * s + self.across[1] * t)
+
+    def handed(self) -> float:
+        return self.along[0] * self.across[1] - self.along[1] * self.across[0]
+
+
+# Atlas3 #36, long bar with slanted ends, 988 x 122 px: an even floor with a wall all round. Its wide side's wall
+# (the bottom 32 px) is cut off.
+LONG_RECESS = RecessPiece((0.0088, 0.2485 - 90 / ATLAS3_PX), (0.4824, 0.0), (0.0, 90 / ATLAS3_PX), 988, 90, 150)
+# Atlas3 #8, trapezoid wedge, 165 x 362 px: its floor ramps down from the wide side, where it fades out, to a wall
+# on the narrow side. The shallow 40% at the wide side is cut off: the owner found the piece "a tad tall" and its
+# wide end fading (2026-12-12).
+SHORT_RECESS = RecessPiece((0.6504 + 66 / ATLAS3_PX, 0.8179), (0.0, 0.1767), (0.731 - 0.6504 - 66 / ATLAS3_PX, 0.0),
+                           362, 99, 120)
 
 GLYPH_CAP_PX = 123.0
 GLYPHS = {   # TextAtlas: character -> (u0, v0, u1, v1, width px)
@@ -226,6 +260,26 @@ class Decals:
         width = width or length * (box[2] - box[0]) / (box[3] - box[1])
         nrm = Vector(nrm).normalized()
         self.quad(material, p, nrm, nrm.cross(Vector(along)), width, length, box)
+
+    def recess(self, a, b, inward, depth, nrm, piece: RecessPiece, material=DARK_DETAILS):
+        """A dark trapezoid recess with its wide edge from a to b, reaching depth across the surface toward
+        inward. a to b is the decal's whole width; the recess itself starts about a fifth of depth inside each."""
+        a, b, nrm = Vector(a), Vector(b), Vector(nrm).normalized()
+        run = b - a
+        reach = Vector(inward) - nrm * nrm.dot(inward)
+        reach = (reach - run * (reach.dot(run) / run.length_squared)).normalized() * depth
+        if piece.handed() * run.cross(reach).dot(nrm) < 0:
+            a, run = b, -run        # the piece reads the same from both ends; unmirrored, its relief stays a recess
+        length = run.length
+        cap = min(piece.cap_px * depth / piece.depth_px, length / 2)
+        cap_s = piece.cap_px / piece.length_px
+        stops = [(0.0, 0.0), (cap, cap_s), (length - cap, 1 - cap_s), (length, 1.0)]
+        for (d0, s0), (d1, s1) in zip(stops, stops[1:]):
+            if d1 - d0 < 1e-5:
+                continue
+            p0, p1 = a + run * (d0 / length), a + run * (d1 / length)
+            self.face(material, [p0, p1, p1 + reach, p0 + reach],
+                      [piece.uv(s0, 0), piece.uv(s1, 0), piece.uv(s1, 1), piece.uv(s0, 1)], nrm)
 
     @staticmethod
     def _letters(string, height):

@@ -20,7 +20,8 @@ SUBTYPE_ID = "GVK_ApolloTurret"
 # ---- Block and turret stack (metres) -------------------------------------------------------------
 Z_BOTTOM = -2.50            # block bottom face = base plate underside (mount face)
 AXIS_Y = 2.50               # azimuth axis and trunnion axis Y (the Artemis drum centre)
-BASE_TOP = -2.10            # base plate top (0.40 m plate on the base-only sheet's side view)
+BASE_TOP = -2.02            # base plate top: a 0.48 m plate, 20% thicker than the base-only sheet's 0.40 m, and the
+                            # cone on it that much shorter, so the turret keeps its height (the owner, 2026-12-12)
 PED_TOP = -1.02             # pedestal top (1.08 m octagonal frustum; base-only sheet 0.99 to 1.05)
 GEAR_BOTTOM = -0.98         # pedestal top lip, 0.04 m
 GEAR_TOP = -0.79            # fixed toothed bull gear on the pedestal (0.19 m)

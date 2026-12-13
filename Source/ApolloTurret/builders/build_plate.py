@@ -1,8 +1,9 @@
 """The Apollo's footplate: outline, sloping skirt (hard folds, every face at 45 degrees, a small bevel across
 each of the nose's corners and each of the rear block's, about 45 degrees off the edges it joins, on the
 deck's edge as on the foot's), two dark side pads and the channel round the cone's
-foot as geometry; its panel lines, bolts, slots and stencil as decals, laid out after the owner's drawing
-(docs/design/apollo-turret/refs/footplate-mockup-2026-12-12.png, not to scale). The lines keep Keen's habits as
+foot as geometry; its panel lines, dark trapezoid recesses, bolts, slots and stencil as decals, laid out after
+the owner's drawings (docs/design/apollo-turret/refs/footplate-mockup-2026-12-12.png and
+footplate-markup-2-2026-12-12.png, not to scale). The lines keep Keen's habits as
 the se-dev-blender skill measured them (keen-style/panel-lines-bolts): one line weight, long strokes, every end
 on an edge or on another line.
 
@@ -16,14 +17,18 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, Face, add_prism, finalize, offset_poly_var
-from decals import BOLT, DARK_DETAILS, SEAM_W, Decals
+from decals import BOLT, DARK_DETAILS, LONG_RECESS, SEAM_W, SHORT_RECESS, Decals, RecessPiece
 
 UP = Vector((0, 0, 1))
 ACROSS = Vector((1, 0, 0))
 
+BOLTS = False               # the owner: "do bolts after I'm happy with the seams" (2026-12-12); their places stay
+                            # worked out, so turning this on brings them back
+
 # Outline (half-width on the gun's left, y), nose to rear; mirrored for the right side. The nose's corner bevel
 # (the first edge) stays about 45 degrees off the nose's edge: a bevel turned to 22 degrees, to face mostly
-# forward, was built at the owner's request and he had it put back the same day (2026-12-12; renders h6_*).
+# forward, was built at the owner's request and put back at the owner's request the same day (2026-12-12;
+# renders h6_*).
 # The four inside corners (where the prow and the rear block join the wide middle) stand 1.52 m out, the front
 # ones 0.19 m and the rear ones 0.10 m farther than before, and the rear block narrows 7 cm a side toward the
 # tail: the owner's outline drawing, "move these corners outward a little to give the center of the turret base a
@@ -33,13 +38,15 @@ ACROSS = Vector((1, 0, 0))
 # the conveyor port lies straight under it.
 PLATE_LEFT = [(0.66, -2.54), (0.93, -2.29), (1.52, 0.55), (2.23, 1.56), (2.23, 3.44), (1.52, 4.45), (1.35, 5.10),
               (1.05, 5.40)]
+# The plate is 0.48 m thick, 20% more than the 0.40 m it began with (the owner, 2026-12-12), and its lip and the
+# prow's thinning grew by the same fifth.
+PLATE_BAND = 0.072          # vertical lip under the skirt
 # Skirt width seen from above at the plate's full height, the same on every edge: every face slopes 45 degrees
 # and every corner edge halves its corner (the owner found faces of differing slope made the "corners angling in
-# different directions", and flatter corner bevels came out as wide pads he rejected, 2026-12-12).
-SKIRT = 0.34
+# different directions", and rejected the wide pads that flatter corner bevels came out as, 2026-12-12).
+SKIRT = BASE_TOP - Z_BOTTOM - PLATE_BAND
 NECK = 2                    # outline index where the prow starts; ahead of it the deck slopes down
-PLATE_BAND = 0.06           # vertical lip under the skirt
-PROW_SLOPE = 0.0385         # the plate thins from 0.40 m at the neck to 0.30 m at the nose, 2.6 m ahead
+PROW_SLOPE = 0.0462         # the plate thins from 0.48 m at the neck to 0.36 m at the nose, 2.6 m ahead
 PLATE_BEVEL = 0.012         # one flat chamfer on every fold, 12 mm back from the fold on each face (22 mm across
                             # on a 45 degree fold; the owner kept it over a 9 mm one, 2026-12-12)
 PLATE_BEVEL_ANGLE = 20.0    # folds sharper than this get the chamfer: the skirt's hips are 23 to 31 degrees
@@ -59,8 +66,12 @@ LIP_TURN = 0.05             # a line to the floor is draped this far in under th
 UNDERSIDE = -0.5            # a surface normal this far down (z) faces the floor (the lip's bottom chamfer, the
                             # underside): no decal there, or it would hang below the block
 SAME_FACE = 0.9995          # two surface normals this alike (dot) are one flat face
-SLOT_BOX = 0.096            # the line boxing a slot in runs this far inside the border line the slot lies against
-SLOT_W = 0.06               # width of the slots that lie on a border line
+# Dark trapezoid recesses (Atlas3 #36 and #8 in the darker metal), each with its wide edge against a seam or
+# against a skirt face's bottom edge. The owner circled where h8 had a seam drawn round a trapezoid or a long
+# oval vent instead: "all of these circled decals are supposed to be the dark metal trapezoid recess decal,
+# butted up against the edge or seam" (2026-12-12, refs/footplate-markup-4-2026-12-12.png).
+RECESS_DEPTH = 0.095        # a recess on a deck border line reaches this far in from the line
+EDGE_GAP = 0.014            # a recess against a skirt's bottom edge starts where the fold's chamfer ends
 NECK_SEAM = 0.32            # the neck's seam across the skirt, from the neck's corner
 FLAT_FIT = 0.0004           # a decal corner this near the surface counts as lying on it
 CUT_SEAM = 0.12             # a corner bevel's seams across the skirt, from the bevel's ends
@@ -256,7 +267,11 @@ class Side:
         return loc, nrm
 
     def bolt(self, p) -> None:
-        self.dec.bolt(*self.on_surface(p))
+        if BOLTS:
+            self.dec.bolt(*self.on_surface(p))
+
+    def recess(self, a, b, inward, depth: float, nrm, piece: RecessPiece) -> None:
+        self.dec.recess(self.m(a), self.m(b), self.m(inward), depth, self.m(nrm), piece)
 
     def fits(self, p, size: float = BOLT) -> bool:
         """Does a flat decal of this size at p lie on the surface (not over a chamfer or past an edge)?"""
@@ -383,17 +398,20 @@ def deck_normal(plate: Plate, y: float) -> Vector:
     return plate.nrm(AXIS_Y - y)
 
 
-def boxed_slot(side: Side, on_line: Vector, along: Vector, inward: Vector, length: float, nrm: Vector) -> None:
-    """A slot lying just inside a border line, with a line round its other three sides that leaves the border at
-    45 degrees and comes back to it. The border itself runs straight past on the slot's outer side (the owner's
-    drawings, 2026-12-12)."""
+def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, length: float, nrm: Vector) -> None:
+    """A long dark recess on the inner side of a border line, centred on on_line: its wide edge lies against the
+    line's edge, and the line runs straight past as that side of it."""
     d = along.normalized()
-    step = (inward - nrm * inward.dot(nrm)).normalized() * SLOT_BOX
-    half = length / 2 + 0.03
-    side.slot(on_line + step / 2, d, length, SLOT_W)
-    box = [on_line - d * (half + SLOT_BOX), on_line - d * half + step, on_line + d * half + step,
-           on_line + d * (half + SLOT_BOX)]
-    side.seam(box, nrm, tips=(True, True))
+    step = (inward - nrm * inward.dot(nrm)).normalized()
+    edge = on_line + step * (SEAM_W / 2)
+    side.recess(edge - d * (length / 2), edge + d * (length / 2), step, RECESS_DEPTH, nrm, LONG_RECESS)
+
+
+def edge_recess(side: Side, skirt: Skirt, reach: tuple[float, float], depth: float, piece: RecessPiece) -> None:
+    """A dark recess on a skirt face with its wide edge along the face's bottom edge, from reach[0] to reach[1]
+    along the face."""
+    side.recess(skirt.above(reach[0], EDGE_GAP), skirt.above(reach[1], EDGE_GAP), -skirt.down, depth, skirt.nrm,
+                piece)
 
 
 SEAM_FINISH = {"past": SEAM_W / 2, "corner": 0.0, "butt": -SEAM_W / 2}
@@ -440,8 +458,9 @@ def bracket(side: Side, returns: tuple[Fall, Fall], rise: float) -> None:
 
 def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
     """One side of the prow: the seam across the skirt at the neck, the seam from its end back to the channel,
-    the seams beside the nose's corner bevel, the strip panel beside the border, the border's boxed slot and the
-    skirt's bracket. Returns that side's half of the border line, neck to nose (left side coordinates)."""
+    the seams beside the nose's corner bevel, the strip panel beside the border, the recess against the border
+    and the skirt's bracket with a small recess under it. Returns that side's half of the border line, neck to
+    nose (left side coordinates)."""
     flank, nose = skirt_of(plate, 1), skirt_of(plate, plate.n - 1)
     nrm = deck_normal(plate, plate.top[0].y)
     ahead = -flank.along
@@ -479,11 +498,13 @@ def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
     side.bolt(deck_point(plate, inner[0] + BOLT_INSET, y_root - BOLT_INSET))
     side.bolt(deck_point(plate, (inner[1] + border_x(y_end)) / 2, y_end + 0.07))
     side.bolt(deck_point(plate, (inner[1] + border_x(y_end)) / 2, y_end - 0.15))
-    # skirt: a low bracket with a slot under its neck end
+    # skirt: a low bracket with a small recess hanging from its long side at the neck end
     u_rear, u_front, rise = flank.length - 0.75, 0.50, 0.15
     bracket(side, (flank.fall_through(u_front, rise, -SPLAY), flank.fall_through(u_rear, rise, SPLAY)), rise)
-    side.slot(flank.above(u_rear - 0.17, 0.097), flank.along, 0.18, 0.04)
-    boxed_slot(side, joint + ahead * 0.65, ahead, flank.inward(), 0.30, nrm)
+    hang = rise - SEAM_W / 2
+    side.recess(flank.above(u_rear - 0.30, hang), flank.above(u_rear - 0.04, hang), flank.down, 0.05, flank.nrm,
+                LONG_RECESS)
+    seam_recess(side, joint + ahead * 0.70, ahead, flank.inward(), 0.50, nrm)
     return [start, cut_rear, cut_front, deck_point(plate, 0.0, cut_front.y)]
 
 
@@ -509,12 +530,12 @@ def rear_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
 
 
 def diagonal_decals(side: Side, plate: Plate, edge: int, pad_first: bool) -> None:
-    """A diagonal skirt face: a bolt as near each end of its foot as the face's ends allow, two nested
-    brackets between the bolts (their returns spread apart toward the floor) and a slot at each end of the
-    band between the brackets. Positions are metres from the face's pad end."""
+    """A diagonal skirt face: a bolt as near each end of its foot as the face's ends allow, a bracket between
+    the bolts (its returns spread apart toward the floor), a long recess against the bottom edge inside it and a
+    slot at each end of the band between the two. Positions are metres from the face's pad end."""
     skirt = skirt_of(plate, edge)
     length = skirt.length
-    high, low_rise = skirt.bottom(length / 2) - BORDER_INSET, 0.19
+    high, low_rise = skirt.bottom(length / 2) - BORDER_INSET, 0.15
     foot = FOLD + BOLT_INSET
 
     def u_of(w: float) -> float:
@@ -537,8 +558,7 @@ def diagonal_decals(side: Side, plate: Plate, edge: int, pad_first: bool) -> Non
     out = -SPLAY if pad_first else SPLAY
     outer = (skirt.fall_through(u_of(near + 0.07), foot, out), skirt.fall_through(u_of(far - 0.08), foot, -out))
     bracket(side, outer, high)
-    inner = (skirt.fall_through(u_of(near + 0.19), foot, out), skirt.fall_through(u_of(far - 0.20), foot, -out))
-    bracket(side, inner, low_rise)
+    edge_recess(side, skirt, (u_of(near + 0.16), u_of(far - 0.17)), low_rise - EDGE_GAP, LONG_RECESS)
     toward_far = 1.0 if pad_first else -1.0
     band = (high + low_rise) / 2
     for ret, gap in zip(outer, (0.13, -0.13)):
@@ -567,8 +587,8 @@ def pad_decals(side: Side, plate: Plate) -> None:
 
 
 def centre_decals(dec: Decals, tree: BVHTree, plate: Plate, foot) -> None:
-    """What lies on the centre line: the prow hatch with a slot across each cut corner, and the brackets on the
-    nose's and the tail's skirt."""
+    """What lies on the centre line: the prow hatch with a slot across each cut corner, and the recess against
+    the bottom edge of the nose's and of the tail's skirt."""
     root = max(plate.neck, foot.front)
     a0, a1 = root + 0.22, root + 0.86
     nrm = plate.nrm(a1)
@@ -581,10 +601,9 @@ def centre_decals(dec: Decals, tree: BVHTree, plate: Plate, foot) -> None:
     dec.text(plate.at((a0 + a1) / 2, 0), nrm, Vector((0, 1, 0)), "ACCESS 01", STENCIL)
     side = Side(dec, tree, 1)
     nose, tail = skirt_of(plate, plate.n - 1), skirt_of(plate, plate.n // 2 - 1)
-    for skirt, half, rise in ((nose, 0.185, 0.13), (tail, 0.30, 0.15)):
+    for skirt, half, depth in ((nose, 0.25, 0.14), (tail, 0.35, 0.16)):
         mid = skirt.length / 2
-        legs = (skirt.fall_through(mid - half, rise, -SPLAY), skirt.fall_through(mid + half, rise, SPLAY))
-        bracket(side, legs, rise)
+        edge_recess(side, skirt, (mid - half, mid + half), depth, SHORT_RECESS)
 
 
 def both_halves(left: list[Vector]) -> list[Vector]:
@@ -594,11 +613,12 @@ def both_halves(left: list[Vector]) -> list[Vector]:
 
 
 def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
-    """The footplate's lines, bolts and slots after the owner's drawings (2026-12-12): a border line on the prow
-    and one on the rear block, each running straight past boxed slots on its inner side; seams across the skirt
-    at the neck and beside each corner face, with bolts beside them; a strip panel each side of the prow; a
-    hatch; brackets on the skirt faces, nested on the diagonals; a line round each side pad. One line weight,
-    sharp corners, and every line ends on an edge or on another line."""
+    """The footplate's lines, recesses, bolts and slots after the owner's drawings (2026-12-12): a border line on
+    the prow and one on the rear block, each with dark trapezoid recesses against its inner side; seams across
+    the skirt at the neck and beside each corner face, with bolts beside them; a strip panel each side of the
+    prow; a hatch; a bracket on each long skirt face and a recess against the bottom edge of the nose's, the
+    tail's and the diagonal faces'; a line round each side pad. One line weight, sharp corners, and every line
+    ends on an edge or on another line."""
     bpy.context.view_layer.update()
     tree = BVHTree.FromObject(plate_ob, bpy.context.evaluated_depsgraph_get())
     halves = {}
@@ -614,9 +634,9 @@ def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
     nose_y, tail_y = prow[-1].y, rear[-1].y
     nose_nrm = deck_normal(plate, nose_y)
     dec.seam(both_halves(prow), nose_nrm)
-    boxed_slot(whole, deck_point(plate, 0.0, nose_y), ACROSS, Vector((0, 1, 0)), 0.30, nose_nrm)
+    seam_recess(whole, deck_point(plate, 0.0, nose_y), ACROSS, Vector((0, 1, 0)), 0.50, nose_nrm)
     dec.seam(both_halves(rear), UP)
-    boxed_slot(whole, Vector((0.0, tail_y, BASE_TOP)), ACROSS, Vector((0, -1, 0)), 0.40, UP)
+    seam_recess(whole, Vector((0.0, tail_y, BASE_TOP)), ACROSS, Vector((0, -1, 0)), 0.60, UP)
 
 
 def build_plate(col, parent, foot):

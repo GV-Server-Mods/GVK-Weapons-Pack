@@ -405,3 +405,45 @@ The wide middle is now the same ahead of the turning axis (y 2.50) as behind it:
 **Checks** on the saved `h8` build: height 4.14 m; triangles base 4,330, azimuth 20,233, elevation 17,322. `check_decal_fit.py`: 368 footplate decal faces, 0 off the surface. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear. `check_winding.py`: 47 closed parts, 0 inside out. The owner's red outline laid over the new top view coincides with the footplate's edge all the way round (`renders/h8_markup_overlay.png`; scale 1.095).
 
 Renders: `renders/h8_sheet.png`, `h8_persp.png`, `h8_deck.png`, `h8_rear.png`, `h8_pedestal.png`, `h8_ring.png`, `h8_drive.png`, `h8_markup_overlay.png`, `h8w_sheet.png`, `h8w_persp.png`, `h8w_radome.png`, `h8w_low.png`, close-ups `h8_closeup_neck.png`, `h8_closeup_nose.png`, `h8_closeup_rearblock.png`, `h8_closeup_diag.png`, `h8_closeup_pad.png`; `h9_outline_options.png` is the three amounts.
+
+## 2026-12-12: Footplate 20% thicker, cone that much shorter; dark trapezoid recess decals; bolts off
+
+The owner on the `h8` build (2026-12-12): "I want the footplate to be 20%thicker, and shorten the cone pedestal the same amount to maintain the turret height. Then we need to fix all of the seam decals because most of them still dont follow my markup a while back", then "do bolts after I'm happy with the seams". With seven places circled on the `h8` render (`refs/footplate-markup-4-2026-12-12.png`): "all of these circled decals are supposed to be the dark metal trapezoid recess decall, butted up against the edge or seam, they aren't supposed to be trapezoid seams and/or long oval vents". Shown the candidate pieces (`renders/h10_recess_pieces.png`): "#36 and #8, but they may need to be stretched and/or cut so they combine nicely with the seam on their wider edge", and "number 8 is just a tad tall so thats why I was proposing it be cut shorter, and its wide end also fades out so its less of an even recess compared to 36".
+
+**Thickness** (`common.py`, `build_plate.py`).
+
+| | `h8` | `h10` |
+| :--- | :--- | :--- |
+| Plate thickness at the neck (`BASE_TOP`) | 0.40 m (-2.10) | 0.48 m (-2.02) |
+| Plate thickness at the nose (`PROW_SLOPE`) | 0.30 m | 0.36 m |
+| Upright lip under the skirt (`PLATE_BAND`) | 0.060 m | 0.072 m |
+| Skirt width seen from above (`SKIRT`), every face still 45 degrees | 0.340 m | 0.408 m |
+| Cone, foot to turning plate | 1.25 m | 1.17 m |
+| Turret height | 4.14 m | 4.14 m |
+
+The outline on the floor is unchanged, so the wider skirt takes 6.8 cm off the deck on every side. Beside the two side pads that leaves 4 cm of deck between the fold and the dark channel round the cone (11 cm before): no room there for the deck bolts when bolts come back. The pit the gun's rear end swings into is unchanged: the sweep's lowest point is -1.75, above the raised cone foot's limit of -1.89.
+
+**Recess decals** (`decals.py` `RecessPiece`, `Decals.recess`; `build_plate.py` `seam_recess`, `edge_recess`). Both pieces are on `Atlas3_Darker`. Each lies with its wide edge against a seam's edge or against a skirt face's bottom edge, and the piece's own wide side is cut off so the seam or edge stands in for it. Only the middle of a piece stretches to length; the slanted ends keep their proportions.
+
+- Atlas3 #36 (long bar, even floor): the wall on its wide side, 32 of 122 px, is cut off.
+- Atlas3 #8 (wedge, floor ramping down from the wide side): the shallow 40% at the wide side is cut off, which also makes it shorter.
+
+| Where | Was in `h8` | Now | Size |
+| :--- | :--- | :--- | :--- |
+| Prow border, each side, 0.70 m ahead of the neck | pill vent boxed by a seam | #36 against the border's inner edge | 0.50 x 0.095 m |
+| Nose border | the same | #36 | 0.50 x 0.095 m |
+| Tail border | the same | #36 | 0.60 x 0.095 m |
+| Nose skirt | seam bracket | #8 against the bottom edge | 0.50 x 0.14 m |
+| Tail skirt | seam bracket | #8 against the bottom edge | 0.70 x 0.16 m |
+| Four diagonal skirt faces | inner of two seam brackets | #36 against the bottom edge; the outer bracket and its two slots stay | about 0.75 x 0.14 m |
+| Prow skirt, each side | pill vent under the bracket's neck end | small #36 hanging from the bracket's long seam | 0.26 x 0.05 m |
+
+Which piece goes where is the builder's choice, by proportion: #8 for the two short ones on the centre line, #36 for the rest. The tail's three were not in the circled view; they follow the nose's.
+
+**Bolts** are switched off on the footplate (`BOLTS = False` in `build_plate.py`); their places are still worked out, so the switch brings them back. The cone's bolts are untouched.
+
+**Seams.** The other lines were compared again with the owner's second markup laid half see-through over the `h7` render: border, strip panels, cross seams and the skirt brackets coincide with the green strokes. They are unchanged apart from following the new deck edge.
+
+**Checks** on the saved `h10` build: height 4.14 m; triangles base 4,094, azimuth 20,237, elevation 17,322. `check_decal_fit.py`: 246 footplate decal faces, 0 off the surface. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear. `check_winding.py`: 47 closed parts, 0 inside out.
+
+Renders: `renders/h10_sheet.png`, `h10_persp.png`, `h10_recess_labels.png` (which piece is where), `h10_deck.png`, `h10_rear.png`, `h10_pedestal.png`, `h10_ring.png`, `h10_drive.png`, `h10w_sheet.png`, `h10w_persp.png`, `h10w_radome.png`, `h10w_low.png`, close-ups `h10_closeup_neck.png`, `h10_closeup_nose.png`, `h10_closeup_rearblock.png`, `h10_closeup_diag.png`, `h10_closeup_pad.png`.
