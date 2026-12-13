@@ -105,8 +105,9 @@ SAME_FACE = 0.9995          # two surface normals this alike (dot) are one flat 
 # Dark trapezoid recesses (Atlas3 #36 in the darker metal), each with its wide edge against a seam or along the
 # plate's bottom edge. The owner circled where h8 had a seam drawn round a trapezoid or a long oval vent instead:
 # "all of these circled decals are supposed to be the dark metal trapezoid recess decal, butted up against the
-# edge or seam" (2026-12-12, refs/footplate-markup-4-2026-12-12.png). Each is the whole piece, unstretched.
-RECESS_LENGTH = 1.00        # a recess's wide edge (124 mm deep, about 1 px per mm), smaller only where this has no
+# edge or seam" (2026-12-12, refs/footplate-markup-4-2026-12-12.png). Each is the piece at its own proportions,
+# unstretched, less the wall on its wide side (decals.py, LONG_RECESS).
+RECESS_LENGTH = 1.00        # a recess's wide edge (93 mm deep, about 1 px per mm), smaller only where this has no
                             # room: the owner, "only scale them if needed" (2026-12-12)
 RECESS_MARGIN = 0.12        # a recess scaled to fit keeps this clear of the line's corner at each end
 FLAT_FIT = 0.0004           # a decal corner this near the surface counts as lying on it

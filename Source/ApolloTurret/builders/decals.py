@@ -47,8 +47,8 @@ MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS]
 class RecessPiece:
     """A trapezoid recess on Atlas3 as it is laid against a line: s runs along its wide edge, t from the wide edge
     to the narrow one. A piece keeps its own proportions and is only ever scaled as a whole: pieces with a
-    stretched middle and a wall cut off (round h10) the owner found "apparent and ugly", asking to "leave them
-    vanilla length and only scale them if needed" (2026-12-12)."""
+    stretched middle (round h10) the owner found "apparent and ugly", asking to "leave them vanilla length and
+    only scale them if needed" (2026-12-12)."""
     origin: tuple[float, float]     # uv at s 0, t 0
     along: tuple[float, float]      # uv step over the whole of s
     across: tuple[float, float]     # uv step over the whole of t
@@ -67,9 +67,12 @@ class RecessPiece:
         return self.along[0] * self.across[1] - self.along[1] * self.across[0]
 
 
-# Atlas3 #36, long bar with slanted ends, 988 x 122 px, whole: an even floor with a wall all round. Keen lays it
-# along edges at 329 x 41 mm (199 to 498 long) on large grid (se-dev-blender, keen-style/standard-parts).
-LONG_RECESS = RecessPiece((0.0088, 0.189), (0.4824, 0.0), (0.0, 0.0595), 988, 122)
+# Atlas3 #36, long bar with slanted ends, 988 x 122 px: an even floor with a wall all round. Keen lays it along
+# edges at 329 x 41 mm (199 to 498 long) on large grid (se-dev-blender, keen-style/standard-parts). Here the wall
+# on its wide side, the last 30 px, is cut off, so the floor runs out to the seam or edge it lies against: the
+# owner, "all of those #36 decals need to be cut along the long edge just enough so the slope is hidden"
+# (2026-12-12). The cut lies on the wall's crease, where the piece is at its full 988 px.
+LONG_RECESS = RecessPiece((0.0088, 0.2036), (0.4824, 0.0), (0.0, 0.0449), 988, 92)
 # A recess lies this far above the other decals, so it covers the half of a panel line it is laid over. The owner
 # chose the overlap over a line cut to half its width under the recess (round h13): "I can see white texture in
 # between, just let it overlap" (2026-12-12). In the game overlapping decals are not sorted by height

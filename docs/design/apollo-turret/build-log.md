@@ -675,3 +675,19 @@ The owner on the `h24` straight-down view (2026-12-12, `refs/footplate-markup-8-
 **Checks** on the saved `h25` build: height 4.14 m; triangles base 3,828 (2 more), azimuth 20,327, elevation 17,322. `check_decal_fit.py`: 161 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py` not rerun: only decals on the base changed, no solid.
 
 Renders: `renders/h25_top.png` (straight down, orthographic, 320 px per metre), `h25_sheet.png`, `h25_persp.png`, `h25_deck.png`, `h25_rear.png`, `h25_pedestal.png`, `h25_ring.png`, `h25_drive.png`, close-ups `h25_closeup_neck.png`, `h25_closeup_nose.png`, `h25_closeup_rearblock.png`, `h25_closeup_diag.png`, `h25_closeup_pad.png`.
+
+## 2026-12-12: Every #36 cut along its wide edge, so its slope there is hidden
+
+The owner on the `h25` build (2026-12-12): "I think all of those #36 decals need to be cut along the long edge just enough so the slope is hidden". On the flat-on before and after preview: "YES YES".
+
+**Reading.** Atlas3 #36 has a sloped wall all round its floor. The wall on its wide side, the side laid against a seam or the plate's bottom edge, showed as a lighter band between that line and the dark floor. That wall is cut off; the floor now runs out to the line. The other three walls stay.
+
+**Change** (`decals.py`, `LONG_RECESS`). The piece is 988 x 122 px with its wide edge on the last row. The wall on that side is rows 92 to 121 (normal map tilted from row 92, the crease's darkest row); the piece now ends after row 91: 92 px deep, UV v from 0.2036. At the crease the piece is its full 988 px long, so every recess keeps its length. Nothing is stretched: a recess is 25% shallower than before (1.00 m long: 93 mm deep, 124 mm before).
+
+This brings back the cut of round h10 without that round's stretched middle, which is what the owner had found "apparent and ugly".
+
+Where the cut edge lies is unchanged: on the seam's centre line, over the seam's inner half, or where the bottom edge's chamfer ends.
+
+**Checks** on the saved `h26` build: height 4.14 m; triangles base 3,828, azimuth 20,327, elevation 17,322 (all unchanged). `check_decal_fit.py`: 161 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py` not rerun: only decals on the base changed, no solid.
+
+Renders: flat-on before and after, 1,000 px per metre, `renders/h26_flat_deck.png` (the hatch and a prow recess, straight down) and `h26_flat_side.png` (the side flat's dark panel, square on); `h26_top.png` (straight down, orthographic, 320 px per metre), `h26_sheet.png`, `h26_persp.png`, `h26_deck.png`, `h26_rear.png`, `h26_pedestal.png`, `h26_ring.png`, `h26_drive.png`, close-ups `h26_closeup_neck.png`, `h26_closeup_nose.png`, `h26_closeup_rearblock.png`, `h26_closeup_diag.png`, `h26_closeup_pad.png`.
