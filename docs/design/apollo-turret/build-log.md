@@ -716,3 +716,23 @@ The owner on the `h26` straight-down view (2026-12-12, `refs/footplate-markup-9-
 **Checks** on the saved `h27` build: height 4.14 m; triangles base 3,882 (54 more), azimuth 20,327, elevation 17,322. `check_decal_fit.py`: 185 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
 
 Renders: `renders/h27_top.png` (straight down, orthographic, 320 px per metre), `h27_sheet.png`, `h27_persp.png`, `h27_deck.png`, `h27_rear.png`, `h27_pedestal.png`, `h27_ring.png`, `h27_drive.png`, close-ups `h27_closeup_neck.png`, `h27_closeup_nose.png`, `h27_closeup_rearblock.png`, `h27_closeup_diag.png`, `h27_closeup_pad.png`.
+
+## 2026-12-12: Every dark face sunk 2 cm, its line cut off at the recess's edge
+
+The owner (2026-12-12): "Can we make all of the dark metal panels and corners 3D recessed by like a 1cm?", and on the 1 cm preview (walls 10 mm inside each line's centre, the whole line left on the surface): "make it 2cm instead, can cut he seam decal at the center right on the edge of the recess".
+
+**Change.**
+
+- `build_plate.py` `SUNK` 0.02: the dark ring, the six trapezoid panels and the four corners (deck piece, bevel face, the skirt strip each side) are recesses 2 cm deep. A recess's wall stands on the centre of the line round its face, chamfered corners included; where two dark faces share a fold, or a dark face meets the plate's bottom edge, there is no wall and the recess runs through.
+- How: `sunk_faces` lists each dark face with its walled edges; `build_recesses` cuts a slab per face out of `Base_Plate` with exact booleans (`SunkDark0` to `SunkDark3`, after the bevel; faces that share a fold go into different cutters). The cut faces take the cutters' dark material, flat shading and box UVs. `Base_Plate`'s own mesh is back to one colour and one face per skirt face, so no mesh edge lies under a wall.
+- `decals.py` `Hole`: a recess's mouth. `Decals.face` cuts every decal face off at the edge of each hole, so the half of a line that would hang over a recess is gone and the outer 8 mm stays on the surface. Decals on a recess's floor (the #36 at each panel's foot, 2 cm down) are left alone. The lines are laid on the plate as it is before the recesses are cut, since a line's centre now runs along the top of a wall.
+- The #36 at the foot of each panel sits on the sunk floor, 3 mm above the floor's bottom edge (the floor meets the plate's underside 2 cm farther up the slope than the face did).
+- Version B: the round channel pocket under the cone and its dark floor slab (`Base_PlateChannel`) are gone; the ring's recess takes their place at the same depth, and the toothed ring stands on its floor (`build_base.footprint`, `foot_ring`).
+
+**As built.** A fold between two sunk faces is sharp (the cut removes the 12 mm chamfer); folds between light faces keep it. Beside a fold the walls of the two cutters differ by up to 3 mm at the recess's floor (each wall is square to its own face); nothing shows at the surface.
+
+**Checks** on the saved `h29` build: height 4.14 m; triangles base 3,111 (771 fewer: no channel pocket or slab, the plate's mesh unsplit), azimuth 20,327, elevation 17,322. Evaluated `Base_Plate`: 536 triangles, 15.91 m2 dark (all flat shaded), 0 open or non-manifold edges. `check_decal_fit.py`: 234 footplate decal faces, 0 off the surface. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
+
+**For the first export.** A recess's rim now carries half a line (8 mm, its dark core on the rim): check in game that it still reads as a line round the recess.
+
+Renders: `renders/h29_top.png` (straight down, orthographic, 320 px per metre), `h29_sheet.png`, `h29_persp.png`, `h29_deck.png`, `h29_rear.png`, `h29_pedestal.png`, `h29_ring.png`, `h29_drive.png`, close-ups `h29_closeup_neck.png`, `h29_closeup_nose.png`, `h29_closeup_rearblock.png`, `h29_closeup_diag.png`, `h29_closeup_pad.png`.

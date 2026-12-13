@@ -42,10 +42,10 @@ ROTOR_BOTTOM = -0.76        # bearing race gap, 0.03 m
 ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Artemis drum bottom (1.87 m above the mount face)
 TURNING_PLATE_H = 0.13      # the dark plate under the drum; in A the collar and in B the cone carry it
 CONE_BOTTOM_R = 1.74        # the cone's foot
-FOOT_CHANNEL_R = CONE_BOTTOM_R      # version B: outer edge of the channel sunk into the footplate under the cone. It
-                            # showed as a 4 cm dark rim round the cone's foot (1.78) until the owner drew the dark
-                            # ring as an eight-sided panel on the deck (build_plate.RING_INSET), whose line a rim
-                            # that wide would cut through beside each side flat
+FOOT_CHANNEL_R = CONE_BOTTOM_R      # version B: how far the cone reaches over the deck (build_base.footprint). A round
+                            # channel was sunk into the footplate here, a 4 cm dark rim round the cone's foot, until
+                            # the owner drew the dark ring as an eight-sided panel on the deck
+                            # (build_plate.RING_INSET) and had it sunk (build_plate.SUNK), which took its place
 CONE_BOTTOM = BASE_TOP + 0.09
 FOOT_RING_R = CONE_BOTTOM_R - 0.08      # the toothed ring: a thin band tucked under the cone's overhanging foot
 FOOT_RING_GAP = 0.01        # between the ring's top and the cone's foot

@@ -148,12 +148,71 @@ def faceted(pts, start, closed=True):
     return out
 
 
-class Decals:
-    """One bmesh per decal material."""
+Corner = tuple[Vector, tuple[float, float]]     # a decal face's corner: its point on the surface and its uv
+SMALLEST_PIECE = 1e-7       # m2: a cut-off piece of a decal face smaller than this is dropped
 
-    def __init__(self, seed=866):
+
+@dataclass(frozen=True)
+class Hole:
+    """A recess's mouth: a flat convex outline (counter-clockwise seen from outside) on a surface with normal nrm,
+    whose walls drop square to that surface. A decal on the surface round it is cut off at its edge. Decals that
+    lie deeper than depth under the mouth (on the recess's floor) are left alone."""
+    points: tuple[Vector, ...]
+    nrm: Vector
+    depth: float
+
+    def walls(self) -> list[tuple[Vector, Vector]]:
+        """Each wall as a point on it and the level direction into the hole."""
+        pts = self.points
+        return [(a, self.nrm.cross(b - a).normalized()) for a, b in zip(pts, pts[1:] + pts[:1])]
+
+    def at_mouth(self, corners: list[Corner]) -> bool:
+        """Does a decal face lie at the height of the mouth?"""
+        heights = [(p - self.points[0]).dot(self.nrm) for p, _ in corners]
+        return min(heights) > -self.depth and max(heights) < self.depth
+
+    def outside(self, corners: list[Corner]) -> list[list[Corner]]:
+        """A convex decal face less what lies over the hole: itself if it clears the hole, else its pieces."""
+        if not self.at_mouth(corners):
+            return [corners]
+        pieces, rest = [], corners
+        for on_wall, inward in self.walls():
+            pieces.append(cut(rest, on_wall, -inward))
+            rest = cut(rest, on_wall, inward)
+        if area(rest) < SMALLEST_PIECE:
+            return [corners]
+        return [piece for piece in pieces if area(piece) >= SMALLEST_PIECE]
+
+
+def cut(corners: list[Corner], on_line: Vector, keep: Vector) -> list[Corner]:
+    """The part of a convex face on the side of a plane that keep points to (the plane passes through on_line,
+    square to keep)."""
+    out = []
+    for (p, uv), (q, uv_q) in zip(corners, corners[1:] + corners[:1]):
+        side_p, side_q = (p - on_line).dot(keep), (q - on_line).dot(keep)
+        if side_p >= 0:
+            out.append((p, uv))
+        if side_p * side_q < 0:
+            t = side_p / (side_p - side_q)
+            out.append((p.lerp(q, t), (uv[0] + (uv_q[0] - uv[0]) * t, uv[1] + (uv_q[1] - uv[1]) * t)))
+    return out
+
+
+def area(corners: list[Corner]) -> float:
+    pts = [p for p, _ in corners]
+    if len(pts) < 3:
+        return 0.0
+    return sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector()).length / 2
+
+
+class Decals:
+    """One bmesh per decal material. holes: the recesses in the surface the decals lie on; a decal face is cut
+    off at the edge of each."""
+
+    def __init__(self, seed=866, holes: tuple[Hole, ...] = ()):
         self.meshes = {}
         self.random = random.Random(seed)
+        self.holes = holes
 
     def _mesh(self, material):
         if material not in self.meshes:
@@ -162,16 +221,22 @@ class Decals:
         return self.meshes[material]
 
     def face(self, material, pts, uvs, nrm, lift=DL):
-        """One decal face on a surface with normal nrm; pts lie on the surface."""
+        """One decal face on a surface with normal nrm; pts lie on the surface. What of it lies over a hole is
+        cut off."""
         bm, uv = self._mesh(material)
         nrm = Vector(nrm).normalized()
-        pts = [Vector(p) + nrm * lift for p in pts]
-        newell = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector())
-        if newell.dot(nrm) < 0:
-            pts, uvs = pts[::-1], uvs[::-1]
-        f = bm.faces.new([bm.verts.new(p) for p in pts])
-        for loop, st in zip(f.loops, uvs):
-            loop[uv].uv = st
+        pieces = [list(zip((Vector(p) for p in pts), uvs))]
+        for hole in self.holes:
+            pieces = [part for piece in pieces for part in hole.outside(piece)]
+        for piece in pieces:
+            pts = [p + nrm * lift for p, _ in piece]
+            uvs = [st for _, st in piece]
+            newell = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector())
+            if newell.dot(nrm) < 0:
+                pts, uvs = pts[::-1], uvs[::-1]
+            f = bm.faces.new([bm.verts.new(p) for p in pts])
+            for loop, st in zip(f.loops, uvs):
+                loop[uv].uv = st
 
     def seam(self, pts, nrm, closed=False, width=SEAM_W, material=SEAMS, tips=(False, False), cuts=(None, None)):
         """A panel line along pts with mitred corners. tips: does the (start, end) stop on another line's centre?

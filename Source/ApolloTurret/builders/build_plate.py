@@ -1,7 +1,7 @@
 """The Apollo's footplate: outline, sloping skirt (hard folds, every face at 45 degrees, a small bevel across
 each of the nose's corners and each of the rear block's, about 45 degrees off the edges it joins, on the
-deck's edge as on the foot's), four dark corners, six dark trapezoid panels, the dark eight-sided ring on the
-deck round the cone and the channel under the cone's foot as geometry; its panel lines, dark trapezoid
+deck's edge as on the foot's) as geometry, and its dark faces (four corners, six trapezoid panels, the
+eight-sided ring on the deck round the cone), each sunk 2 cm into it; its panel lines, dark trapezoid
 recesses, bolts, slots and stencil as decals, laid out after
 the owner's drawings (docs/design/apollo-turret/refs/footplate-mockup-2026-12-12.png and
 footplate-markup-2-2026-12-12.png, not to scale; the prow's lines after the red lines the owner drew over a
@@ -18,8 +18,8 @@ import bpy
 import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, finalize, offset_poly_var
-from decals import BOLT, CORNER_CUT, LONG_RECESS, SEAM_W, Decals, faceted
+from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize, offset_poly_var
+from decals import BOLT, CORNER_CUT, LONG_RECESS, Decals, Hole, faceted
 
 UP = Vector((0, 0, 1))
 ACROSS = Vector((1, 0, 0))
@@ -107,6 +107,19 @@ RING_INSET = 0.06           # the ring's line, in from each of those six folds (
 REAR_RUN_X = 0.85           # the border where it leaves the ring, from the centre line
 REAR_STEP = 0.22            # it steps out this far behind the ring
 REAR_BOX_X = 0.66           # the two lines that box the middle of the deck, from the centre line
+# Every dark face (the four corners, the six panels, the ring) is sunk into the plate: the owner, "Can we make all
+# of the dark metal panels and corners 3D recessed by like a 1cm?", and on the 1 cm preview "make it 2cm instead,
+# can cut he seam decal at the center right on the edge of the recess" (2026-12-12). A recess's wall stands on the
+# centre of the line round its face, and the half of the line that would hang over the recess is cut off
+# (decals.Hole); a recess runs out open at the plate's bottom edge. The plate's own mesh is all one colour: the
+# dark metal is what the cutters leave (their faces' material).
+SUNK = 0.02
+SUNK_REACH = 0.03           # a recess's cutter reaches this far past an edge with no wall (a fold shared with another
+                            # dark face, the plate's bottom edge) and this far above the face
+MOUTH_BAND = 0.75 * SUNK    # a decal within this height of a recess's mouth lies on the surface round it (a line
+                            # crossing a fold's chamfer dips 9 mm under the face beside it); a recess's floor, and
+                            # the decals on it, lie SUNK under the mouth
+SUNK_FOOT_GAP = 0.003       # a decal on a sunk floor starts this far above the floor's bottom edge, which is sharp
 HATCH_CUT = 0.07            # the hatch's corners are cut off from this far before the corner; every other line's
                             # corner that turns 45 degrees or more and is no join has the small chamfer (cut_corners)
 BORDER_INSET = 0.085        # deck border line from the deck's sharp edge: 44 mm in from where its bevel starts
@@ -171,9 +184,47 @@ class Stretch:
 
 
 @dataclass
+class Sunk:
+    """A flat dark face to sink into the plate: its corners (counter-clockwise seen from outside), whether each
+    edge (from a corner to the next) is the centre of a line, where the recess gets a wall, and which cutter it
+    goes into (faces that share a fold go into different cutters, so no cutter overlaps itself)."""
+    points: list[Vector]
+    walled: list[bool]
+    cutter: int
+
+    def mirrored(self) -> "Sunk":
+        """The same face on the gun's other side."""
+        count = len(self.points)
+        walled = [self.walled[(count - 2 - k) % count] for k in range(count)]
+        return Sunk([flipped(p, -1) for p in reversed(self.points)], walled, self.cutter)
+
+    def mouth(self) -> tuple[list[Vector], Vector]:
+        """Where the face's recess opens on the surface, and the surface's normal: the face itself, drawn out by
+        SUNK_REACH past each edge with no wall."""
+        origin = self.points[0]
+        nrm = sum((a.cross(b) for a, b in zip(self.points, self.points[1:] + self.points[:1])), Vector()).normalized()
+        u = (self.points[1] - origin).normalized()
+        v = nrm.cross(u)
+        flat = [((p - origin).dot(u), (p - origin).dot(v)) for p in self.points]
+        insets = [0.0 if walled else -SUNK_REACH for walled in self.walled]
+        outline = [origin + u * x + v * y for x, y in offset_poly_var(flat, insets)]
+        # every dark face looks up and out, and decals.Hole cuts a line off only at a convex mouth
+        if nrm.z <= 0 or not convex(outline, nrm):
+            raise ValueError("a dark face must be convex and wound counter-clockwise seen from outside")
+        return outline, nrm
+
+
+def convex(outline: list[Vector], nrm: Vector) -> bool:
+    """Does a flat outline, counter-clockwise seen from nrm, turn left at every corner?"""
+    corners = zip(outline, outline[1:] + outline[:1], outline[2:] + outline[:2])
+    return all((b - a).cross(c - b).dot(nrm) > -1e-9 for a, b, c in corners)
+
+
+@dataclass
 class Footprint:
-    """What stands on the deck: how far its dark channel reaches from the turning axis, and the channel's outline
-    (2D points, counter-clockwise), which is sunk into the deck."""
+    """What stands on the deck: how far it reaches from the turning axis, and the outline of the dark channel sunk
+    into the deck round its foot (2D points, counter-clockwise; empty for none: version B's cone turns over the
+    dark ring's own recess)."""
     front: float
     rear: float
     channel: list
@@ -232,82 +283,54 @@ class Plate:
         return self.n - 2 - edge
 
 
-def build_plate_mesh(plate, col, parent):
-    """The plate as one closed mesh, its skirt and deck split along the seams round each dark corner, along each
-    dark panel's line and along the dark ring's, so the dark metal ends under a line's centre."""
+def build_plate_mesh(plate: Plate, col, parent):
+    """The plate as one closed mesh in its own colour: a face per skirt face, the floor, the prow's deck and the
+    main deck in two convex pieces (the wide middle, the rear block). Its dark faces are cut into it afterwards
+    (build_recesses), so no edge of this mesh lies under a recess's wall."""
     n = plate.n
     bm = bmesh.new()
-    made = {}
-
-    def face(points: list[Vector], dark: bool = False) -> None:
-        keys = [tuple(round(c, 6) for c in p) for p in points]
-        for key, p in zip(keys, points):
-            if key not in made:
-                made[key] = bm.verts.new(p)
-        bm.faces.new([made[key] for key in keys]).material_index = int(dark)
-
-    corners = [corner for left in dark_corners(plate) for corner in (left, left.mirrored(plate))]
-    bevels = {corner.bevel for corner in corners}
-    before = {(corner.bevel - 1) % n: corner.before for corner in corners}     # skirt face -> the seam its dark
-    after = {(corner.bevel + 1) % n: corner.after for corner in corners}       # end strip runs to
-    trapezoids = {}
-    for edge, panel in zip(PANEL_FACES, ring_panels(plate)):
-        foot0, foot1, *top = panel.outline()
-        trapezoids[edge] = [foot0, foot1] + top
-        trapezoids[plate.mirror_edge(edge)] = [flipped(p, -1) for p in [foot1, foot0] + top[::-1]]
-
-    def corner_side(i: int) -> list[Vector]:
-        """Skirt face i in strips, cut at the seam of each dark corner beside it. Returns the points on its
-        bottom edge, all but the last."""
-        j = (i + 1) % n
-        seams = [seam for seam in (after.get(i), before.get(i)) if seam]
-        columns = [(plate.foot[i], plate.top[i])] + [(s.foot, s.fold) for s in seams] + [(plate.foot[j], plate.top[j])]
-        for k, ((foot0, top0), (foot1, top1)) in enumerate(zip(columns, columns[1:])):
-            dark = i in bevels or (k == 0 and i in after) or (k == len(seams) and i in before)
-            face([foot0, foot1, top1, top0], dark)
-        return [foot for foot, _ in columns[:-1]]
-
-    def panel_side(i: int) -> list[Vector]:
-        """Skirt face i as its dark trapezoid and the light face round it. Returns the same."""
-        j = (i + 1) % n
-        foot0, foot1, *top = trapezoids[i]
-        face([foot0, foot1] + top, True)
-        face([plate.foot[i], foot0] + top[::-1] + [foot1, plate.foot[j], plate.top[j], plate.top[i]])
-        return [plate.foot[i], foot0, foot1]
-
-    feet, rim, necks = [], [], []
+    foot = [bm.verts.new(p) for p in plate.foot]
+    top = [bm.verts.new(p) for p in plate.top]
     for i in range(n):
-        feet += panel_side(i) if i in trapezoids else corner_side(i)
-        # the light deck's rim leaves the fold at each seam and follows the border line across the dark corner
-        if i in (NECK, n - 1 - NECK):
-            necks.append(len(rim))
-        if i not in bevels and (i - 1) % n not in bevels:
-            rim.append(plate.top[i])
-        if i in after:
-            rim += [after[i].border, after[i].fold]
-        if i in before:
-            rim += [before[i].fold, before[i].border]
-    left_neck, right_neck = necks
-    face(list(reversed(feet)))
-    face(rim[right_neck:] + rim[:left_neck + 1])        # prow deck
-    # main deck: the dark ring, a light strip between it and each of the six folds round the cone and one ahead
-    # of it, and the rear block's deck. Its rim starts and ends with the four fold corners of a side's three faces.
-    main = rim[left_neck:right_neck + 1]
-    ring = ring_outline(plate)
-    ring_right = [flipped(p, -1) for p in reversed(ring)]
-    face(ring + ring_right, True)
-    face([main[-1], main[0], ring[0], ring_right[-1]])
-    for k in range(len(ring) - 1):
-        face([main[k], main[k + 1], ring[k + 1], ring[k]])
-        face([main[k - 4], main[k - 3], ring_right[k + 1], ring_right[k]])
-    face(main[3:-3] + [ring_right[0], ring[-1]])
-    for corner in corners:
-        bevel = [plate.top[corner.bevel], plate.top[(corner.bevel + 1) % n]]
-        face([corner.before.fold] + bevel + [corner.after.fold, corner.after.border, corner.before.border], True)
-    # no rounded corners and no wide bevels: the owner found them too soft (2026-12-12). A chamfer between a dark
-    # face and a light one stays the plate's colour (the bevel takes the lower material slot of the two).
+        j = (i + 1) % n
+        bm.faces.new([foot[i], foot[j], top[j], top[i]])
+    bm.faces.new(foot[::-1])
+    left_neck, right_neck = NECK, n - 1 - NECK
+    left_block, right_block = n // 2 - 3, n // 2 + 2        # where the rear block's sides leave the wide middle
+    bm.faces.new(top[right_neck:] + top[:left_neck + 1])
+    bm.faces.new(top[left_neck:left_block + 1] + top[right_block:right_neck + 1])
+    bm.faces.new(top[left_block:right_block + 1])
+    # no rounded corners and no wide bevels: the owner found them too soft (2026-12-12)
     return finalize(bm, "Base_Plate", col, ["PaintedMetal_Colorable", DARK_METAL], parent, bevel=PLATE_BEVEL,
                     smooth_deg=PLATE_SHARP, bevel_angle=PLATE_BEVEL_ANGLE)
+
+
+def corner_sunk(plate: Plate, corner: "DarkCorner") -> list[Sunk]:
+    """A dark corner's four faces: its piece of the deck (three folds, then the two seams and the border line
+    between them), the bevel's face and the skirt strip each side of it, out to its seam. Faces that share a fold
+    go into different cutters."""
+    first, last = corner.bevel, (corner.bevel + 1) % plate.n
+    foot, top = plate.foot, plate.top
+    before, after = corner.before, corner.after
+    deck = [before.fold, top[first], top[last], after.fold, after.border, before.border]
+    return [Sunk(deck, [False, False, False, True, True, True], 0),
+            Sunk([foot[first], foot[last], top[last], top[first]], [False] * 4, 1),
+            Sunk([foot[last], after.foot, after.fold, top[last]], [False, True, False, False], 2),
+            Sunk([before.foot, foot[first], top[first], before.fold], [False, False, False, True], 3)]
+
+
+def sunk_faces(plate: Plate) -> list[Sunk]:
+    """Every dark face of the plate: the ring, the six panels and the four corners. Each one's walled edges are
+    the centre of the line drawn round it, chamfers included."""
+    ring = ring_line(plate)
+    sunk = [Sunk(ring, [True] * len(ring), 0)]
+    for panel in ring_panels(plate):
+        outline = panel.outline()
+        left = Sunk(outline, [False] + [True] * (len(outline) - 1), 0)     # open along the plate's bottom edge
+        sunk += [left, left.mirrored()]
+    for left_corner in dark_corners(plate):
+        sunk += corner_sunk(plate, left_corner) + corner_sunk(plate, left_corner.mirrored(plate))
+    return sunk
 
 
 def flipped(v: Vector, sign: int) -> Vector:
@@ -315,24 +338,57 @@ def flipped(v: Vector, sign: int) -> Vector:
     return Vector((sign * v.x, v.y, v.z))
 
 
+def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifier: str) -> None:
+    """One boolean on the plate; the cutter stays out of the export. What it cuts is dark metal with hard edges:
+    the cutter's faces are on the plate's second material, flat shaded and mapped as the plate's are, and the
+    cut faces take all three from them."""
+    for f in cutter.faces:
+        f.material_index = 1
+    cutter.normal_update()
+    apply_box_uv(cutter)
+    me = bpy.data.meshes.new(helper_name)
+    cutter.to_mesh(me)
+    cutter.free()
+    for material in plate_ob.data.materials:
+        me.materials.append(material)
+    helper = bpy.data.objects.new(helper_name, me)
+    bpy.data.scenes[SUBTYPE_ID].collection.objects.link(helper)
+    helper.hide_render = True
+    helper.display_type = 'WIRE'
+    mod = plate_ob.modifiers.new(modifier, 'BOOLEAN')
+    mod.operation, mod.solver, mod.object, mod.material_mode = 'DIFFERENCE', 'EXACT', helper, 'INDEX'
+    plate_ob.modifiers.move(len(plate_ob.modifiers) - 1, 1)     # after the bevel, before the weighted normals
+
+
 def build_channel(plate_ob, foot, col, parent):
-    """The dark channel round the pedestal's foot, sunk into the deck (one boolean on the plate; the cutter stays
-    out of the export)."""
+    """The dark channel under the pedestal's foot, sunk into the deck."""
     cutter, floor = bmesh.new(), bmesh.new()
     channel = [(x, y, BASE_TOP - CHANNEL_DEPTH) for x, y in foot.channel]
     add_prism(cutter, channel, UP, CHANNEL_DEPTH + 0.05)
     add_prism(floor, channel, UP, 0.006)
     finalize(floor, "Base_PlateChannel", col, DARK_METAL, parent)
-    me = bpy.data.meshes.new("Helper_ChannelCutter")
-    cutter.to_mesh(me)
-    cutter.free()
-    helper = bpy.data.objects.new("Helper_ChannelCutter", me)
-    bpy.data.scenes[SUBTYPE_ID].collection.objects.link(helper)
-    helper.hide_render = True
-    helper.display_type = 'WIRE'
-    mod = plate_ob.modifiers.new("ChannelPocket", 'BOOLEAN')
-    mod.operation, mod.solver, mod.object = 'DIFFERENCE', 'EXACT', helper
-    plate_ob.modifiers.move(len(plate_ob.modifiers) - 1, 1)     # after the bevel, before the weighted normals
+    cut_from_plate(plate_ob, cutter, "Helper_ChannelCutter", "ChannelPocket")
+
+
+def build_recesses(plate_ob, sunk: list[Sunk]) -> None:
+    """Every dark face sunk SUNK into the plate, one boolean per cutter. A face's slab is its recess's mouth, from
+    SUNK below the surface to SUNK_REACH above it."""
+    for number in sorted({dark.cutter for dark in sunk}):
+        cutter = bmesh.new()
+        for outline, nrm in (dark.mouth() for dark in sunk if dark.cutter == number):
+            add_prism(cutter, outline, nrm, SUNK + SUNK_REACH, lift=-SUNK)
+        cut_from_plate(plate_ob, cutter, "Helper_SunkCutter%d" % number, "SunkDark%d" % number)
+
+
+def recess_holes(sunk: list[Sunk]) -> tuple[Hole, ...]:
+    """Each recess's mouth, for cutting the plate's lines off at its edge."""
+    return tuple(Hole(tuple(outline), nrm, MOUTH_BAND) for outline, nrm in (dark.mouth() for dark in sunk))
+
+
+def surface_tree(plate_ob) -> BVHTree:
+    """The plate's surface as it stands, modifiers applied."""
+    bpy.context.view_layer.update()
+    return BVHTree.FromObject(plate_ob, bpy.context.evaluated_depsgraph_get())
 
 
 def draped(tree: BVHTree, pts: list[Vector], step: float = 0.004) -> list[Stretch]:
@@ -558,6 +614,13 @@ def ring_outline(plate: Plate) -> list[Vector]:
     return [Vector((*meet(p, d, q, e), BASE_TOP)) for (p, d), (q, e) in zip(sides, sides[1:])]
 
 
+def ring_line(plate: Plate) -> list[Vector]:
+    """The centre of the line round the dark ring, all the way round (counter-clockwise seen from above), with
+    the small chamfer across each of its sharper corners."""
+    left = ring_outline(plate)
+    return faceted(left + [flipped(p, -1) for p in reversed(left)], CORNER_CUT)
+
+
 def across_fall(skirt: Skirt, y: float) -> Fall:
     """The line down a skirt face from its top fold at y, straight across the plate seen from above."""
     return skirt.fall_heading((y - skirt.origin.y) / skirt.along.y, ACROSS)
@@ -676,16 +739,19 @@ def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, leng
     side.recess(on_line - half, on_line + half, inward, nrm)
 
 
-def foot_recess(side: Side, skirt: Skirt, length: float = RECESS_LENGTH) -> None:
+def foot_recess(side: Side, skirt: Skirt, length: float = RECESS_LENGTH, sunk: float = 0.0) -> None:
     """A long dark recess at the foot of a skirt face, centred on the face, with its wide edge along the plate's
     bottom edge (where that edge's chamfer ends). The owner: "it needs to wrap to the bottom edge on the angled
-    faces" (2026-12-12), said while an upright lip still stood under the slope."""
+    faces" (2026-12-12), said while an upright lip still stood under the slope. sunk: how far the face lies
+    below the skirt's plane there (a dark panel's floor, which meets the plate's underside farther up the
+    slope)."""
     low = [skirt.at(u, v) for u, v in skirt.low]
     along = (low[1] - low[0]).normalized()
     up = along.cross(skirt.nrm)
     if up.z < 0:
         up = -up
-    mid, half = (low[0] + low[1]) / 2 + up * EDGE_GAP, along * (length / 2)
+    rise = sunk * skirt.nrm.z / up.z + SUNK_FOOT_GAP if sunk else EDGE_GAP
+    mid, half = (low[0] + low[1]) / 2 + up * rise - skirt.nrm * sunk, along * (length / 2)
     side.recess(mid - half, mid + half, up, skirt.nrm)
 
 
@@ -826,8 +892,10 @@ def both_halves(left: list[Vector]) -> list[Vector]:
     return left[:-1] + [Vector((-p.x, p.y, p.z)) for p in reversed(left[:-1])]
 
 
-def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
-    """The footplate's lines, recesses, bolts and slots after the owner's drawings (2026-12-12): the line round
+def plate_decals(plate: Plate, tree: BVHTree, dec: Decals, foot) -> None:
+    """The footplate's lines, recesses, bolts and slots after the owner's drawings (2026-12-12), laid on the
+    plate's surface as tree has it (before its dark faces are sunk: a line round a dark face runs along the top
+    of that recess's wall, and dec cuts off the half that would hang over the recess): the line round
     the dark ring; a border line on the prow and one on the rear block, each with dark trapezoid recesses against
     its inner side, and a line each side of the rear block's deck from the ring to its border; seams across
     the skirt at the neck and beside each corner face, with bolts beside them; a strip panel each side of the
@@ -836,8 +904,6 @@ def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
     that size); the line round each of the six dark panels round the cone and the recess at each one's foot. One
     line weight, and every line ends on an edge or on another line. A corner that turns 45 degrees or more has a
     small chamfer across it, unless another line ends on it (the owner, 2026-12-12)."""
-    bpy.context.view_layer.update()
-    tree = BVHTree.FromObject(plate_ob, bpy.context.evaluated_depsgraph_get())
     halves = {}
     panels = ring_panels(plate)
     for sign in (1, -1):
@@ -845,10 +911,9 @@ def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
         halves[sign] = (prow_decals(side, plate), rear_decals(side, plate))
         for panel in panels:
             panel_decals(side, panel)
-            foot_recess(side, panel.skirt, panel_recess_length(panels))
+            foot_recess(side, panel.skirt, panel_recess_length(panels), SUNK)
     centre_decals(dec, plate, foot)
-    ring = ring_outline(plate)
-    dec.loop(ring + [flipped(p, -1) for p in reversed(ring)], UP, cut=CORNER_CUT)
+    dec.seam(ring_line(plate), UP, closed=True)
     prow, rear = halves[1]
     whole = Side(dec, tree, 1)
     nose_y, tail_y = prow[-1].y, rear[-1].y
@@ -864,8 +929,12 @@ def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
 def build_plate(col, parent, foot):
     plate = Plate()
     plate_ob = build_plate_mesh(plate, col, parent)
-    dec = Decals()
-    build_channel(plate_ob, foot, col, parent)
-    plate_decals(plate, plate_ob, dec, foot)
+    if foot.channel:
+        build_channel(plate_ob, foot, col, parent)
+    unsunk = surface_tree(plate_ob)
+    sunk = sunk_faces(plate)
+    build_recesses(plate_ob, sunk)
+    dec = Decals(holes=recess_holes(sunk))
+    plate_decals(plate, unsunk, dec, foot)
     dec.finish("Plate_", col, parent)
     return plate

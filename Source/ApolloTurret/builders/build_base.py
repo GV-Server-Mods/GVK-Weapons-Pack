@@ -12,7 +12,7 @@ import bmesh
 from mathutils import Vector
 from common import (AXIS_Y, BASE_TOP, CONE_BOTTOM, FOOT_CHANNEL_R, FOOT_RING_GAP, FOOT_RING_R, PED_TOP, PEDESTAL,
                     VERSION, add_cyl, finalize, loft_closed, loft_loops, octagon_xy, offset_poly, Face)
-from build_plate import CHANNEL_DEPTH, Footprint, build_plate
+from build_plate import CHANNEL_DEPTH, SUNK, Footprint, build_plate
 from decals import DARK_BANDS, GEAR_BAND, THIN_W, Decals
 from panels import FlatPatch, diag_panel, flat_panel, front_panel
 
@@ -66,10 +66,8 @@ def ped_ring(t, z, name=PEDESTAL):
 
 def footprint():
     if VERSION == "B":
-        reach = FOOT_CHANNEL_R
-        turns = [2 * math.pi * k / 128 for k in range(128)]
-        return Footprint(front=reach, rear=reach,
-                         channel=[(reach * math.cos(a), AXIS_Y + reach * math.sin(a)) for a in turns])
+        # no channel of its own: the cone turns over the footplate's dark ring, which is sunk (build_plate.SUNK)
+        return Footprint(front=FOOT_CHANNEL_R, rear=FOOT_CHANNEL_R, channel=[])
     foot = [(x, y) for x, y, _ in ped_ring(0, 0)]
     _, ay, _, _ = pedestal_dims()
     return Footprint(front=ay + CHANNEL_OUT, rear=ay + CHANNEL_OUT, channel=offset_poly(foot, -CHANNEL_OUT))
@@ -171,8 +169,9 @@ def build_gear(col, parent, ring):
 
 
 def foot_ring():
-    """Version B's ring: from the channel's floor to just under the cone's foot, teeth from deck level up."""
-    z0 = BASE_TOP - 0.01
+    """Version B's ring: from the floor of the footplate's sunk dark ring to just under the cone's foot, teeth
+    from deck level up."""
+    z0 = BASE_TOP - SUNK + 0.01     # build_gear starts the disc 0.01 below z0: on the sunk floor
     top = CONE_BOTTOM - FOOT_RING_GAP
     return Ring(z0, top - z0, FOOT_RING_R, FOOT_RING_SEGS, (BASE_TOP + 0.002, top - 0.008))
 
