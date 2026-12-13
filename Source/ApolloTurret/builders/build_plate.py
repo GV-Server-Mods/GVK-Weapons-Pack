@@ -1,6 +1,6 @@
 """The Apollo's footplate: outline, sloping skirt (hard folds, every face at 45 degrees, a small bevel across
 each of the nose's corners and each of the rear block's, about 45 degrees off the edges it joins, on the
-deck's edge as on the foot's), four dark corners, six dark sunk pads and the channel round the cone's
+deck's edge as on the foot's), four dark corners, six dark trapezoid panels and the channel round the cone's
 foot as geometry; its panel lines, dark trapezoid recesses, bolts, slots and stencil as decals, laid out after
 the owner's drawings (docs/design/apollo-turret/refs/footplate-mockup-2026-12-12.png and
 footplate-markup-2-2026-12-12.png, not to scale; the prow's lines after the red lines the owner drew over a
@@ -18,7 +18,7 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, finalize, offset_poly_var
-from decals import BOLT, DARK_DETAILS, LONG_RECESS, SEAM_W, Decals
+from decals import BOLT, LONG_RECESS, SEAM_W, Decals
 
 UP = Vector((0, 0, 1))
 ACROSS = Vector((1, 0, 0))
@@ -70,23 +70,16 @@ DARK_METAL = "PaintedMetal_VeryDark"
 # A dark trapezoid panel on each of the six skirt faces round the cone (the two side flats and the four diagonal
 # faces, marks 5 to 10 on that view), built one way: the owner, "I want the 6 angled sides to have a trapezoid
 # panel on them that is filled in with dark metal, it should be the same style on all 6 faces", and of each face
-# "a trapezoidal shape inside this face that is dark metal, not the ENTIRE face". The style is the side flats'
-# pad, which the plate had from the start: a line up each leg from the floor and along the top, the legs leaning
-# apart toward the floor at SPLAY, and inside it a dark pad sunk into the face, with a step along its foot and
-# two slots on its floor. The sizes are that pad's, in metres. A diagonal face is shorter and one of its ends
-# draws in toward the floor, so its panel is narrower: 0.46 m along the top against the side flat's 1.14 m.
+# "a trapezoidal shape inside this face that is dark metal, not the ENTIRE face". The panel is a line up each leg
+# from the floor and along the top, the legs leaning apart toward the floor at SPLAY (the outline the side flats
+# had from the start), and everything inside the line is one flat dark face, down to the bottom edge. Build h18
+# had a sunk pad inside the line, with a lighter step along its foot and two slots; the owner: "these faces look
+# stupid af", "The entire trapezoid should be dark grey". A diagonal face is shorter and one of its ends draws in
+# toward the floor, so its panel is narrower: 0.46 m along the top against the side flat's 1.14 m.
 PANEL_FACES = (SHOULDER, SIDE_FLAT, REAR_DIAGONAL)
 PANEL_FOOT_END = 0.148      # each leg meets the floor this far in from the face's bottom corner
 PANEL_LINE_DROP = 0.075     # the line's top side, below the face's top fold
-PANEL_GAP = 0.03            # the pad's ends, from the line's legs
-PANEL_DROP = 0.115          # the pad's top edge, below the fold
-PANEL_RISE = 0.171          # the pad's foot, above the face's bottom edge
-PANEL_STEP = 0.353          # the step's top edge, as a share of the pad's height
-PANEL_SLOTS = (0.27, 0.73)  # the two slots' places along the pad
-PANEL_SLOT_UP = 0.794       # and up it, as a share of its height
-PANEL_SLOT = (0.25, 0.22, 0.05)     # a slot's length as a share of the pad's top edge, its longest, its width
 PANEL_BOLT = (0.063, 0.065) # a bolt on the deck above each leg: outside the leg's top end, in from the fold
-PAD_DEPTH = 0.022
 CHANNEL_DEPTH = 0.02
 HATCH_CUT = 0.07            # the hatch's corners are cut off from this far before the corner; other lines turn sharp
 BORDER_INSET = 0.085        # deck border line from the deck's sharp edge: 44 mm in from where its bevel starts
@@ -207,8 +200,8 @@ class Plate:
 
 
 def build_plate_mesh(plate, col, parent):
-    """The plate as one closed mesh, its skirt and deck split along the seams round each dark corner, so the dark
-    metal ends under a seam's centre line."""
+    """The plate as one closed mesh, its skirt and deck split along the seams round each dark corner and along
+    each dark panel's line, so the dark metal ends under a line's centre."""
     n = plate.n
     bm = bmesh.new()
     made = {}
@@ -224,15 +217,34 @@ def build_plate_mesh(plate, col, parent):
     bevels = {corner.bevel for corner in corners}
     before = {(corner.bevel - 1) % n: corner.before for corner in corners}     # skirt face -> the seam its dark
     after = {(corner.bevel + 1) % n: corner.after for corner in corners}       # end strip runs to
-    feet, rim, necks = [], [], []
-    for i in range(n):
+    trapezoids = {}
+    for edge, panel in zip(PANEL_FACES, ring_panels(plate)):
+        foot0, foot1, top1, top0 = panel.outline()
+        trapezoids[edge] = [foot0, foot1, top1, top0]
+        trapezoids[plate.mirror_edge(edge)] = [flipped(p, -1) for p in (foot1, foot0, top0, top1)]
+
+    def corner_side(i: int) -> list[Vector]:
+        """Skirt face i in strips, cut at the seam of each dark corner beside it. Returns the points on its
+        bottom edge, all but the last."""
         j = (i + 1) % n
         seams = [seam for seam in (after.get(i), before.get(i)) if seam]
         columns = [(plate.foot[i], plate.top[i])] + [(s.foot, s.fold) for s in seams] + [(plate.foot[j], plate.top[j])]
         for k, ((foot0, top0), (foot1, top1)) in enumerate(zip(columns, columns[1:])):
             dark = i in bevels or (k == 0 and i in after) or (k == len(seams) and i in before)
             face([foot0, foot1, top1, top0], dark)
-        feet += [foot for foot, _ in columns[:-1]]
+        return [foot for foot, _ in columns[:-1]]
+
+    def panel_side(i: int) -> list[Vector]:
+        """Skirt face i as its dark trapezoid and the light face round it. Returns the same."""
+        j = (i + 1) % n
+        foot0, foot1, top1, top0 = trapezoids[i]
+        face([foot0, foot1, top1, top0], True)
+        face([plate.foot[i], foot0, top0, top1, foot1, plate.foot[j], plate.top[j], plate.top[i]])
+        return [plate.foot[i], foot0, foot1]
+
+    feet, rim, necks = [], [], []
+    for i in range(n):
+        feet += panel_side(i) if i in trapezoids else corner_side(i)
         # the light deck's rim leaves the fold at each seam and follows the border line across the dark corner
         if i in (NECK, n - 1 - NECK):
             necks.append(len(rim))
@@ -260,30 +272,22 @@ def flipped(v: Vector, sign: int) -> Vector:
     return Vector((sign * v.x, v.y, v.z))
 
 
-def build_pockets(plate, plate_ob, foot, col, parent):
-    """The dark pad sunk into each panel's skirt face and the dark channel round the pedestal's foot sunk into the
-    deck (one boolean on the plate; the cutter stays out of the export)."""
-    cutter, floor, lip = bmesh.new(), bmesh.new(), bmesh.new()
+def build_channel(plate_ob, foot, col, parent):
+    """The dark channel round the pedestal's foot, sunk into the deck (one boolean on the plate; the cutter stays
+    out of the export)."""
+    cutter, floor = bmesh.new(), bmesh.new()
     channel = [(x, y, BASE_TOP - CHANNEL_DEPTH) for x, y in foot.channel]
     add_prism(cutter, channel, UP, CHANNEL_DEPTH + 0.05)
     add_prism(floor, channel, UP, 0.006)
-    for panel, sign in ((panel, sign) for panel in ring_panels(plate) for sign in (1, -1)):
-        nrm = flipped(panel.skirt.nrm, sign)
-        pad = [flipped(p, sign) for p in panel.pad()]
-        add_prism(cutter, pad, nrm, PAD_DEPTH + 0.05, lift=-PAD_DEPTH)
-        add_prism(floor, pad, nrm, 0.008, lift=-PAD_DEPTH)
-        step = [flipped(p, sign) for p in panel.pad(0.0, PANEL_STEP, inset=0.004)]
-        add_prism(lip, step, nrm, PAD_DEPTH - 0.012, lift=-PAD_DEPTH + 0.008)
-    finalize(floor, "Base_PlatePads", col, DARK_METAL, parent)
-    finalize(lip, "Base_PlatePadLips", col, "PaintedMetal_Darker", parent, bevel=0.004)
-    me = bpy.data.meshes.new("Helper_PadCutter")
+    finalize(floor, "Base_PlateChannel", col, DARK_METAL, parent)
+    me = bpy.data.meshes.new("Helper_ChannelCutter")
     cutter.to_mesh(me)
     cutter.free()
-    helper = bpy.data.objects.new("Helper_PadCutter", me)
+    helper = bpy.data.objects.new("Helper_ChannelCutter", me)
     bpy.data.scenes[SUBTYPE_ID].collection.objects.link(helper)
     helper.hide_render = True
     helper.display_type = 'WIRE'
-    mod = plate_ob.modifiers.new("PadPockets", 'BOOLEAN')
+    mod = plate_ob.modifiers.new("ChannelPocket", 'BOOLEAN')
     mod.operation, mod.solver, mod.object = 'DIFFERENCE', 'EXACT', helper
     plate_ob.modifiers.move(len(plate_ob.modifiers) - 1, 1)     # after the bevel, before the weighted normals
 
@@ -361,10 +365,6 @@ class Side:
     def slot(self, p, along, length, width=None) -> None:
         loc, nrm = self.on_surface(p)
         self.dec.slot(loc, nrm, self.m(along), length, width)
-
-    def sunk_slot(self, p, nrm, along, length, width) -> None:
-        """A dark slot on a pocket's floor, which is not part of the plate's own mesh."""
-        self.dec.slot(self.m(p), self.m(nrm), self.m(along), length, width, DARK_DETAILS)
 
     def over_folds(self, pts, tip: bool = False) -> None:
         """A line that crosses folds, laid on the bevelled mesh; tip: its end stops on another line. Whatever of it
@@ -573,17 +573,10 @@ class Panel:
         """The line's top side, from one leg's top end to the other's."""
         return [leg.at(PANEL_LINE_DROP) for leg in self.legs]
 
-    def pad_end(self, end: Fall, share: float) -> Vector:
-        """The point of one of the pad's ends at a share of the pad's height (0 its foot, 1 its top edge)."""
-        foot = end.depth() - PANEL_RISE
-        return end.at(foot + (PANEL_DROP - foot) * share)
-
-    def pad(self, lower: float = 0.0, upper: float = 1.0, inset: float = 0.0) -> list[Vector]:
-        """The pad's outline between two shares of its height, its ends inset farther from the legs."""
+    def outline(self) -> list[Vector]:
+        """The dark trapezoid's corners: the two legs' feet on the bottom edge, then the line's top side back."""
         first, last = self.legs
-        ends = (first.beside(PANEL_GAP + inset), last.beside(-PANEL_GAP - inset))
-        return [self.pad_end(ends[0], lower), self.pad_end(ends[1], lower), self.pad_end(ends[1], upper),
-                self.pad_end(ends[0], upper)]
+        return [first.at(first.depth()), last.at(last.depth())] + self.line()[::-1]
 
 
 def ring_panel(skirt: Skirt) -> Panel:
@@ -643,19 +636,13 @@ def bracket(side: Side, returns: tuple[Fall, Fall], rise: float) -> None:
 
 
 def panel_decals(side: Side, panel: Panel) -> None:
-    """A panel's line (up one leg from the floor, along the top and down the other leg; its corners are sharp),
-    the two slots on its pad's floor and a bolt on the deck above each leg."""
+    """A panel's line (up one leg from the floor, along the top and down the other leg; its corners are sharp)
+    and a bolt on the deck above each leg."""
     first, last = panel.legs
     side.over_folds(first.to_floor()[::-1] + panel.line() + last.to_floor())
     outside, in_from_fold = PANEL_BOLT
     for leg, out in ((first, -outside), (last, outside)):
         side.bolt(panel.skirt.at(leg.u + out, 0.0) + panel.skirt.inward() * in_from_fold)
-    left, right, top_right, top_left = panel.pad(PANEL_SLOT_UP, 1.0)
-    share, longest, width = PANEL_SLOT
-    length = min(longest, share * (top_right - top_left).length)
-    sunk = panel.skirt.nrm * (0.008 - PAD_DEPTH)
-    for along in PANEL_SLOTS:
-        side.sunk_slot(left.lerp(right, along) + sunk, panel.skirt.nrm, right - left, length, width)
 
 
 def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
@@ -759,7 +746,7 @@ def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
     the skirt at the neck and beside each corner face, with bolts beside them; a strip panel each side of the
     prow; a hatch; a bracket on each of the prow's long skirt faces and a recess at the foot of the nose's and the
     tail's (each fits between its two seams, RECESS_MARGIN clear of each: the owner's blue mark on the nose's is
-    that size); the line and the slots of each of the six dark panels round the cone, which take the place of the
+    that size); the line round each of the six dark panels round the cone, which take the place of the
     one recess each diagonal face had at its foot. One line weight, sharp corners, and every line ends on an edge
     or on another line."""
     bpy.context.view_layer.update()
@@ -787,7 +774,7 @@ def build_plate(col, parent, foot):
     plate = Plate()
     plate_ob = build_plate_mesh(plate, col, parent)
     dec = Decals()
-    build_pockets(plate, plate_ob, foot, col, parent)
+    build_channel(plate_ob, foot, col, parent)
     plate_decals(plate, plate_ob, dec, foot)
     dec.finish("Plate_", col, parent)
     return plate

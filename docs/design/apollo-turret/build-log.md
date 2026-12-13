@@ -596,3 +596,17 @@ The owner on the `h16` build (2026-12-12): "I want the 4 main footplate corners 
 **For the first export.** A seam now lies half on dark metal and half on light at each dark corner: check in game that the decal's edges do not show light on the dark side.
 
 Renders: `renders/h18_top.png` (straight down, orthographic, 320 px per metre), `h18_sheet.png`, `h18_persp.png`, `h18_deck.png`, `h18_rear.png`, `h18_pedestal.png`, `h18_ring.png`, `h18_drive.png`, close-ups `h18_closeup_neck.png`, `h18_closeup_nose.png`, `h18_closeup_rearblock.png`, `h18_closeup_diag.png`, `h18_closeup_pad.png`. `renders/h16_top_numbered.png` is the `h16` view with the sixteen skirt faces numbered.
+
+## 2026-12-12: The six panels flat dark grey out to their lines
+
+The owner on the `h18` build (2026-12-12): "ok the grey corners are good. these faces look stupid af", circling a side flat's panel and the two diagonal faces' beside it. "The entire trapezoid should be dark grey".
+
+**Change** (`build_plate.py`).
+
+- Each of the six panels is one flat `PaintedMetal_VeryDark` face: everything inside its line (up each leg from the floor and along the top) down to the bottom edge. The skirt face is split along the line, as the corners are along their seams (`Panel.outline`, `build_plate_mesh`).
+- Gone from all six, the side flats' included: the sunk pad, the lighter step along its foot, the two slots and the light gap between the line and the pad. The pad's cutter, floor and step objects went with them; `build_pockets` is `build_channel` and cuts only the channel round the cone (`Base_PlateChannel`, `Helper_ChannelCutter`).
+- The lines, the panels' sizes and the dark corners are as `h18`.
+
+**Checks** on the saved `h19` build: height 4.14 m; triangles base 3,742 (384 fewer). `check_decal_fit.py`: 130 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
+
+Renders: `renders/h19_top.png` (straight down, orthographic, 320 px per metre), `h19_sheet.png`, `h19_persp.png`, `h19_deck.png`, `h19_rear.png`, `h19_pedestal.png`, `h19_ring.png`, `h19_drive.png`, close-ups `h19_closeup_neck.png`, `h19_closeup_nose.png`, `h19_closeup_rearblock.png`, `h19_closeup_diag.png`, `h19_closeup_pad.png`.
