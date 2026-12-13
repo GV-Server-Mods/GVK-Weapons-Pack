@@ -152,6 +152,22 @@ namespace Scripts
 			GoHomeToReload = false,
 			DropTargetUntilLoaded = false,
 		};
+		// Sentinel only (hub GVK-Settings#864): one MD_SentinelShot per round, so the burst pause is silent. WeaponCore gives
+		// each shot its own emitter and plays the cue to its end, so a shot is never cut by the next one; the cue's
+		// SoundLimit mutes only the farthest instances. FireSoundNoBurst stays true so the barrel spin sound still runs
+		// through the pause. Kharak Arsenal has an identical copy.
+		private HardPointAudioDef Ballistics_Gatlings_Sentinel_Audio = new HardPointAudioDef
+		{
+			PreFiringSound = "",
+			FiringSound = "MD_SentinelShot",
+			FiringSoundPerShot = true,
+			ReloadSound = "",
+			NoAmmoSound = "WepShipGatlingNoAmmo",
+			HardPointRotationSound = "WepTurretGatlingRotate",
+			BarrelRotationSound = "MD_GatlingBarrelLoop",
+			FireSoundEndDelay = 0,
+			FireSoundNoBurst = true,
+		};
 		private HardPointAudioDef Ballistics_Gatlings_Hardpoint_Audio = new HardPointAudioDef
 		{
 			PreFiringSound = "", 
@@ -254,7 +270,7 @@ namespace Scripts
                 HardWare = Ballistics_Gatlings_Hardpoint_HardWare,
 				Other = Ballistics_Gatlings_Hardpoint_Other,
                 Loading = Ballistics_Gatlings_Sentinel_Loading,
-				Audio = Ballistics_Gatlings_Hardpoint_Audio,
+				Audio = Ballistics_Gatlings_Sentinel_Audio,
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
@@ -336,6 +352,7 @@ namespace Scripts
 				weapon.HardPoint.PartName = "CIWS Large";
 				weapon.HardPoint.Graphics = Ballistics_Gatlings_Hardpoint_Graphics;
 				weapon.HardPoint.Loading = Ballistics_Gatlings_Hardpoint_Loading; // keeps the shared reload, not the Sentinel's bursts
+				weapon.HardPoint.Audio = Ballistics_Gatlings_Hardpoint_Audio; // keeps the firing loop, not the Sentinel's per-shot sound
                 return weapon;
             }
         }
