@@ -459,3 +459,35 @@ The #36 recesses against the deck's border lines, the small one under each prow 
 **Checks** on the saved `h11` build: height 4.14 m; triangles base 4,006, azimuth 20,237, elevation 17,322. `check_decal_fit.py`: 202 footplate decal faces, 0 off the surface. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear. `check_winding.py`: 47 closed parts, 0 inside out.
 
 Renders: `renders/h11_sheet.png`, `h11_persp.png`, `h11_deck.png`, `h11_rear.png`, `h11_pedestal.png`, `h11_ring.png`, `h11_drive.png`, `h11w_sheet.png`, `h11w_persp.png`, `h11w_radome.png`, `h11w_low.png`, close-ups `h11_closeup_neck.png`, `h11_closeup_nose.png`, `h11_closeup_rearblock.png`, `h11_closeup_diag.png`, `h11_closeup_pad.png`.
+
+## 2026-12-12: Every recess a whole, unstretched #36; skirt recesses wrapped to the bottom edge; #8 dropped
+
+The owner on the `h11` build (2026-12-12), in order:
+
+- "oh darn the resolution on that # 8 is too low, that needs to stay small"
+- "it looks like you cut and/or stretched all of the # 36 decals and its apparent and ugly, can you just leave then vanilla length and only scale them if needed?"
+- "don't bother using # 8 anywhere for the current features we're working on (we might a little bit later on when we move onto other style parts). Just use 36. Also it needs to wrap to the bottom edge on the angled faces, for some reason you keep putting everything above that flat edge around the entire perimeter"
+
+**Change** (`decals.py` `RecessPiece`, `Decals.recess`, `Decals.recess_over`; `build_plate.py` `foot_recess`, `Side.recess_up`, `seam_recess`).
+
+- Every dark recess on the footplate is now the whole Atlas3 #36 on `Atlas3_Darker` (988 x 122 px, 8.1 to 1), laid as one piece at its own proportions. The cut wide wall and the three-quad stretch of `h10` are gone, and so is #8 (`SHORT_RECESS`, `WHOLE_WEDGE`).
+- One size, 1.00 m long by 124 mm deep (about 1 px per mm), smaller only where that has no room:
+
+| Where | Count | Length | Depth |
+|---|---|---|---|
+| Deck, inner side of the prow border, mid strip | 2 | 1.00 m | 124 mm |
+| Deck, inner side of the tail border | 1 | 1.00 m | 124 mm |
+| Deck, inner side of the nose border (between the border's corners, 12 cm clear each end) | 1 | 0.56 m | 69 mm |
+| Under each prow skirt bracket's long side, neck end (the band under it is 150 mm) | 2 | 0.60 m | 74 mm |
+| Foot of each diagonal skirt face | 4 | 1.00 m | 124 mm |
+| Foot of the tail skirt | 1 | 1.00 m | 124 mm |
+| Foot of the nose skirt (between its corner seams, 12 cm clear each end) | 1 | 0.84 m | 104 mm |
+
+- The six skirt recesses are wrapped round the foot of their face, centred on it: the wide edge lies along the plate's bottom edge (at the top of the lip's bottom chamfer, where the seams to the floor also end), and the piece runs up the 72 mm upright lip, over the fold's chamfer and onto the 45 degree face (a 1.00 m piece: 48 mm on the lip, 22 mm on the chamfer, 53 mm on the slope; the nose's: 33 mm on the slope). It is laid as one strip per flat face, each lifted along its own face's normal, with the piece's UV split at the same fractions of its depth. Each later strip starts 0.8 mm back over the fold (`FOLD_LAP`): without it the strips parted by a hair at the fold, which showed as a pale line in the close-up.
+- On the four diagonal faces that wrapped #36 is the only decal; `h11`'s big #8 is gone and the bracket, vents and cut recess of `h10` are not back.
+
+Not changed: seams, brackets, the side pads (their pockets still start above the lip), the hatch. Footplate bolts are still off.
+
+**Checks** on the saved `h12` build: height 4.14 m; triangles base 3,982, azimuth 20,237, elevation 17,322. `check_decal_fit.py`: 190 footplate decal faces, 0 off the surface. `check_winding.py`: 47 closed parts, 0 inside out. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear.
+
+Renders: `renders/h12_sheet.png`, `h12_persp.png`, `h12_deck.png`, `h12_rear.png`, `h12_pedestal.png`, `h12_ring.png`, `h12_drive.png`, `h12w_sheet.png`, `h12w_persp.png`, `h12w_radome.png`, `h12w_low.png`, close-ups `h12_closeup_neck.png`, `h12_closeup_nose.png`, `h12_closeup_rearblock.png`, `h12_closeup_diag.png`, `h12_closeup_pad.png`.

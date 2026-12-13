@@ -42,22 +42,22 @@ SEAMS, DETAILS, DARK_DETAILS, TEXT = "Atlas4_Colorable", "Atlas3_Colorable", "At
 DARK_BANDS = "Atlas4_Darker"
 MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS]
 
-ATLAS3_PX = 2048.0
-
 
 @dataclass(frozen=True)
 class RecessPiece:
     """A trapezoid recess on Atlas3 as it is laid against a line: s runs along its wide edge, t from the wide edge
-    to the narrow one. The piece's own wide side is cut off, so the seam or edge it lies against stands in for it
-    (the owner, 2026-12-12: "stretched and/or cut so they combine nicely with the seam on their wider edge").
-    Only the middle stretches; each slanted end keeps its proportions."""
+    to the narrow one. A piece keeps its own proportions and is only ever scaled as a whole: pieces with a
+    stretched middle and a wall cut off (round h10) the owner found "apparent and ugly", asking to "leave them
+    vanilla length and only scale them if needed" (2026-12-12)."""
     origin: tuple[float, float]     # uv at s 0, t 0
     along: tuple[float, float]      # uv step over the whole of s
     across: tuple[float, float]     # uv step over the whole of t
     length_px: float
     depth_px: float
-    cap_px: float                   # each slanted end
-    whole: bool = False             # the whole piece is scaled to the length asked for, ends included
+
+    def depth(self, length: float) -> float:
+        """How far the piece reaches from its wide edge when that edge is length long."""
+        return length * self.depth_px / self.length_px
 
     def uv(self, s: float, t: float) -> tuple[float, float]:
         return (self.origin[0] + self.along[0] * s + self.across[0] * t,
@@ -67,17 +67,14 @@ class RecessPiece:
         return self.along[0] * self.across[1] - self.along[1] * self.across[0]
 
 
-# Atlas3 #36, long bar with slanted ends, 988 x 122 px: an even floor with a wall all round. Its wide side's wall
-# (the bottom 32 px) is cut off.
-LONG_RECESS = RecessPiece((0.0088, 0.2485 - 90 / ATLAS3_PX), (0.4824, 0.0), (0.0, 90 / ATLAS3_PX), 988, 90, 150)
-# Atlas3 #8, trapezoid wedge, 165 x 362 px: its floor ramps down from the wide side, where it fades out, to a wall
-# on the narrow side. The shallow 40% at the wide side is cut off: the owner found the piece "a tad tall" and its
-# wide end fading (2026-12-12).
-SHORT_RECESS = RecessPiece((0.6504 + 66 / ATLAS3_PX, 0.8179), (0.0, 0.1767), (0.731 - 0.6504 - 66 / ATLAS3_PX, 0.0),
-                           362, 99, 120)
-# The same piece uncut and scaled as one, for a big recess against a skirt's bottom edge (the owner's choice for
-# the diagonal faces, 2026-12-12)
-WHOLE_WEDGE = RecessPiece((0.6504, 0.8179), (0.0, 0.1767), (0.731 - 0.6504, 0.0), 362, 165, 120, whole=True)
+# Atlas3 #36, long bar with slanted ends, 988 x 122 px, whole: an even floor with a wall all round. Keen lays it
+# along edges at 329 x 41 mm (199 to 498 long) on large grid (se-dev-blender, keen-style/standard-parts).
+LONG_RECESS = RecessPiece((0.0088, 0.189), (0.4824, 0.0), (0.0, 0.0595), 988, 122)
+FOLD_LAP = 0.0008   # a strip of a recess laid over a fold starts this far back over the fold: each strip is lifted
+                    # off its own face, so at a fold two strips that only met would part by a hair
+# Atlas3 #8 (the trapezoid wedge, uv box 0.6504, 0.8179 to 0.731, 0.9946, 165 x 362 px, wide edge on the left) is
+# not used on the footplate: it has too few pixels to be laid large (a whole one 0.88 m wide, round h11, was "too
+# low" in resolution, "that needs to stay small"), and the owner then set it aside, "just use 36" (2026-12-12).
 
 GLYPH_CAP_PX = 123.0
 GLYPHS = {   # TextAtlas: character -> (u0, v0, u1, v1, width px)
@@ -265,25 +262,31 @@ class Decals:
         nrm = Vector(nrm).normalized()
         self.quad(material, p, nrm, nrm.cross(Vector(along)), width, length, box)
 
-    def recess(self, a, b, inward, depth, nrm, piece: RecessPiece, material=DARK_DETAILS):
-        """A dark trapezoid recess with its wide edge from a to b, reaching depth across the surface toward
-        inward. a to b is the decal's whole width; the recess itself starts about a fifth of depth inside each."""
+    def recess(self, a, b, inward, nrm, piece: RecessPiece, material=DARK_DETAILS):
+        """A dark trapezoid recess on a flat surface with its wide edge from a to b, reaching toward inward as far
+        as the piece's own proportions take it."""
         a, b, nrm = Vector(a), Vector(b), Vector(nrm).normalized()
         run = b - a
         reach = Vector(inward) - nrm * nrm.dot(inward)
-        reach = (reach - run * (reach.dot(run) / run.length_squared)).normalized() * depth
-        if piece.handed() * run.cross(reach).dot(nrm) < 0:
-            a, run = b, -run        # the piece reads the same from both ends; unmirrored, its relief stays a recess
-        length = run.length
-        cap_s = piece.cap_px / piece.length_px
-        cap = length * cap_s if piece.whole else min(piece.cap_px * depth / piece.depth_px, length / 2)
-        stops = [(0.0, 0.0), (cap, cap_s), (length - cap, 1 - cap_s), (length, 1.0)]
-        for (d0, s0), (d1, s1) in zip(stops, stops[1:]):
-            if d1 - d0 < 1e-5:
-                continue
-            p0, p1 = a + run * (d0 / length), a + run * (d1 / length)
-            self.face(material, [p0, p1, p1 + reach, p0 + reach],
-                      [piece.uv(s0, 0), piece.uv(s1, 0), piece.uv(s1, 1), piece.uv(s0, 1)], nrm)
+        reach = (reach - run * (reach.dot(run) / run.length_squared)).normalized() * piece.depth(run.length)
+        self.recess_over(a, b, [(reach, nrm)], piece, material)
+
+    def recess_over(self, a, b, steps: list[tuple[Vector, Vector]], piece: RecessPiece, material=DARK_DETAILS):
+        """A dark trapezoid recess with its wide edge from a to b, laid over folds that run parallel to that edge.
+        steps: the (reach, normal) of each flat piece of surface it crosses in turn, wide edge first; their
+        lengths add up to the piece's depth."""
+        a, run = Vector(a), Vector(b) - Vector(a)
+        if piece.handed() * run.cross(steps[0][0]).dot(steps[0][1]) < 0:
+            a, run = a + run, -run  # the piece reads the same from both ends; unmirrored, its relief stays a recess
+        depth = sum(reach.length for reach, _ in steps)
+        t0 = 0.0
+        for k, (reach, nrm) in enumerate(steps):
+            t1 = t0 + reach.length / depth
+            lap = FOLD_LAP if k else 0.0
+            start, t_start = a - reach.normalized() * lap, t0 - lap / depth
+            self.face(material, [start, start + run, a + run + reach, a + reach],
+                      [piece.uv(0, t_start), piece.uv(1, t_start), piece.uv(1, t1), piece.uv(0, t1)], nrm)
+            a, t0 = a + reach, t1
 
     @staticmethod
     def _letters(string, height):
