@@ -524,3 +524,15 @@ Footplate bolts are still off.
 **Checks** on the saved `h13` build: height 4.14 m; triangles base 3,746, azimuth 20,237, elevation 17,322. `check_decal_fit.py`: 136 footplate decal faces, 0 off the surface. `check_winding.py`: 47 closed parts, 0 inside out. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear.
 
 Renders: `renders/h13_sheet.png`, `h13_persp.png`, `h13_deck.png`, `h13_rear.png`, `h13_pedestal.png`, `h13_ring.png`, `h13_drive.png`, `h13w_sheet.png`, `h13w_persp.png`, `h13w_radome.png`, `h13w_low.png`, close-ups `h13_closeup_neck.png`, `h13_closeup_nose.png`, `h13_closeup_rearblock.png`, `h13_closeup_diag.png`, `h13_closeup_pad.png`.
+
+## 2026-12-12: Seams whole again under the recesses (overlap, not cut); top view for the owner's seam markup
+
+The owner on the `h13` build (2026-12-12): "I can see you actually cut the seam in those areas where the 36 decal is supposed to overalp, and it looks bad, I can see white texture in between, just let it overlap." And: "now give me a top down orthographic view to mark up to fix all of your bad seams".
+
+**Change** (`decals.py` `OVER_SEAM`, `Decals.recess`, `Decals.face`; `build_plate.py`). The seams run whole again; `h13`'s half-width stretches under the recesses (`half_seam`, `seam_past`, `Cover`) are gone. Each #36 still has its wide edge on the seam's centre line and now lies over the seam's inner half, 0.5 mm above the other decals (2.0 mm off the surface) so it covers the line. Every recess is lifted the same, those at the foot of the skirt included.
+
+Open point for the first export: the game does not sort overlapping decals by height (se-dev-blender `references/decals.md`), so whether the recess or the seam shows on those 8 mm has to be looked at in game.
+
+**Checks** on the saved `h14` build: height 4.14 m; triangles base 3,722. `check_decal_fit.py`: 124 footplate decal faces, 0 off the surface. `check_winding.py`: 47 closed parts, 0 inside out. The sweep was not rerun: no solid changed since `h13`.
+
+Renders: `renders/h14_top.png` (straight down, orthographic, 320 px per metre, 1 m scale bar; nose to the left, the gun's left side at the bottom), `h14_sheet.png`, `h14_persp.png`, `h14_deck.png`, `h14_rear.png`, `h14_pedestal.png`, `h14_ring.png`, `h14_drive.png`, close-ups `h14_closeup_neck.png`, `h14_closeup_nose.png`, `h14_closeup_rearblock.png`, `h14_closeup_diag.png`, `h14_closeup_pad.png`.

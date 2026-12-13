@@ -255,22 +255,6 @@ def fold_crossing(tree: BVHTree, a: Vector, b: Vector, nrm_a: Vector) -> tuple[V
     return (near[0] + far[0]) / 2, far[1]
 
 
-@dataclass
-class Cover:
-    """The stretch of a seam's centre line that a recess is laid to (a to b, as drawn: mirrored on the right side)
-    and the side of the line the recess lies on. The seam keeps only its other half along it."""
-    a: Vector
-    b: Vector
-    inward: Vector
-
-    def lies_on(self, p: Vector, q: Vector) -> bool:
-        """Is the stretch part of the straight piece of line from p to q?"""
-        heading = (q - p).normalized()
-        along = [(end - p).dot(heading) for end in (self.a, self.b)]
-        off = [((end - p) - heading * t).length for end, t in zip((self.a, self.b), along)]
-        return max(off) < 1e-3 and min(along) > 0 and max(along) < (q - p).length
-
-
 class Side:
     """Draws on the gun's left as given (sign 1) or mirrored onto its right (sign -1)."""
 
@@ -293,16 +277,8 @@ class Side:
         if BOLTS:
             self.dec.bolt(*self.on_surface(p))
 
-    def recess(self, a, b, inward, nrm) -> Cover:
-        """A dark recess with its wide edge from a to b; returns the stretch of that edge it covers."""
-        a, b, inward = self.m(a), self.m(b), self.m(inward)
-        self.dec.recess(a, b, inward, self.m(nrm), LONG_RECESS)
-        clear = (b - a) * (LONG_RECESS.clear_px / LONG_RECESS.length_px)
-        return Cover(a + clear, b - clear, inward)
-
-    def half_seam(self, cover: Cover, nrm) -> None:
-        """The outer half of a seam along the stretch a recess covers."""
-        self.dec.half_seam(cover.a, cover.b, -cover.inward, self.m(nrm))
+    def recess(self, a, b, inward, nrm) -> None:
+        self.dec.recess(self.m(a), self.m(b), self.m(inward), self.m(nrm), LONG_RECESS)
 
     def fits(self, p, size: float = BOLT) -> bool:
         """Does a flat decal of this size at p lie on the surface (not over a chamfer or past an edge)?"""
@@ -428,28 +404,12 @@ def deck_normal(plate: Plate, y: float) -> Vector:
     return plate.nrm(AXIS_Y - y)
 
 
-def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, length: float, nrm: Vector) -> Cover:
+def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, length: float, nrm: Vector) -> None:
     """A long dark recess on the inner side of a seam, centred on on_line, with its wide edge on the seam's centre
-    line: the owner wanted them "even closer to the seam lines so they are on top, and the edge of the decal is
-    at the center of the seam, not at the edge of the seam" (2026-12-12). Returns the stretch of the seam it
-    covers, where the seam is to be drawn as its outer half only."""
+    line, over the seam's inner half: the owner wanted them "even closer to the seam lines so they are on top,
+    and the edge of the decal is at the center of the seam, not at the edge of the seam" (2026-12-12)."""
     half = along.normalized() * (length / 2)
-    return side.recess(on_line - half, on_line + half, inward, nrm)
-
-
-def seam_past(dec: Decals, pts: list[Vector], nrm: Vector, covers: list[Cover]) -> None:
-    """A seam along pts (as drawn, not mirrored) that keeps only its outer half along each stretch a recess
-    covers."""
-    run = [pts[0]]
-    for p, q in zip(pts, pts[1:]):
-        heading = (q - p).normalized()
-        for cover in sorted((c for c in covers if c.lies_on(p, q)), key=lambda c: (c.a - p).dot(heading)):
-            near, far = sorted((cover.a, cover.b), key=lambda end: (end - p).dot(heading))
-            dec.seam(run + [near], nrm)
-            dec.half_seam(near, far, -cover.inward, nrm)
-            run = [far]
-        run.append(q)
-    dec.seam(run, nrm)
+    side.recess(on_line - half, on_line + half, inward, nrm)
 
 
 def foot_recess(side: Side, skirt: Skirt, length: float = RECESS_LENGTH) -> None:
@@ -500,16 +460,11 @@ def cross_seam(side: Side, plate: Plate, skirt: Skirt, u: float, finish: str = "
     return deck_point(plate, on_border.x, on_border.y)
 
 
-def bracket(side: Side, returns: tuple[Fall, Fall], rise: float, cover: Cover) -> None:
+def bracket(side: Side, returns: tuple[Fall, Fall], rise: float) -> None:
     """A three-sided panel on a skirt face, open to the floor: a long side rise metres above the face's bottom
-    edge, and a return from each of its ends down to the floor. Its corners are sharp. Along cover, the stretch
-    of the long side a recess is laid to, only the line's outer half is drawn."""
+    edge, and a return from each of its ends down to the floor. Its corners are sharp."""
     first, last = returns
-    corner = first.above(rise)
-    near, far = sorted((side.m(cover.a), side.m(cover.b)), key=lambda end: (end - corner).length)
-    side.over_folds(first.to_floor()[::-1] + [corner, near])
-    side.half_seam(cover, first.skirt.nrm)
-    side.over_folds([far, last.above(rise)] + last.to_floor())
+    side.over_folds(first.to_floor()[::-1] + [first.above(rise), last.above(rise)] + last.to_floor())
 
 
 def prow_recess_length(border_corner: Vector) -> float:
@@ -519,11 +474,11 @@ def prow_recess_length(border_corner: Vector) -> float:
     return min(RECESS_LENGTH, 2 * (border_corner.x - RECESS_MARGIN))
 
 
-def prow_decals(side: Side, plate: Plate, channel_r: float) -> tuple[list[Vector], Cover]:
+def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
     """One side of the prow: the seam across the skirt at the neck, the seam from its end back to the channel,
     the seams beside the nose's corner bevel, the strip panel beside the border, the recess against the border
     and the skirt's bracket with a small recess under it. Returns that side's half of the border line, neck to
-    nose (left side coordinates), and the stretch of it the recess covers."""
+    nose (left side coordinates)."""
     flank, nose = skirt_of(plate, 1), skirt_of(plate, plate.n - 1)
     nrm = deck_normal(plate, plate.top[0].y)
     ahead = -flank.along
@@ -563,11 +518,10 @@ def prow_decals(side: Side, plate: Plate, channel_r: float) -> tuple[list[Vector
     side.bolt(deck_point(plate, (inner[1] + border_x(y_end)) / 2, y_end - 0.15))
     # skirt: a bracket with a recess hanging from its long side at the neck end
     u_rear, u_front, rise = flank.length - 0.75, 0.50, 0.25
-    hung = side.recess(flank.above(u_rear - 0.70, rise), flank.above(u_rear - 0.10, rise), flank.down, flank.nrm)
-    bracket(side, (flank.fall_through(u_front, rise, -SPLAY), flank.fall_through(u_rear, rise, SPLAY)), rise, hung)
-    cover = seam_recess(side, joint + ahead * (STRIP_LEN / 2), ahead, flank.inward(),
-                        prow_recess_length(cut_front), nrm)
-    return [start, cut_rear, cut_front, deck_point(plate, 0.0, cut_front.y)], cover
+    bracket(side, (flank.fall_through(u_front, rise, -SPLAY), flank.fall_through(u_rear, rise, SPLAY)), rise)
+    side.recess(flank.above(u_rear - 0.70, rise), flank.above(u_rear - 0.10, rise), flank.down, flank.nrm)
+    seam_recess(side, joint + ahead * (STRIP_LEN / 2), ahead, flank.inward(), prow_recess_length(cut_front), nrm)
+    return [start, cut_rear, cut_front, deck_point(plate, 0.0, cut_front.y)]
 
 
 def rear_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
@@ -675,24 +629,23 @@ def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
     edge or on another line."""
     bpy.context.view_layer.update()
     tree = BVHTree.FromObject(plate_ob, bpy.context.evaluated_depsgraph_get())
-    prows, rears = {}, {}
+    halves = {}
     for sign in (1, -1):
         side = Side(dec, tree, sign)
-        prows[sign] = prow_decals(side, plate, foot.front)
-        rears[sign] = rear_decals(side, plate, foot.rear)
+        halves[sign] = (prow_decals(side, plate, foot.front), rear_decals(side, plate, foot.rear))
         diagonal_decals(side, plate, SHOULDER, pad_first=False)
         diagonal_decals(side, plate, REAR_DIAGONAL, pad_first=True)
         pad_decals(side, plate)
     centre_decals(dec, tree, plate, foot)
-    prow, rear = prows[1][0], rears[1]
+    prow, rear = halves[1]
     whole = Side(dec, tree, 1)
     nose_y, tail_y = prow[-1].y, rear[-1].y
     nose_nrm = deck_normal(plate, nose_y)
-    nose = seam_recess(whole, deck_point(plate, 0.0, nose_y), ACROSS, Vector((0, 1, 0)),
-                       prow_recess_length(prow[-2]), nose_nrm)
-    seam_past(dec, both_halves(prow), nose_nrm, [prows[1][1], prows[-1][1], nose])
-    tail = seam_recess(whole, Vector((0.0, tail_y, BASE_TOP)), ACROSS, Vector((0, -1, 0)), RECESS_LENGTH, UP)
-    seam_past(dec, both_halves(rear), UP, [tail])
+    dec.seam(both_halves(prow), nose_nrm)
+    seam_recess(whole, deck_point(plate, 0.0, nose_y), ACROSS, Vector((0, 1, 0)), prow_recess_length(prow[-2]),
+                nose_nrm)
+    dec.seam(both_halves(rear), UP)
+    seam_recess(whole, Vector((0.0, tail_y, BASE_TOP)), ACROSS, Vector((0, -1, 0)), RECESS_LENGTH, UP)
 
 
 def build_plate(col, parent, foot):

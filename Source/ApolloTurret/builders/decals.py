@@ -54,7 +54,6 @@ class RecessPiece:
     across: tuple[float, float]     # uv step over the whole of t
     length_px: float
     depth_px: float
-    clear_px: float                 # at each end of the wide edge, this much of the piece is see-through
 
     def depth(self, length: float) -> float:
         """How far the piece reaches from its wide edge when that edge is length long."""
@@ -70,8 +69,13 @@ class RecessPiece:
 
 # Atlas3 #36, long bar with slanted ends, 988 x 122 px, whole: an even floor with a wall all round. Keen lays it
 # along edges at 329 x 41 mm (199 to 498 long) on large grid (se-dev-blender, keen-style/standard-parts).
-# Its wide edge is solid from 10 px in at either end, and 5 px farther in half a panel line's width up from it.
-LONG_RECESS = RecessPiece((0.0088, 0.189), (0.4824, 0.0), (0.0, 0.0595), 988, 122, 13)
+LONG_RECESS = RecessPiece((0.0088, 0.189), (0.4824, 0.0), (0.0, 0.0595), 988, 122)
+# A recess lies this far above the other decals, so it covers the half of a panel line it is laid over. The owner
+# chose the overlap over a line cut to half its width under the recess (round h13): "I can see white texture in
+# between, just let it overlap" (2026-12-12). In the game overlapping decals are not sorted by height
+# (se-dev-blender, references/decals.md: depth test without depth write), so which one shows there is to be
+# looked at on the first export.
+OVER_SEAM = 0.0005
 # Atlas3 #8 (the trapezoid wedge, uv box 0.6504, 0.8179 to 0.731, 0.9946, 165 x 362 px, wide edge on the left) is
 # not used on the footplate: it has too few pixels to be laid large (a whole one 0.88 m wide, round h11, was "too
 # low" in resolution, "that needs to stay small"), and the owner then set it aside, "just use 36" (2026-12-12).
@@ -145,11 +149,11 @@ class Decals:
             self.meshes[material] = (bm, bm.loops.layers.uv.verify())
         return self.meshes[material]
 
-    def face(self, material, pts, uvs, nrm):
+    def face(self, material, pts, uvs, nrm, lift=DL):
         """One decal face on a surface with normal nrm; pts lie on the surface."""
         bm, uv = self._mesh(material)
         nrm = Vector(nrm).normalized()
-        pts = [Vector(p) + nrm * DL for p in pts]
+        pts = [Vector(p) + nrm * lift for p in pts]
         newell = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector())
         if newell.dot(nrm) < 0:
             pts, uvs = pts[::-1], uvs[::-1]
@@ -272,19 +276,7 @@ class Decals:
         if piece.handed() * run.cross(reach).dot(nrm) < 0:
             a, run = b, -run        # the piece reads the same from both ends; unmirrored, its relief stays a recess
         self.face(material, [a, a + run, a + run + reach, a + reach],
-                  [piece.uv(0, 0), piece.uv(1, 0), piece.uv(1, 1), piece.uv(0, 1)], nrm)
-
-    def half_seam(self, a, b, keep, nrm, width=SEAM_W, material=SEAMS):
-        """The half of a straight panel line from a to b that lies toward keep. A piece laid to the line's centre
-        takes the place of its other half: two decals that overlap are not reliably drawn upper one last in the
-        game (se-dev-blender, decals: depth test without depth write), so the line is cut, not covered."""
-        a, b, nrm = Vector(a), Vector(b), Vector(nrm).normalized()
-        side = nrm.cross((b - a).normalized()) * (width / 2)
-        u0, v0, _, v1 = PANEL_LINE
-        u1, v_mid, v_edge = u0 + (b - a).length * SEAM_U_PER_M, (v0 + v1) / 2, v1
-        if side.dot(keep) < 0:
-            side, v_edge = -side, v0
-        self.face(material, [a, b, b + side, a + side], [(u0, v_mid), (u1, v_mid), (u1, v_edge), (u0, v_edge)], nrm)
+                  [piece.uv(0, 0), piece.uv(1, 0), piece.uv(1, 1), piece.uv(0, 1)], nrm, lift=DL + OVER_SEAM)
 
     @staticmethod
     def _letters(string, height):
