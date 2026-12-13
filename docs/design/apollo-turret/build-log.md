@@ -574,3 +574,25 @@ The owner on the `h15` build (2026-12-12): "Wow you got it right the first time 
 **Checks** on the saved `h16` build: height 4.14 m; triangles base 3,726. `check_decal_fit.py`: 126 footplate decal faces, 0 off the surface. `check_winding.py`: 47 closed parts, 0 inside out. The sweep was not rerun: no solid changed since `h13`.
 
 Renders: `renders/h16_top.png` (straight down, orthographic, 320 px per metre), `h16_sheet.png`, `h16_persp.png`, `h16_deck.png`, `h16_rear.png`, `h16_pedestal.png`, `h16_ring.png`, `h16_drive.png`, close-ups `h16_closeup_neck.png`, `h16_closeup_nose.png`, `h16_closeup_rearblock.png`, `h16_closeup_diag.png`, `h16_closeup_pad.png`.
+
+## 2026-12-12: Dark corners and a dark panel on each of the six faces round the cone
+
+The owner on the `h16` build (2026-12-12): "I want the 4 main footplate corners to be dark metal. I want the 6 angled sides to have a trapezoid panel on them that is filled in with dark metal, it should be the same style on all 6 faces".
+
+**A wrong reading first (`h17`, rejected, never committed as code).** `h17` made the four big diagonal faces dark all over and put panels on the nose, the tail, the prow's two long sides and the two side flats. The owner: "you got that COMPLETELY WRONG". Its renders are kept as the record (`renders/h17_*.png`).
+
+**The owner's marks** (`refs/footplate-markup-7-2026-12-12.png`, boxes drawn over the `h17` straight-down view): marks 1 to 4, "this corner", box the two corner bevels at the nose and the two at the tail. Marks 5 to 10 box the six skirt faces round the cone (the two side flats and the four diagonal faces): "I want a trapezoidal shape inside this face that is dark metal, not the ENTIRE face". On a preview with only each bevel's own face dark: "i want the dark to go to those seams that encompass the corners, not only on that single face".
+
+**Change** (`build_plate.py`).
+
+- Dark corners (`dark_corners`, `DarkCorner`, `SeamEnd`, `build_plate_mesh`): each corner is `PaintedMetal_VeryDark` inside the seams round it: the bevel's face, the skirt each side of it as far as the seam down that face, and the deck out to the border line's cut corner. The plate's mesh is split along those seams (skirt faces, deck and underside share the new vertices), so the dark ends under each seam's centre line. Chamfers inside a dark corner are dark; the 9 mm chamfer on the bottom edge stays the plate's colour.
+- Six panels (`PANEL_FACES`, `ring_panel`, `Panel`): the side flats' pad, built the same way on the four diagonal faces: a line up each leg from the floor and along the top, legs leaning apart at `SPLAY`, a sunk dark floor, a step along its foot and two slots. Every leg meets the floor 0.148 m in from its face's bottom corner, which leaves the side flats' pads where they were. A diagonal face is shorter and one end draws in toward the floor, so its panel is 0.46 m along the top and 0.95 m at the floor, against the side flat's 1.14 m and 1.63 m; its slots are 0.12 m long, the side flat's 0.22 m.
+- The four diagonal faces lose the one #36 each had at its foot: the panel stands there now. Everything else is as `h16`: the prow's brackets and their #36, the nose's and the tail's #36, every seam.
+- Bolts stay off. Their places on these faces are now one rule (`PANEL_BOLT`): one on the deck above each leg of each panel, as the side flats had.
+- Removed with their last users: `diagonal_decals`, `side_flat_bolts`, `Side.lies_on`, `Skirt.above`, `Plate.skirt`, `Plate.both_sides`.
+
+**Checks** on the saved `h18` build: height 4.14 m; triangles base 4,126. `check_decal_fit.py`: 142 footplate decal faces, 0 off the surface. `check_winding.py`: 55 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
+
+**For the first export.** A seam now lies half on dark metal and half on light at each dark corner: check in game that the decal's edges do not show light on the dark side.
+
+Renders: `renders/h18_top.png` (straight down, orthographic, 320 px per metre), `h18_sheet.png`, `h18_persp.png`, `h18_deck.png`, `h18_rear.png`, `h18_pedestal.png`, `h18_ring.png`, `h18_drive.png`, close-ups `h18_closeup_neck.png`, `h18_closeup_nose.png`, `h18_closeup_rearblock.png`, `h18_closeup_diag.png`, `h18_closeup_pad.png`. `renders/h16_top_numbered.png` is the `h16` view with the sixteen skirt faces numbered.
