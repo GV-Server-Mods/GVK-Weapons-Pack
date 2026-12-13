@@ -39,9 +39,13 @@ SCREW_CAP = (0.2554, 0.6929, 0.3706, 0.8076)        # #17, cross-head screw cap
 GEAR_BAND = (0.0, 0.0322, 1.0, 0.0869)              # Atlas4 #6, eight raised square blocks per repeat, without its rails
 BOLT_BAND = (0.0, 0.5693, 1.0, 0.6689)              # Atlas4 #2, band with eight recessed bolt holes, 1024 x 102 px
 
+ARROW = (0.8794, 0.897, 0.9312, 0.9766)             # Atlas2 #7, white triangle pointing to -U, 106 x 163 px
+CAUTION_MOVING = (0.4131, 0.6899, 0.5869, 0.813)     # Atlas2 #17, CAUTION MOVING PARTS, black on yellow, 356 x 252 px
+CODE_MXS = (0.0126, 0.3857, 0.1285, 0.4034)          # Atlas2 #41, white stencil code MXS-2859-B, 237 x 36 px
+CODE_SERIAL = (0.0132, 0.2373, 0.123, 0.2495)        # Atlas2 #49, white serial D0124D0000E4, 225 x 25 px
 SEAMS, DETAILS, DARK_DETAILS, TEXT = "Atlas4_Colorable", "Atlas3_Colorable", "Atlas3_Darker", "TextAtlasDark"
-DARK_BANDS = "Atlas4_Darker"
-MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS]
+DARK_BANDS, SIGNS = "Atlas4_Darker", "Atlas2"
+MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS]
 
 
 @dataclass(frozen=True)

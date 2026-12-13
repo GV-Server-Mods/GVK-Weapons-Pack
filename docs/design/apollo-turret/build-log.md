@@ -805,3 +805,17 @@ The owner on `h32`: "ok I like it, at the back side on the white paint you have 
 **Checks** on the saved `h33` build: height 4.14 m; triangles base 3,999, azimuth 20,327, elevation 17,322. Evaluated `Base_Plate`: 0 open or non-manifold edges. Decal fit: 453 footplate decal faces; 114 are lines that end against a pad's wall (checked against the plate without the pads), 0 off the surface. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
 
 Renders: `renders/h33_top.png` (straight down, orthographic, 320 px per metre), `h33_sheet.png`, `h33_persp.png`, `h33_deck.png`, `h33_rear.png`, `h33_pedestal.png`, `h33_ring.png`, `h33_drive.png`, close-ups `h33_closeup_neck.png`, `h33_closeup_nose.png`, `h33_closeup_rearblock.png`, `h33_closeup_diag.png`, `h33_closeup_pad.png`.
+
+## 2026-12-13: Footplate markings: axis pointers, a caution sign and two stencil codes
+
+The owner: "now lets do the other decals on the footplate". From the 24-piece sheet (`renders/h34_decal_candidates.png`) they ruled out "4, 14, 17, or 18" (the yellow and black stripes, the TYPE A barcode label, the perforated plate and the louvre). A rough preview of three marking groups followed; the owner kept all three.
+
+**Change** (`marking_decals` in `build_plate.py`; four Atlas2 boxes in `decals.py`, which links `Atlas2` with the other decal materials):
+
+- **Axis pointers:** two white triangles (Atlas2 #7), 0.10 m across the base, on the centre line 0.13 m ahead of and 0.13 m behind the ring's line, each pointing at the turning axis.
+- **Caution sign:** one CAUTION MOVING PARTS sign (Atlas2 #17), 0.21 m wide, on the rear deck 0.35 m to the gun's right of the centre line and 0.36 m behind the ring's line, read from behind the turret.
+- **Stencil codes:** white codes 28 mm tall, centred under the top line of two dark side panels and set on the raised pad's face: MXS-2859-B (Atlas2 #41) on the front panel on the gun's left, the serial (Atlas2 #49) on the rear panel on the gun's right. Each reads upright from outside.
+
+**Checks** on the saved `h34` build: height 4.14 m; triangles base 4,007, azimuth 20,327, elevation 17,322. Evaluated `Base_Plate`: 0 open or non-manifold edges. Decal fit: 458 footplate decal faces; 114 are lines that end against a pad's wall, 0 off the surface. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees, the one pair that touches at rest skipped.
+
+Renders: `renders/h34_top.png` (straight down, orthographic, 320 px per metre), `h34_top_markings.png` (its crop around the ring), `h34_sheet.png`, `h34_persp.png`, `h34_deck.png`, `h34_rear.png`, `h34_pedestal.png`, `h34_ring.png`, `h34_drive.png`, `h34_front.png`, `h34_side.png`, close-ups `h34_closeup_neck.png`, `h34_closeup_nose.png`, `h34_closeup_rearblock.png`, `h34_closeup_diag.png`, `h34_closeup_pad.png`.

@@ -20,7 +20,8 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize, offset_poly_var
-from decals import CORNER_CUT, DARK_DETAILS, DETAILS, LONG_RECESS, PILL_SLOT, Decals, Hole, faceted
+from decals import (ARROW, CAUTION_MOVING, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, LONG_RECESS,
+                    PILL_SLOT, SIGNS, Decals, Hole, faceted)
 
 UP = Vector((0, 0, 1))
 DOWN = Vector((0, 0, -1))
@@ -147,6 +148,13 @@ FOOT_BOLT = 0.045           # every footplate bolt head, across: the owner chose
 SEAT_REACH = 0.06           # a bolt is seated on the plate as built from this far above the plain surface (past a
                             # pad's top)
 STENCIL = 0.03              # stencil height (Keen: 20 to 35 mm)
+# Markings (the owner, 2026-12-13, shown a sheet of candidates, renders/h34_decal_candidates.png: "idk. definitely
+# not 4, 14, 17, or 18"). Keen's sizes: skill se-dev-blender keen-style/signs.md
+AXIS_MARK = (0.10, 0.13)    # a white triangle each side of the ring on the centre line, pointing at the turning
+                            # axis: its base across, and its centre out from the ring's line
+CAUTION_SIGN = (0.21, -0.35, 0.36)  # CAUTION MOVING PARTS on the rear deck, read from behind: width, x, metres
+                            # behind the ring's line. One sign, off the centre line, as Keen places them
+PANEL_CODE = 0.028          # a white stencil code's height on a dark side panel, just under its top line
 FOLD = 0.045                # a bolt on a skirt face keeps this far from a fold
 FOOT_RISES = [FOLD + BOLT_INSET + 0.03 * k for k in range(6)]   # a bolt near the skirt's foot: the first of these
                             # heights up the face from the bottom edge where its head lies flat
@@ -1077,6 +1085,32 @@ def centre_decals(dec: Decals, plate: Plate, foot) -> None:
     dec.recess(plate.at(a0, half), plate.at(a0, -half), plate.at(a1, 0) - plate.at(a0, 0), nrm, LONG_RECESS)
 
 
+def marking_decals(dec: Decals, plate: Plate, panels: list[Panel]) -> None:
+    """The plate's printed markings: a white triangle ahead of the dark ring and one behind it on the centre line,
+    pointing at the turning axis; a CAUTION MOVING PARTS sign on the rear deck beside the centre line, read from
+    behind; a white stencil code on the top of two dark side panels, one each side, front left and rear right."""
+    base, out = AXIS_MARK
+    depth = base * (ARROW[2] - ARROW[0]) / (ARROW[3] - ARROW[1])      # Atlas2 is square: box ratio = pixel ratio
+    ring = ring_outline(plate)
+    for y, toward in ((ring[0].y - out, 1.0), (ring[-1].y + out, -1.0)):
+        dec.quad(SIGNS, deck_point(plate, 0.0, y), deck_normal(plate, y), Vector((0.0, -toward, 0.0)), depth,
+                 base, ARROW)
+    width, x, behind = CAUTION_SIGN
+    height = width * (CAUTION_MOVING[3] - CAUTION_MOVING[1]) / (CAUTION_MOVING[2] - CAUTION_MOVING[0])
+    dec.quad(SIGNS, Vector((x, ring[-1].y + behind, BASE_TOP)), UP, Vector((-1.0, 0.0, 0.0)), width, height,
+             CAUTION_MOVING)
+    for panel, sign, box in ((panels[0], 1, CODE_MXS), (panels[-1], -1, CODE_SERIAL)):
+        skirt = panel.skirt
+        first, last = panel.legs
+        v = PANEL_LINE_DROP + PAD_EDGE_GAP + 0.02 + PANEL_CODE / 2
+        u = (first.u + first.lean * v + last.u + last.lean * v) / 2
+        length = PANEL_CODE * (box[2] - box[0]) / (box[3] - box[1])
+        centre = flipped(skirt.at(u, v) + skirt.nrm * RAISE, sign)
+        nrm = flipped(skirt.nrm, sign)
+        read = nrm.cross(flipped(skirt.down, sign))
+        dec.quad(SIGNS, centre, nrm, read, length, PANEL_CODE, box)
+
+
 def both_halves(left: list[Vector]) -> list[Vector]:
     """A line drawn on the gun's left up to the centre line, carried on across its mirror image; the point on
     the centre line itself is dropped, since the line runs straight through it."""
@@ -1106,6 +1140,7 @@ def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot) -> None:
             panel_decals(side, panel)
             foot_recess(side, panel.skirt, panel_recess_length(panels), RAISE)
     centre_decals(dec, plate, foot)
+    marking_decals(dec, plate, panels)
     dec.seam(ring_line(plate), UP, closed=True)
     if foot.floor_line:
         turns = [2 * math.pi * k / FLOOR_LINE_SEGS for k in range(FLOOR_LINE_SEGS)]
