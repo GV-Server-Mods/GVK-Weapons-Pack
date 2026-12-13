@@ -925,3 +925,23 @@ Renders:
 - Radome: `renders/h38_radome_right.png`, `h38_radome_frontright.png`, `h38_radome_rearright.png`, `h38_radome_front.png`, `h38_radome_top.png`, `h38_radome_mount.png`, `h38_radome_sheet.png`.
 - Base set: `h38_top.png` (straight down, 320 px per metre), `h38_sheet.png`, `h38_persp.png`, `h38_pedestal.png`, `h38_deck.png`, `h38_rear.png`, `h38_ring.png`, `h38_drive.png`, `h38_front.png`, `h38_side.png`.
 - Previews the owner saw: `h38_preview_slab_*` (flush 3 cm slab), `h38_preview2_slab_*` (the 0.72 m notched slab and the edge belt, with the old Apollo compared), `h38_preview3_vent_*` (#38 whole), `h38_preview4_vent_*` (its opening only), `h38_preview5_vent_*` (butted against the rear belt), `h38_vent_candidates.png`, `h38_seam_options.png`.
+
+## 2026-12-13: Light radome bolts to match the seams
+
+The owner, after h38's lighter seams: "make the bolts lighter to match the seams", then "number 1" from a sheet of the eleven bolt heads on `Decals_Atlas_A_01`.
+
+**Change** (`decals.LIGHT_DETAILS`, `CLASSIC_BOLT`, `BOLT_PIECES`, `Decals.bolt`; `build_azimuth.radome_decals`): the bolts on the radome's white shell (two in each panel's corners by the cone's belt and by the drum's rear belt, and eight round the rear cover) are bolt head #1, a round head with two opposed notches in light bare metal (uv 0.0034, 0.9712 to 0.0278, 0.9971, 50 x 53 px), on the plain `Decals` material with the seams. They were Atlas3 #14 in its Darker variant. `Decals.bolt` takes its head from `BOLT_PIECES` by material. The ports, the vent, the hatch's pulls and the arm's bolts on its dark plates stay dark. The preview first showed head #3 (a dome in a recessed ring); the first sheet numbered its tiles apart from Keen's numbers, and the owner asked "if I say 11 how do you know which 11?", so it was remade with Keen's numbers only (`renders/h39_bolt_heads_numbered.png`).
+
+**Checks** on the saved `h39` build:
+- Height 4.07 m. Triangles: base 3,999, azimuth 20,769, elevation 17,322.
+- Radome decal fit: 401 faces, 0 off. Cone decal fit: 301 faces, 0 off. `Az_Cone` and the evaluated `Base_Plate`: 0 open or non-manifold edges. Footplate decal fit: 458 faces, 114 lines ending against a pad's wall, 0 off.
+- `check_winding.py`: 11 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees.
+
+**Critic** (Fable, round r9): ready. Every head sits flat on its facet, clear of the seams; the heads now sit at or below the seams' contrast, so the ports, vent and pulls are the only dark accents. To expect in game: PlasticWhite is brighter than the renders' stand-in white, so the light heads will be fainter there.
+
+`design.md`: the radome's bolts.
+
+Renders:
+- Radome: `renders/h39_radome_right.png`, `h39_radome_frontright.png`, `h39_radome_rearright.png`, `h39_radome_front.png`, `h39_radome_top.png`, `h39_radome_mount.png`, `h39_radome_sheet.png`, `h39_radome_bolts_zoom.png`.
+- Base set: `h39_top.png`, `h39_sheet.png`, `h39_persp.png`, `h39_pedestal.png`, `h39_deck.png`, `h39_rear.png`, `h39_ring.png`, `h39_drive.png`, `h39_front.png`, `h39_side.png`.
+- Previews the owner saw: `h39_preview_bolts_*` (head #3), `h39_bolt_heads.png` (two numbers per tile), `h39_bolt_heads_numbered.png`.

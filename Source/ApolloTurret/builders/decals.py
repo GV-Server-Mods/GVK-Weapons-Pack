@@ -57,6 +57,12 @@ DARK_BANDS, SIGNS = "Atlas4_Darker", "Atlas2"
 LIGHT_BANDS = "Decals"
 CLASSIC_SEAM = (0.0, 0.0073, 1.0, 0.0239)
 LINE_PIECES = {LIGHT_BANDS: CLASSIC_SEAM}            # the line piece each material draws seams with; else PANEL_LINE
+# Its bolts, on the same material and atlas: bolt head #1, a round head with two opposed notches (Decals_Atlas_A_01,
+# 50 x 53 px), light bare metal (the owner: "make the bolts lighter to match the seams", then "number 1" from the
+# sheet of the eleven heads, 2026-12-13)
+LIGHT_DETAILS = LIGHT_BANDS
+CLASSIC_BOLT = (0.0034, 0.9712, 0.0278, 0.9971)
+BOLT_PIECES = {LIGHT_DETAILS: CLASSIC_BOLT}          # the bolt head each material draws; else SUNKEN_BOLT
 MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS, LIGHT_BANDS]
 
 
@@ -363,7 +369,8 @@ class Decals:
     def bolt(self, p, nrm, size=BOLT, material=DETAILS):
         """A sunken bolt head, turned to a random angle so the heads look individually tightened."""
         nrm = Vector(nrm).normalized()
-        self.quad(material, p, nrm, nrm.orthogonal(), size, size, SUNKEN_BOLT, self.random.uniform(0, 360))
+        self.quad(material, p, nrm, nrm.orthogonal(), size, size, BOLT_PIECES.get(material, SUNKEN_BOLT),
+                  self.random.uniform(0, 360))
 
     def slot(self, p, nrm, along, length, width=None, material=DETAILS):
         """A pill slot lying along a direction (a handle slot or a slot mark)."""

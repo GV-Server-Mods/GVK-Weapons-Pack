@@ -13,7 +13,8 @@ from breech_pit import carve_pit, cut_pit, measure_pit, pit_outline
 from common import (AXIS_Y, CONE_BOTTOM, CONE_BOTTOM_R, ROTOR_BOTTOM, ROTOR_TOP, TURNING_PLATE_H, VERSION, Z_BORE,
                     finalize, add_box, add_cyl, add_prism, loft_loops, offset_poly)
 from decals import (BOLT, DARK_BANDS, DARK_DETAILS, DETAILS, DL, HAZARD, HAZARD_PAIRS, KEYED_BORE, LONG_RECESS,
-                    LIGHT_BANDS, PILL_SLOT, RECT_VENT, SEAM_U_PER_M, SEAM_W, SIGNS, THIN_W, Decals, line_piece)
+                    LIGHT_BANDS, LIGHT_DETAILS, PILL_SLOT, RECT_VENT, SEAM_U_PER_M, SEAM_W, SIGNS, THIN_W, Decals,
+                    line_piece)
 from panels import CORNER
 from revolved import ConePatch, Revolved, wrap_uv
 
@@ -383,11 +384,11 @@ def radome_decals(dec: Decals) -> None:
     for deg in seams:
         over_edge(cone, drum, dec, deg, belt, back)
     for k in range(8):
-        dec.bolt(radome_point(45.0 * k, cover_bolt_r, cap_y), (0, 1, 0), PANEL_BOLT, DARK_DETAILS)
+        dec.bolt(radome_point(45.0 * k, cover_bolt_r, cap_y), (0, 1, 0), PANEL_BOLT, LIGHT_DETAILS)
     for d0, d1 in zip(seams, seams[1:] + [seams[0] + 360.0]):
         for surface, t in ((cone, belt + RADOME_BOLT_IN / cone.slant), (drum, back - RADOME_BOLT_IN / drum.slant)):
             for deg in (d0 + surface.step, d1 - surface.step):
-                surface.bolt(dec, deg, t, PANEL_BOLT, DARK_DETAILS)
+                surface.bolt(dec, deg, t, PANEL_BOLT, LIGHT_DETAILS)
     hatch(drum, dec, seams)
 
 
