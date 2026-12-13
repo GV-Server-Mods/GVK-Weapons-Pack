@@ -12,7 +12,7 @@ import bmesh
 from mathutils import Vector
 from common import (AXIS_Y, BASE_TOP, CONE_BOTTOM, FOOT_CHANNEL_R, FOOT_RING_GAP, FOOT_RING_R, PED_TOP, PEDESTAL,
                     VERSION, add_cyl, finalize, loft_closed, loft_loops, octagon_xy, offset_poly, Face)
-from build_plate import CHANNEL_DEPTH, SUNK, Footprint, build_plate
+from build_plate import CHANNEL_DEPTH, FLOOR_LINE_GAP, SUNK, Footprint, build_plate
 from decals import DARK_BANDS, GEAR_BAND, THIN_W, Decals
 from panels import FlatPatch, diag_panel, flat_panel, front_panel
 
@@ -66,8 +66,10 @@ def ped_ring(t, z, name=PEDESTAL):
 
 def footprint():
     if VERSION == "B":
-        # no channel of its own: the cone turns over the footplate's dark ring, which is sunk (build_plate.SUNK)
-        return Footprint(front=FOOT_CHANNEL_R, rear=FOOT_CHANNEL_R, channel=[])
+        # no channel of its own: the cone turns over the footplate's dark ring, which is sunk (build_plate.SUNK),
+        # with a line round the toothed ring on its floor
+        return Footprint(front=FOOT_CHANNEL_R, rear=FOOT_CHANNEL_R, channel=[],
+                         floor_line=FOOT_RING_R + FLOOR_LINE_GAP)
     foot = [(x, y) for x, y, _ in ped_ring(0, 0)]
     _, ay, _, _ = pedestal_dims()
     return Footprint(front=ay + CHANNEL_OUT, rear=ay + CHANNEL_OUT, channel=offset_poly(foot, -CHANNEL_OUT))
