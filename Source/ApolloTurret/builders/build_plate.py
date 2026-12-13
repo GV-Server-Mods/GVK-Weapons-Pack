@@ -927,15 +927,20 @@ def foot_recess(side: Side, skirt: Skirt, length: float = RECESS_LENGTH, raised:
     side.recess(mid - half, mid + half, up, skirt.nrm)
 
 
-def skirt_seam(side: Side, fall: Fall, onward: list[Vector], tip: bool = False) -> None:
+def skirt_seam(side: Side, fall: Fall, onward: list[Vector], tip: bool = False,
+               flanks: tuple[bool, bool] = (True, True)) -> None:
     """A seam from the floor up a skirt face along fall, over the fold and on through the deck points onward, with
-    a bolt each side of it near the foot and near the fold. tip: its end stops on another line."""
+    a bolt each side of it (each side flanks names, before and after it along the face) near the foot and near the
+    fold. tip: its end stops on another line."""
     side.over_folds(fall.to_floor()[::-1] + [fall.at(0.0)] + onward, tip=tip)
-    flanks = (fall.beside(-BOLT_INSET), fall.beside(BOLT_INSET))
-    # the foot pair moves up the face together until both heads lie flat; where one side
-    # never clears (the rear block's short side), only the other side gets its foot bolt
-    rise = next((r for r in FOOT_RISES if all(side.fits(f.above(r)) for f in flanks)), FOOT_RISES[0])
-    for f in flanks:
+    skirt_bolts(side, [fall.beside(gap) for gap, bolted in zip((-BOLT_INSET, BOLT_INSET), flanks) if bolted])
+
+
+def skirt_bolts(side: Side, falls: list[Fall]) -> None:
+    """A bolt on each fall near the fold and near the foot. The foot row moves up the face together until every
+    head lies flat; where one never clears, the others still get theirs."""
+    rise = next((r for r in FOOT_RISES if all(side.fits(f.above(r)) for f in falls)), FOOT_RISES[0])
+    for f in falls:
         side.bolt(f.above(rise))
         side.bolt(f.at(FOLD + BOLT_INSET))
 
@@ -1027,8 +1032,11 @@ def rear_decals(side: Side, plate: Plate) -> list[Vector]:
     ring's rear side, as the neck's seam does at the prow; a seam straight across the block's skirt ahead of the
     corner bevel and one straight back down the tail's skirt, each ending on a corner of the border, which cuts its
     corner parallel to the bevel between them (the owner's first drawing has these two seams straight as well,
-    refs/footplate-mockup-2026-12-12.png); and the line straight back from the ring to the tail's border. Returns
-    that side's half of the border line, from the rear seam round the corner to the centre line."""
+    refs/footplate-mockup-2026-12-12.png); and the line straight back from the ring to the tail's border. The rear
+    seam and the corner's seam are 0.20 m apart on the block's skirt, so the strip between them has one bolt in
+    each row, centred, and the small deck panel behind the rear seam only the corner's bolt: the owner, of the
+    pairs there, "a few bolts too close to each other inside a panel" (2026-12-12). Returns that side's half of the
+    border line, from the rear seam round the corner to the centre line."""
     half = plate.n // 2
     block = skirt_of(plate, half - 3)
     ring_y = ring_outline(plate)[-1].y
@@ -1036,14 +1044,14 @@ def rear_decals(side: Side, plate: Plate) -> list[Vector]:
     joint = block_border(plate, plate.top[half - 3].y + REAR_SEAM)
     turn = Vector((joint.x - REAR_PAST, joint.y, BASE_TOP))
     seam = across_fall(block, joint.y)
-    skirt_seam(side, seam, cut_corners([seam.at(0.0), turn, rim])[1:], tip=True)
+    skirt_seam(side, seam, cut_corners([seam.at(0.0), turn, rim])[1:], tip=True, flanks=(True, False))
     forward = (rim - turn).normalized()
     for sideways in (-BOLT_INSET, BOLT_INSET):
         side.bolt(rim - forward * 0.07 + forward.cross(UP) * sideways)
-    side.bolt(joint + block.along * BOLT_INSET + block.inward() * BOLT_INSET)
     cut_front, cut_rear = rear_corner(plate)
     block_seam, tail_seam = tail_corner_seams(plate)
-    skirt_seam(side, block_seam, [cut_front], tip=True)
+    skirt_seam(side, block_seam, [cut_front], tip=True, flanks=(False, True))
+    skirt_bolts(side, [Fall(block, (seam.u + block_seam.u) / 2, (seam.lean + block_seam.lean) / 2)])
     skirt_seam(side, tail_seam, [cut_rear], tip=True)
     side.bolt(Vector((cut_front.x - BOLT_INSET, cut_front.y - 0.03, BASE_TOP)))
     side.bolt(Vector((cut_rear.x - 0.03, cut_rear.y - BOLT_INSET, BASE_TOP)))

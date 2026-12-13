@@ -789,3 +789,19 @@ The owner, after a proposal of my own (bolts only on the dark pads) that they re
 **Checks** on the saved `h32` build: height 4.14 m; triangles base 4,005, azimuth 20,327, elevation 17,322. Evaluated `Base_Plate`: 0 open or non-manifold edges. Decal fit: 459 footplate decal faces; 114 are lines that end against a pad's wall (checked against the plate without the pads), 0 off the surface. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
 
 Renders: `renders/h32_top.png` (straight down, orthographic, 320 px per metre), `h32_sheet.png`, `h32_persp.png`, `h32_deck.png`, `h32_rear.png`, `h32_pedestal.png`, `h32_ring.png`, `h32_drive.png`, close-ups `h32_closeup_neck.png`, `h32_closeup_nose.png`, `h32_closeup_rearblock.png`, `h32_closeup_diag.png`, `h32_closeup_pad.png`.
+
+## 2026-12-12: Rear block bolts thinned where two seams' pairs crowded one panel
+
+The owner on `h32`: "ok I like it, at the back side on the white paint you have a few bolts too close to each other though inside a panel".
+
+**Change** (`rear_decals`, `skirt_seam`, `skirt_bolts`):
+
+- The rear seam (moved back in `h31`) and the seam beside the tail's dark corner are 0.20 m apart on the block's skirt, so each row (near the fold, near the floor) had two bolts 0.10 m apart in the white strip between them. Each row now has one bolt centred in the strip; the rear seam keeps its bolt on the other side, and the corner's seam its bolt on the dark corner.
+- The deck bolt just behind the rear seam's end on the border is gone: it was 0.12 m from the corner's bolt in the same small deck panel.
+- `skirt_seam` takes which sides of the seam get bolts (`flanks`); `skirt_bolts` lays a fold-and-foot pair of rows on any lines down a skirt face.
+
+74 bolts in all (80 before).
+
+**Checks** on the saved `h33` build: height 4.14 m; triangles base 3,999, azimuth 20,327, elevation 17,322. Evaluated `Base_Plate`: 0 open or non-manifold edges. Decal fit: 453 footplate decal faces; 114 are lines that end against a pad's wall (checked against the plate without the pads), 0 off the surface. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
+
+Renders: `renders/h33_top.png` (straight down, orthographic, 320 px per metre), `h33_sheet.png`, `h33_persp.png`, `h33_deck.png`, `h33_rear.png`, `h33_pedestal.png`, `h33_ring.png`, `h33_drive.png`, close-ups `h33_closeup_neck.png`, `h33_closeup_nose.png`, `h33_closeup_rearblock.png`, `h33_closeup_diag.png`, `h33_closeup_pad.png`.
