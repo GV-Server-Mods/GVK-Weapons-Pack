@@ -123,7 +123,51 @@ namespace Scripts
 			GoHomeToReload = false,
 			DropTargetUntilLoaded = false,
 		};
-		private HardPointAudioDef Ballistics_Gatlings_Hardpoint_Audio = new HardPointAudioDef 
+		// Sentinel only (hub GVK-Settings#864): 120 shots, a 3.2 s pause and a near-instant reload, so a 30-round
+		// Kharak box and a 140-round vanilla box fire the same rhythm. Kharak Arsenal has an identical copy.
+		private LoadingDef Ballistics_Gatlings_Sentinel_Loading = new LoadingDef
+		{
+			RateOfFire = 1500,
+			BarrelSpinRate = 0,
+			BarrelsPerShot = 1,
+			TrajectilesPerBarrel = 1,
+			SkipBarrels = 0,
+			ReloadTime = 4,
+			DelayUntilFire = 0,
+			HeatPerShot = 0,
+			MaxHeat = 0,
+			Cooldown = 0f,
+			HeatSinkRate = 0,
+			DegradeRof = false,
+			ShotsInBurst = 120,
+			DelayAfterBurst = 192,
+			FireFull = false,
+			GiveUpAfter = false,
+			DeterministicSpin = false,
+			MagsToLoad = 4,
+			SpinFree = true,
+			StayCharged = false,
+			MaxActiveProjectiles = 0,
+			MaxReloads = 0,
+			GoHomeToReload = false,
+			DropTargetUntilLoaded = false,
+		};
+		// Sentinel only (hub GVK-Settings#864): FireSoundNoBurst = false stops the firing loop in the 3.2 s burst pause.
+		// WeaponCore reads it only when a box holds a full burst (vanilla 140); Kharak's 30-round box makes the pause a reload,
+		// which stops the loop anyway. Kharak Arsenal has an identical copy.
+		private HardPointAudioDef Ballistics_Gatlings_Sentinel_Audio = new HardPointAudioDef
+		{
+			PreFiringSound = "",
+			FiringSound = "MD_GatlingLoopFire", // MD_GatlingBlisterFire, WepTurretInteriorFire, ArcWepShipGatlingShot, MD_GatlingLoop
+			FiringSoundPerShot = false,
+			ReloadSound = "",
+			NoAmmoSound = "WepShipGatlingNoAmmo",
+			HardPointRotationSound = "WepTurretGatlingRotate",
+			BarrelRotationSound = "MD_GatlingBarrelLoop",
+			FireSoundEndDelay = 0,
+			FireSoundNoBurst = false,
+		};
+		private HardPointAudioDef Ballistics_Gatlings_Hardpoint_Audio = new HardPointAudioDef
 		{
 			PreFiringSound = "", 
 			FiringSound = "MD_GatlingLoopFire", // MD_GatlingBlisterFire, WepTurretInteriorFire, ArcWepShipGatlingShot, MD_GatlingLoop
@@ -185,22 +229,14 @@ namespace Scripts
 		};
 
 
-		WeaponDefinition SentinelTurret => new WeaponDefinition 
+		// The player SentinelTurret is in Kharak Arsenal (hub GVK-Settings#864), with this same PartName and values;
+		// change both together. This copy keeps the NPC block, and LargeGatlingTurret below starts from it.
+		WeaponDefinition SentinelTurret => new WeaponDefinition
 		{
             Assignments = new ModelAssignmentsDef
             {
                 MountPoints = new[]
                 {
-                    new MountPointDef
-                    {
-                        SubtypeId = "SentinelTurret",
-                        SpinPartId = "SentinelBarrel",
-                        MuzzlePartId = "MissileTurretBarrels",
-                        AzimuthPartId = "MissileTurretBase1",
-                        ElevationPartId = "MissileTurretBarrels",
-                        DurabilityMod = 0.5f,
-                        IconName = "None",
-                    },
                     new MountPointDef
                     {
                         SubtypeId = "SentinelTurret_NPC",
@@ -232,8 +268,8 @@ namespace Scripts
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = Ballistics_Gatlings_Hardpoint_HardWare,
 				Other = Ballistics_Gatlings_Hardpoint_Other,
-                Loading = Ballistics_Gatlings_Hardpoint_Loading,
-				Audio = Ballistics_Gatlings_Hardpoint_Audio,
+                Loading = Ballistics_Gatlings_Sentinel_Loading,
+				Audio = Ballistics_Gatlings_Sentinel_Audio,
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
@@ -314,6 +350,8 @@ namespace Scripts
 				};
 				weapon.HardPoint.PartName = "CIWS Large";
 				weapon.HardPoint.Graphics = Ballistics_Gatlings_Hardpoint_Graphics;
+				weapon.HardPoint.Loading = Ballistics_Gatlings_Hardpoint_Loading; // keeps the shared reload, not the Sentinel's bursts
+				weapon.HardPoint.Audio = Ballistics_Gatlings_Hardpoint_Audio; // keeps the shared sound, not the Sentinel's silent burst pause
                 return weapon;
             }
         }

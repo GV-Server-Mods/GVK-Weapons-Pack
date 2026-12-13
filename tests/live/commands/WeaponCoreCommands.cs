@@ -135,6 +135,35 @@ namespace SETestKit
 				Burst(out shells, out gap);
 				lock (Ticks) return shells == 0 ? 0 : (Ticks[shells - 1] - Ticks[0]) / 60.0;
 			}
+
+			// A pause is a gap of half a second or more (the Sentinel's 3.2 s burst pause or a reload); a near-instant
+			// reload leaves a gap of a few ticks, which stays inside a run.
+			public const int PauseTicks = 30;
+
+			// Shells in each run between pauses, or each pause's length in ticks, in firing order.
+			public string Runs(bool pauses)
+			{
+				var parts = new List<string>();
+				lock (Ticks)
+				{
+					var run = Ticks.Count == 0 ? 0 : 1;
+					for (var i = 1; i < Ticks.Count; i++)
+					{
+						var gap = Ticks[i] - Ticks[i - 1];
+						if (gap < PauseTicks) { run++; continue; }
+						parts.Add(pauses ? gap.ToString() : run.ToString());
+						run = 1;
+					}
+					if (!pauses && run > 0) parts.Add(run.ToString());
+				}
+				return parts.Count == 0 ? "none" : string.Join(",", parts);
+			}
+
+			// Shells a second from the first shell to the last, pauses included.
+			public double Rate()
+			{
+				lock (Ticks) return Ticks.Count < 2 ? 0 : (Ticks.Count - 1) * 60.0 / (Ticks[Ticks.Count - 1] - Ticks[0]);
+			}
 		}
 
 		readonly Dictionary<long, ShotCount> shots = new Dictionary<long, ShotCount>();
@@ -322,6 +351,12 @@ namespace SETestKit
 				block => Math.Round(Shots(block).BurstSeconds(), 2));
 			Adds<IMyTerminalBlock>("shots.gap", "seconds of the longest pause between two shells (the reload)",
 				block => { int shells, gap; Shots(block).Burst(out shells, out gap); return Math.Round(gap / 60.0, 2); });
+			Adds<IMyTerminalBlock>("shots.runs", "shells in each run between pauses of 0.5 s or more, in order (120,120,60)",
+				block => Shots(block).Runs(false));
+			Adds<IMyTerminalBlock>("shots.pauses", "each pause of 0.5 s or more, in ticks (60 a second), in order",
+				block => Shots(block).Runs(true));
+			Adds<IMyTerminalBlock>("shots.rate", "shells a second from the first shell to the last, pauses included",
+				block => Math.Round(Shots(block).Rate(), 2));
 			Adds<IMyCubeGrid>("focus", "the grid's WeaponCore focus target (set it to a grid name: the player's lock)",
 				grid =>
 				{

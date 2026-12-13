@@ -17,8 +17,24 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The Studio also reads Kharak Arsenal (the public weapons mod) and Kharak's ModAdjuster patch on it in GVK_Settings
+    # (tools/mod_sources.js, hub GVK-Settings#864). Kharak Arsenal is private until it ships: read-only deploy key.
+    env:
+      KHARAK_ARSENAL_DIR: ${{ github.workspace }}/.mods/Kharak-Arsenal
+      GVK_SETTINGS_DIR: ${{ github.workspace }}/.mods/GVK_Settings
     steps:
       - uses: actions/checkout@v5
+
+      - uses: actions/checkout@v5
+        with:
+          repository: GV-Server-Mods/Kharak-Arsenal
+          ssh-key: ${{ secrets.KHARAK_ARSENAL_DEPLOY_KEY }}
+          path: .mods/Kharak-Arsenal
+
+      - uses: actions/checkout@v5
+        with:
+          repository: GV-Server-Mods/GVK-Settings
+          path: .mods/GVK_Settings
 
       - uses: actions/setup-node@v5
         with:

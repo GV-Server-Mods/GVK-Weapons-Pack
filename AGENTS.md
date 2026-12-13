@@ -31,6 +31,10 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+## Kharak Arsenal
+
+Player weapons move one at a time to Kharak Arsenal (GV-Server-Mods/Kharak-Arsenal, public weapons mod, hub GVK-Settings#864); the Sentinel is there now. Its `_NPC` copy, the ammo overrides, assembler tabs and G-menu groups stay here. A CoreParts helper or ammo, sound, particle or material both mods define stays identical: `tests/test_arsenal_parity.js` checks it. The Weapon Studio reads Kharak Arsenal and Kharak's ModAdjuster patch on it (GVK_Settings) through `tools/mod_sources.js`; from a workspace, point `KHARAK_ARSENAL_DIR` and `GVK_SETTINGS_DIR` at the matching branches.
+
 ## Design and reference files
 
 Keep design notes, tool data, final renders, icons and reference images up to about 5 MB each in `Docs/design/<item>/`; put bigger sources (`.blend` work files, high-resolution reference sheets, videos) in `C:\Users\blayl\source\reference\GVK_Weapons\<item>\` and link them from the design doc, never only in a session scratchpad. Full rule: `~/.agents/AGENTS.md` §7.
