@@ -136,6 +136,11 @@ PROW_RECESS = 0.56          # the three recesses on the prow's deck: the owner, 
                             # (the smaller size of the 3)" (2026-12-12), which was 0.56 m; no blue mark on them
 PROW_RECESS_AT = 0.90       # the two against the border's long sides, ahead of the neck's seam
 HATCH_HALF = 0.44
+HATCH_RECESS = 0.48         # the recess inside the hatch, against its side nearest the cone: the owner's blue mark
+                            # on the h24 straight-down view, 0.48 m long ("add a 36 decal at the blue marks",
+                            # 2026-12-12, refs/footplate-markup-8-2026-12-12.png)
+TAIL_RECESS = 0.70          # the recess on the tail's deck, against the border: 1.00 m until the owner circled it
+                            # on the same view, "should be shrunk like 30%"
 
 
 @dataclass
@@ -755,7 +760,8 @@ def rear_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
 
 
 def centre_decals(dec: Decals, plate: Plate, foot) -> None:
-    """The prow hatch on the centre line, with a slot across each cut corner."""
+    """The prow hatch on the centre line, with a slot across each cut corner and a recess inside it against its
+    side nearest the cone."""
     root = max(plate.neck, foot.front)
     a0, a1 = root + 0.22, root + 0.86
     nrm = plate.nrm(a1)
@@ -766,6 +772,8 @@ def centre_decals(dec: Decals, plate: Plate, foot) -> None:
             centre = plate.at(a + da * 0.085, left + dl * 0.085)
             dec.slot(centre, nrm, plate.at(a + da, left + dl) - plate.at(a, left), 0.09, 0.04)
     dec.text(plate.at((a0 + a1) / 2, 0), nrm, Vector((0, 1, 0)), "ACCESS 01", STENCIL)
+    half = HATCH_RECESS / 2
+    dec.recess(plate.at(a0, half), plate.at(a0, -half), plate.at(a1, 0) - plate.at(a0, 0), nrm, LONG_RECESS)
 
 
 def both_halves(left: list[Vector]) -> list[Vector]:
@@ -801,7 +809,7 @@ def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
     dec.seam(both_halves(prow), nose_nrm, tips=(True, True))    # each end stops on a neck seam
     seam_recess(whole, deck_point(plate, 0.0, nose_y), ACROSS, Vector((0, 1, 0)), PROW_RECESS, nose_nrm)
     dec.seam(both_halves(rear), UP)
-    seam_recess(whole, Vector((0.0, tail_y, BASE_TOP)), ACROSS, Vector((0, -1, 0)), RECESS_LENGTH, UP)
+    seam_recess(whole, Vector((0.0, tail_y, BASE_TOP)), ACROSS, Vector((0, -1, 0)), TAIL_RECESS, UP)
     for skirt, seam_x in ((skirt_of(plate, plate.n - 1), prow[-2].x), (skirt_of(plate, plate.n // 2 - 1), rear[-2].x)):
         foot_recess(whole, skirt, min(RECESS_LENGTH, 2 * (seam_x - RECESS_MARGIN)))
 

@@ -660,3 +660,18 @@ The owner on the `h21` build (2026-12-12): "I want every decal seam that is 45 d
 **Checks** on the saved `h24` build: height 4.14 m; triangles base 3,826, azimuth 20,327 (90 more, the cone's outlines). `check_decal_fit.py`: 160 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
 
 Renders: `renders/h24_top.png` (straight down, orthographic, 320 px per metre), `h24_sheet.png`, `h24_persp.png`, `h24_deck.png`, `h24_rear.png`, `h24_pedestal.png`, `h24_ring.png`, `h24_drive.png`, close-ups `h24_closeup_neck.png`, `h24_closeup_nose.png`, `h24_closeup_rearblock.png`, `h24_closeup_diag.png`, `h24_closeup_pad.png`.
+
+## 2026-12-12: A #36 inside the hatch, the tail deck's #36 shrunk 30%
+
+The owner on the `h24` straight-down view (2026-12-12, `refs/footplate-markup-8-2026-12-12.png`): "add a 36 decal at the blue marks, and that red cricled one should be shrunk like 30%".
+
+**Reading.** The blue mark lies inside the hatch on the prow's deck, against the hatch's side nearest the cone. The red circle is round the #36 on the tail's deck, against the rear border. The drawing shows one blue mark, though the owner wrote "marks"; one recess was added.
+
+**Change** (`build_plate.py`).
+
+- `HATCH_RECESS` (0.48 m, the blue mark's length measured off the markup): `centre_decals` lays one Atlas3 #36 inside the hatch, centred on the plate's middle line, its wide edge on the hatch's line nearest the cone.
+- `TAIL_RECESS` (0.70 m): the tail deck's #36 against the rear border, 1.00 m before. The #36 at the foot of the tail's skirt keeps 1.00 m (`RECESS_LENGTH`).
+
+**Checks** on the saved `h25` build: height 4.14 m; triangles base 3,828 (2 more), azimuth 20,327, elevation 17,322. `check_decal_fit.py`: 161 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py` not rerun: only decals on the base changed, no solid.
+
+Renders: `renders/h25_top.png` (straight down, orthographic, 320 px per metre), `h25_sheet.png`, `h25_persp.png`, `h25_deck.png`, `h25_rear.png`, `h25_pedestal.png`, `h25_ring.png`, `h25_drive.png`, close-ups `h25_closeup_neck.png`, `h25_closeup_nose.png`, `h25_closeup_rearblock.png`, `h25_closeup_diag.png`, `h25_closeup_pad.png`.
