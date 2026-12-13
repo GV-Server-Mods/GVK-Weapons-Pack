@@ -240,7 +240,7 @@ namespace Scripts
                 {
                     new MountPointDef
                     {
-                        SubtypeId = "SentinelTurret_NPC",
+                        SubtypeId = "KharakArsenal_SentinelTurret_NPC",
                         SpinPartId = "SentinelBarrel",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",

@@ -221,7 +221,7 @@ const STUDIO_CURATION = {
       "name": "(L) Gatling Turret",
       "icon": "icons/L__Gatling_Turret.png"
     },
-    "SentinelTurret_NPC": {
+    "KharakArsenal_SentinelTurret_NPC": {
       "id": "L__Gatling_Turret_NPC",
       "name": "(L) Gatling Turret [NPC]",
       "icon": "icons/L__Gatling_Turret_NPC.png"

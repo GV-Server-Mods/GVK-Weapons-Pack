@@ -789,7 +789,7 @@
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
 				<TypeId>LargeMissileTurret</TypeId>
-				<SubtypeId>SentinelTurret_NPC</SubtypeId>
+				<SubtypeId>KharakArsenal_SentinelTurret_NPC</SubtypeId>
 			</Id>
 			<DisplayName>*NPC-Gatling* Sentinel Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\GVK_GatlingTurret.png</Icon>

@@ -6915,9 +6915,9 @@ const BUNDLED_WEAPONS_DATA = [
       }
     ],
     "icon": "icons/L__Gatling_Turret_NPC.png",
-    "subtypeId": "SentinelTurret_NPC",
+    "subtypeId": "KharakArsenal_SentinelTurret_NPC",
     "blockTypeId": "LargeMissileTurret",
-    "blockSubtypeId": "SentinelTurret_NPC",
+    "blockSubtypeId": "KharakArsenal_SentinelTurret_NPC",
     "ammoName": "NATO_25x184mm",
     "buildTimeSeconds": 81,
     "pcu": 3,
