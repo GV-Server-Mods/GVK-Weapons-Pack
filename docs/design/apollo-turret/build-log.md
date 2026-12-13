@@ -536,3 +536,24 @@ Open point for the first export: the game does not sort overlapping decals by he
 **Checks** on the saved `h14` build: height 4.14 m; triangles base 3,722. `check_decal_fit.py`: 124 footplate decal faces, 0 off the surface. `check_winding.py`: 47 closed parts, 0 inside out. The sweep was not rerun: no solid changed since `h13`.
 
 Renders: `renders/h14_top.png` (straight down, orthographic, 320 px per metre, 1 m scale bar; nose to the left, the gun's left side at the bottom), `h14_sheet.png`, `h14_persp.png`, `h14_deck.png`, `h14_rear.png`, `h14_pedestal.png`, `h14_ring.png`, `h14_drive.png`, close-ups `h14_closeup_neck.png`, `h14_closeup_nose.png`, `h14_closeup_rearblock.png`, `h14_closeup_diag.png`, `h14_closeup_pad.png`.
+
+## 2026-12-12: The prow's seams redrawn to the owner's red lines; skirt recesses to the blue marks
+
+The owner, over a crop of `h14_top.png` with red and blue strokes (`refs/footplate-markup-6-2026-12-12.png`, 2026-12-12): "redraw the seams according to my redlines (not exactly to scale but very close to what I want), and move/resize the #36 decals according to the blue marks".
+
+**Measuring.** The crop was registered to `h14_top.png` (1.095 times its scale, offset 24 x 309 px) and a line fitted through each stroke; the drawing's two sides agree to about 1 cm. Positions below are from the centre line (x) and along it (y; the turning axis is y 2.50, the nose's deck edge y -2.27).
+
+**Change** (`build_plate.py` `prow_decals`, `skirt_seam`, `Skirt.fall_heading`, `plate_decals`). All on the prow; the rear block, the diagonal faces, the side pads and the hatch are as in `h14`.
+
+- The three seams up the skirt run straight across the plate or straight ahead, seen from above. They used to run parallel to the faces' end edges.
+- Neck seam: straight across at y 0.40 (0.32 m ahead of the deck's fold at the neck), from the bottom edge up the skirt, over the fold, through the border and 0.16 m on inside it, then a turn to the channel's rim 0.70 m from the centre line. The old slanted seam and the separate line back to the channel are gone.
+- Seam behind the nose's corner bevel: straight across at y -2.03 (0.12 m behind the bevel's end), ending on the border's corner. The border cuts its corner parallel to the bevel from there, and the nose's seam runs straight ahead down the nose's skirt from the corner that cut ends on (0.45 m from the centre line).
+- Border: on its old line; each end now stops on the neck seam.
+- Strip panel: one line that leaves the border 1.84 m ahead of the neck seam, runs 0.07 m back on its way in to 0.55 m from the centre line, then straight back to the channel's rim. The old tapering strip is gone.
+- Skirt bracket: its long side 0.15 m above the bottom edge (was 0.25 m), corners 0.47 m and 2.19 m along the face's top fold.
+- #36 recesses: two of 0.38 m under the bracket's long side, one 45 mm from each corner, in place of one of 0.60 m (the blue marks measure 0.34 to 0.42 m; both built one size). The nose skirt's recess is 0.66 m (was 0.90 m): it keeps 0.12 m clear of each of the nose's seams, which is the blue mark's size. The three on the prow's deck carry no mark and stay 0.56 m.
+- Bolts stay off (`BOLTS = False`); their places follow the new seams.
+
+**Checks** on the saved `h15` build: height 4.14 m; triangles base 3,726. `check_decal_fit.py`: 126 footplate decal faces, 0 off the surface. `check_winding.py`: 47 closed parts, 0 inside out. The sweep was not rerun: no solid changed since `h13`. `renders/h15_top_markup_check.png` lays the owner's strokes over the new top view: every red stroke lies on a seam and every blue mark on a recess.
+
+Renders: `renders/h15_top.png` (straight down, orthographic, 320 px per metre), `h15_top_markup_check.png`, `h15_sheet.png`, `h15_persp.png`, `h15_deck.png`, `h15_rear.png`, `h15_pedestal.png`, `h15_ring.png`, `h15_drive.png`, close-ups `h15_closeup_neck.png`, `h15_closeup_nose.png`, `h15_closeup_rearblock.png`, `h15_closeup_diag.png`, `h15_closeup_pad.png`.
