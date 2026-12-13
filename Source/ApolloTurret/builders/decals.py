@@ -10,7 +10,8 @@ import bpy
 import bmesh
 from mathutils import Vector
 
-DL = 0.0015                 # stand-off from the surface
+UP = Vector((0, 0, 1))
+DL = 0.0015                # stand-off from the surface
 SEAM_W = 0.016              # panel line width: Keen's median on newer large-grid blocks (13 to 23 mm)
 THIN_W = SEAM_W             # there is one line weight; the name is left for the dropped versions' builders
 BOLT = 0.03                 # sunken bolt decal, across
@@ -154,17 +155,24 @@ SMALLEST_PIECE = 1e-7       # m2: a cut-off piece of a decal face smaller than t
 
 @dataclass(frozen=True)
 class Hole:
-    """A recess's mouth: a flat convex outline (counter-clockwise seen from outside) on a surface with normal nrm,
-    whose walls drop square to that surface. A decal on the surface round it is cut off at its edge. Decals that
-    lie deeper than depth under the mouth (on the recess's floor) are left alone."""
+    """A recess's mouth (or a raised pad's foot): a flat convex outline (counter-clockwise seen from outside) on a
+    surface with normal nrm, whose walls stand square to that surface, or upright. A decal on the surface round it
+    is cut off at its edge. Decals farther than depth from the mouth's plane (on the recess's floor, on the pad's
+    top) are left alone."""
     points: tuple[Vector, ...]
     nrm: Vector
     depth: float
+    upright: bool = False
 
     def walls(self) -> list[tuple[Vector, Vector]]:
-        """Each wall as a point on it and the level direction into the hole."""
+        """Each wall as a point on it and the direction square to it, into the hole."""
         pts = self.points
-        return [(a, self.nrm.cross(b - a).normalized()) for a, b in zip(pts, pts[1:] + pts[:1])]
+        centre = sum(pts, Vector()) / len(pts)
+        out = []
+        for a, b in zip(pts, pts[1:] + pts[:1]):
+            inward = (UP if self.upright else self.nrm).cross(b - a).normalized()
+            out.append((a, inward if inward.dot(centre - a) > 0 else -inward))
+        return out
 
     def at_mouth(self, corners: list[Corner]) -> bool:
         """Does a decal face lie at the height of the mouth?"""

@@ -12,7 +12,9 @@ on an edge or on another line.
 Deck positions are plan coordinates: metres ahead of the turning axis (toward the muzzle) and metres toward the
 gun's left. Everything is laid out on the gun's left and mirrored.
 """
+import itertools
 import math
+import os
 from dataclasses import dataclass
 import bpy
 import bmesh
@@ -22,6 +24,7 @@ from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_
 from decals import BOLT, CORNER_CUT, LONG_RECESS, Decals, Hole, faceted
 
 UP = Vector((0, 0, 1))
+DOWN = Vector((0, 0, -1))
 ACROSS = Vector((1, 0, 0))
 
 BOLTS = False               # the owner: "do bolts after I'm happy with the seams" (2026-12-12); their places stay
@@ -120,7 +123,16 @@ MOUTH_BAND = 0.75 * SUNK    # a decal within this height of a recess's mouth lie
                             # crossing a fold's chamfer dips 9 mm under the face beside it); a recess's floor, and
                             # the decals on it, lie SUNK under the mouth
 SUNK_FOOT_GAP = 0.003       # a decal on a sunk floor starts this far above the floor's bottom edge, which is sharp
-HATCH_CUT = 0.07            # the hatch's corners are cut off from this far before the corner; every other line's
+# An experiment on the sunk build (h29): the owner, "I kinda want to experiment with a version that has those 2cm
+# faces actually raised 4cm above the surface rather than sunk down", then "I didn't want the area underneath the
+# cone pedestal raised too, I want that to stay recessed" (2026-12-12). With APOLLO_DARK_RAISE set (metres), the
+# six panels and the four corners stand that far proud of the plate on the same outlines (each corner's four
+# faces as one pad), their sides on the centre of the line round them; the ring under the cone stays sunk.
+RAISE = float(os.environ.get("APOLLO_DARK_RAISE", "0"))
+PATCH_DEPTH = -RAISE if RAISE else SUNK     # how far a panel's or corner's dark face lies under the plate's
+                                            # surface (negative: above it)
+PAD_CHAMFER = 0.008         # across a pad's top edge where its side stands on a line
+HATCH_CUT = 0.07           # the hatch's corners are cut off from this far before the corner; every other line's
                             # corner that turns 45 degrees or more and is no join has the small chamfer (cut_corners)
 BORDER_INSET = 0.085        # deck border line from the deck's sharp edge: 44 mm in from where its bevel starts
 BOLT_INSET = 0.05           # a bolt's centre from the lines beside it
@@ -185,24 +197,48 @@ class Stretch:
 
 @dataclass
 class Sunk:
-    """A flat dark face to sink into the plate: its corners (counter-clockwise seen from outside), whether each
-    edge (from a corner to the next) is the centre of a line, where the recess gets a wall, and which cutter it
-    goes into (faces that share a fold go into different cutters, so no cutter overlaps itself)."""
+    """A flat dark face to sink into the plate (or raise off it, RAISE): its corners (counter-clockwise seen from
+    outside), whether each edge (from a corner to the next) is the centre of a line, where the recess or pad gets
+    a wall, and which cutter it goes into when sunk (faces that share a fold go into different cutters, so no
+    cutter overlaps itself)."""
     points: list[Vector]
     walled: list[bool]
     cutter: int
+    upright: bool = False   # raised, its walls stand upright, not square to it: a corner's seam runs up the skirt and
+                            # on over the deck in one upright plane, so one wall stands on both halves
 
     def mirrored(self) -> "Sunk":
         """The same face on the gun's other side."""
         count = len(self.points)
         walled = [self.walled[(count - 2 - k) % count] for k in range(count)]
-        return Sunk([flipped(p, -1) for p in reversed(self.points)], walled, self.cutter)
+        return Sunk([flipped(p, -1) for p in reversed(self.points)], walled, self.cutter, self.upright)
+
+    def normal(self) -> Vector:
+        pts = self.points
+        return sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector()).normalized()
+
+    def bounds(self, height: float) -> list["HalfSpace"]:
+        """The face's part of a pad standing height proud of it: its plane lifted height, and a wall on each walled
+        edge with a chamfer across the wall's top edge."""
+        nrm = self.normal()
+        top = HalfSpace(nrm, nrm.dot(self.points[0]) + height)
+        out = [top]
+        centre = sum(self.points, Vector()) / len(self.points)
+        for a, b, walled in zip(self.points, self.points[1:] + self.points[:1], self.walled):
+            if not walled:
+                continue
+            away = (b - a).cross(UP if self.upright else nrm).normalized()
+            if away.dot(centre - a) > 0:
+                away = -away
+            wall = HalfSpace(away, away.dot(a))
+            out += [wall, wall.chamfer(top, PAD_CHAMFER)]
+        return out
 
     def mouth(self) -> tuple[list[Vector], Vector]:
         """Where the face's recess opens on the surface, and the surface's normal: the face itself, drawn out by
         SUNK_REACH past each edge with no wall."""
         origin = self.points[0]
-        nrm = sum((a.cross(b) for a, b in zip(self.points, self.points[1:] + self.points[:1])), Vector()).normalized()
+        nrm = self.normal()
         u = (self.points[1] - origin).normalized()
         v = nrm.cross(u)
         flat = [((p - origin).dot(u), (p - origin).dot(v)) for p in self.points]
@@ -218,6 +254,46 @@ def convex(outline: list[Vector], nrm: Vector) -> bool:
     """Does a flat outline, counter-clockwise seen from nrm, turn left at every corner?"""
     corners = zip(outline, outline[1:] + outline[:1], outline[2:] + outline[:2])
     return all((b - a).cross(c - b).dot(nrm) > -1e-9 for a, b, c in corners)
+
+
+SOLID_TOLERANCE = 1e-5      # m: a point this near a half-space's plane counts as on it (mathutils works in floats)
+
+
+@dataclass(frozen=True)
+class HalfSpace:
+    """The points p with n . p <= d (n of unit length)."""
+    n: Vector
+    d: float
+
+    def chamfer(self, other: "HalfSpace", cut: float) -> "HalfSpace":
+        """The half-space that cuts a chamfer across the edge where this plane meets other's, cut back along
+        other's plane."""
+        both = self.n + other.n
+        sine = math.sqrt(max(0.0, 1.0 - self.n.dot(other.n) ** 2))
+        return HalfSpace(both / both.length, (self.d + other.d - cut * sine) / both.length)
+
+
+def add_convex(bm: bmesh.types.BMesh, bounds: list[HalfSpace]) -> None:
+    """The convex solid where all the half-spaces meet, added to bm as a closed mesh, outward, its flat faces
+    whole."""
+    points = []
+    for a, b, c in itertools.combinations(bounds, 3):
+        rows = Matrix([a.n, b.n, c.n])
+        if abs(rows.determinant()) < 1e-9:
+            continue
+        p = rows.inverted() @ Vector((a.d, b.d, c.d))
+        if all(h.n.dot(p) <= h.d + SOLID_TOLERANCE for h in bounds):
+            points.append(p)
+    verts = [bm.verts.new(p) for p in points]
+    bmesh.ops.remove_doubles(bm, verts=verts, dist=SOLID_TOLERANCE)
+    hull = bmesh.ops.convex_hull(bm, input=[v for v in verts if v.is_valid])
+    spare = [g for g in hull["geom_interior"] + hull["geom_unused"] if isinstance(g, bmesh.types.BMVert)]
+    bmesh.ops.delete(bm, geom=spare, context='VERTS')
+    faces = [g for g in hull["geom"] if isinstance(g, bmesh.types.BMFace) and g.is_valid]
+    edges = list({e for f in faces for e in f.edges})
+    merged = bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.1), verts=list({v for e in edges for v in e.verts}),
+                                      edges=edges)
+    bmesh.ops.recalc_face_normals(bm, faces=merged["region"])
 
 
 @dataclass
@@ -313,24 +389,29 @@ def corner_sunk(plate: Plate, corner: "DarkCorner") -> list[Sunk]:
     foot, top = plate.foot, plate.top
     before, after = corner.before, corner.after
     deck = [before.fold, top[first], top[last], after.fold, after.border, before.border]
-    return [Sunk(deck, [False, False, False, True, True, True], 0),
-            Sunk([foot[first], foot[last], top[last], top[first]], [False] * 4, 1),
-            Sunk([foot[last], after.foot, after.fold, top[last]], [False, True, False, False], 2),
-            Sunk([before.foot, foot[first], top[first], before.fold], [False, False, False, True], 3)]
+    return [Sunk(deck, [False, False, False, True, True, True], 0, upright=True),
+            Sunk([foot[first], foot[last], top[last], top[first]], [False] * 4, 1, upright=True),
+            Sunk([foot[last], after.foot, after.fold, top[last]], [False, True, False, False], 2, upright=True),
+            Sunk([before.foot, foot[first], top[first], before.fold], [False, False, False, True], 3, upright=True)]
 
 
-def sunk_faces(plate: Plate) -> list[Sunk]:
-    """Every dark face of the plate: the ring, the six panels and the four corners. Each one's walled edges are
-    the centre of the line drawn round it, chamfers included."""
+def ring_face(plate: Plate) -> Sunk:
+    """The dark ring under the cone, its edges the centre of the line round it, chamfers included."""
     ring = ring_line(plate)
-    sunk = [Sunk(ring, [True] * len(ring), 0)]
+    return Sunk(ring, [True] * len(ring), 0)
+
+
+def dark_patches(plate: Plate) -> list[list[Sunk]]:
+    """The plate's other dark faces, in the groups that stand as one pad when raised: each of the six panels on
+    its own (no wall along the plate's bottom edge), and each corner's four faces together."""
+    patches = []
     for panel in ring_panels(plate):
         outline = panel.outline()
-        left = Sunk(outline, [False] + [True] * (len(outline) - 1), 0)     # open along the plate's bottom edge
-        sunk += [left, left.mirrored()]
+        left = Sunk(outline, [False] + [True] * (len(outline) - 1), 0)
+        patches += [[left], [left.mirrored()]]
     for left_corner in dark_corners(plate):
-        sunk += corner_sunk(plate, left_corner) + corner_sunk(plate, left_corner.mirrored(plate))
-    return sunk
+        patches += [corner_sunk(plate, left_corner), corner_sunk(plate, left_corner.mirrored(plate))]
+    return patches
 
 
 def flipped(v: Vector, sign: int) -> Vector:
@@ -338,10 +419,11 @@ def flipped(v: Vector, sign: int) -> Vector:
     return Vector((sign * v.x, v.y, v.z))
 
 
-def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifier: str) -> None:
-    """One boolean on the plate; the cutter stays out of the export. What it cuts is dark metal with hard edges:
-    the cutter's faces are on the plate's second material, flat shaded and mapped as the plate's are, and the
-    cut faces take all three from them."""
+def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifier: str,
+                   operation: str = 'DIFFERENCE') -> None:
+    """One boolean on the plate (operation 'UNION' adds the cutter to it instead); the cutter stays out of the
+    export. What it cuts or adds is dark metal with hard edges: the cutter's faces are on the plate's second
+    material, flat shaded and mapped as the plate's are, and the new faces take all three from them."""
     for f in cutter.faces:
         f.material_index = 1
     cutter.normal_update()
@@ -356,7 +438,7 @@ def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifi
     helper.hide_render = True
     helper.display_type = 'WIRE'
     mod = plate_ob.modifiers.new(modifier, 'BOOLEAN')
-    mod.operation, mod.solver, mod.object, mod.material_mode = 'DIFFERENCE', 'EXACT', helper, 'INDEX'
+    mod.operation, mod.solver, mod.object, mod.material_mode = operation, 'EXACT', helper, 'INDEX'
     plate_ob.modifiers.move(len(plate_ob.modifiers) - 1, 1)     # after the bevel, before the weighted normals
 
 
@@ -380,9 +462,23 @@ def build_recesses(plate_ob, sunk: list[Sunk]) -> None:
         cut_from_plate(plate_ob, cutter, "Helper_SunkCutter%d" % number, "SunkDark%d" % number)
 
 
-def recess_holes(sunk: list[Sunk]) -> tuple[Hole, ...]:
-    """Each recess's mouth, for cutting the plate's lines off at its edge."""
-    return tuple(Hole(tuple(outline), nrm, MOUTH_BAND) for outline, nrm in (dark.mouth() for dark in sunk))
+def build_pads(plate_ob, patches: list[list[Sunk]]) -> None:
+    """Each patch of dark faces as one pad standing RAISE proud of the plate, down to the floor, joined to the
+    plate by one boolean. A pad is convex (the plate is convex under each patch), so it is the meet of its faces'
+    lifted planes, its walls and the floor; it fills the plate under it, which the union swallows."""
+    pads = bmesh.new()
+    for patch in patches:
+        add_convex(pads, [HalfSpace(DOWN, -Z_BOTTOM)] + [bound for face in patch for bound in face.bounds(RAISE)])
+    cut_from_plate(plate_ob, pads, "Helper_DarkPads", "RaisedDark", 'UNION')
+
+
+def recess_holes(faces: list[Sunk], raised: bool) -> tuple[Hole, ...]:
+    """Each recess's mouth (or each raised pad's foot), for cutting the plate's lines off at its edge."""
+    holes = []
+    for face in faces:
+        outline, nrm = face.mouth()
+        holes.append(Hole(tuple(outline), nrm, MOUTH_BAND, upright=raised and face.upright))
+    return tuple(holes)
 
 
 def surface_tree(plate_ob) -> BVHTree:
@@ -744,7 +840,7 @@ def foot_recess(side: Side, skirt: Skirt, length: float = RECESS_LENGTH, sunk: f
     bottom edge (where that edge's chamfer ends). The owner: "it needs to wrap to the bottom edge on the angled
     faces" (2026-12-12), said while an upright lip still stood under the slope. sunk: how far the face lies
     below the skirt's plane there (a dark panel's floor, which meets the plate's underside farther up the
-    slope)."""
+    slope; negative for a raised panel's top, which meets it farther down)."""
     low = [skirt.at(u, v) for u, v in skirt.low]
     along = (low[1] - low[0]).normalized()
     up = along.cross(skirt.nrm)
@@ -911,7 +1007,7 @@ def plate_decals(plate: Plate, tree: BVHTree, dec: Decals, foot) -> None:
         halves[sign] = (prow_decals(side, plate), rear_decals(side, plate))
         for panel in panels:
             panel_decals(side, panel)
-            foot_recess(side, panel.skirt, panel_recess_length(panels), SUNK)
+            foot_recess(side, panel.skirt, panel_recess_length(panels), PATCH_DEPTH)
     centre_decals(dec, plate, foot)
     dec.seam(ring_line(plate), UP, closed=True)
     prow, rear = halves[1]
@@ -931,10 +1027,15 @@ def build_plate(col, parent, foot):
     plate_ob = build_plate_mesh(plate, col, parent)
     if foot.channel:
         build_channel(plate_ob, foot, col, parent)
-    unsunk = surface_tree(plate_ob)
-    sunk = sunk_faces(plate)
-    build_recesses(plate_ob, sunk)
-    dec = Decals(holes=recess_holes(sunk))
-    plate_decals(plate, unsunk, dec, foot)
+    plain = surface_tree(plate_ob)
+    ring, patches = ring_face(plate), dark_patches(plate)
+    patch_faces = [face for patch in patches for face in patch]
+    if RAISE:
+        build_recesses(plate_ob, [ring])
+        build_pads(plate_ob, patches)
+    else:
+        build_recesses(plate_ob, [ring] + patch_faces)
+    dec = Decals(holes=recess_holes([ring], False) + recess_holes(patch_faces, bool(RAISE)))
+    plate_decals(plate, plain, dec, foot)
     dec.finish("Plate_", col, parent)
     return plate

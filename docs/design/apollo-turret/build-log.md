@@ -736,3 +736,21 @@ The owner (2026-12-12): "Can we make all of the dark metal panels and corners 3D
 **For the first export.** A recess's rim now carries half a line (8 mm, its dark core on the rim): check in game that it still reads as a line round the recess.
 
 Renders: `renders/h29_top.png` (straight down, orthographic, 320 px per metre), `h29_sheet.png`, `h29_persp.png`, `h29_deck.png`, `h29_rear.png`, `h29_pedestal.png`, `h29_ring.png`, `h29_drive.png`, close-ups `h29_closeup_neck.png`, `h29_closeup_nose.png`, `h29_closeup_rearblock.png`, `h29_closeup_diag.png`, `h29_closeup_pad.png`.
+
+## 2026-12-12: Experiment, the panels and corners raised 4 cm (the ring stays sunk)
+
+The owner, on the sunk build `h29` (2026-12-12): "I like it, but I kinda want to experiment with a version that has those 2cm faces actually raised 4cm above the surface rather than sunk down", and on the first raised preview, which raised the ring too: "I didn't want the area underneath the cone pedestal raised too, I want that to stay recessed".
+
+**A switch, not a replacement.** `APOLLO_DARK_RAISE=0.04` builds this version; unset, the build is `h29`'s, every dark face sunk 2 cm (checked: the default rebuilds to the same 3,111 base triangles and 234 decal faces, 0 off the surface). The raised build is saved apart, as `ApolloTurret_raised.blend` in the reference folder; `ApolloTurret.blend` stays the sunk `h29` build.
+
+**Change.**
+
+- `build_plate.py` `RAISE`, `build_pads`: the six panels and the four corners stand 4 cm proud of the plate on the same outlines, with an 8 mm chamfer across the top edge of each side that stands on a line (`PAD_CHAMFER`). The dark ring under the cone stays sunk 2 cm, and the toothed ring stands on its floor as before.
+- Each corner's four faces (deck piece, bevel face, the skirt strip each side) are one pad, so the pads meet on the folds' bisectors without seams of their own. A pad is convex (the plate is convex under each patch), so it is built as the meet of half-spaces (`HalfSpace`, `add_convex`): its faces' planes lifted 4 cm, its walls, the chamfers and the floor. The first raised preview built each face as its own pad; where four met at a corner they shared faces and left 110 open or over-shared edges.
+- A panel's sides stand square to its face; a corner's stand upright, because each seam runs up the skirt and on over the deck in one upright plane.
+- `decals.py` `Hole.upright`: the lines round a raised corner are cut off along the same upright walls (square-to-face cuts left four pieces at the nose's seams 0.5 to 1 mm off the wall).
+- The #36 at each panel's foot sits on the pad's top, 3 mm above where that top meets the floor's plane.
+
+**Checks** on the saved raised `h30` build: height 4.14 m; triangles base 3,395, azimuth 20,327, elevation 17,322. Evaluated `Base_Plate`: 824 triangles, 0 open or non-manifold edges. Decal fit: 233 footplate decal faces; 114 are lines that end against a pad's wall (`check_decal_fit.py` reads 0 mm at those corners, as a corner touching the wall should; checked apart against the plate without the pads, where they sit at the 1.5 mm stand-off), 0 off the surface. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
+
+Renders: `renders/h30_top.png` (straight down, orthographic, 320 px per metre), `h30_sheet.png`, `h30_persp.png`, `h30_deck.png`, `h30_rear.png`, `h30_pedestal.png`, `h30_ring.png`, `h30_drive.png`, close-ups `h30_closeup_neck.png`, `h30_closeup_nose.png`, `h30_closeup_rearblock.png`, `h30_closeup_diag.png`, `h30_closeup_pad.png`.
