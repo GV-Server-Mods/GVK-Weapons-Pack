@@ -819,3 +819,31 @@ The owner: "now lets do the other decals on the footplate". From the 24-piece sh
 **Checks** on the saved `h34` build: height 4.14 m; triangles base 4,007, azimuth 20,327, elevation 17,322. Evaluated `Base_Plate`: 0 open or non-manifold edges. Decal fit: 458 footplate decal faces; 114 are lines that end against a pad's wall, 0 off the surface. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees, the one pair that touches at rest skipped.
 
 Renders: `renders/h34_top.png` (straight down, orthographic, 320 px per metre), `h34_top_markings.png` (its crop around the ring), `h34_sheet.png`, `h34_persp.png`, `h34_deck.png`, `h34_rear.png`, `h34_pedestal.png`, `h34_ring.png`, `h34_drive.png`, `h34_front.png`, `h34_side.png`, close-ups `h34_closeup_neck.png`, `h34_closeup_nose.png`, `h34_closeup_rearblock.png`, `h34_closeup_diag.png`, `h34_closeup_pad.png`.
+
+## 2026-12-13: Cone seams follow the drum; a lip with a hazard stripe
+
+The owner: "I want the seam style to kinda follow the seams on the barrel body of the gun rather than 5 arbitrary mismatched panels. Come up with something interesting but not too crazy, and have critic review it while I step away from my PC. I want to do a small lip at the bottom edge of the cone with a hazard stripe decal too. I do like the multi-panel kind of look with the #36 decals on the sides that look like pull points to open them." The "barrel body" is the gun's round white drum, which stands on the dark turning plate right above the cone.
+
+**The drum's seams**, read from its decal mesh (`Decals_DrumSeams_Az`): a belt seam 0.115 m above its foot and one near its top; upright seams at 29.7 and 150.3 degrees each way from the front, beside its central channel; bolts just inside the belts, about 8 cm from the upright seams; four slanted slot vents low on each side.
+
+**Change** (`build_azimuth.py`: `cone_surfaces`, `cone_shell`, `cone_decals`, `corner_bolts`, `side_vent`, `hazard_stripe`; `Revolved.recess` in `revolved.py`; the stripe piece in `decals.py`):
+
+- **Facets:** the cone has 90 facets of 4 degrees (64 before), so every upright seam, bolt and vent slot below lies on a facet's middle.
+- **Belts:** a belt seam 0.115 m below the cone's top, mirroring the drum's across the dark plate, and one 0.15 m above the lip.
+- **Upright seams:** at 30 and 150 degrees each way, continuing the drum's, and at 70 and 110 between. That makes one wide front panel, the drive's access cover stencilled AZIMUTH DRIVE (50 mm letters), and three equal panels each side. The belts stop at the 150-degree seams beside the breech pit and turn into them with the usual 7.5 mm corner chamfer.
+- **Bolts:** a 45 mm bolt in each panel corner, 8 cm from the upright seam on both rows and 4.5 cm inside the belt.
+- **Pull recesses:** one #36 recess, 0.45 m long, at mid-height on the front side of every upright seam, its wide edge on the seam as on the footplate. The front panel has one at each edge; each side panel has one at its rear edge.
+- **Vents:** three of the drum's slanted slots (Atlas3 #15, 68 by 160 mm, tilted 24 degrees with the top toward the front), centred low on each side's middle panel.
+- **Lip:** 7 cm tall and 1.5 cm proud of the cone's foot, with a 12 mm chamfer and a flat ledge in to the cone. The yellow and black stripe (Atlas2 #66) is 4 cm tall and laid half as long again as the piece's own 45 degrees. It runs one quad per facet, its pattern carried on unbroken, round the front to 5 mm short of the line under each wall of the breech pit's slot (the owner: "run the stripe right to the slot"). The slot ends about 0.2 m above the lip, so the lip runs on unbroken behind it.
+
+**Critic rounds** (fresh Fable critics, shown the old cone, the drum's close views, the footplate and the owner's words):
+- **c1:** "ready to show the owner". The critic asked for single recesses beside the seams instead of back-to-back pairs, which read as one latch. It also asked for bolts at a constant distance from the seams, the foot belt raised (three lines crowded the lip), a larger stencil, and the drum's vent echoed on the cone.
+- **c2:** the vents nearly lined up with the drum's, which looked like a mistake, so they were centred on their own panel. The recesses were lengthened from 0.30 to 0.45 m. The stripe was made coarser (it read as a dotted line) and ended under the 150-degree seams.
+- **c3:** no real problems.
+- **Not taken:** more detail on the front panel. A bolt on its centre line would lie across two facets.
+
+The owner on c3: "go, run the stripe right to the slot".
+
+**Checks** on the saved `h35` build: height 4.14 m; triangles base 4,011, azimuth 21,815, elevation 17,322. Cone decal fit: 301 faces, every corner its stand-off above the evaluated `Az_Cone`. `Az_Cone`: 0 open or non-manifold edges. Evaluated `Base_Plate`: 0. Footplate decal fit: 458 faces, 114 lines ending against a pad's wall, 0 off. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees, the one pair that touches at rest skipped.
+
+Renders: `renders/h35_cone_frontleft.png`, `h35_cone_left.png`, `h35_cone_rearleft.png`, `h35_cone_front.png`, `h35_cone_lip.png`, `h35_cone_seam.png`, `h35_cone_slot.png` (with the gun), `h35_top.png` (straight down, 320 px per metre), `h35_sheet.png`, `h35_persp.png`, `h35_pedestal.png`, `h35_deck.png`, `h35_rear.png`, `h35_ring.png`, `h35_drive.png`, `h35_front.png`, `h35_side.png`; the c3 preview the owner approved, `h35_preview_cone_*.png`.

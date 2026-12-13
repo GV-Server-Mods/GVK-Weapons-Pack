@@ -7,7 +7,7 @@ import math
 from dataclasses import dataclass
 from mathutils import Vector
 from common import AXIS_Y, offset_poly
-from decals import BOLT, SEAM_W, THIN_W, Decals, faceted
+from decals import BOLT, SEAM_W, THIN_W, Decals, RecessPiece, faceted
 
 Waypoint = tuple[float, float]      # (degrees from the front, positive toward the gun's left; height fraction)
 
@@ -92,6 +92,13 @@ class Revolved:
 
     def bolt(self, dec: Decals, deg: float, t: float, size: float = BOLT) -> None:
         dec.bolt(self.point(deg, t), self.facet_normal(self.facet(deg)), size)
+
+    def recess(self, dec: Decals, deg: float, t0: float, t1: float, toward: float, piece: RecessPiece) -> None:
+        """A recess piece with its wide edge on the upright line at deg from t0 to t1, reaching toward the angle
+        toward. It lies on the line's facet, so the line must run down a facet's middle."""
+        mid = (t0 + t1) / 2
+        dec.recess(self.point(deg, t0), self.point(deg, t1), self.point(toward, mid) - self.point(deg, mid),
+                   self.facet_normal(self.facet(deg)), piece)
 
     def text(self, dec: Decals, deg: float, t: float, string: str, height: float) -> None:
         """Lettering centred on (deg, t), each letter on its own facet."""
