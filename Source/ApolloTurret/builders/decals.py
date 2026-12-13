@@ -54,6 +54,7 @@ class RecessPiece:
     across: tuple[float, float]     # uv step over the whole of t
     length_px: float
     depth_px: float
+    clear_px: float                 # at each end of the wide edge, this much of the piece is see-through
 
     def depth(self, length: float) -> float:
         """How far the piece reaches from its wide edge when that edge is length long."""
@@ -69,9 +70,8 @@ class RecessPiece:
 
 # Atlas3 #36, long bar with slanted ends, 988 x 122 px, whole: an even floor with a wall all round. Keen lays it
 # along edges at 329 x 41 mm (199 to 498 long) on large grid (se-dev-blender, keen-style/standard-parts).
-LONG_RECESS = RecessPiece((0.0088, 0.189), (0.4824, 0.0), (0.0, 0.0595), 988, 122)
-FOLD_LAP = 0.0008   # a strip of a recess laid over a fold starts this far back over the fold: each strip is lifted
-                    # off its own face, so at a fold two strips that only met would part by a hair
+# Its wide edge is solid from 10 px in at either end, and 5 px farther in half a panel line's width up from it.
+LONG_RECESS = RecessPiece((0.0088, 0.189), (0.4824, 0.0), (0.0, 0.0595), 988, 122, 13)
 # Atlas3 #8 (the trapezoid wedge, uv box 0.6504, 0.8179 to 0.731, 0.9946, 165 x 362 px, wide edge on the left) is
 # not used on the footplate: it has too few pixels to be laid large (a whole one 0.88 m wide, round h11, was "too
 # low" in resolution, "that needs to stay small"), and the owner then set it aside, "just use 36" (2026-12-12).
@@ -269,24 +269,22 @@ class Decals:
         run = b - a
         reach = Vector(inward) - nrm * nrm.dot(inward)
         reach = (reach - run * (reach.dot(run) / run.length_squared)).normalized() * piece.depth(run.length)
-        self.recess_over(a, b, [(reach, nrm)], piece, material)
+        if piece.handed() * run.cross(reach).dot(nrm) < 0:
+            a, run = b, -run        # the piece reads the same from both ends; unmirrored, its relief stays a recess
+        self.face(material, [a, a + run, a + run + reach, a + reach],
+                  [piece.uv(0, 0), piece.uv(1, 0), piece.uv(1, 1), piece.uv(0, 1)], nrm)
 
-    def recess_over(self, a, b, steps: list[tuple[Vector, Vector]], piece: RecessPiece, material=DARK_DETAILS):
-        """A dark trapezoid recess with its wide edge from a to b, laid over folds that run parallel to that edge.
-        steps: the (reach, normal) of each flat piece of surface it crosses in turn, wide edge first; their
-        lengths add up to the piece's depth."""
-        a, run = Vector(a), Vector(b) - Vector(a)
-        if piece.handed() * run.cross(steps[0][0]).dot(steps[0][1]) < 0:
-            a, run = a + run, -run  # the piece reads the same from both ends; unmirrored, its relief stays a recess
-        depth = sum(reach.length for reach, _ in steps)
-        t0 = 0.0
-        for k, (reach, nrm) in enumerate(steps):
-            t1 = t0 + reach.length / depth
-            lap = FOLD_LAP if k else 0.0
-            start, t_start = a - reach.normalized() * lap, t0 - lap / depth
-            self.face(material, [start, start + run, a + run + reach, a + reach],
-                      [piece.uv(0, t_start), piece.uv(1, t_start), piece.uv(1, t1), piece.uv(0, t1)], nrm)
-            a, t0 = a + reach, t1
+    def half_seam(self, a, b, keep, nrm, width=SEAM_W, material=SEAMS):
+        """The half of a straight panel line from a to b that lies toward keep. A piece laid to the line's centre
+        takes the place of its other half: two decals that overlap are not reliably drawn upper one last in the
+        game (se-dev-blender, decals: depth test without depth write), so the line is cut, not covered."""
+        a, b, nrm = Vector(a), Vector(b), Vector(nrm).normalized()
+        side = nrm.cross((b - a).normalized()) * (width / 2)
+        u0, v0, _, v1 = PANEL_LINE
+        u1, v_mid, v_edge = u0 + (b - a).length * SEAM_U_PER_M, (v0 + v1) / 2, v1
+        if side.dot(keep) < 0:
+            side, v_edge = -side, v0
+        self.face(material, [a, b, b + side, a + side], [(u0, v_mid), (u1, v_mid), (u1, v_edge), (u0, v_edge)], nrm)
 
     @staticmethod
     def _letters(string, height):

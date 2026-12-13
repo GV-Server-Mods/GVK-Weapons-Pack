@@ -491,3 +491,36 @@ Not changed: seams, brackets, the side pads (their pockets still start above the
 **Checks** on the saved `h12` build: height 4.14 m; triangles base 3,982, azimuth 20,237, elevation 17,322. `check_decal_fit.py`: 190 footplate decal faces, 0 off the surface. `check_winding.py`: 47 closed parts, 0 inside out. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear.
 
 Renders: `renders/h12_sheet.png`, `h12_persp.png`, `h12_deck.png`, `h12_rear.png`, `h12_pedestal.png`, `h12_ring.png`, `h12_drive.png`, `h12w_sheet.png`, `h12w_persp.png`, `h12w_radome.png`, `h12w_low.png`, close-ups `h12_closeup_neck.png`, `h12_closeup_nose.png`, `h12_closeup_rearblock.png`, `h12_closeup_diag.png`, `h12_closeup_pad.png`.
+
+## 2026-12-12: Upright lip removed (slope runs to the floor); recesses laid to the seams' centre lines; prow deck recesses one size
+
+The owner on the `h12` build (2026-12-12):
+
+- "why is there a small vertical edge around the entire perimeter? can we get rid of that so the angled faces all the way around the foot plate go all the way to the bottom edge (plus the 22mm chamfer, if I recall the size correctly that you use elsewhere too)"
+- "I want those # 36 bevels to move even close to the seam lines so they are on top, and the edge of the decal is at the center of the seam, not at the edge of the seam."
+- "the three # 36 decals on the top face of the of the nose should all be the same size (the smaller size of the 3)."
+
+**Why the lip was there.** The plate was first built as a 45 degree skirt on a 72 mm upright lip, so the slope did not end in a knife edge on the floor. Nothing needed it.
+
+**Changes** (`build_plate.py`, `decals.py`).
+
+- **Lip removed** (`OUTLINE_RISE`, `Plate.foot`, `build_plate_mesh`). Every skirt face now runs at 45 degrees from the deck to the floor. The deck, and everything drawn on it, is where it was: the slope is carried on down past the old outline, so the plate's foot stands 72 mm farther out all round (4.46 by 7.94 m before, 4.60 by 8.08 m now; the block is 7.5 by 12.5 m). Keeping the old footprint instead would have moved the deck's edge in by 72 mm, and at the side flats only 40 mm of deck lies between that edge and the dark channel round the cone.
+- **Bottom edge chamfer.** The bottom edge gets the same chamfer as every other fold, 12 mm back on each face. Because the slope meets the floor at 45 degrees, that comes out 9 mm across there, against 22 mm on the deck's folds. It faces partly down, so no decal is laid on it: lines and recesses "to the floor" end where it begins (`UNDERSIDE`, `EDGE_GAP`).
+- **Things on the skirt kept their place** relative to the deck: the side pads (their fractions of the face restated for the taller face: `PAD_FOOT`, `PAD_TOP`, `PAD_STEP`) and the prow brackets (long side now 0.25 m above the bottom edge, which is where it was). Seams, bracket returns and the pads' legs run straight on down the slope to the bottom edge.
+- **Recesses on the seam's centre line** (`seam_recess`, `seam_past`, `Decals.half_seam`, `Cover`). Each #36 that lies against a seam (four on the deck's border lines, one under each prow bracket's long side) now has its wide edge on the seam's centre line, 8 mm closer than before. The game does not reliably draw the upper of two overlapping decals last (se-dev-blender `references/decals.md`: depth test without depth write), so the recess is not stacked on the seam: along the stretch it covers, the seam is drawn as its outer half only, and the recess takes the place of the inner half. In the render this reads as the recess lying over the line.
+- **Prow deck recesses one size** (`prow_recess_length`): the two on the prow's long border lines are now 0.56 m by 69 mm, the size the nose's already had (what fits between the border's nose corners with 12 cm clear each end).
+- The skirt recesses lie flat on the slope with their wide edge at the bottom edge; the strips over the lip and fold (`recess_over`, `FOLD_LAP`) are gone with the lip. The nose skirt's recess, scaled to fit between its corner seams, is 0.90 m (it was 0.84 m): the foot of that face is longer now.
+
+| Where | Count | Length | Depth |
+|---|---|---|---|
+| Deck, prow border lines and nose border line | 3 | 0.56 m | 69 mm |
+| Deck, tail border line | 1 | 1.00 m | 124 mm |
+| Under each prow skirt bracket's long side | 2 | 0.60 m | 74 mm |
+| Foot of each diagonal skirt face and of the tail skirt | 5 | 1.00 m | 124 mm |
+| Foot of the nose skirt | 1 | 0.90 m | 111 mm |
+
+Footplate bolts are still off.
+
+**Checks** on the saved `h13` build: height 4.14 m; triangles base 3,746, azimuth 20,237, elevation 17,322. `check_decal_fit.py`: 136 footplate decal faces, 0 off the surface. `check_winding.py`: 47 closed parts, 0 inside out. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear.
+
+Renders: `renders/h13_sheet.png`, `h13_persp.png`, `h13_deck.png`, `h13_rear.png`, `h13_pedestal.png`, `h13_ring.png`, `h13_drive.png`, `h13w_sheet.png`, `h13w_persp.png`, `h13w_radome.png`, `h13w_low.png`, close-ups `h13_closeup_neck.png`, `h13_closeup_nose.png`, `h13_closeup_rearblock.png`, `h13_closeup_diag.png`, `h13_closeup_pad.png`.
