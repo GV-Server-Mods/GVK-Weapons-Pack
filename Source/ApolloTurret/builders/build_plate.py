@@ -20,14 +20,11 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize, offset_poly_var
-from decals import BOLT, CORNER_CUT, LONG_RECESS, PILL_SLOT, Decals, Hole, faceted
+from decals import CORNER_CUT, DARK_DETAILS, DETAILS, LONG_RECESS, PILL_SLOT, Decals, Hole, faceted
 
 UP = Vector((0, 0, 1))
 DOWN = Vector((0, 0, -1))
 ACROSS = Vector((1, 0, 0))
-
-BOLTS = False               # the owner: "do bolts after I'm happy with the seams" (2026-12-12); their places stay
-                            # worked out, so turning this on brings them back
 
 # Outline (half-width on the gun's left, y), nose to rear; mirrored for the right side. The nose's corner bevel
 # (the first edge) stays about 45 degrees off the nose's edge: a bevel turned to 22 degrees, to face mostly
@@ -94,7 +91,6 @@ PANEL_LINE_DROP = 0.19      # the line's top side, below the face's top fold. It
                             # panels shorter in green on the h26 straight-down view: "shorten the 6 side face
                             # trapezoids to the mark up in green" (2026-12-12, refs/footplate-markup-9-2026-12-12.png;
                             # the three drawn measure 0.18 to 0.21 m)
-PANEL_BOLT = (0.063, 0.065) # a bolt on the deck above each leg: outside the leg's top end, in from the fold
 CHANNEL_DEPTH = 0.02
 # The dark ring: the deck round the cone is dark metal inside an eight-sided line. The owner drew it in red and
 # dark grey on the same view, in place of the round rim of the channel that showed round the cone's foot: "adjust
@@ -147,8 +143,13 @@ HATCH_CUT = 0.07           # the hatch's corners are cut off from this far befor
                             # corner that turns 45 degrees or more and is no join has the small chamfer (cut_corners)
 BORDER_INSET = 0.085        # deck border line from the deck's sharp edge: 44 mm in from where its bevel starts
 BOLT_INSET = 0.05           # a bolt's centre from the lines beside it
+FOOT_BOLT = 0.045           # every footplate bolt head, across: the owner chose 45 mm over the cone's 30 mm (2026-12-12)
+SEAT_REACH = 0.06           # a bolt is seated on the plate as built from this far above the plain surface (past a
+                            # pad's top)
 STENCIL = 0.03              # stencil height (Keen: 20 to 35 mm)
 FOLD = 0.045                # a bolt on a skirt face keeps this far from a fold
+FOOT_RISES = [FOLD + BOLT_INSET + 0.03 * k for k in range(6)]   # a bolt near the skirt's foot: the first of these
+                            # heights up the face from the bottom edge where its head lies flat
 UNDER_TURN = 0.05           # a line to the floor is draped this far in under the plate, round the bottom edge
 UNDERSIDE = -0.3            # a surface normal this far down (z) faces the floor (the bottom edge's chamfer, the
                             # underside): no decal there, or it would hang below the block
@@ -563,11 +564,27 @@ def fold_crossing(tree: BVHTree, a: Vector, b: Vector, nrm_a: Vector) -> tuple[V
     return (near[0] + far[0]) / 2, far[1]
 
 
+@dataclass
+class Surface:
+    """The plate's surface before its dark faces are sunk or raised (lines are laid out on it) and as built, with
+    them (bolts sit on it)."""
+    plain: BVHTree
+    built: BVHTree
+
+
+@dataclass
+class Seat:
+    """Where a bolt head sits on the plate as built, and its sheet: dark on a dark pad's top."""
+    at: Vector
+    nrm: Vector
+    material: str
+
+
 class Side:
     """Draws on the gun's left as given (sign 1) or mirrored onto its right (sign -1)."""
 
-    def __init__(self, dec: Decals, tree: BVHTree, sign: int):
-        self.dec, self.tree, self.sign = dec, tree, sign
+    def __init__(self, dec: Decals, surface: Surface, sign: int):
+        self.dec, self.tree, self.built, self.sign = dec, surface.plain, surface.built, sign
 
     def m(self, v) -> Vector:
         return Vector((self.sign * v[0], v[1], v[2]))
@@ -582,19 +599,32 @@ class Side:
         return loc, nrm
 
     def bolt(self, p) -> None:
-        if BOLTS:
-            self.dec.bolt(*self.on_surface(p))
+        """A bolt head over the plain surface's point nearest p, left out where it would not lie flat."""
+        seat = self.seat(p)
+        if seat:
+            self.dec.bolt(seat.at, seat.nrm, FOOT_BOLT, seat.material)
+
+    def fits(self, p) -> bool:
+        """Would a bolt head over p lie flat (not over a chamfer, a pad's wall or past an edge)?"""
+        return self.seat(p) is not None
+
+    def seat(self, p) -> Seat | None:
+        """The plate as built, straight out from the plain surface's point nearest p: on a pad's top where p lies
+        under a pad. None where a bolt head there would not lie flat."""
+        loc, nrm = self.on_surface(p)
+        at, at_nrm, _, _ = self.built.ray_cast(loc + nrm * SEAT_REACH, -nrm, 2 * SEAT_REACH)
+        if at is None:
+            return None
+        u = at_nrm.orthogonal().normalized() * (FOOT_BOLT / 2)
+        v = at_nrm.cross(u)
+        if any(self.built.find_nearest(at + a * u + b * v)[3] > FLAT_FIT
+               for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1))):
+            return None
+        raised = (at - loc).dot(nrm) > RAISE / 2
+        return Seat(at, at_nrm, DARK_DETAILS if raised else DETAILS)
 
     def recess(self, a, b, inward, nrm) -> None:
         self.dec.recess(self.m(a), self.m(b), self.m(inward), self.m(nrm), LONG_RECESS)
-
-    def fits(self, p, size: float = BOLT) -> bool:
-        """Does a flat decal of this size at p lie on the surface (not over a chamfer or past an edge)?"""
-        centre, nrm = self.on_surface(p)
-        u = nrm.orthogonal().normalized() * (size / 2)
-        v = nrm.cross(u)
-        return all(self.tree.find_nearest(centre + a * u + b * v)[3] < FLAT_FIT
-                   for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1)))
 
     def slot(self, p, along, length, width=None) -> None:
         loc, nrm = self.on_surface(p)
@@ -904,11 +934,9 @@ def skirt_seam(side: Side, fall: Fall, onward: list[Vector], tip: bool = False) 
     flanks = (fall.beside(-BOLT_INSET), fall.beside(BOLT_INSET))
     # the foot pair moves up the face together until both heads lie flat; where one side
     # never clears (the rear block's short side), only the other side gets its foot bolt
-    rises = [FOLD + BOLT_INSET + 0.03 * k for k in range(6)]
-    rise = next((r for r in rises if all(side.fits(f.above(r)) for f in flanks)), rises[0])
+    rise = next((r for r in FOOT_RISES if all(side.fits(f.above(r)) for f in flanks)), FOOT_RISES[0])
     for f in flanks:
-        if side.fits(f.above(rise)):
-            side.bolt(f.above(rise))
+        side.bolt(f.above(rise))
         side.bolt(f.at(FOLD + BOLT_INSET))
 
 
@@ -922,14 +950,17 @@ def bracket(side: Side, returns: tuple[Fall, Fall], rise: float) -> None:
 
 def panel_decals(side: Side, panel: Panel) -> None:
     """A panel's line (up one leg from the floor, along the top and down the other leg, a chamfer on each corner),
-    a bolt on the deck above each leg, and an oval vent on the pad's top inside each of its top corners, at 45
-    degrees to the top line and pointing at the corner."""
+    a bolt on the skirt outside each leg's foot (the owner's red dots at the face's bottom corners,
+    refs/footplate-mockup-2026-12-12.png; the drawing's dots on the deck above the face's ends have no room since
+    the dark ring came to 6 cm from the fold), and an oval vent on the pad's top inside each of its top corners, at
+    45 degrees to the top line and pointing at the corner."""
     first, last = panel.legs
     skirt = panel.skirt
     side.over_folds(first.to_floor()[::-1] + panel.line() + last.to_floor())
-    outside, in_from_fold = PANEL_BOLT
-    for leg, out in ((first, -outside), (last, outside)):
-        side.bolt(skirt.at(leg.u + out, 0.0) + skirt.inward() * in_from_fold)
+    for leg, out in ((first, -1.0), (last, 1.0)):
+        beside = leg.beside(out * BOLT_INSET * math.hypot(1.0, leg.lean))
+        rise = next((r for r in FOOT_RISES if side.fits(beside.above(r))), FOOT_RISES[0])
+        side.bolt(beside.above(rise))
     v = PANEL_LINE_DROP + VENT_INSET
     width = VENT_LENGTH * (PILL_SLOT[2] - PILL_SLOT[0]) / (PILL_SLOT[3] - PILL_SLOT[1])
     for leg, inward in ((first, 1.0), (last, -1.0)):
@@ -1044,11 +1075,12 @@ def both_halves(left: list[Vector]) -> list[Vector]:
     return left[:-1] + [Vector((-p.x, p.y, p.z)) for p in reversed(left[:-1])]
 
 
-def plate_decals(plate: Plate, tree: BVHTree, dec: Decals, foot) -> None:
-    """The footplate's lines, recesses, bolts, slots and vents after the owner's drawings (2026-12-12), laid on the
-    plate's surface as tree has it (before its dark faces are sunk or raised: a line round a dark face runs along
-    the foot of that pad's wall or the top of that recess's wall, and dec cuts off the half that would lie under
-    the pad or over the recess): the line round the dark ring and the circle on its sunk floor; a border line on
+def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot) -> None:
+    """The footplate's lines, recesses, bolts, slots and vents after the owner's drawings (2026-12-12), laid out on
+    the plain surface (before its dark faces are sunk or raised: a line round a dark face runs along the foot of
+    that pad's wall or the top of that recess's wall, and dec cuts off the half that would lie under the pad or over
+    the recess), the bolts seated on the plate as built (Side.seat): the line round the dark ring and the circle on
+    its sunk floor; a border line on
     the prow and one on the rear block, each with dark trapezoid recesses against its inner side, and a line each
     side of the rear block's deck from the ring to its border; seams across the skirt at the neck, across the rear
     block and beside each corner face, with bolts beside them; a strip panel each side of the prow; a hatch; a
@@ -1060,7 +1092,7 @@ def plate_decals(plate: Plate, tree: BVHTree, dec: Decals, foot) -> None:
     halves = {}
     panels = ring_panels(plate)
     for sign in (1, -1):
-        side = Side(dec, tree, sign)
+        side = Side(dec, surface, sign)
         halves[sign] = (prow_decals(side, plate), rear_decals(side, plate))
         for panel in panels:
             panel_decals(side, panel)
@@ -1072,7 +1104,7 @@ def plate_decals(plate: Plate, tree: BVHTree, dec: Decals, foot) -> None:
         dec.seam([Vector((foot.floor_line * math.cos(a), AXIS_Y + foot.floor_line * math.sin(a), BASE_TOP - SUNK))
                   for a in turns], UP, closed=True)
     prow, rear = halves[1]
-    whole = Side(dec, tree, 1)
+    whole = Side(dec, surface, 1)
     nose_y, tail_y = prow[-1].y, rear[-1].y
     nose_nrm = deck_normal(plate, nose_y)
     dec.seam(both_halves(prow), nose_nrm, tips=(True, True))    # each end stops on a neck seam
@@ -1093,6 +1125,6 @@ def build_plate(col, parent, foot):
     build_recesses(plate_ob, [ring])
     build_pads(plate_ob, patches)
     dec = Decals(holes=recess_holes([ring] + [face for patch in patches for face in patch]))
-    plate_decals(plate, plain, dec, foot)
+    plate_decals(plate, Surface(plain, surface_tree(plate_ob)), dec, foot)
     dec.finish("Plate_", col, parent)
     return plate

@@ -771,3 +771,21 @@ The owner, on the raised build `h30` (2026-12-12): "yeah I like that more. The r
 **Checks** on the saved `h31` build: height 4.14 m; triangles base 3,853, azimuth 20,327, elevation 17,322. Evaluated `Base_Plate`: 992 triangles, 0 open or non-manifold edges. Decal fit: 379 footplate decal faces; 114 are lines that end against a pad's wall (checked against the plate without the pads), 0 off the surface. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
 
 Renders: `renders/h31_top.png` (straight down, orthographic, 320 px per metre), `h31_sheet.png`, `h31_persp.png`, `h31_deck.png`, `h31_rear.png`, `h31_pedestal.png`, `h31_ring.png`, `h31_drive.png`, close-ups `h31_closeup_neck.png`, `h31_closeup_nose.png`, `h31_closeup_rearblock.png`, `h31_closeup_diag.png`, `h31_closeup_pad.png`.
+
+## 2026-12-12: Footplate bolts back on, at 45 mm, after the owner's drawing
+
+The owner, after a proposal of my own (bolts only on the dark pads) that they rejected outright: "what you proposed was god awful trash. I still need bolts dude", and "where are my bolts?". Their bolts are the red dots on `refs/footplate-mockup-2026-12-12.png`, laid out in `h1` and switched off in `h10` ("do bolts after I'm happy with the seams"). Head size: the owner chose 45 mm over the cone's 30 mm.
+
+**Change.**
+
+- The `BOLTS` switch is gone; the footplate's bolts are always built. Every head is Atlas3 #14 at 45 mm (`FOOT_BOLT`).
+- A bolt is placed over the plain surface as before, then seated on the plate as built (`Side.seat`: a ray straight in from 6 cm out). Where it lies over a raised pad it sits on the pad's top with a dark head (`Atlas3_Darker`); a head that would not lie flat (over a chamfer, a pad's wall or an edge) is left out.
+- The places are the drawing's: a pair across each seam near the deck's fold and near the floor (the neck seam, the rear seam and the seams each side of the four dark corners; on a corner's side the head is on the corner's top), a pair beside each seam's end at the dark ring and one at its border corner, one inside each corner of the prow and rear block borders, one at the prow strip panel's inner corner.
+- New: a bolt on the skirt outside each side panel's leg near the floor, the drawing's dots at those faces' bottom corners (left out in `h1`), at the same height as the seams' foot pairs (`FOOT_RISES`).
+- Gone: the bolt on the deck above each side panel's end (`PANEL_BOLT`). The dark ring's line now runs 6 cm in from those folds, so no 45 mm head fits between them.
+
+80 bolts in all. The rear seam (moved back in `h31`) and the seam beside the tail's dark corner are 0.20 m apart on the block's skirt, so their pairs make an even row of four at 0.10 m.
+
+**Checks** on the saved `h32` build: height 4.14 m; triangles base 4,005, azimuth 20,327, elevation 17,322. Evaluated `Base_Plate`: 0 open or non-manifold edges. Decal fit: 459 footplate decal faces; 114 are lines that end against a pad's wall (checked against the plate without the pads), 0 off the surface. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
+
+Renders: `renders/h32_top.png` (straight down, orthographic, 320 px per metre), `h32_sheet.png`, `h32_persp.png`, `h32_deck.png`, `h32_rear.png`, `h32_pedestal.png`, `h32_ring.png`, `h32_drive.png`, close-ups `h32_closeup_neck.png`, `h32_closeup_nose.png`, `h32_closeup_rearblock.png`, `h32_closeup_diag.png`, `h32_closeup_pad.png`.
