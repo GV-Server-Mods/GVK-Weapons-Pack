@@ -18,7 +18,7 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, finalize, offset_poly_var
-from decals import BOLT, LONG_RECESS, SEAM_W, Decals
+from decals import BOLT, CORNER_CUT, LONG_RECESS, SEAM_W, Decals, faceted
 
 UP = Vector((0, 0, 1))
 ACROSS = Vector((1, 0, 0))
@@ -90,7 +90,8 @@ PANEL_FOOT_END = 0.148      # each leg meets the floor this far in from the face
 PANEL_LINE_DROP = 0.075     # the line's top side, below the face's top fold
 PANEL_BOLT = (0.063, 0.065) # a bolt on the deck above each leg: outside the leg's top end, in from the fold
 CHANNEL_DEPTH = 0.02
-HATCH_CUT = 0.07            # the hatch's corners are cut off from this far before the corner; other lines turn sharp
+HATCH_CUT = 0.07            # the hatch's corners are cut off from this far before the corner; every other line's
+                            # corner that turns 45 degrees or more and is no join has the small chamfer (cut_corners)
 BORDER_INSET = 0.085        # deck border line from the deck's sharp edge: 44 mm in from where its bevel starts
 RIM_GAP = 0.003             # a line that runs into the channel stops this short of its rim
 BOLT_INSET = 0.05           # a bolt's centre from the lines beside it
@@ -228,9 +229,9 @@ def build_plate_mesh(plate, col, parent):
     after = {(corner.bevel + 1) % n: corner.after for corner in corners}       # end strip runs to
     trapezoids = {}
     for edge, panel in zip(PANEL_FACES, ring_panels(plate)):
-        foot0, foot1, top1, top0 = panel.outline()
-        trapezoids[edge] = [foot0, foot1, top1, top0]
-        trapezoids[plate.mirror_edge(edge)] = [flipped(p, -1) for p in (foot1, foot0, top0, top1)]
+        foot0, foot1, *top = panel.outline()
+        trapezoids[edge] = [foot0, foot1] + top
+        trapezoids[plate.mirror_edge(edge)] = [flipped(p, -1) for p in [foot1, foot0] + top[::-1]]
 
     def corner_side(i: int) -> list[Vector]:
         """Skirt face i in strips, cut at the seam of each dark corner beside it. Returns the points on its
@@ -246,9 +247,9 @@ def build_plate_mesh(plate, col, parent):
     def panel_side(i: int) -> list[Vector]:
         """Skirt face i as its dark trapezoid and the light face round it. Returns the same."""
         j = (i + 1) % n
-        foot0, foot1, top1, top0 = trapezoids[i]
-        face([foot0, foot1, top1, top0], True)
-        face([plate.foot[i], foot0, top0, top1, foot1, plate.foot[j], plate.top[j], plate.top[i]])
+        foot0, foot1, *top = trapezoids[i]
+        face([foot0, foot1] + top, True)
+        face([plate.foot[i], foot0] + top[::-1] + [foot1, plate.foot[j], plate.top[j], plate.top[i]])
         return [plate.foot[i], foot0, foot1]
 
     feet, rim, necks = [], [], []
@@ -572,20 +573,33 @@ def dark_corners(plate: Plate) -> list[DarkCorner]:
             DarkCorner(TAIL_CORNER, SeamEnd.of(block_seam, block_cut), SeamEnd.of(tail_seam, tail_cut))]
 
 
+def cut_corners(pts: list[Vector]) -> list[Vector]:
+    """An open line with a small chamfer across each corner that turns 45 degrees or more. Its two ends stay as
+    they are: an end on an edge or on another line is a join. Give it the corner's two neighbours on the same
+    flat face as the corner."""
+    return faceted(pts, CORNER_CUT, closed=False)
+
+
 @dataclass
 class Panel:
     """A dark trapezoid panel on a skirt face: the two legs of its line, which lean apart toward the floor."""
     skirt: Skirt
     legs: tuple[Fall, Fall]
 
+    def feet(self) -> list[Vector]:
+        """Where the two legs meet the face's bottom edge."""
+        return [leg.at(leg.depth()) for leg in self.legs]
+
     def line(self) -> list[Vector]:
-        """The line's top side, from one leg's top end to the other's."""
-        return [leg.at(PANEL_LINE_DROP) for leg in self.legs]
+        """The line between the legs' feet: up the first leg, across the chamfer on each top corner and along the
+        top side between them, and down the last leg (four points)."""
+        first_foot, last_foot = self.feet()
+        corners = [leg.at(PANEL_LINE_DROP) for leg in self.legs]
+        return cut_corners([first_foot] + corners + [last_foot])[1:-1]
 
     def outline(self) -> list[Vector]:
-        """The dark trapezoid's corners: the two legs' feet on the bottom edge, then the line's top side back."""
-        first, last = self.legs
-        return [first.at(first.depth()), last.at(last.depth())] + self.line()[::-1]
+        """The dark face's corners: the two legs' feet on the bottom edge, then the line back to the first."""
+        return self.feet() + self.line()[::-1]
 
 
 def ring_panel(skirt: Skirt) -> Panel:
@@ -604,7 +618,7 @@ def ring_panels(plate: Plate) -> list[Panel]:
 def panel_recess_length(panels: list[Panel]) -> float:
     """The one length of the recess at every panel's foot: the whole piece's, or what the narrowest panel has room
     for between its legs."""
-    narrowest = min((foot1 - foot0).length for foot0, foot1, _, _ in (panel.outline() for panel in panels))
+    narrowest = min((foot1 - foot0).length for foot0, foot1 in (panel.feet() for panel in panels))
     return min(RECESS_LENGTH, narrowest - 2 * RECESS_MARGIN)
 
 
@@ -646,13 +660,14 @@ def skirt_seam(side: Side, fall: Fall, onward: list[Vector], tip: bool = False) 
 
 def bracket(side: Side, returns: tuple[Fall, Fall], rise: float) -> None:
     """A three-sided panel on a skirt face, open to the floor: a long side rise metres above the face's bottom
-    edge, and a return from each of its ends down to the floor. Its corners are sharp."""
+    edge, and a return from each of its ends down to the floor, with a small chamfer across each corner."""
     first, last = returns
-    side.over_folds(first.to_floor()[::-1] + [first.above(rise), last.above(rise)] + last.to_floor())
+    on_face = cut_corners([first.at(first.depth()), first.above(rise), last.above(rise), last.at(last.depth())])
+    side.over_folds(first.to_floor()[::-1] + on_face[1:-1] + last.to_floor())
 
 
 def panel_decals(side: Side, panel: Panel) -> None:
-    """A panel's line (up one leg from the floor, along the top and down the other leg; its corners are sharp)
+    """A panel's line (up one leg from the floor, along the top and down the other leg, a chamfer on each corner)
     and a bolt on the deck above each leg."""
     first, last = panel.legs
     side.over_folds(first.to_floor()[::-1] + panel.line() + last.to_floor())
@@ -680,7 +695,8 @@ def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
     joint = prow_border(plate, plate.y_neck - NECK_SEAM)
     turn = deck_point(plate, joint.x - NECK_PAST, joint.y)
     back = (rim(NECK_RIM) - turn).normalized()
-    skirt_seam(side, across_fall(flank, joint.y), [turn, rim(NECK_RIM) - back * RIM_GAP])
+    neck = across_fall(flank, joint.y)
+    skirt_seam(side, neck, cut_corners([neck.at(0.0), turn, rim(NECK_RIM) - back * RIM_GAP])[1:])
     for sideways in (-BOLT_INSET, BOLT_INSET):
         spot = rim(NECK_RIM) - back * 0.07 + back.cross(UP) * sideways
         side.bolt(Vector((spot.x, spot.y, BASE_TOP)))
@@ -696,7 +712,7 @@ def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
     # strip panel: one line from the border in, then straight back to the channel
     leave = prow_border(plate, joint.y - STRIP_LEN)
     inner = deck_point(plate, STRIP_X, leave.y + STRIP_SLANT)
-    side.over_folds([rim(STRIP_X) - Vector((0, RIM_GAP, 0)), inner, leave], tip=True)
+    side.over_folds(cut_corners([rim(STRIP_X) - Vector((0, RIM_GAP, 0)), inner, leave]), tip=True)
     side.bolt(inner + Vector((BOLT_INSET, BOLT_INSET, 0)))
     # skirt: a bracket with a recess hanging from each end of its long side
     returns = (flank.fall_through(BRACKET_U[0], BRACKET_RISE, -SPLAY),
@@ -732,8 +748,10 @@ def rear_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
         side.bolt(Vector((run_x + sideways, rim_y + 0.07, BASE_TOP)))
     side.bolt(Vector((cut_front.x - BOLT_INSET, cut_front.y - 0.03, BASE_TOP)))
     side.bolt(Vector((cut_rear.x - 0.03, cut_rear.y - BOLT_INSET, BASE_TOP)))
-    return [Vector((run_x, rim_y + RIM_GAP, BASE_TOP)), Vector((run_x, step_y - 0.07, BASE_TOP)),
-            step, cut_front, cut_rear, Vector((0.0, cut_rear.y, BASE_TOP))]
+    # the step's two corners are chamfered; the two at the corner bevel are joins (a skirt seam ends on each)
+    stepped = cut_corners([Vector((run_x, rim_y + RIM_GAP, BASE_TOP)), Vector((run_x, step_y - 0.07, BASE_TOP)),
+                           step, cut_front])
+    return stepped + [cut_rear, Vector((0.0, cut_rear.y, BASE_TOP))]
 
 
 def centre_decals(dec: Decals, plate: Plate, foot) -> None:
@@ -763,7 +781,8 @@ def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
     prow; a hatch; a bracket on each of the prow's long skirt faces and a recess at the foot of the nose's and the
     tail's (each fits between its two seams, RECESS_MARGIN clear of each: the owner's blue mark on the nose's is
     that size); the line round each of the six dark panels round the cone and the recess at each one's foot. One
-    line weight, sharp corners, and every line ends on an edge or on another line."""
+    line weight, and every line ends on an edge or on another line. A corner that turns 45 degrees or more has a
+    small chamfer across it, unless another line ends on it (the owner, 2026-12-12)."""
     bpy.context.view_layer.update()
     tree = BVHTree.FromObject(plate_ob, bpy.context.evaluated_depsgraph_get())
     halves = {}

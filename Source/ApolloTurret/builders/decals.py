@@ -114,10 +114,19 @@ def chamfered(pts, cut):
     return out
 
 
+SHARP_TURN = 44.5           # degrees: a line's corner that turns this much or more is cut off by a chamfer. The
+                            # owner: "I want every decal seam that is 45 degrees or sharper that isn't an a join to
+                            # have a small clean chamfer" (2026-12-12); the half degree is room for rounding
+CORNER_CUT = 0.0075         # that chamfer starts this far before the corner, about half a line width. At 0.03 the
+                            # owner found it "too large, I want it even smaller", and at 0.015 "halve them again"
+                            # (2026-12-12)
+
+
 def faceted(pts, start, closed=True):
     """The polyline with each corner cut off by one straight piece, from start before the corner to start after
     it: a hard 45 degree cut on a square corner (the owner found turns in 22.5 degree steps too soft,
-    2026-12-12). A corner that turns less than 35 degrees stays a plain kink."""
+    2026-12-12). A corner that turns less than SHARP_TURN stays a plain kink, and so do an open line's two ends,
+    where it joins an edge or another line."""
     pts = [Vector(p) for p in pts]
     n = len(pts)
     out = []
@@ -129,7 +138,7 @@ def faceted(pts, start, closed=True):
         a, b = to_prev.normalized(), to_next.normalized()
         turn = math.pi - a.angle(b)
         reach = min(start, 0.45 * to_prev.length, 0.45 * to_next.length)
-        if turn < math.radians(35.0) or reach < 1e-4:
+        if turn < math.radians(SHARP_TURN) or reach < 1e-4:
             out.append(p)
             continue
         out += [p + a * reach, p + b * reach]

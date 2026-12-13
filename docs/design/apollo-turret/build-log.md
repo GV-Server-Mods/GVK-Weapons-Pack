@@ -640,3 +640,23 @@ The owner on the `h20` build (2026-12-12): "I want a #36 decal on the bottom of 
 **Checks** on the saved `h21` build: height 4.14 m; triangles base 3,754. `check_decal_fit.py`: 136 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. The sweep was not rerun: no solid changed since `h20`.
 
 Renders: `renders/h21_top.png` (straight down, orthographic, 320 px per metre), `h21_sheet.png`, `h21_persp.png`, `h21_deck.png`, `h21_rear.png`, `h21_pedestal.png`, `h21_ring.png`, `h21_drive.png`, close-ups `h21_closeup_neck.png`, `h21_closeup_nose.png`, `h21_closeup_rearblock.png`, `h21_closeup_diag.png`, `h21_closeup_pad.png`.
+
+## 2026-12-12: A small chamfer on every seam corner of 45 degrees or more
+
+The owner on the `h21` build (2026-12-12): "I want every decal seam that is 45 degrees or sharper that isn't an a join to have a small clean chamfer". This replaces the owner's earlier word that seam corners turn sharp.
+
+**Reading.** A corner of a panel line that turns 45 degrees or more gets one straight cut across it. A corner another line ends on is a join and stays sharp, and so does a line's end on an edge or on another line. A gentler bend stays a plain kink.
+
+**Size.** The cut starts 7.5 mm before the corner on each side, about half a line width. Previews at 30 mm ("that chamfer is too large, I want it even smaller") and 15 mm ("halve them again") came first; neither was kept as a build.
+
+**Change.**
+
+- `decals.py`: `SHARP_TURN` (44.5 degrees, half a degree of room for rounding; it was 35) and `CORNER_CUT` (0.0075 m); `faceted` uses the first for every line it cuts.
+- `build_plate.py` `cut_corners`, used on: the top corners of the six dark panels' lines (the dark face is cut to match, `Panel.line`, `Panel.outline`); the two corners of each skirt bracket on the prow's long sides; the neck seam's turn for the channel; the strip line's corner; the two corners of the rear border's step.
+- Left sharp, as joins: the four corners of the prow's border and of the rear block's border at the corner bevels, where a skirt seam ends on each.
+- `panels.py` `CORNER`: the cone's three panel outlines take the same chamfer (they turned sharp since the owner's earlier word).
+- The hatch keeps its larger cut (`HATCH_CUT`, 70 mm).
+
+**Checks** on the saved `h24` build: height 4.14 m; triangles base 3,826, azimuth 20,327 (90 more, the cone's outlines). `check_decal_fit.py`: 160 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
+
+Renders: `renders/h24_top.png` (straight down, orthographic, 320 px per metre), `h24_sheet.png`, `h24_persp.png`, `h24_deck.png`, `h24_rear.png`, `h24_pedestal.png`, `h24_ring.png`, `h24_drive.png`, close-ups `h24_closeup_neck.png`, `h24_closeup_nose.png`, `h24_closeup_rearblock.png`, `h24_closeup_diag.png`, `h24_closeup_pad.png`.
