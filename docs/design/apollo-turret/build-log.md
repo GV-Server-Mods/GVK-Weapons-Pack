@@ -625,7 +625,7 @@ The owner on the `h19` build (2026-12-12), the two diagonal faces circled green 
 
 The amount is my choice: 0.15 m makes the six faces about one length along the deck.
 
-**What moved with it.** The dark panels follow their faces: about 0.83 m along the top on a side flat, 0.58 m on a diagonal. The deck's fold on a diagonal face is 1.91 m from the turning axis at its nearest (it was 1.96 m), still clear of the channel round the cone. The deck's corner at the neck moved 13 mm toward the nose, and the prow's lines measured from it (the neck's seam, the strip line) moved with it.
+**What moved with it.** The dark panels follow their faces: about 0.84 m along the top on a side flat, 0.58 m on a diagonal. The deck's fold on a diagonal face is 1.91 m from the turning axis at its nearest (it was 1.96 m), still clear of the channel round the cone. The deck's corner at the neck moved 13 mm toward the nose, and the prow's lines measured from it (the neck's seam, the strip line) moved with it.
 
 **Checks** on the saved `h20` build: height 4.14 m; triangles base 3,742. `check_decal_fit.py`: 130 footplate decal faces, 0 off the surface. `check_winding.py`: 43 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear, the one pair that touches at rest skipped, collisions only at +47.5 and +50.0 degrees, beyond the 45 degree limit.
 
