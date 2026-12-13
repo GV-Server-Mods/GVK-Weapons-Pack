@@ -847,3 +847,17 @@ The owner on c3: "go, run the stripe right to the slot".
 **Checks** on the saved `h35` build: height 4.14 m; triangles base 4,011, azimuth 21,815, elevation 17,322. Cone decal fit: 301 faces, every corner its stand-off above the evaluated `Az_Cone`. `Az_Cone`: 0 open or non-manifold edges. Evaluated `Base_Plate`: 0. Footplate decal fit: 458 faces, 114 lines ending against a pad's wall, 0 off. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees, the one pair that touches at rest skipped.
 
 Renders: `renders/h35_cone_frontleft.png`, `h35_cone_left.png`, `h35_cone_rearleft.png`, `h35_cone_front.png`, `h35_cone_lip.png`, `h35_cone_seam.png`, `h35_cone_slot.png` (with the gun), `h35_top.png` (straight down, 320 px per metre), `h35_sheet.png`, `h35_persp.png`, `h35_pedestal.png`, `h35_deck.png`, `h35_rear.png`, `h35_ring.png`, `h35_drive.png`, `h35_front.png`, `h35_side.png`; the c3 preview the owner approved, `h35_preview_cone_*.png`.
+
+## 2026-12-13: Footplate and cone seams drawn the way the gun's drum draws its own
+
+The owner on `h35`: "The seams don't match between the gun body and the cone pedestal and the rest of the footplate".
+
+**Cause.** Every seam is the same piece, Atlas4 #3 (34 px across), laid 16 mm wide. The Artemis drum maps all 34 px across those 16 mm: a thin dark core between lighter edges. The footplate and the cone mapped only the middle 15 px (since base round 3, when a critic called the seams faint), so their dark core was about twice as wide and the lines read heavier and darker.
+
+**Change** (`decals.PANEL_LINE`): the footplate and the cone map all 34 px, as the drum does. Positions and widths are unchanged. The owner saw the before and after (`renders/h36_preview_seams_cone.png`, `h36_preview_seams_deck.png`) and said "Go".
+
+`design.md` is brought up to date on two points. The panel lines are decals, no longer slabs. The built version is clear from -20 to +45 degrees of elevation, no longer +20.
+
+**Checks** on the saved `h36` build: height 4.14 m; triangles base 4,005, azimuth 21,815, elevation 17,322. Cone decal fit: 301 faces, 0 off. `Az_Cone` and the evaluated `Base_Plate`: 0 open or non-manifold edges. Footplate decal fit: 458 faces, 114 lines ending against a pad's wall, 0 off. `check_winding.py`: 42 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees.
+
+Renders: `renders/h36_cone_frontleft.png`, `h36_cone_left.png`, `h36_cone_rearleft.png`, `h36_cone_front.png`, `h36_cone_lip.png`, `h36_cone_seam.png` (with the gun), `h36_top.png` (straight down, 320 px per metre), `h36_sheet.png`, `h36_persp.png`, `h36_pedestal.png`, `h36_deck.png`, `h36_rear.png`, `h36_ring.png`, `h36_drive.png`, `h36_front.png`, `h36_side.png`, close-ups `h36_closeup_neck.png`, `h36_closeup_nose.png`, `h36_closeup_rearblock.png`, `h36_closeup_diag.png`, `h36_closeup_pad.png`.

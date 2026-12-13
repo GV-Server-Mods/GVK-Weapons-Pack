@@ -61,17 +61,15 @@ Built in one scene as parent chains under marker empties; stage 2 turns them int
 - **Radome:** on the gun's right (`-X`), on the azimuth part, on a bolted stub arm from the right drum half, with two scope tubes beside it that run 0.9 m back along the drum top. Shape from the old Apollo: 1.75 m across and 1.05 m long (the old one's squat 0.6 length to diameter): a white drum at the rear, a cone narrowing forward to a flat grey face 0.88 m across inside a dark bolted bezel, centre 0.33 m above the bore, face 1.00 m ahead of the drum front and rear 0.05 m behind it (the stub arm leaves the drum 40� forward of square). It turns with the turret but does not pitch: on the elevation part it would hang outside the drum halves (the supports) and its arm would have to slide through the drum wall. A search radar that turns with the gun and does not pitch is also how such sensors usually work. Its outer edge swings on a 3.6 m radius, inside the block's 3.75 m half-width; at rest it overhangs the base plate's right edge.
 - **Removed from the Artemis:** its pedestal, the breech saddle post under the trunnions (the breech now hangs on its trunnions), and the keypad and inventory detectors, which would not work on a subpart (stage 2 puts the terminal and inventory on the base).
 
-## Elevation range (open for stage 2)
+## Elevation range (WeaponCore limits set in stage 2)
 
-`Source/ApolloTurret/tools/sweep_check.py` pitches the gun about the trunnion axis and tests every elevation mesh against every azimuth and base mesh. With the concept's proportions the model is clear from **-20° to +20°**; at +25° the long breech dips into the turning plate behind the drum, and from +30° into the bull gear and pedestal. The old Apollo was configured -15° to +45°.
-
-Reaching more needs a breech well cut through the turning plate and drum floor behind the trunnions, plus more height between the bull gear and the gun (a taller turning collar): about 0.2 m more for +30°, about 0.85 m for +45°, which would visibly change the concept's low silhouette.
+`Source/ApolloTurret/tools/sweep_check.py` pitches the gun about the trunnion axis and tests every elevation mesh against every azimuth and base mesh. The built version (B, the turning cone) is clear from **-20� to +45�**: the breech pit is cut through the parts that turn with the gun behind the trunnions (`build_azimuth.build_breech_pit`), and the first contact is at +47.5�. The old Apollo was configured -15� to +45�.
 
 ## Materials
 
 The Artemis's own vanilla materials, plus `PaintedMetal_Colorable` (paintable armour: base plate, pedestal, raised panels, radome arm), `PaintedMetal_Darker` (panel lines, pads, radome face and seams), `PaintedMetal_VeryDark` (gear teeth and rims, turning plate, foot channel, pocket fills, mantlet belly, radome trim), `Metal_Dull` (bolts), `PlasticWhite` (radome shell: fixed white, does not take paint, as on the old Apollo) and `BlackMetal` (gear tooth roots, bearing race, pod lenses). The renders paint the colorable surfaces light grey, as on the concept sheet.
 
-Panel lines, pads and lettering are thin closed slabs for now; stage 2 decides which become vanilla decals (the se-dev-blender rule) and which stay geometry.
+Panel lines, bolts, recesses, vents, lettering and signs are vanilla decals 1.5 mm off the surface (`builders/decals.py`). Panel lines are Atlas4 #3, 16 mm wide across all 34 px of the piece, laid the way the Artemis drum lays its seams, so the gun, the cone and the footplate match. The raised dark pads and the sunk ring are geometry.
 
 ## Source
 

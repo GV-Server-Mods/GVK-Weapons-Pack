@@ -17,7 +17,7 @@ THIN_W = SEAM_W             # there is one line weight; the name is left for the
 BOLT = 0.03                 # sunken bolt decal, across
 SEAM_U_PER_M = 0.5          # the line texture repeats along U
 
-PANEL_LINE = (0.0, 0.4927, 1.0, 0.5073)             # Atlas4 #3, its middle 15 of 34 px: the dark core and inner flanks
+PANEL_LINE = (0.0, 0.4834, 1.0, 0.5166)             # Atlas4 #3, all 34 px across, as the Artemis drum lays its seams
 SUNKEN_BOLT = (0.9399, 0.7520, 0.9990, 0.8105)      # Atlas3 #14, domed head in a counterbore
 PILL_SLOT = (0.0049, 0.6929, 0.0586, 0.8071)        # Atlas3 #15, 110 x 234 px
 LONG_SLOT = (0.0049, 0.4429, 0.0586, 0.6826)        # Atlas3 #20, 110 x 491 px
