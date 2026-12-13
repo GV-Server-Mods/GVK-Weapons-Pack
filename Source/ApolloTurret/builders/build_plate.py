@@ -84,8 +84,7 @@ RECESS_LENGTH = 1.00        # a recess's wide edge (124 mm deep, about 1 px per 
                             # room: the owner, "only scale them if needed" (2026-12-12)
 RECESS_MARGIN = 0.12        # a recess scaled to fit keeps this clear of the line's corner at each end
 FLAT_FIT = 0.0004           # a decal corner this near the surface counts as lying on it
-CUT_SEAM = 0.12             # the rear block's corner bevels: their seams across the skirt, from the bevel's ends
-SPLAY = 0.36                # a bracket's two returns spread apart toward the floor, this far along the face per
+SPLAY = 0.36               # a bracket's two returns spread apart toward the floor, this far along the face per
                             # metre down it (20 degrees): every bracket in the owner's markup is this trapezoid
 # The prow's lines are measured off the red lines the owner drew over the h14 straight-down view ("redraw the
 # seams according to my redlines (not exactly to scale but very close to what I want)", 2026-12-12,
@@ -95,9 +94,11 @@ SPLAY = 0.36                # a bracket's two returns spread apart toward the fl
 NECK_SEAM = 0.32            # the neck's seam, ahead of the deck's fold at the neck
 NECK_PAST = 0.16            # it runs on this far inside the border before it turns for the channel
 NECK_RIM = 0.70             # where it meets the channel's rim, from the centre line
-FLANK_CUT_SEAM = 0.12       # the seam on the prow's long side, behind the end of the nose's corner bevel. The
+CUT_SEAM = 0.12             # the seam on the prow's long side, behind the end of the nose's corner bevel. The
                             # border cuts its corner parallel to the bevel from this seam's end, and the nose's
-                            # seam stands where that cut meets the border's nose side
+                            # seam stands where that cut meets the border's nose side. The rear block's corners
+                            # are laid out the same way, the block's side for the prow's and the tail for the
+                            # nose: the owner, "do the same style on the tail of the footplate" (2026-12-12)
 STRIP_X = 0.55              # the strip panel's inner line, from the centre line
 STRIP_LEN = 1.84            # where that line leaves the border, ahead of the neck's seam
 STRIP_SLANT = 0.07          # and how far back it runs on its way in from the border
@@ -357,10 +358,6 @@ class Skirt:
         (u0, v0), (u1, v1) = self.low
         return u0 / v0 if u < self.length / 2 else (u1 - self.length) / v1
 
-    def fall(self, u: float) -> "Fall":
-        """The line down the face from u on its top fold."""
-        return Fall(self, u, self.hip(u))
-
     def fall_through(self, u: float, rise: float, lean: float | None = None) -> "Fall":
         """The line down the face that passes u at rise metres above the bottom edge (0: on the edge): parallel
         to the face's nearer end edge, or leaning lean metres along the face per metre down it."""
@@ -449,30 +446,10 @@ def foot_recess(side: Side, skirt: Skirt, length: float = RECESS_LENGTH) -> None
     side.recess(mid - half, mid + half, up, skirt.nrm)
 
 
-SEAM_FINISH = {"past": SEAM_W / 2, "corner": 0.0, "butt": -SEAM_W / 2}
-
-
 def meet(p: Vector, d: Vector, q: Vector, e: Vector) -> tuple[float, float]:
     """Where the line through p along d crosses the line through q along e, seen from above."""
     t = ((q.x - p.x) * e.y - (q.y - p.y) * e.x) / (d.x * e.y - d.y * e.x)
     return p.x + d.x * t, p.y + d.y * t
-
-
-def cross_seam(side: Side, plate: Plate, skirt: Skirt, u: float, finish: str = "past") -> Vector:
-    """A seam from the floor up a skirt face (parallel to the face's nearer end edge), over the fold at u and
-    straight on across the deck, seen from above, to the border line, with a bolt each side of it near the foot
-    and near the fold. It ends half a line width past the border line's place, so the border can start from its
-    side ("past"), pointed on the line where the border turns a corner ("corner"), or against the border's near
-    edge ("butt"). Returns its point on the border line."""
-    fall = skirt.fall(u)
-    fold = fall.at(0.0)
-    heading = fold - fall.at(1.0)
-    heading.z = 0.0
-    heading.normalize()
-    reach = BORDER_INSET / heading.dot(skirt.inward())
-    on_border, end = fold + heading * reach, fold + heading * (reach + SEAM_FINISH[finish])
-    skirt_seam(side, fall, [deck_point(plate, end.x, end.y)], tip=finish == "corner")
-    return deck_point(plate, on_border.x, on_border.y)
 
 
 def skirt_seam(side: Side, fall: Fall, onward: list[Vector], tip: bool = False) -> None:
@@ -532,7 +509,7 @@ def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
     side.bolt(joint + ahead * BOLT_INSET + flank.inward() * BOLT_INSET)
     # corner bevel: the flank's seam ends on the border's corner, the border cuts its corner parallel to the
     # bevel from there, and the nose's seam comes straight up to the corner that cut ends on
-    cut_rear = border(plate.top[1].y + FLANK_CUT_SEAM)
+    cut_rear = border(plate.top[1].y + CUT_SEAM)
     nose_line = deck_point(plate, 0.0, plate.top[0].y + BORDER_INSET)
     cut_front = deck_point(plate, *meet(cut_rear, plate.top[1] - plate.top[0], nose_line, ACROSS))
     skirt_seam(side, across(cut_rear.y), [cut_rear], tip=True)
@@ -558,13 +535,22 @@ def prow_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
 
 
 def rear_decals(side: Side, plate: Plate, channel_r: float) -> list[Vector]:
-    """One side of the rear block: the seams beside the corner bevel and their bolts, and the border from the
-    channel's rim round the corner, which it cuts from one seam's end to the other's. Returns that side's half of
-    the border line, channel to centre line."""
+    """One side of the rear block, its corner laid out as the prow's: a seam straight across the block's skirt
+    ahead of the corner bevel and one straight back down the tail's skirt, each ending on a corner of the border,
+    which cuts its corner parallel to the bevel between them (the owner's first drawing has these two seams
+    straight as well, refs/footplate-mockup-2026-12-12.png); and the border from the channel's rim round that
+    corner. Returns that side's half of the border line, channel to centre line."""
     half = plate.n // 2
     block, tail = skirt_of(plate, half - 3), skirt_of(plate, half - 1)
-    cut_front = cross_seam(side, plate, block, block.length - CUT_SEAM, "corner")
-    cut_rear = cross_seam(side, plate, tail, CUT_SEAM, "corner")
+    bevel = (plate.top[half - 2], plate.top[half - 1])
+    edge = block.origin + block.inward() * BORDER_INSET
+    cut_y = bevel[0].y - CUT_SEAM
+    cut_front = Vector((edge.x + block.along.x / block.along.y * (cut_y - edge.y), cut_y, BASE_TOP))
+    tail_line = Vector((0.0, bevel[1].y - BORDER_INSET, BASE_TOP))
+    cut_rear = Vector((*meet(cut_front, bevel[1] - bevel[0], tail_line, ACROSS), BASE_TOP))
+    skirt_seam(side, block.fall_heading((cut_y - block.origin.y) / block.along.y, ACROSS), [cut_front], tip=True)
+    straight_back = tail.fall_heading((cut_rear.x - tail.origin.x) / tail.along.x, Vector((0, 1, 0)))
+    skirt_seam(side, straight_back, [cut_rear], tip=True)
     # the border comes straight back from the channel's rim, steps out at 45 degrees and follows the block's side
     step_y = plate.top[half - 3].y + 0.02
     step = cut_front + block.along * ((step_y - cut_front.y) / block.along.y)
@@ -627,9 +613,8 @@ def pad_decals(side: Side, plate: Plate) -> None:
         side.bolt(Vector((deck_x, face.at(s, 1.0).y, BASE_TOP)))
 
 
-def centre_decals(dec: Decals, tree: BVHTree, plate: Plate, foot) -> None:
-    """What lies on the centre line: the prow hatch with a slot across each cut corner, and the recess at the
-    foot of the tail's skirt."""
+def centre_decals(dec: Decals, plate: Plate, foot) -> None:
+    """The prow hatch on the centre line, with a slot across each cut corner."""
     root = max(plate.neck, foot.front)
     a0, a1 = root + 0.22, root + 0.86
     nrm = plate.nrm(a1)
@@ -640,7 +625,6 @@ def centre_decals(dec: Decals, tree: BVHTree, plate: Plate, foot) -> None:
             centre = plate.at(a + da * 0.085, left + dl * 0.085)
             dec.slot(centre, nrm, plate.at(a + da, left + dl) - plate.at(a, left), 0.09, 0.04)
     dec.text(plate.at((a0 + a1) / 2, 0), nrm, Vector((0, 1, 0)), "ACCESS 01", STENCIL)
-    foot_recess(Side(dec, tree, 1), skirt_of(plate, plate.n // 2 - 1))
 
 
 def both_halves(left: list[Vector]) -> list[Vector]:
@@ -654,9 +638,9 @@ def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
     the prow and one on the rear block, each with dark trapezoid recesses against its inner side; seams across
     the skirt at the neck and beside each corner face, with bolts beside them; a strip panel each side of the
     prow; a hatch; a bracket on each long skirt face and a recess at the foot of the nose's, the tail's and
-    the diagonal faces' (the nose's fits between its two seams, RECESS_MARGIN clear of each: the owner's blue
-    mark there is that size); a line round each side pad. One line weight, sharp corners, and every line ends
-    on an edge or on another line."""
+    the diagonal faces' (the nose's and the tail's fit between their two seams, RECESS_MARGIN clear of each: the
+    owner's blue mark on the nose's is that size); a line round each side pad. One line weight, sharp corners,
+    and every line ends on an edge or on another line."""
     bpy.context.view_layer.update()
     tree = BVHTree.FromObject(plate_ob, bpy.context.evaluated_depsgraph_get())
     halves = {}
@@ -666,16 +650,17 @@ def plate_decals(plate: Plate, plate_ob, dec: Decals, foot) -> None:
         diagonal_decals(side, plate, SHOULDER, pad_first=False)
         diagonal_decals(side, plate, REAR_DIAGONAL, pad_first=True)
         pad_decals(side, plate)
-    centre_decals(dec, tree, plate, foot)
+    centre_decals(dec, plate, foot)
     prow, rear = halves[1]
     whole = Side(dec, tree, 1)
     nose_y, tail_y = prow[-1].y, rear[-1].y
     nose_nrm = deck_normal(plate, nose_y)
     dec.seam(both_halves(prow), nose_nrm, tips=(True, True))    # each end stops on a neck seam
     seam_recess(whole, deck_point(plate, 0.0, nose_y), ACROSS, Vector((0, 1, 0)), PROW_RECESS, nose_nrm)
-    foot_recess(whole, skirt_of(plate, plate.n - 1), min(RECESS_LENGTH, 2 * (prow[-2].x - RECESS_MARGIN)))
     dec.seam(both_halves(rear), UP)
     seam_recess(whole, Vector((0.0, tail_y, BASE_TOP)), ACROSS, Vector((0, -1, 0)), RECESS_LENGTH, UP)
+    for skirt, seam_x in ((skirt_of(plate, plate.n - 1), prow[-2].x), (skirt_of(plate, plate.n // 2 - 1), rear[-2].x)):
+        foot_recess(whole, skirt, min(RECESS_LENGTH, 2 * (seam_x - RECESS_MARGIN)))
 
 
 def build_plate(col, parent, foot):

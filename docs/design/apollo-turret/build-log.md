@@ -557,3 +557,20 @@ The owner, over a crop of `h14_top.png` with red and blue strokes (`refs/footpla
 **Checks** on the saved `h15` build: height 4.14 m; triangles base 3,726. `check_decal_fit.py`: 126 footplate decal faces, 0 off the surface. `check_winding.py`: 47 closed parts, 0 inside out. The sweep was not rerun: no solid changed since `h13`. `renders/h15_top_markup_check.png` lays the owner's strokes over the new top view: every red stroke lies on a seam and every blue mark on a recess.
 
 Renders: `renders/h15_top.png` (straight down, orthographic, 320 px per metre), `h15_top_markup_check.png`, `h15_sheet.png`, `h15_persp.png`, `h15_deck.png`, `h15_rear.png`, `h15_pedestal.png`, `h15_ring.png`, `h15_drive.png`, close-ups `h15_closeup_neck.png`, `h15_closeup_nose.png`, `h15_closeup_rearblock.png`, `h15_closeup_diag.png`, `h15_closeup_pad.png`.
+
+## 2026-12-12: The tail's corner seams in the prow's style
+
+The owner on the `h15` build (2026-12-12): "Wow you got it right the first time it's amazing"; "Ok now I want you to do the same style on the tail of the footplate".
+
+**Reading.** The owner's first drawing (`refs/footplate-mockup-2026-12-12.png`) already has the tail's layout: a border across the tail that cuts each corner at 45 degrees, runs forward along the block's side, steps in and ends on the channel's rim, with one seam straight back from each cut corner and one straight across. The build had those two seams slanted, parallel to the faces' end edges, as the prow's were before the red lines. So the tail takes the prow's corner layout; the prow's neck seam, strip line and skirt bracket have no place in that drawing and no room on the block's 0.63 m side, and were not added.
+
+**Change** (`build_plate.py` `rear_decals`, `CUT_SEAM`; `cross_seam`, `SEAM_FINISH` and `Skirt.fall` removed with their last user).
+
+- Seam on the block's side: straight across the plate, 0.12 m ahead of the corner bevel's end (the prow's rule, mirrored), from the bottom edge up the skirt and over the fold to the border's corner.
+- The border cuts its corner parallel to the bevel from that seam's end.
+- Seam on the tail: straight back down the tail's skirt from the corner that cut ends on, 0.79 m from the centre line.
+- The border's run to the channel's rim, the #36 on the tail's deck and the #36 at the foot of the tail's skirt are unchanged (both 1.00 m; the skirt's now follows the nose's rule, 0.12 m clear of each seam, which leaves room for the full 1.00 m).
+
+**Checks** on the saved `h16` build: height 4.14 m; triangles base 3,726. `check_decal_fit.py`: 126 footplate decal faces, 0 off the surface. `check_winding.py`: 47 closed parts, 0 inside out. The sweep was not rerun: no solid changed since `h13`.
+
+Renders: `renders/h16_top.png` (straight down, orthographic, 320 px per metre), `h16_sheet.png`, `h16_persp.png`, `h16_deck.png`, `h16_rear.png`, `h16_pedestal.png`, `h16_ring.png`, `h16_drive.png`, close-ups `h16_closeup_neck.png`, `h16_closeup_nose.png`, `h16_closeup_rearblock.png`, `h16_closeup_diag.png`, `h16_closeup_pad.png`.
