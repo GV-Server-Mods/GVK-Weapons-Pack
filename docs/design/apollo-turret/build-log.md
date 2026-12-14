@@ -1097,3 +1097,24 @@ Of the seven style warnings: 3-facet rounds (h43), smooth shading under 35 degre
 `design.md`: the material list (the footplate's dark pads and ring, the rear boxes and barrel blades are VeryDark, not Darker).
 
 Renders: `renders/h47_preview_darker.png`.
+
+## 2026-12-13: An upright band all round the footplate's foot
+
+The owner: "I want to add that vertical edge all the way around the foot again. Lets make it so the top of that vertical edge is just above all of the number 36 decals around the perimeter so they all sit on a vertical face. They grey panels should protrude out the same distance on that vertical face too." The upright lip the owner had taken off on 2026-12-12 (7.2 cm) comes back taller. Round h48.
+
+**Change** (`build_plate.py`):
+- `BAND_H` 12.5 cm: the tallest #36 round the foot (the tail's, 93 mm deep from 14 mm up) clears the 12 mm round on the band's top fold by 6 mm. The deck stays where it was, so the 45 degree slope ends on the band's top and the foot stands 5.3 cm inside the drawn outline (12.5 cm in from where it was). The plate is now 4.35 m wide and 7.83 m long on the floor.
+- The six dark panels and the four dark corners run on down the band, 4 cm proud on it as on the slope, their legs and seams straight down it. A corner's wall on the band stands in its seam's upright plane (`DarkFace.seam_heading`), so it is one flat wall from the deck to the floor.
+- Every #36 round the foot sits on the band, its wide edge along the bottom edge (`band_recess`): the six panels', the nose's, the tail's, and the prow bracket's two, which hung from the bracket's long side and now sit on the band under the same ends.
+- Every line that ran to the floor runs down the band to it. The bolts near the slope's foot stay that distance above its new foot, as the owner drew them.
+- Every fold over 10 degrees has the 12 mm round (`PLATE_BEVEL_ANGLE` 20 to 10, `PLATE_SHARP` gone). The skirt's valleys at the four inside corners (12 and 14 degrees) and the band's inside corners (17 and 20) were left hard, and with the band in, a hard crease ran on soft through the rounds at its ends (`shading_check`: 4 faces, then 2). Not visible at this size.
+
+**Checks** on the saved h48 build:
+- Height 4.07 m. Triangles: base about 6,325 to 6,345, azimuth 24,064, elevation 17,612.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO (the same six).
+- `check_winding.py`: 29 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings.
+- Decal fit: pit 71 faces, 0 off; radome and arm 554 faces, 0 off; footplate 666 faces, 222 off, all of the expected kind: 152 line halves against a pad's wall, 70 on a round, none floating (h45: 108 and 53).
+
+The nose next: the owner, "Then I want to look at doing something about the footplate nose, it looks kinda unsubstantial". Options shown from scratch builds: thicker toward the nose (0.42 m), full height to the nose (0.48 m), a nose 24 cm wider a side, and the last two together.
+
+Renders: `renders/h48_band.png`, `renders/h48_nose_options.png`.

@@ -1,4 +1,5 @@
-"""The Apollo's footplate: outline, sloping skirt (hard folds, every face at 45 degrees, a small bevel across
+"""The Apollo's footplate: outline, an upright band all round its foot, the sloping skirt above it (hard folds,
+every face at 45 degrees, a small bevel across
 each of the nose's corners and each of the rear block's, about 45 degrees off the edges it joins, on the
 deck's edge as on the foot's) as geometry, and its dark faces: the eight-sided ring on the deck round the cone
 sunk 2 cm into it, the four corners and six trapezoid panels standing 4 cm proud of it; its panel lines, dark
@@ -44,31 +45,40 @@ ACROSS = Vector((1, 0, 0))
 # 1.62 m and 1.19 m): the owner, "adjust the angle of the faces to make the green faces a little longer and the
 # red faces a little shorter, without changing the outermost width of the model", the diagonals circled green
 # and a side flat red (2026-12-12).
-# These points are the slope's line OUTLINE_RISE above the floor, where the slope used to end on an upright lip.
+# These points are the slope's line OUTLINE_RISE above the floor, where the slope ended on an upright lip at first.
 PLATE_LEFT = [(0.66, -2.54), (0.93, -2.29), (1.52, 0.55), (2.23, 1.71), (2.23, 3.29), (1.52, 4.45), (1.35, 5.10),
               (1.05, 5.40)]
 # The plate is 0.48 m thick, 20% more than the 0.40 m it began with (the owner, 2026-12-12), and the prow's
 # thinning grew by the same fifth.
-OUTLINE_RISE = 0.072        # the slope runs on down to the floor from the outline above, so the plate's foot
-                            # stands this much farther out all round and the deck is where it was. The lip that
-                            # stood here is gone: the owner, "why is there a small vertical edge around the entire
-                            # perimeter? can we get rid of that so the angled faces all the way around the foot
-                            # plate go all the way to the bottom edge" (2026-12-12)
-# Skirt width seen from above at the plate's full height, the same on every edge: every face slopes 45 degrees
-# and every corner edge halves its corner (the owner found faces of differing slope made the "corners angling in
-# different directions", and rejected the wide pads that flatter corner bevels came out as, 2026-12-12).
-SKIRT = BASE_TOP - Z_BOTTOM
+OUTLINE_RISE = 0.072        # the first lip's height. The owner had it taken off ("why is there a small vertical edge
+                            # around the entire perimeter? can we get rid of that so the angled faces all the way
+                            # around the foot plate go all the way to the bottom edge", 2026-12-12) and put back
+                            # taller as the band; the deck stayed where it was both times
+# An upright band all round the foot, under the slope: the owner, "I want to add that vertical edge all the way
+# around the foot again. Lets make it so the top of that vertical edge is just above all of the number 36 decals
+# around the perimeter so they all sit on a vertical face. They grey panels should protrude out the same distance on
+# that vertical face too" (2026-12-13). The slope ends on the band's top, so the foot stands BAND_H - OUTLINE_RISE in
+# from the drawn outline.
+BAND_H = 0.125              # the tallest #36 round the foot (the tail's, 93 mm deep from EDGE_GAP up) clears the
+                            # 12 mm round on the band's top fold by 6 mm
+BAND_TOP = Z_BOTTOM + BAND_H
+# Slope width seen from above, from the band's top to the plate's full height, the same on every edge: every face
+# slopes 45 degrees and every corner edge halves its corner (the owner found faces of differing slope made the
+# "corners angling in different directions", and rejected the wide pads that flatter corner bevels came out as,
+# 2026-12-12).
+SKIRT = BASE_TOP - BAND_TOP
 NECK = 2                    # outline index where the prow starts; ahead of it the deck slopes down
 PROW_SLOPE = 0.0462         # the plate thins from 0.48 m at the neck to 0.36 m at the nose, 2.6 m ahead
 PLATE_BEVEL = 0.012         # a bevel on every fold, 12 mm back from the fold on each face (22 mm across on a 45
                             # degree fold; the owner kept it over a 9 mm one, 2026-12-12), rounded in ROUND_SEGS
-                            # facets. On the bottom edge, where the slope meets the floor at 45 degrees, it comes
-                            # out 9 mm across.
-PLATE_BEVEL_ANGLE = 20.0    # folds sharper than this get the bevel: the skirt's hips are 23 to 31 degrees
+                            # facets; on the band's top and bottom edges too.
+PLATE_BEVEL_ANGLE = 10.0    # folds sharper than this get the bevel: every fold of the skirt and the band, 12 to 45
+                            # degrees; only the prow's 2.6 degree fold in the deck is left, shaded smooth. The skirt's
+                            # valleys at the four inside corners (12 and 14 degrees) and the band's inside corners (17
+                            # and 20) were left hard, and a hard crease ran on soft through the rounds at its ends
+                            # (shading_check, once the band came)
 ROUND_SEGS = 3              # the folds' and pads' bevels are rounds of this many facets (Keen rounds bevels over
                             # about 20 mm with 3, keen_check; the owner picked it from h43_preview_rounds.png)
-PLATE_SHARP = 10.0          # but the unbevelled folds sharper than this are marked hard (finalize's smooth_deg):
-                            # the skirt's 12 and 14 degree folds shaded as one soft gradient (shading_check)
 SIDE_FLAT, SHOULDER, REAR_DIAGONAL, BLOCK_SIDE = 3, 2, 4, 5     # left outline edges
 NOSE_CORNER, TAIL_CORNER = 0, 6     # the corner bevels' faces, left outline edges
 DARK_METAL = "PaintedMetal_VeryDark"
@@ -83,7 +93,8 @@ DARK_METAL = "PaintedMetal_VeryDark"
 # panel on them that is filled in with dark metal, it should be the same style on all 6 faces", and of each face
 # "a trapezoidal shape inside this face that is dark metal, not the ENTIRE face". The panel is a line up each leg
 # from the floor and along the top, the legs leaning apart toward the floor at SPLAY (the outline the side flats
-# had from the start), and everything inside the line is one flat dark face, down to the bottom edge. Build h18
+# had from the start) and running straight down the band, and everything inside the line is dark, the face down to
+# the slope's foot and the band under it. Build h18
 # had a sunk pad inside the line, with a lighter step along its foot and two slots; the owner: "these faces look
 # stupid af", "The entire trapezoid should be dark grey". A diagonal face is shorter and one of its ends draws in
 # toward the floor, so its panel is narrower: 0.72 m between the line's top corners against the side flat's 0.97 m.
@@ -92,7 +103,7 @@ DARK_METAL = "PaintedMetal_VeryDark"
 # RECESS_MARGIN clear of each leg on the narrowest panel (0.83 m), as the owner had the prow's three made one
 # size, the smallest's.
 PANEL_FACES = (SHOULDER, SIDE_FLAT, REAR_DIAGONAL)
-PANEL_FOOT_END = 0.148      # each leg meets the floor this far in from the face's bottom corner
+PANEL_FOOT_END = 0.148      # each leg meets the slope's foot this far in from the face's bottom corner
 PANEL_LINE_DROP = 0.19      # the line's top side, below the face's top fold. It was 0.075 until the owner drew the
                             # panels shorter in green on the h26 straight-down view: "shorten the 6 side face
                             # trapezoids to the mark up in green" (2026-12-12, refs/footplate-markup-9-2026-12-12.png;
@@ -156,12 +167,12 @@ AXIS_MARK = (0.10, 0.13)    # a white triangle each side of the ring on the cent
                             # axis: its base across, and its centre out from the ring's line
 PANEL_CODE = 0.028          # a white stencil code's height on a dark side panel, just under its top line
 FOLD = 0.045                # a bolt on a skirt face keeps this far from a fold
-FOOT_RISES = [FOLD + BOLT_INSET + 0.03 * k for k in range(6)]   # a bolt near the skirt's foot: the first of these
-                            # heights up the face from the bottom edge where its head lies flat
+FOOT_RISES = [FOLD + BOLT_INSET + 0.03 * k for k in range(6)]   # a bolt near the slope's foot: the first of these
+                            # heights up the face from the band's top where its head lies flat
 UNDER_TURN = 0.05           # a line to the floor is draped this far in under the plate, round the bottom edge
 UNDERSIDE = -0.3            # a surface normal this far down (z) faces the floor (the bottom edge's chamfer, the
                             # underside): no decal there, or it would hang below the block
-EDGE_GAP = 0.014            # a decal against the bottom edge starts where that edge's chamfer ends
+EDGE_GAP = 0.014            # a decal against the bottom edge starts where that edge's round ends, 12 mm up the band
 SAME_FACE = 0.9995          # two surface normals this alike (dot) are one flat face
 # Dark trapezoid recesses (Atlas3 #36 in the darker metal), each with its wide edge against a seam or along the
 # plate's bottom edge. The owner circled where h8 had a seam drawn round a trapezoid or a long oval vent instead:
@@ -192,9 +203,11 @@ STRIP_X = 0.55              # the strip panel's inner line, from the centre line
 STRIP_LEN = 1.84            # where that line leaves the border, ahead of the neck's seam
 STRIP_SLANT = 0.07          # and how far back it runs on its way in from the border
 BRACKET_U = (0.47, 2.19)    # the skirt bracket's corners, along the face's top fold
-BRACKET_RISE = 0.15         # its long side above the bottom edge
-BRACKET_RECESS = (0.38, 0.045)      # the recess under each end of its long side: length, gap from the corner
-                            # (the owner's blue marks: 0.34 to 0.42 m long, drawn in place of one 0.60 m recess)
+BRACKET_RISE = 0.15         # its long side above the slope's foot
+BRACKET_RECESS = (0.38, 0.045)      # the recess under each end of its long side: length, gap from the return (the
+                            # owner's blue marks: 0.34 to 0.42 m long, drawn in place of one 0.60 m recess). They
+                            # hung from the long side until the band came back; now they sit on the band under it
+                            # like every #36 round the foot
 PROW_RECESS = 0.56          # the three recesses on the prow's deck: the owner, they "should all be the same size
                             # (the smaller size of the 3)" (2026-12-12), which was 0.56 m; no blue mark on them
 PROW_RECESS_AT = 0.90       # the two against the border's long sides, ahead of the neck's seam
@@ -221,12 +234,15 @@ class DarkFace:
     walled: list[bool]
     upright: bool = False   # raised, its walls stand upright, not square to it: a corner's seam runs up the skirt and
                             # on over the deck in one upright plane, so one wall stands on both halves
+    seam_heading: Vector | None = None  # on the band under a corner's seam: the seam's level direction, so the wall
+                                        # on its plumb edge stands in the seam's upright plane too
 
     def mirrored(self) -> "DarkFace":
         """The same face on the gun's other side."""
         count = len(self.points)
         walled = [self.walled[(count - 2 - k) % count] for k in range(count)]
-        return DarkFace([flipped(p, -1) for p in reversed(self.points)], walled, self.upright)
+        heading = None if self.seam_heading is None else flipped(self.seam_heading, -1)
+        return DarkFace([flipped(p, -1) for p in reversed(self.points)], walled, self.upright, heading)
 
     def normal(self) -> Vector:
         pts = self.points
@@ -245,7 +261,10 @@ class DarkFace:
         for a, b, walled in zip(self.points, self.points[1:] + self.points[:1], self.walled):
             if not walled:
                 continue
-            away = (b - a).cross(UP if self.upright else nrm).normalized()
+            if self.seam_heading is not None:
+                away = self.seam_heading.cross(UP).normalized()
+            else:
+                away = (b - a).cross(UP if self.upright else nrm).normalized()
             if away.dot(centre - a) > 0:
                 away = -away
             out.append(HalfSpace(away, away.dot(a)))
@@ -270,8 +289,9 @@ class DarkFace:
         flat = [((p - origin).dot(u), (p - origin).dot(v)) for p in self.points]
         insets = [0.0 if walled else -SUNK_REACH for walled in self.walled]
         outline = [origin + u * x + v * y for x, y in offset_poly_var(flat, insets)]
-        # every dark face looks up and out, and decals.Hole cuts a line off only at a convex mouth
-        if nrm.z <= 0 or not convex(outline, nrm):
+        # every dark face looks up and out (one on the band straight out), and decals.Hole cuts a line off only at a
+        # convex mouth
+        if nrm.z < -1e-6 or not convex(outline, nrm):
             raise ValueError("a dark face must be convex and wound counter-clockwise seen from outside")
         return outline, nrm
 
@@ -353,9 +373,10 @@ class Plate:
     def __init__(self):
         drawn = plate_outline()
         self.n = len(drawn)
-        self.outline = offset_poly_var(drawn, [-OUTLINE_RISE] * self.n)     # the plate's foot, on the floor
+        self.outline = offset_poly_var(drawn, [BAND_H - OUTLINE_RISE] * self.n)    # the band's, seen from above
         insets = [SKIRT] * self.n
-        self.foot = [Vector((x, y, Z_BOTTOM)) for x, y in self.outline]
+        self.base = [Vector((x, y, Z_BOTTOM)) for x, y in self.outline]       # the band's foot, on the floor
+        self.foot = [Vector((x, y, BAND_TOP)) for x, y in self.outline]       # the slope's foot, on the band's top
         self.slope = PROW_SLOPE
         self.y_neck = offset_poly_var(self.outline, insets)[NECK][1]
         self.top = [self.deck_corner(i, insets) for i in range(self.n)]
@@ -396,17 +417,20 @@ class Plate:
 
 
 def build_plate_mesh(plate: Plate, col, parent):
-    """The plate as one closed mesh in its own colour: a face per skirt face, the floor, the prow's deck and the
-    main deck in two convex pieces (the wide middle, the rear block). Its dark faces are cut into it or added to it
-    afterwards (build_recesses, build_pads), so no edge of this mesh lies under a recess's or a pad's wall."""
+    """The plate as one closed mesh in its own colour: a face per skirt face and per band face under it, the floor,
+    the prow's deck and the main deck in two convex pieces (the wide middle, the rear block). Its dark faces are cut
+    into it or added to it afterwards (build_recesses, build_pads), so no edge of this mesh lies under a recess's or a
+    pad's wall."""
     n = plate.n
     bm = bmesh.new()
+    base = [bm.verts.new(p) for p in plate.base]
     foot = [bm.verts.new(p) for p in plate.foot]
     top = [bm.verts.new(p) for p in plate.top]
     for i in range(n):
         j = (i + 1) % n
+        bm.faces.new([base[i], base[j], foot[j], foot[i]])
         bm.faces.new([foot[i], foot[j], top[j], top[i]])
-    bm.faces.new(foot[::-1])
+    bm.faces.new(base[::-1])
     left_neck, right_neck = NECK, n - 1 - NECK
     left_block, right_block = n // 2 - 3, n // 2 + 2        # where the rear block's sides leave the wide middle
     bm.faces.new(top[right_neck:] + top[:left_neck + 1])
@@ -415,21 +439,26 @@ def build_plate_mesh(plate: Plate, col, parent):
     # no rounded corners in plan and no wider bevels: the owner found them too soft (2026-12-12); the folds' bevels
     # keep their size as 3-facet rounds (the owner's pick, 2026-12-13)
     plate_ob = finalize(bm, "Base_Plate", col, ["PaintedMetal_Colorable", DARK_METAL], parent, bevel=PLATE_BEVEL,
-                        smooth_deg=PLATE_SHARP, bevel_angle=PLATE_BEVEL_ANGLE, bevel_segments=ROUND_SEGS)
+                        smooth_deg=PLATE_BEVEL_ANGLE, bevel_angle=PLATE_BEVEL_ANGLE, bevel_segments=ROUND_SEGS)
     return plate_ob
 
 
 def corner_faces(plate: Plate, corner: "DarkCorner") -> list[DarkFace]:
-    """A dark corner's four faces: its piece of the deck (three folds, then the two seams and the border line
-    between them), the bevel's face and the skirt strip each side of it, out to its seam."""
+    """A dark corner's faces: its piece of the deck (three folds, then the two seams and the border line between
+    them), the bevel's face and the skirt strip each side of it, out to its seam, and the band under those three."""
     first, last = corner.bevel, (corner.bevel + 1) % plate.n
-    foot, top = plate.foot, plate.top
+    base, foot, top = plate.base, plate.foot, plate.top
     before, after = corner.before, corner.after
     deck = [before.fold, top[first], top[last], after.fold, after.border, before.border]
     return [DarkFace(deck, [False, False, False, True, True, True], upright=True),
             DarkFace([foot[first], foot[last], top[last], top[first]], [False] * 4, upright=True),
             DarkFace([foot[last], after.foot, after.fold, top[last]], [False, True, False, False], upright=True),
-            DarkFace([before.foot, foot[first], top[first], before.fold], [False, False, False, True], upright=True)]
+            DarkFace([before.foot, foot[first], top[first], before.fold], [False, False, False, True], upright=True),
+            DarkFace([base[first], base[last], foot[last], foot[first]], [False] * 4),
+            DarkFace([base[last], after.base, after.foot, foot[last]], [False, True, False, False],
+                     seam_heading=after.heading()),
+            DarkFace([before.base, base[first], foot[first], before.foot], [False, False, False, True],
+                     seam_heading=before.heading())]
 
 
 def ring_face(plate: Plate) -> DarkFace:
@@ -439,13 +468,15 @@ def ring_face(plate: Plate) -> DarkFace:
 
 
 def dark_patches(plate: Plate) -> list[list[DarkFace]]:
-    """The plate's raised dark faces, in the groups that stand as one pad: each of the six panels on its own (no
-    wall along the plate's bottom edge), and each corner's four faces together."""
+    """The plate's raised dark faces, in the groups that stand as one pad: each of the six panels with its piece of
+    the band (no wall along the slope's foot between them, or along the plate's bottom edge), and each corner's faces
+    together."""
     patches = []
     for panel in ring_panels(plate):
         outline = panel.outline()
-        left = DarkFace(outline, [False] + [True] * (len(outline) - 1))
-        patches += [[left], [left.mirrored()]]
+        left = [DarkFace(outline, [False] + [True] * (len(outline) - 1)),
+                DarkFace(panel.band(), [False, True, False, True])]
+        patches += [left, [face.mirrored() for face in left]]
     for left_corner in dark_corners(plate):
         patches += [corner_faces(plate, left_corner), corner_faces(plate, left_corner.mirrored(plate))]
     return patches
@@ -454,6 +485,11 @@ def dark_patches(plate: Plate) -> list[list[DarkFace]]:
 def flipped(v: Vector, sign: int) -> Vector:
     """v on the gun's left as given (sign 1), or mirrored onto its right (sign -1)."""
     return Vector((sign * v.x, v.y, v.z))
+
+
+def floor_below(p: Vector) -> Vector:
+    """The point on the floor straight under p (on the band's foot under a point on its top)."""
+    return Vector((p.x, p.y, Z_BOTTOM))
 
 
 def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifier: str,
@@ -664,7 +700,8 @@ class Side:
 @dataclass
 class Skirt:
     """A skirt face measured in metres: u along its top fold from its first corner, v down the face from the
-    fold. The bottom edge need not be parallel to the top (the prow thins toward the nose)."""
+    fold. Its bottom edge is the slope's foot, on the band's top, and need not be parallel to the top (the prow thins
+    toward the nose)."""
     origin: Vector
     along: Vector
     down: Vector
@@ -702,9 +739,10 @@ class Skirt:
 
 
 def to_floor(foot: Vector, inward: Vector) -> list[Vector]:
-    """From a point on a skirt's bottom edge, the way in under the plate, so a line draped along it runs to the
-    end of the slope."""
-    return [foot, foot + inward * UNDER_TURN]
+    """From a point on a skirt's bottom edge, straight down the band and in under the plate, so a line draped along
+    it runs to the plate's bottom edge."""
+    base = floor_below(foot)
+    return [foot, base, base + inward * UNDER_TURN]
 
 
 @dataclass
@@ -839,17 +877,24 @@ def tail_corner_seams(plate: Plate) -> tuple[Fall, Fall]:
 
 @dataclass
 class SeamEnd:
-    """Where a seam that ends a dark corner meets the floor, the deck's fold and the border line."""
+    """Where a seam that ends a dark corner meets the floor, the band's top, the deck's fold and the border line."""
+    base: Vector
     foot: Vector
     fold: Vector
     border: Vector
 
     @classmethod
     def of(cls, fall: Fall, border: Vector) -> "SeamEnd":
-        return cls(fall.at(fall.depth()), fall.at(0.0), border)
+        foot = fall.at(fall.depth())
+        return cls(floor_below(foot), foot, fall.at(0.0), border)
+
+    def heading(self) -> Vector:
+        """The seam's level direction up the skirt."""
+        up_skirt = self.fold - self.foot
+        return Vector((up_skirt.x, up_skirt.y, 0.0)).normalized()
 
     def mirrored(self) -> "SeamEnd":
-        return SeamEnd(flipped(self.foot, -1), flipped(self.fold, -1), flipped(self.border, -1))
+        return SeamEnd(*(flipped(p, -1) for p in (self.base, self.foot, self.fold, self.border)))
 
 
 @dataclass
@@ -887,8 +932,13 @@ class Panel:
     legs: tuple[Fall, Fall]
 
     def feet(self) -> list[Vector]:
-        """Where the two legs meet the face's bottom edge."""
+        """Where the two legs meet the face's bottom edge (the band's top)."""
         return [leg.at(leg.depth()) for leg in self.legs]
+
+    def band(self) -> list[Vector]:
+        """The dark face's piece of the band: the legs run on straight down it from their feet to the floor."""
+        first, last = self.feet()
+        return [floor_below(first), floor_below(last), last, first]
 
     def line(self) -> list[Vector]:
         """The line between the legs' feet: up the first leg, across the chamfer on each top corner and along the
@@ -903,8 +953,8 @@ class Panel:
 
 
 def ring_panel(skirt: Skirt) -> Panel:
-    """The panel on one of the faces round the cone: each leg meets the floor PANEL_FOOT_END in from the face's
-    bottom corner, so the panel stands centred on the face's bottom edge."""
+    """The panel on one of the faces round the cone: each leg meets the face's bottom edge PANEL_FOOT_END in from
+    its corner, so the panel stands centred on that edge."""
     (first_u, _), (last_u, _) = skirt.low
     return Panel(skirt, (skirt.fall_through(first_u + PANEL_FOOT_END, 0.0, -SPLAY),
                          skirt.fall_through(last_u - PANEL_FOOT_END, 0.0, SPLAY)))
@@ -930,19 +980,22 @@ def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, leng
     side.recess(on_line - half, on_line + half, inward, nrm)
 
 
+def band_recess(side: Side, skirt: Skirt, start: Vector, end: Vector, raised: float = 0.0) -> None:
+    """A long dark recess on the band under a skirt face, its wide edge along the plate's bottom edge (where that
+    edge's round ends) from under start to under end. raised: how far the band stands proud there (a pad's)."""
+    out = -skirt.inward()
+    rise = Vector((0.0, 0.0, PAD_EDGE_GAP if raised else EDGE_GAP))
+    first, last = (floor_below(p) + rise + out * raised for p in (start, end))
+    side.recess(first, last, UP, out)
+
+
 def foot_recess(side: Side, skirt: Skirt, length: float = RECESS_LENGTH, raised: float = 0.0) -> None:
-    """A long dark recess at the foot of a skirt face, centred on the face, with its wide edge along the plate's
-    bottom edge (where that edge's chamfer ends). The owner: "it needs to wrap to the bottom edge on the angled
-    faces" (2026-12-12), said while an upright lip still stood under the slope. raised: how far the face stands
-    proud of the skirt's plane (a pad's top, which meets the floor's plane farther down the slope)."""
+    """A long dark recess on the band under a skirt face, centred on the face, with its wide edge along the plate's
+    bottom edge. The owner: "it needs to wrap to the bottom edge on the angled faces" (2026-12-12), and of the
+    band, that every #36 round the foot sits on it (BAND_H)."""
     low = [skirt.at(u, v) for u, v in skirt.low]
-    along = (low[1] - low[0]).normalized()
-    up = along.cross(skirt.nrm)
-    if up.z < 0:
-        up = -up
-    rise = PAD_EDGE_GAP - raised * skirt.nrm.z / up.z if raised else EDGE_GAP
-    mid, half = (low[0] + low[1]) / 2 + up * rise + skirt.nrm * raised, along * (length / 2)
-    side.recess(mid - half, mid + half, up, skirt.nrm)
+    mid, half = (low[0] + low[1]) / 2, (low[1] - low[0]).normalized() * (length / 2)
+    band_recess(side, skirt, mid - half, mid + half, raised)
 
 
 def skirt_seam(side: Side, fall: Fall, onward: list[Vector], tip: bool = False,
@@ -965,7 +1018,8 @@ def skirt_bolts(side: Side, falls: list[Fall]) -> None:
 
 def bracket(side: Side, returns: tuple[Fall, Fall], rise: float) -> None:
     """A three-sided panel on a skirt face, open to the floor: a long side rise metres above the face's bottom
-    edge, and a return from each of its ends down to the floor, with a small chamfer across each corner."""
+    edge, and a return from each of its ends down to the floor (straight down the band), with a small chamfer
+    across each corner."""
     first, last = returns
     on_face = cut_corners([first.at(first.depth()), first.above(rise), last.above(rise), last.at(last.depth())])
     side.over_folds(first.to_floor()[::-1] + on_face[1:-1] + last.to_floor())
@@ -997,7 +1051,7 @@ def prow_decals(side: Side, plate: Plate) -> list[Vector]:
     the border, where it turns for the dark ring; a seam straight across the skirt behind the nose's corner bevel
     and one straight ahead down the nose's skirt, each ending on a corner of the border; the strip panel's line
     from the border in and back to the ring; the recess against the border; the skirt's bracket with a small
-    recess under each end of its long side. Returns that side's half of the border line, neck to nose (left side
+    recess on the band under each end of its long side. Returns that side's half of the border line, neck to nose (left side
     coordinates)."""
     flank = skirt_of(plate, 1)
     nrm = deck_normal(plate, plate.top[0].y)
@@ -1031,15 +1085,15 @@ def prow_decals(side: Side, plate: Plate) -> list[Vector]:
     inner = deck_point(plate, STRIP_X, leave.y + STRIP_SLANT)
     side.over_folds(cut_corners([rim(STRIP_X), inner, leave]), tip=True, start_tip=True)
     side.bolt(inner + Vector((BOLT_INSET, BOLT_INSET, 0)))
-    # skirt: a bracket with a recess hanging from each end of its long side
+    # skirt: a bracket with a recess on the band under each end of its long side
     returns = (flank.fall_through(BRACKET_U[0], BRACKET_RISE, -SPLAY),
                flank.fall_through(BRACKET_U[1], BRACKET_RISE, SPLAY))
     bracket(side, returns, BRACKET_RISE)
-    first, last = (fall.above(BRACKET_RISE) for fall in returns)
+    first, last = (fall.at(fall.depth()) for fall in returns)
     run = (last - first).normalized()
     length, gap = BRACKET_RECESS
-    side.recess(first + run * gap, first + run * (gap + length), flank.down, flank.nrm)
-    side.recess(last - run * (gap + length), last - run * gap, flank.down, flank.nrm)
+    band_recess(side, flank, first + run * gap, first + run * (gap + length))
+    band_recess(side, flank, last - run * (gap + length), last - run * gap)
     seam_recess(side, joint + ahead * PROW_RECESS_AT, ahead, flank.inward(), PROW_RECESS, nrm)
     return [joint, cut_rear, cut_front, deck_point(plate, 0.0, cut_front.y)]
 
