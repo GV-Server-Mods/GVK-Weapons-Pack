@@ -1059,3 +1059,18 @@ The skill's `keen_check` warned that Keen's blocks shade about 93% of their edge
 - Decal fit: pit 71 faces, 0 off; radome and arm 554 faces, 0 off; footplate 538 faces, 161 off, all of the expected kind (as in h43).
 
 `design.md`: the shading rule.
+
+## 2026-12-13: Plain big faces kept as they are; the rear deck's caution sign removed
+
+Style warnings 3 and 4 of `keen_check`, put to the owner one at a time. Round h45.
+
+- **Plain big faces** (warning 3): Keen leaves about half its big faces with no decal detail (53%; PASS from 31%); the Apollo leaves 19 of 79 (24%), nearly every other one carrying bolts, rivet rows, stencils or short seam pieces. Shown a map of them (`renders/h45_bigfaces_map.png`) and offered a preview stripping the Artemis detail off the gun's rear boxes (8 faces, which would pass), the owner picked "Keep the detail". The warning stays.
+- **Warning signs** (warning 4): the two CAUTION MOVING PARTS signs (Atlas2 #17) were 210 mm (rear deck) and 300 mm (gun pit floor) across and about 280 mm from a face edge; Keen's are about 150 mm and 10 to 40 mm from a panel edge. The owner saw a preview of both at 150 mm, tucked 20 mm inside their lines (`renders/h45_preview_signs.png`), and answered "Keep the old gun pit sign, remove the one on the foot". The pit sign stays as it was; the rear deck's sign is gone (`build_plate.marking_decals`, `CAUTION_SIGN` removed). With one 300 mm sign left, both sign warnings stay.
+
+**Checks** on the saved h45 build:
+- Height 4.07 m. Triangles: base about 5,020 to 5,045, azimuth 24,064, elevation 17,612.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 39 PASS, 7 WARN, 5 INFO (warnings 3 and 4 kept as the owner chose).
+- `check_winding.py`: 29 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings.
+- Decal fit: pit 71 faces, 0 off; radome and arm 554 faces, 0 off; footplate 537 faces (the sign's one gone), 161 off, all of the expected kind (as in h43).
+
+Renders: `renders/h45_bigfaces_map.png`, `renders/h45_preview_signs.png`.
