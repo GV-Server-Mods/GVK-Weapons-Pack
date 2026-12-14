@@ -17,7 +17,7 @@ import bpy
 import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-from common import ARTEMIS_BLEND, Z_BORE, Z_BOTTOM
+from common import ARTEMIS_BLEND, KEEN_SMOOTH, Z_BORE, Z_BOTTOM, add_smooth_by_angle
 from decals import BOLT, CORNER_CUT, SHARP_TURN, SUNKEN_BOLT
 
 ELEV = ["Barrel_EmissiveRails", "Barrel_ThreeBlades", "Breech_Coupler", "Breech_DorsalCore",
@@ -175,6 +175,33 @@ def _harden_soft_folds(ob, wide_only: bool) -> int:
             e.use_edge_sharp = True
             marked += 1
     return marked
+
+
+def _bevelled(edge, bevel, weight) -> bool:
+    if bevel is None:
+        return False
+    if bevel.limit_method == 'WEIGHT':
+        return weight is not None and edge[weight] > 0
+    return edge.calc_face_angle(0.0) > bevel.angle_limit
+
+
+def _keen_shading(ob) -> None:
+    """Shade a part as finalize does: unmark the Artemis's hard edges that its bevel replaces or that fold under
+    KEEN_SMOOTH, and let Smooth by Angle, ahead of the weighted normals, mark the finished mesh by angle."""
+    bevel = next((m for m in ob.modifiers if m.type == 'BEVEL'), None)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    weight = bm.edges.layers.float.get("bevel_weight_edge")
+    for e in bm.edges:
+        if not e.smooth and e.is_manifold and (_bevelled(e, bevel, weight)
+                                               or e.calc_face_angle(0.0) < math.radians(KEEN_SMOOTH)):
+            e.smooth = True
+    bm.to_mesh(ob.data)
+    bm.free()
+    add_smooth_by_angle(ob)
+    normals = next((i for i, m in enumerate(ob.modifiers) if m.type == 'WEIGHTED_NORMAL'), None)
+    if normals is not None:
+        ob.modifiers.move(len(ob.modifiers) - 1, normals)
 
 
 def _texel_axes(f, uv) -> tuple[Vector, Vector] | None:
@@ -498,6 +525,10 @@ def import_gun(col, base_root, az_root, el_root):
     _match_bolts(objs, world)
     for n, wide_only in SOFT_FOLD_PARTS.items():
         print("soft folds made sharp on %s: %d" % (n, _harden_soft_folds(objs[n], wide_only)))
+    for n in ELEV + AZ + BASE:
+        o = objs.get(n)
+        if o is not None and o.type == 'MESH' and n not in SOFT_FOLD_PARTS and "_section_" not in n:
+            _keen_shading(o)
 
     lift_gun = Matrix.Translation((0, 0, Z_BORE))
     lift_port = Matrix.Translation((0, 0, Z_BOTTOM - (-1.25)))

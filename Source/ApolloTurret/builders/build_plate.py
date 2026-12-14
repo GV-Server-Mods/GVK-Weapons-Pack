@@ -67,9 +67,8 @@ PLATE_BEVEL = 0.012         # a bevel on every fold, 12 mm back from the fold on
 PLATE_BEVEL_ANGLE = 20.0    # folds sharper than this get the bevel: the skirt's hips are 23 to 31 degrees
 ROUND_SEGS = 3              # the folds' and pads' bevels are rounds of this many facets (Keen rounds bevels over
                             # about 20 mm with 3, keen_check; the owner picked it from h43_preview_rounds.png)
-PLATE_SMOOTH = 35.0         # edges under this shade smooth, so a round reads as one curve (Keen: under 35 degrees)
-PLATE_SHARP = 10.0          # but the unbevelled folds sharper than this are marked hard: the skirt's 12 and 14
-                            # degree folds shaded as one soft gradient (the skill's shading_check: "soft fold")
+PLATE_SHARP = 10.0          # but the unbevelled folds sharper than this are marked hard (finalize's smooth_deg):
+                            # the skirt's 12 and 14 degree folds shaded as one soft gradient (shading_check)
 SIDE_FLAT, SHOULDER, REAR_DIAGONAL, BLOCK_SIDE = 3, 2, 4, 5     # left outline edges
 NOSE_CORNER, TAIL_CORNER = 0, 6     # the corner bevels' faces, left outline edges
 DARK_METAL = "PaintedMetal_VeryDark"
@@ -418,22 +417,8 @@ def build_plate_mesh(plate: Plate, col, parent):
     # no rounded corners in plan and no wider bevels: the owner found them too soft (2026-12-12); the folds' bevels
     # keep their size as 3-facet rounds (the owner's pick, 2026-12-13)
     plate_ob = finalize(bm, "Base_Plate", col, ["PaintedMetal_Colorable", DARK_METAL], parent, bevel=PLATE_BEVEL,
-                        smooth_deg=PLATE_SMOOTH, bevel_angle=PLATE_BEVEL_ANGLE, bevel_segments=ROUND_SEGS)
-    harden_soft_folds(plate_ob)
+                        smooth_deg=PLATE_SHARP, bevel_angle=PLATE_BEVEL_ANGLE, bevel_segments=ROUND_SEGS)
     return plate_ob
-
-
-def harden_soft_folds(plate_ob) -> None:
-    """Mark hard the folds too shallow to be bevelled but sharper than PLATE_SHARP, which PLATE_SMOOTH would shade
-    smooth."""
-    bm = bmesh.new()
-    bm.from_mesh(plate_ob.data)
-    low, high = math.radians(PLATE_SHARP), math.radians(PLATE_BEVEL_ANGLE)
-    for edge in bm.edges:
-        if edge.is_manifold and low < edge.calc_face_angle(0.0) < high:
-            edge.smooth = False
-    bm.to_mesh(plate_ob.data)
-    bm.free()
 
 
 def corner_faces(plate: Plate, corner: "DarkCorner") -> list[DarkFace]:
@@ -476,10 +461,13 @@ def flipped(v: Vector, sign: int) -> Vector:
 def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifier: str,
                    operation: str = 'DIFFERENCE') -> None:
     """One boolean on the plate (operation 'UNION' adds the cutter to it instead); the cutter stays out of the
-    export. What it cuts or adds is dark metal with hard edges: the cutter's faces are on the plate's second
-    material, flat shaded and mapped as the plate's are, and the new faces take all three from them."""
+    export. What it cuts or adds is dark metal: the cutter's faces are on the plate's second material, shaded smooth
+    and mapped as the plate's are, and the new faces take all three from them; finalize's Smooth by Angle, which
+    the booleans go ahead of, then hardens its folds past KEEN_SMOOTH. Flat shaded, every edge of the pads' rounds
+    came out hard."""
     for f in cutter.faces:
         f.material_index = 1
+        f.smooth = True
     cutter.normal_update()
     apply_box_uv(cutter)
     me = bpy.data.meshes.new(helper_name)
@@ -494,19 +482,6 @@ def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifi
     mod = plate_ob.modifiers.new(modifier, 'BOOLEAN')
     mod.operation, mod.solver, mod.object, mod.material_mode = operation, 'EXACT', helper, 'INDEX'
     plate_ob.modifiers.move(len(plate_ob.modifiers) - 1, 1)     # after the bevel, before the weighted normals
-
-
-def smooth_by_angle(plate_ob) -> None:
-    """Shade the plate by PLATE_SMOOTH after its booleans, ahead of the weighted normals, keeping the folds
-    harden_soft_folds marked. The booleans' faces come flat shaded and their seams with the plate unmarked, so the
-    skill's shading_check read the dark pads and the ring's walls as faceted curves; Blender's Smooth by Angle
-    modifier marks every fold past the angle on the finished mesh instead, which shades them the same."""
-    with bpy.context.temp_override(object=plate_ob, active_object=plate_ob, selected_objects=[plate_ob],
-                                   selected_editable_objects=[plate_ob]):
-        bpy.ops.object.shade_auto_smooth(use_auto_smooth=True, angle=math.radians(PLATE_SMOOTH))
-    smooth = next(m for m in plate_ob.modifiers if m.type == 'NODES')
-    smooth.use_pin_to_last = False
-    plate_ob.modifiers.move(len(plate_ob.modifiers) - 1, len(plate_ob.modifiers) - 2)
 
 
 def build_channel(plate_ob, foot, col, parent):
@@ -1210,7 +1185,6 @@ def build_plate(col, parent, foot):
     ring, patches = ring_face(plate), dark_patches(plate)
     build_recesses(plate_ob, [ring])
     build_pads(plate_ob, patches)
-    smooth_by_angle(plate_ob)
     dec = Decals(holes=recess_holes([ring] + [face for patch in patches for face in patch]))
     plate_decals(plate, Surface(plain, surface_tree(plate_ob)), dec, foot)
     dec.finish("Plate_", col, parent)

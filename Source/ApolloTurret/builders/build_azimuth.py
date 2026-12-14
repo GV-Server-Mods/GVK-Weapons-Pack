@@ -617,10 +617,10 @@ def build_radome(col, parent):
     decals."""
     bm = bmesh.new()
     loft_loops(bm, [radome_surface(r, y, r, y).ring(0) for y, r in radome_profile()])
-    finalize(bm, "Az_RadomeShell", col, "PlasticWhite", parent, bevel=RADOME_BEVEL, smooth_deg=25.0)
+    finalize(bm, "Az_RadomeShell", col, "PlasticWhite", parent, bevel=RADOME_BEVEL)
     bm = bmesh.new()
     loft_loops(bm, slab_loops())
-    finalize(bm, "Az_RadomeFace", col, "PaintedMetal_Darker", parent, bevel=0.003, smooth_deg=25.0)
+    finalize(bm, "Az_RadomeFace", col, "PaintedMetal_Darker", parent, bevel=0.003)
     rear_y = RADOME_Y_FRONT + RADOME_CONE_LEN + RADOME_DRUM_LEN
     bm = bmesh.new()
     add_cyl(bm, 0.30, 0.26, 0.05, (RADOME_X, rear_y + 0.055, RADOME_Z), 'Y', RADOME_SEGS)

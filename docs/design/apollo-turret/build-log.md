@@ -1034,7 +1034,7 @@ The skill's `keen_check` warned that Keen rounds bevels over about 20 mm with 3 
 - **Radome arm elbow** (`build_azimuth.ELBOW_ROUND`, `round_corner`, `rounded_outline`): both corners of the elbow's cut-off are rounded in plan in 3 facets, 35 mm back along each face (the size the beam's bevel came out there), so the cut-off and its corners read as one curved bend. The rings beside the elbow keep their 3 cm from where the round starts.
 
 **Checks** on the saved h43 build:
-- Height 4.07 m. Triangles: base 5,021 to 5,031 (about 1,000 more), azimuth 24,064, elevation 17,612.
+- Height 4.07 m. Triangles: base about 5,020 to 5,040 (about 1,000 more; the footplate's exact booleans vary by a few faces from build to build), azimuth 24,064, elevation 17,612.
 - `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 39 PASS, 8 WARN, 5 INFO; "Above about 20 mm, round the edge with 3 facets" PASS at 92% (0% in h42).
 - `check_winding.py`: 29 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings.
 - Decal fit: pit 71 faces, 0 off; radome and arm 554 faces, 0 off; footplate 538 faces, 161 off, all of the expected kind (lines ending against a pad's wall, and hip seams whose side corners touch the next skirt face; those now run 4 mm on over the bottom edge's round, 30 more pieces).
@@ -1042,3 +1042,20 @@ The skill's `keen_check` warned that Keen rounds bevels over about 20 mm with 3 
 `design.md`: the rounds, the elbow.
 
 Renders: `renders/h43_preview_rounds.png` (the preview the owner picked from).
+
+## 2026-12-13: Edges under 35 degrees shaded smooth, as Keen's are
+
+The skill's `keen_check` warned that Keen's blocks shade about 93% of their edges under 35 degrees smooth (PASS band 83 to 99%) while the Apollo shaded 70% so. Most of the gap was two faults: a bevel copies the sharp mark of the fold it replaces onto every edge it makes, so h43's 3-facet rounds (footplate, pads, pedestal, bull gear) and every 1-segment chamfer were shaded hard; and the dark pads' boolean pieces came flat shaded, which hardened all their edges. The rounds fix is part of the owner's h43 pick ("shaded smooth, as Keen's are"); for the chamfers, a scratch copy shaded by Keen's 35 degree rule passed both checks and doesn't show at normal viewing distance, and the owner picked "Shade by Keen's rule". Round h44.
+
+**Change:**
+- **Every built part** (`common.finalize`, `KEEN_SMOOTH`, `mark_unbevelled_sharp`, `add_smooth_by_angle`): edges under 35 degrees shade smooth by default (was 30). Before a bevel, only the folds it leaves alone and that pass the part's angle are marked hard; Blender's Smooth by Angle modifier then marks the finished mesh by angle, ahead of the weighted normals, so rounds and chamfers shade by their own angles. The radome shell and slab drop their 25 degree setting (from round 0).
+- **Footplate** (`build_plate`): its booleans go ahead of that modifier, so the plate's own Smooth by Angle step and `harden_soft_folds` are gone; `finalize` marks its unbevelled 10 to 20 degree folds hard (`PLATE_SHARP`). The boolean pieces are shaded smooth (`cut_from_plate`).
+- **Imported gun parts** (`import_gun._keen_shading`): the Artemis's hard marks on bevelled edges and on folds under 35 degrees are cleared and the same modifier added, on every part except the barrel blades and the armour trim, which keep the folds made hard in h41 for the shading check.
+
+**Checks** on the saved h44 build:
+- Height 4.07 m. Triangles unchanged: base about 5,020 to 5,040, azimuth 24,064, elevation 17,612.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 39 PASS, 7 WARN, 5 INFO; "Edges under 35 degrees (shaded smooth)" PASS at 90% (70% in h43). The barrel blades are most of what stays hard (184 m of 197 m).
+- `check_winding.py`: 29 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings.
+- Decal fit: pit 71 faces, 0 off; radome and arm 554 faces, 0 off; footplate 538 faces, 161 off, all of the expected kind (as in h43).
+
+`design.md`: the shading rule.

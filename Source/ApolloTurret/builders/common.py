@@ -62,6 +62,10 @@ def link_vanilla_materials(names):
             dst.materials = [n for n in missing if n in set(src.materials)]
 
 
+KEEN_SMOOTH = 35.0      # edges under this shade smooth: Keen's models shade about 93% of them so (keen_check; the
+                        # owner's pick for every part but the barrel blades and armour trim, 2026-12-13)
+
+
 def apply_box_uv(bm, scale=0.40, origin=0.13):
     uv = bm.loops.layers.uv.verify()
     for f in bm.faces:
@@ -77,7 +81,28 @@ def apply_box_uv(bm, scale=0.40, origin=0.13):
                 lp[uv].uv = (c.x * scale + origin, c.z * scale + origin)
 
 
-def finalize(bm, name, col, mats, parent=None, bevel=0.0, smooth_deg=30.0, mat_index_fn=None, recalc=False,
+def mark_unbevelled_sharp(me, smooth_deg: float, bevel_angle: float) -> None:
+    """Mark sharp only the folds past smooth_deg that the bevel leaves alone (under bevel_angle). A bevel copies its
+    edge's sharp mark onto the edges it makes, which shaded the rounds faceted and the chamfers' shallow edges hard;
+    add_smooth_by_angle marks those by their own angle instead."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    low, high = math.radians(smooth_deg), math.radians(bevel_angle)
+    for edge in bm.edges:
+        edge.smooth = not (edge.is_manifold and low < edge.calc_face_angle(0.0) < high)
+    bm.to_mesh(me)
+    bm.free()
+
+
+def add_smooth_by_angle(ob) -> None:
+    """Blender's Smooth by Angle modifier at KEEN_SMOOTH, last in the stack so far: it marks every fold past the
+    angle hard on the finished mesh, bevels and booleans included, and keeps the edges already marked."""
+    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob], selected_editable_objects=[ob]):
+        bpy.ops.object.shade_auto_smooth(use_auto_smooth=True, angle=math.radians(KEEN_SMOOTH))
+    [m for m in ob.modifiers if m.type == 'NODES'][-1].use_pin_to_last = False
+
+
+def finalize(bm, name, col, mats, parent=None, bevel=0.0, smooth_deg=KEEN_SMOOTH, mat_index_fn=None, recalc=False,
              bevel_segments=1, bevel_angle=32.0):
     """bmesh -> object with vanilla materials, box UVs, optional angle bevel, smooth-by-angle + weighted normals.
     mats: one material name or a list; mat_index_fn(face) picks the slot per face. The builders set the winding
@@ -106,7 +131,10 @@ def finalize(bm, name, col, mats, parent=None, bevel=0.0, smooth_deg=30.0, mat_i
         b = ob.modifiers.new("Bevel", 'BEVEL')
         b.width, b.segments, b.limit_method = bevel, bevel_segments, 'ANGLE'
         b.angle_limit = math.radians(bevel_angle)
-    me.set_sharp_from_angle(angle=math.radians(smooth_deg))
+        mark_unbevelled_sharp(me, smooth_deg, bevel_angle)
+        add_smooth_by_angle(ob)
+    else:
+        me.set_sharp_from_angle(angle=math.radians(smooth_deg))
     wn = ob.modifiers.new("WeightedNormal", 'WEIGHTED_NORMAL')
     wn.keep_sharp = True
     return ob
