@@ -1074,3 +1074,13 @@ Style warnings 3 and 4 of `keen_check`, put to the owner one at a time. Round h4
 - Decal fit: pit 71 faces, 0 off; radome and arm 554 faces, 0 off; footplate 537 faces (the sign's one gone), 161 off, all of the expected kind (as in h43).
 
 Renders: `renders/h45_bigfaces_map.png`, `renders/h45_preview_signs.png`.
+
+## 2026-12-13: The conveyor port frame's yellow mapped at Keen's density
+
+Style warning 5 of `keen_check`: the only yellow on the model is the conveyor port frame on the block's bottom (the Artemis's remapped vanilla `Pl_Port_D`, from a Hurricane platform file), mapped at 0.83 UV per metre against Keen's 0.52 to 0.72. The owner picked "Rescale to Keen's" (no preview: plain yellow paint on the underside, no visible change). Round h46.
+
+**Change** (`import_gun._rescale_port_yellow`, `PORT_YELLOW_UPM`): the frame's yellow UVs are scaled about their centre so their area-weighted median density is 0.70 UV per metre.
+
+**Checks** on the saved h46 build:
+- Height 4.07 m. Triangles: base about 5,020 to 5,045, azimuth 24,064, elevation 17,612.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO; "Map Yellow port frames denser" PASS at 0.700 UV per metre.

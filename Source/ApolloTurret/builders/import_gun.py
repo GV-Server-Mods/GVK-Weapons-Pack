@@ -55,6 +55,8 @@ NODE = 0.002                 # line ends closer than this meet
 # block that isn't even done yet is correct?", then "do the fixes", 2026-12-13).
 SOFT_FOLD_PARTS = {"Receiver_ArmorTrim": True, "Barrel_ThreeBlades": False}    # part: only folds beside a wide face
 SOFT_FOLD = (3.5, 30.0)      # degrees
+PORT_YELLOW_UPM = 0.70       # the conveyor port frame's yellow, UV per metre: the Artemis's remapped vanilla port had
+                             # 0.83, Keen's frames 0.52 to 0.72 (keen_check; the owner's pick, 2026-12-13)
 WIDE_AREA, WIDE_ACROSS = 0.01, 0.04
 # Artemis decals mapped off their piece's own proportions (the skill's keen_check: "decal stretch"), squared in the
 # Apollo's copy. Each entry: object, the piece's uv box, and how: "shrink" the face along its long-texel side about its
@@ -202,6 +204,34 @@ def _keen_shading(ob) -> None:
     normals = next((i for i, m in enumerate(ob.modifiers) if m.type == 'WEIGHTED_NORMAL'), None)
     if normals is not None:
         ob.modifiers.move(len(ob.modifiers) - 1, normals)
+
+
+def _rescale_port_yellow(ob) -> None:
+    """Scale the conveyor port frame's yellow UVs so its area-weighted median density is PORT_YELLOW_UPM."""
+    yellow = {i for i, m in enumerate(ob.data.materials) if m is not None and m.name == "PaintedMetal_Yellow"}
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    uv = bm.loops.layers.uv.active
+    faces = [f for f in bm.faces if f.material_index in yellow and f.calc_area() > 1e-9]
+    density = []
+    for f in faces:
+        corners = [loop[uv].uv for loop in f.loops]
+        uv_area = abs(sum((corners[0] - corners[i]).cross(corners[0] - corners[i + 1])
+                          for i in range(1, len(corners) - 1))) / 2
+        density.append((math.sqrt(uv_area / f.calc_area()), f.calc_area()))
+    density.sort()
+    half, run, median = sum(a for _, a in density) / 2, 0.0, density[-1][0]
+    for d, a in density:
+        run += a
+        if run >= half:
+            median = d
+            break
+    loops = [loop for f in faces for loop in f.loops]
+    centre = sum((loop[uv].uv for loop in loops), Vector((0.0, 0.0))) / len(loops)
+    for loop in loops:
+        loop[uv].uv = centre + (loop[uv].uv - centre) * (PORT_YELLOW_UPM / median)
+    bm.to_mesh(ob.data)
+    bm.free()
 
 
 def _texel_axes(f, uv) -> tuple[Vector, Vector] | None:
@@ -529,6 +559,7 @@ def import_gun(col, base_root, az_root, el_root):
         o = objs.get(n)
         if o is not None and o.type == 'MESH' and n not in SOFT_FOLD_PARTS and "_section_" not in n:
             _keen_shading(o)
+    _rescale_port_yellow(objs["ConveyorPort_Bottom_section_1"])
 
     lift_gun = Matrix.Translation((0, 0, Z_BORE))
     lift_port = Matrix.Translation((0, 0, Z_BOTTOM - (-1.25)))
