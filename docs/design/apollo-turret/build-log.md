@@ -1130,3 +1130,17 @@ Renders: `renders/h49_bracket_recesses.png`.
 ## 2026-12-13: An 8-sided footplate previewed, 12 sides kept
 
 The owner drew straight lines over the hero shot (`refs/footplate-markup-12-2026-12-13.png`): "I'm curious how it would look if we straighten out some lines like my markup in red. Essentially turning the entire footplate into primarily an 8 sided body rather than a 12 sided one". A scratch build moved the four inside corners onto the straight line between their neighbours (the prow's long side and the shoulder one face, the rear diagonal and the block's side one face). That filled the inside corners in and turned the dark ring's diagonal sides with the new folds. Shown the preview (`renders/h50_preview_8_sides.png`, `renders/h50_preview_8_sides_top_rear.png`), the owner picked "Keep 12 sides". No model change. Round h50.
+
+## 2026-12-13: Raised VeryDark panels on the prow and the front and rear edges
+
+The owner marked sections in red on two views (`refs/footplate-markup-13-2026-12-13.png`, `refs/footplate-markup-14-2026-12-13.png`): "I want to change these sections marked up in red to raised verydark metal panels just like the others around the footplate", and "part of the end result is the entire front and back edges of the footplate are the raised verydark panel". Each marked section is now a dark pad 4 cm proud, like the six round the cone:
+
+- the nose's face between its corners, from the deck's border line down the slope and the band (the whole front edge is dark pads now), and the tail's the same (the whole rear edge);
+- the bracket on each side of the prow's skirt, its long side 15 cm up the slope, its two #36 recesses on its top where they hung before;
+- the strip on each side of the prow's deck, from the border in to the strip line and back to the dark ring, with its notch where the neck's seam turns. The prow's recess against the border sits on it.
+
+The nose's and the tail's pads meet their corners' at the corner seams, with a seam groove between and a 1 mm slit at its bottom: pads whose walls touched broke the boolean that joins them to the plate. The strip's outline is not convex, so its pad is a prism with its top edges bevelled rather than two overlapping convex pieces, which left the plate with open edges. The nose's and the tail's #36 recesses on the band sit on the pads' faces. Round h51.
+
+**Checks** on the saved h51 build: `shading_check` PASS, `scene_checks` PASS, `keen_check` 40 PASS, 6 WARN, 5 INFO (the same six), winding 29 closed parts, 0 inside out, sweep 27 clear; decal fit: pit 71 and radome 554 faces, none off; footplate 687 faces, 301 off, all of the expected kind (245 a line half against a pad's wall, 56 on a round, none above 2.4 mm). The plate mesh is closed (0 open edges).
+
+Renders: `renders/h51_raised_panels.png`, `renders/h51_notch.png`.
