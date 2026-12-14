@@ -56,7 +56,10 @@ the names are ours to pick. Checked in the WeaponCore source (`Coreparts/Definit
 
 1. Main scene: plinth, base disc, conveyor port, mountpoint, conveyor highlight.
 2. Azimuth subpart `MissileTurretBase1`: turntable, A-frame legs, pistons. Pivot on the vertical axis through
-   the block centre.
+   the block centre. Its empty in the main scene, `subpart_MissileTurretBase1`, is turned 180 degrees about Z
+   (2026-12-13, hub GVK-Settings#869): the G-menu placement ghost draws this subpart at the empty's full
+   rotation, while the turret code keeps only its position, so an unrotated empty showed the ghost backwards.
+   Keep it turned on every re-export. The ghost never draws the nested elevation and barrel subparts.
 3. Elevation subpart `MissileTurretBarrels`: cradle, mantlet, hex plate, radome, camera window. Pivot on the
    leg bearing axis.
 4. Spin subpart (proposed name `GatlingBarrel`): the 6-barrel cluster. Origin on the barrel axis, barrels along
