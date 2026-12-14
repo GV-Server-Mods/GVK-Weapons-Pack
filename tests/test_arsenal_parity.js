@@ -38,7 +38,7 @@ check('the NPC Sentinel definition mounts KharakArsenal_SentinelTurret_NPC and t
 const gatlingSbc = src.sbc.cubeBlocks['CubeBlocks_Ballistics_Gatlings.sbc'];
 const legacy = SP.parseCubeBlocks(gatlingSbc).SentinelTurret;
 const legacyText = (gatlingSbc.match(/<Definition\b(?:(?!<\/Definition>)[\s\S])*?<SubtypeId>SentinelTurret<\/SubtypeId>[\s\S]*?<\/Definition>/) || [''])[0];
-check('the legacy SentinelTurret has Kharak\'s parts and 81 s weld, is not Public and its name leaves out "Sentinel" (a G-menu search for "sentinel" lists only the player block, hub GVK-Settings#869)',
+check('the legacy SentinelTurret has Kharak\'s parts and 81 s weld, is not Public and its name leaves out "Sentinel" (no G-menu search for "sentinel" lists it, hub GVK-Settings#869)',
   legacy && legacy.displayName === '*Gatling* Legacy Turret' && proto(legacy) === 3 && legacy.buildTimeSeconds === 81 &&
   /<GuiVisible>false<\/GuiVisible>/.test(legacyText) && /<Public>false<\/Public>/.test(legacyText),
   legacy && [legacy.displayName, proto(legacy), legacy.buildTimeSeconds, legacyText.length]);
@@ -57,8 +57,9 @@ check('the legacy SentinelTurret has Kharak\'s parts and 81 s weld, is not Publi
       }
     }
   }
-  check('a G-menu search for "sentinel" lists one block on Kharak: the player Sentinel (the legacy and NPC blocks are not Public)',
-    searchable.length === 1 && searchable[0] === 'KharakArsenal_SentinelTurret', searchable);
+  // Every _NPC gun stays Public: Block Restrictions bans it for players and removes and refunds a captured one (owner, 2026-12-13).
+  check('a G-menu search for "sentinel" lists the player Sentinel and the NPC Sentinel like every other NPC gun, and not the legacy block',
+    searchable.slice().sort().join() === 'KharakArsenal_SentinelTurret,KharakArsenal_SentinelTurret_NPC', searchable);
   const groups = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'BlockVariantGroups.sbc'), 'utf8');
   const gatlings = (groups.match(/Subtype="GVK_Ballistics_Gatlings"[\s\S]*?<\/BlockVariantGroup>/) || [''])[0];
   check('the Gatlings variant group lists the player Sentinel and neither the legacy nor the NPC block',

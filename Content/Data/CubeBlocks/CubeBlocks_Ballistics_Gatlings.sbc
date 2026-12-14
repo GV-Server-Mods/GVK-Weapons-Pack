@@ -699,7 +699,7 @@
 		<!-- Legacy player Sentinel (hub GVK-Settings#869): the id Kharak grids and blueprints placed before the player block became
 		     KharakArsenal_SentinelTurret in Kharak Arsenal. Not Public, so no G-menu search lists it (the game's text search
 		     ignores GuiVisible), and its name leaves out "Sentinel" so Block Restrictions, which makes terminal blocks Public again
-		     for an admin, still leaves a search for "sentinel" with the one player block. Grids, blueprints and projections still
+		     for an admin, still leaves a search for "sentinel" with the player block and the NPC copy (every _NPC gun is Public: Block Restrictions bans it for players). Grids, blueprints and projections still
 		     load it (the game keeps non-Public blocks). The NPC Sentinel's WeaponCore definition mounts it too. Goes away at a season wipe. -->
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
@@ -875,7 +875,7 @@
 				<string>Weapons</string>
 			</TargetingGroups>
 			<GuiVisible>false</GuiVisible>
-			<Public>false</Public>
+			<Public>true</Public>
 		</Definition>
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
