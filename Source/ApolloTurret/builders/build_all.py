@@ -21,9 +21,10 @@ from import_gun import import_gun
 from build_base import build_base
 from build_azimuth import build_azimuth
 from decals import MATERIALS as DECAL_MATERIALS
+from drape import drape
 
 MATS = ["PaintedMetal_Colorable", "PaintedMetal_Darker", "PaintedMetal_VeryDark", "Metal_Dull", "BlackMetal",
-        "PlasticWhite"] + DECAL_MATERIALS
+        "PlasticWhite", "Rubber"] + DECAL_MATERIALS
 
 
 def seut_scene():
@@ -69,6 +70,9 @@ def build_all():
     build_base(main, root)
     build_azimuth(main, az, el)
     m = empty("muzzle_projectile_1", main, (0, -5.95 - AXIS_Y, 0), el, 'ARROWS', 0.4, (0, 0, math.pi))
+    meshes = [o for o in main.objects if o.type == 'MESH' and not o.hide_render]
+    decals = [o for o in meshes if o.name.startswith("Decals_")]
+    print("APOLLO draped %s" % drape(decals, [o for o in meshes if o not in decals]))
 
     bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=False, do_recursive=True)
     os.makedirs(os.path.dirname(BLEND_PATH), exist_ok=True)

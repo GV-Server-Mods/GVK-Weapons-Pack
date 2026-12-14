@@ -9,10 +9,16 @@ Decal objects are split per face: faces in the central channel above the channel
 The Artemis pedestal, the breech saddle post (the breech now hangs on its trunnions), and the subpart-borne
 keypad and detectors are dropped; stage 2 puts the interaction points on the base.
 """
+import math
+from collections import defaultdict
+from dataclasses import dataclass
+
 import bpy
 import bmesh
-from mathutils import Matrix
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 from common import ARTEMIS_BLEND, Z_BORE, Z_BOTTOM
+from decals import BOLT, CORNER_CUT, SHARP_TURN, SUNKEN_BOLT
 
 ELEV = ["Barrel_EmissiveRails", "Barrel_ThreeBlades", "Breech_Coupler", "Breech_DorsalCore",
         "Breech_GroovedDrum", "Breech_LaunchRingEmissive", "Breech_RearCap", "Breech_SabotBore",
@@ -26,13 +32,83 @@ DECALS = ["Decals_BoxPanelLines", "Decals_DarkPortsBoltsVents", "Decals_DrumPane
           "Decals_StencilsAndSigns", "Decals_WarningsAndLugBolts"]
 ROOT = "GVK_ArtemisRailgun"
 CHANNEL_X = 0.535       # drum channel half-width is 0.54; blades reach 0.53
+CHANNEL_HALF = 0.545    # the channel's walls
 CHANNEL_FLOOR_Z = -0.70  # Artemis coords: breech bottom -0.51, channel floor discs from -0.905 down
 PEDESTAL_Z = -1.07       # Artemis coords: below the drum bottom (-1.06) is the dropped Artemis pedestal
+# The Artemis's bolt heads are 26 mm, the Apollo's BOLT. In the Apollo's copy those on the paintable drum grow to
+# BOLT, each about its centre, and slide straight away from the nearest other decal until they keep BOLT_CLEAR from
+# it. The dark ones keep their size: most stand on the booms' narrow strips, which a 45 mm head overhangs by 6 mm.
+BOLT_DECALS = ["Decals_DrumPanelsAndBolts"]
+BOLT_CLEAR = 0.0145      # as on the cone, where a head's centre is 45 mm from a belt's centre line: less half the line
+                         # and half the head
+# The Artemis's panel lines are one quad per straight run, mitred where two meet. In the Apollo's copy each corner
+# that turns SHARP_TURN or more gets the small chamfer the Apollo's own lines have (the owner: "Can you add the small
+# chamfers on those seams on the gun body too? those 90 degree corners", 2026-12-13).
+SEAM_DECALS = ["Decals_BoxPanelLines", "Decals_DrumSeams"]
+SEAM_V = (0.4834, 0.5166)   # the Atlas4 line piece's v, across a line
+NODE = 0.002                 # line ends closer than this meet
+# The Artemis's armour trim folds 6 degrees between wide flat faces and shades the fold smooth, a soft gradient across
+# them (the skill's shading_check: "flat-face tilt/soft fold", on the Artemis's own file too). The Apollo's copy marks
+# each such fold beside a wide face sharp. Wide as shading_check counts it: over WIDE_AREA and WIDE_ACROSS across.
+# The blades fault the same way, but their smoothing runs on round each corner through near-flat faces, so there
+# every fold of SOFT_FOLD is made sharp (the owner, on leaving them as the Artemis has them: "why would you assume a
+# block that isn't even done yet is correct?", then "do the fixes", 2026-12-13).
+SOFT_FOLD_PARTS = {"Receiver_ArmorTrim": True, "Barrel_ThreeBlades": False}    # part: only folds beside a wide face
+SOFT_FOLD = (3.5, 30.0)      # degrees
+WIDE_AREA, WIDE_ACROSS = 0.01, 0.04
+# Artemis decals mapped off their piece's own proportions (the skill's keen_check: "decal stretch"), squared in the
+# Apollo's copy. Each entry: object, the piece's uv box, and how: "shrink" the face along its long-texel side about its
+# centre, "grow" it across (v) about its centre line, so a code laid over several faces stays one line, or "narrow" a
+# piece laid round a curve in strips across (u) toward its middle, along its own curved sheet.
+SQUARE_TEXELS = [
+    ("Decals_DrumPanelsAndBolts", (0.0049, 0.6929, 0.0586, 0.8071), "shrink"),   # Atlas3 #15 pill slots, 1.11
+    ("Decals_DarkPortsBoltsVents", (0.6245, 0.2544, 0.7505, 0.4331), "shrink"),  # Atlas3 #33 access panels, 0.88
+    ("Decals_StencilsAndSigns", (0.0126, 0.3857, 0.1285, 0.4034), "grow"),       # Atlas2 #41 MXS-2859-B, 0.88
+    ("Decals_StencilsAndSigns", (0.061, 0.3643, 0.1284, 0.3818), "grow"),        # Atlas2 #43 OB40-E, 0.80
+    ("Decals_DrumPanelsAndBolts", (0.0049, 0.4429, 0.0586, 0.6826), "narrow"),   # Atlas3 #20 tall slots, 0.60
+]
+SQUARE_WITHIN = 0.05         # texels this close to square are left as they are
+# The cowls' slatted vents (Atlas3 #24, 236 x 492 px) are runs of quads round the cowl tops' curved edge, each run one
+# vent: 314 mm runs stretch it 3 times, 136 mm runs 1.3 times. COWL_VENTS lays them again at the piece's own
+# proportion: "fill" as many whole vents as fit each run, "one" a single vent in the middle of each run; "stretched"
+# leaves them as the Artemis has them (the owner's pick from the h41 preview).
+SLATTED_VENT = (0.6924, 0.4424, 0.8076, 0.6826)
+COWL_VENTS = "stretched"
+
+
+@dataclass
+class _Line:
+    """One straight run of a panel line: its face and, at each end (lower u first), its two corners as (point, uv),
+    lower v first, in Artemis coordinates."""
+    face: bmesh.types.BMFace
+    ends: list[list[tuple[Vector, Vector]]]
+    nrm: Vector
+    changed: bool = False
+
+    def centre(self, end: int) -> Vector:
+        return (self.ends[end][0][0] + self.ends[end][1][0]) / 2
+
+    def width(self, end: int, along: Vector) -> float:
+        return abs((self.ends[end][1][0] - self.ends[end][0][0]).dot(self.nrm.cross(along)))
+
+    def move_end(self, end: int, to: Vector, side: Vector, back: float) -> None:
+        """Put the end's centre at to with its corners at side either way, its u moved back this share of the
+        way to the other end."""
+        far, centre = self.ends[1 - end][0][1].x, self.centre(end)
+        self.ends[end] = [(to + side * (1.0 if (p - centre).dot(side) > 0 else -1.0),
+                           Vector((st.x + (far - st.x) * back, st.y))) for p, st in self.ends[end]]
+        self.changed = True
 
 
 def _in_saddle(c):
     """Breech saddle post, its struts and centre trim (Artemis coords): replaced by the trunnion hanging."""
     return abs(c.x) < 0.30 and -0.93 < c.z < -0.35 and 2.15 < c.y < 2.85
+
+
+def _in_channel_floor(c):
+    """The drum's floor between its halves and the flange the saddle post stood on (Artemis coords): an open shell
+    that showed its inside where the breech pit cuts it. The Apollo builds it closed (Az_ChannelFloor)."""
+    return abs(c.x) < CHANNEL_HALF and -1.07 < c.z < -0.88 and 1.5 < c.y < 3.0
 
 
 def _keep_faces(ob, pred_world):
@@ -48,6 +124,351 @@ def _keep_faces(ob, pred_world):
     return len(me.polygons)
 
 
+def _is_bolt(face, uv) -> bool:
+    us = [loop[uv].uv for loop in face.loops]
+    return abs(min(u.x for u in us) - SUNKEN_BOLT[0]) < 0.002 and abs(max(u.y for u in us) - SUNKEN_BOLT[3]) < 0.002
+
+
+def _other_decals(objs, world) -> BVHTree:
+    """Every Artemis decal face but the bolt heads, in Artemis coordinates."""
+    verts, polys = [], []
+    for n in DECALS:
+        bm = bmesh.new()
+        bm.from_mesh(objs[n].data)
+        uv = bm.loops.layers.uv.active
+        for f in bm.faces:
+            if not _is_bolt(f, uv):
+                polys.append(tuple(range(len(verts), len(verts) + len(f.verts))))
+                verts += [world[n] @ v.co for v in f.verts]
+        bm.free()
+    return BVHTree.FromPolygons(verts, polys)
+
+
+def _harden_soft_folds(ob, wide_only: bool) -> int:
+    """Mark sharp each smooth fold of SOFT_FOLD degrees (beside a wide face, if wide_only); returns how many."""
+    me = ob.data
+    wide = set()
+    for p in me.polygons:
+        longest = max((me.vertices[a].co - me.vertices[b].co).length for a, b in p.edge_keys)
+        if not wide_only or (p.area > WIDE_AREA and p.area / longest > WIDE_ACROSS):
+            wide.add(p.index)
+    faces_of = defaultdict(list)
+    for p in me.polygons:
+        for key in p.edge_keys:
+            faces_of[key].append(p)
+    low, high = (math.radians(a) for a in SOFT_FOLD)
+    marked = 0
+    for e in me.edges:
+        pair = faces_of[e.key]
+        if e.use_edge_sharp or len(pair) != 2 or not any(p.index in wide for p in pair):
+            continue
+        if low < pair[0].normal.angle(pair[1].normal, 0.0) < high:
+            e.use_edge_sharp = True
+            marked += 1
+    return marked
+
+
+def _texel_axes(f, uv) -> tuple[Vector, Vector] | None:
+    """How far a decal face runs per unit of u and of v (dP/du, dP/dv), from its first three corners."""
+    (p0, s0), (p1, s1), (p2, s2) = ((loop.vert.co, loop[uv].uv) for loop in list(f.loops)[:3])
+    du1, dv1, du2, dv2 = s1.x - s0.x, s1.y - s0.y, s2.x - s0.x, s2.y - s0.y
+    det = du1 * dv2 - du2 * dv1
+    if abs(det) < 1e-12:
+        return None
+    e1, e2 = p1 - p0, p2 - p0
+    return (e1 * dv2 - e2 * dv1) / det, (e2 * du1 - e1 * du2) / det
+
+
+def _in_box(f, uv, box) -> bool:
+    return all(box[0] - 1e-3 <= loop[uv].uv.x <= box[2] + 1e-3 and box[1] - 1e-3 <= loop[uv].uv.y <= box[3] + 1e-3
+               for loop in f.loops)
+
+
+def _weights(p: Vector, a: Vector, b: Vector, c: Vector) -> tuple[float, float, float] | None:
+    """p's barycentric weights in the 2D triangle a, b, c."""
+    d = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)
+    if abs(d) < 1e-14:
+        return None
+    wb = ((p.x - a.x) * (c.y - a.y) - (c.x - a.x) * (p.y - a.y)) / d
+    wc = ((b.x - a.x) * (p.y - a.y) - (p.x - a.x) * (b.y - a.y)) / d
+    return 1 - wb - wc, wb, wc
+
+
+def _sheet_point(faces, uv, st: Vector) -> Vector | None:
+    """The point of a decal's faces at uv st, each face mapped linearly over its triangles (on a shared edge, either
+    face's)."""
+    best, best_w = None, -0.01
+    for f in faces:
+        loops = list(f.loops)
+        for a, b, c in ((loops[0], loops[i], loops[i + 1]) for i in range(1, len(loops) - 1)):
+            w = _weights(st, a[uv].uv, b[uv].uv, c[uv].uv)
+            if w is not None and min(w) > best_w:
+                best, best_w = a.vert.co * w[0] + b.vert.co * w[1] + c.vert.co * w[2], min(w)
+    return best
+
+
+def _pieces(faces) -> list[list]:
+    """The faces in groups that touch (share a corner's place)."""
+    groups: list[list] = []
+    places: list[set] = []
+    for f in faces:
+        mine = {tuple(round(c, 4) for c in v.co) for v in f.verts}
+        hit = [i for i, s in enumerate(places) if s & mine]
+        merged, spots = [f], set(mine)
+        for i in reversed(hit):
+            merged += groups.pop(i)
+            spots |= places.pop(i)
+        groups.append(merged)
+        places.append(spots)
+    return groups
+
+
+def _narrowed(faces, uv) -> dict:
+    """Where the corners of a piece laid in strips go when it is narrowed across (u) to its own proportion: each
+    corner to the place on the old strips that held the uv it now shows, toward the piece's middle."""
+    axes = _texel_axes(faces[0], uv)
+    if axes is None:
+        return {}
+    stretch = axes[1].length / axes[0].length
+    if abs(stretch - 1) <= SQUARE_WITHIN:
+        return {}
+    us = [loop[uv].uv.x for f in faces for loop in f.loops]
+    middle = (min(us) + max(us)) / 2
+    moved = {}
+    for f in faces:
+        for loop in f.loops:
+            st = loop[uv].uv
+            spot = _sheet_point(faces, uv, Vector((middle + (st.x - middle) * stretch, st.y)))
+            if spot is not None:
+                moved[loop.vert] = spot
+    return moved
+
+
+def _squared(f, uv, box, how: str) -> dict:
+    """Where a SQUARE_TEXELS face's corners go."""
+    axes = _texel_axes(f, uv)
+    if axes is None:
+        return {}
+    du, dv = axes
+    stretch = dv.length / du.length
+    if abs(stretch - 1) <= SQUARE_WITHIN:
+        return {}
+    axis, scale = (dv, 1 / stretch) if how == "grow" or stretch > 1 else (du, stretch)
+    centre, axis = f.calc_center_median(), axis.normalized()
+    return {v: v.co + axis * ((v.co - centre).dot(axis) * (scale - 1)) for v in f.verts}
+
+
+Edge = tuple[float, Vector, Vector]     # a cross edge of a vent run: how far along the run, its two corners
+
+
+def _run_edges(run, uv) -> list[Edge]:
+    """A vent run's cross edges in order along it (the piece's v runs along the run), with the distance along it."""
+    sides: dict[float, list] = {}
+    for f in run:
+        for loop in f.loops:
+            st = loop[uv].uv
+            sides.setdefault(round(st.y, 4), [None, None])[0 if abs(st.x - SLATTED_VENT[0]) < 1e-3 else 1] = \
+                loop.vert.co.copy()
+    edges, along, last = [], 0.0, None
+    for _, (a, b) in sorted(sides.items()):
+        mid = (a + b) / 2
+        along += (mid - last).length if last is not None else 0.0
+        edges.append((along, a, b))
+        last = mid
+    return edges
+
+
+def _edge_at(edges: list[Edge], s: float) -> tuple[Vector, Vector]:
+    for (s0, a0, b0), (s1, a1, b1) in zip(edges, edges[1:]):
+        if s <= s1 + 1e-9:
+            k = (s - s0) / (s1 - s0)
+            return a0.lerp(a1, k), b0.lerp(b1, k)
+    return edges[-1][1], edges[-1][2]
+
+
+def _vent_spans(length: float, natural: float) -> list[tuple[float, float]]:
+    """Where along a run of this length its vents lie, each natural long, gaps even."""
+    n = max(1, int(length / natural + 0.05)) if COWL_VENTS == "fill" else 1
+    gap = (length - n * natural) / (n + 1)
+    return [(gap + k * (natural + gap), gap + k * (natural + gap) + natural) for k in range(n)]
+
+
+def _relay_vent_run(bm, uv, run) -> None:
+    """One vent run replaced by whole vents at the piece's own proportion, laid along the same curve."""
+    edges = _run_edges(run, uv)
+    u0, v0, u1, v1 = SLATTED_VENT
+    across = sum(((a - b).length for _, a, b in edges), 0.0) / len(edges)
+    up = run[0].normal.copy()
+    like = run[0]
+    for s0, s1 in _vent_spans(edges[-1][0], across * (v1 - v0) / (u1 - u0)):
+        cuts = [s0] + [s for s, _, _ in edges if s0 < s < s1] + [s1]
+        for a, b in zip(cuts, cuts[1:]):
+            (pa, qa), (pb, qb) = _edge_at(edges, a), _edge_at(edges, b)
+            va, vb = (v0 + (v1 - v0) * (s - s0) / (s1 - s0) for s in (a, b))
+            corners = [(pa, (u0, va)), (qa, (u1, va)), (qb, (u1, vb)), (pb, (u0, vb))]
+            if (qa - pa).cross(pb - pa).dot(up) < 0:
+                corners.reverse()
+            f = bm.faces.new([bm.verts.new(p) for p, _ in corners])
+            f.material_index, f.smooth = like.material_index, like.smooth
+            for loop, (_, st) in zip(f.loops, corners):
+                loop[uv].uv = st
+    bmesh.ops.delete(bm, geom=run, context='FACES')
+
+
+def _relay_vents(objs) -> None:
+    """The cowls' vents laid again as COWL_VENTS says."""
+    if COWL_VENTS == "stretched":
+        return
+    me = objs["Decals_DarkPortsBoltsVents"].data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.normal_update()
+    uv = bm.loops.layers.uv.active
+    for run in _pieces([f for f in bm.faces if _in_box(f, uv, SLATTED_VENT)]):
+        _relay_vent_run(bm, uv, run)
+    bm.to_mesh(me)
+    bm.free()
+
+
+def _square_texels(objs) -> None:
+    """The SQUARE_TEXELS pieces brought to their own proportions. Corners two faces share move once."""
+    for name, box, how in SQUARE_TEXELS:
+        bm = bmesh.new()
+        bm.from_mesh(objs[name].data)
+        uv = bm.loops.layers.uv.active
+        faces = [f for f in bm.faces if _in_box(f, uv, box)]
+        moved = {}
+        if how == "narrow":
+            for piece in _pieces(faces):
+                moved.update(_narrowed(piece, uv))
+        else:
+            for f in faces:
+                moved.update(_squared(f, uv, box, how))
+        for v, co in moved.items():
+            v.co = co
+        bm.to_mesh(objs[name].data)
+        bm.free()
+
+
+def _match_bolts(objs, world) -> None:
+    """The Artemis's bolt heads grown to BOLT and slid clear of the lines beside them (BOLT_CLEAR)."""
+    others = _other_decals(objs, world)
+    need = BOLT / 2 + BOLT_CLEAR
+    for n in BOLT_DECALS:
+        mw, inv = world[n], world[n].inverted()
+        bm = bmesh.new()
+        bm.from_mesh(objs[n].data)
+        uv = bm.loops.layers.uv.active
+        for f in (f for f in bm.faces if _is_bolt(f, uv)):
+            pts = [mw @ v.co for v in f.verts]
+            centre = sum(pts, Vector()) / len(pts)
+            nrm = (pts[1] - pts[0]).cross(pts[2] - pts[0]).normalized()
+            grow = BOLT / (pts[1] - pts[0]).length
+            near, _, _, gap = others.find_nearest(centre, need)
+            shift = Vector()
+            if near is not None:
+                away = centre - near
+                away -= nrm * away.dot(nrm)
+                shift = away.normalized() * (need - gap)
+            for v, p in zip(f.verts, pts):
+                v.co = inv @ (centre + (p - centre) * grow + shift)
+        bm.to_mesh(objs[n].data)
+        bm.free()
+
+
+Corner = tuple[Vector, Vector]      # a line face's corner: its point and its uv
+
+
+def _lines(bm, uv, mw: Matrix) -> list[_Line]:
+    """The straight runs of the Atlas4 line piece in bm."""
+    out = []
+    for f in bm.faces:
+        corners = [(mw @ loop.vert.co, loop[uv].uv.copy()) for loop in f.loops]
+        if len(corners) != 4 or any(min(abs(st.y - v) for v in SEAM_V) > 0.004 for _, st in corners):
+            continue
+        us = sorted({round(st.x, 5) for _, st in corners})
+        ends = [sorted((c for c in corners if round(c[1].x, 5) == u), key=lambda c: c[1].y) for u in us]
+        if len(ends) != 2 or any(len(end) != 2 for end in ends):
+            continue
+        pts = [p for p, _ in corners]
+        newell = sum((p.cross(q) for p, q in zip(pts, pts[1:] + pts[:1])), Vector())
+        out.append(_Line(f, ends, newell.normalized()))
+    return out
+
+
+def _meeting_ends(lines: list[_Line]) -> list[tuple[_Line, int, _Line, int]]:
+    """Each place where the ends of exactly two lines meet."""
+    nodes: dict[tuple[int, ...], list[tuple[_Line, int]]] = defaultdict(list)
+    for line in lines:
+        for end in (0, 1):
+            nodes[tuple(round(v / NODE) for v in line.centre(end))].append((line, end))
+    return [(a, ea, b, eb) for (a, ea), (b, eb) in (ends for ends in nodes.values() if len(ends) == 2)]
+
+
+def _mitre(nrm: Vector, d_in: Vector, d_out: Vector, width: float) -> Vector:
+    """From a line's centre to its left edge where it turns from d_in to d_out."""
+    left = nrm.cross(d_in)
+    bisector = (left + nrm.cross(d_out)).normalized()
+    return bisector * (width / 2 / bisector.dot(left))
+
+
+def _cut_corner(a: _Line, ea: int, b: _Line, eb: int) -> list[Corner] | None:
+    """Cut off the corner where a's end ea meets b's end eb, if it turns SHARP_TURN or more and the two lie in one
+    plane; returns the chamfer's corners."""
+    p = (a.centre(ea) + b.centre(eb)) / 2
+    back, on = a.centre(1 - ea) - p, b.centre(1 - eb) - p
+    if math.degrees(math.pi - back.angle(on)) < SHARP_TURN or a.nrm.dot(b.nrm) < 0.99:
+        return None
+    reach = min(CORNER_CUT, 0.45 * back.length, 0.45 * on.length)
+    pa, pb = p + back.normalized() * reach, p + on.normalized() * reach
+    d_in, d_cut, d_out = -back.normalized(), (pb - pa).normalized(), on.normalized()
+    side_a = _mitre(a.nrm, d_in, d_cut, a.width(ea, d_in))
+    side_b = _mitre(a.nrm, d_cut, d_out, b.width(eb, d_out))
+    u_far = a.ends[1 - ea][0][1].x
+    a.move_end(ea, pa, side_a, reach / back.length)
+    b.move_end(eb, pb, side_b, reach / on.length)
+    u_a = a.ends[ea][0][1].x
+    u_b = u_a + (u_a - u_far) * (pb - pa).length / (back.length - reach)
+    out = []
+    for p_a, st in a.ends[ea]:
+        p_b = pb + side_b * (1.0 if (p_a - pa).dot(side_a) > 0 else -1.0)
+        out.append((p_a, st))
+        out.append((p_b, Vector((u_b, st.y))))
+    return [out[0], out[1], out[3], out[2]]
+
+
+def _add_face(bm, uv, inv: Matrix, corners: list[Corner], nrm: Vector, like) -> None:
+    """A new face like an old one on corners (Artemis coordinates), wound to face nrm."""
+    pts = [p for p, _ in corners]
+    if sum((p.cross(q) for p, q in zip(pts, pts[1:] + pts[:1])), Vector()).dot(nrm) < 0:
+        corners = corners[::-1]
+    f = bm.faces.new([bm.verts.new(inv @ p) for p, _ in corners])
+    f.material_index, f.smooth = like.material_index, like.smooth
+    for loop, (_, st) in zip(f.loops, corners):
+        loop[uv].uv = st
+
+
+def _chamfer_seams(objs, world) -> None:
+    """The Artemis panel lines' sharp corners cut off with CORNER_CUT, as on the Apollo's own lines."""
+    for n in SEAM_DECALS:
+        bm = bmesh.new()
+        bm.from_mesh(objs[n].data)
+        uv = bm.loops.layers.uv.active
+        inv = world[n].inverted()
+        lines = _lines(bm, uv, world[n])
+        cuts = [(_cut_corner(a, ea, b, eb), a) for a, ea, b, eb in _meeting_ends(lines)]
+        for corners, line in cuts:
+            if corners is not None:
+                _add_face(bm, uv, inv, corners, line.nrm, line.face)
+        changed = [line for line in lines if line.changed]
+        for line in changed:
+            _add_face(bm, uv, inv, [line.ends[0][0], line.ends[1][0], line.ends[1][1], line.ends[0][1]], line.nrm,
+                      line.face)
+        bmesh.ops.delete(bm, geom=[line.face for line in changed], context='FACES')
+        bm.to_mesh(objs[n].data)
+        bm.free()
+
+
 def import_gun(col, base_root, az_root, el_root):
     names = ELEV + AZ + BASE + DECALS + [ROOT]
     with bpy.data.libraries.load(ARTEMIS_BLEND, link=False) as (src, dst):
@@ -58,11 +479,17 @@ def import_gun(col, base_root, az_root, el_root):
     bpy.context.view_layer.update()
     world = {n: o.matrix_world.copy() for n, o in objs.items()}
 
-    # Saddle post and pedestal decals go first, in Artemis coordinates.
-    for n in ("Receiver_Core", "Receiver_ArmorTrim"):
-        _keep_faces(objs[n], lambda c: not _in_saddle(c))
+    # Saddle post, channel floor and pedestal decals go first, in Artemis coordinates.
+    _keep_faces(objs["Receiver_Core"], lambda c: not _in_saddle(c) and not _in_channel_floor(c))
+    _keep_faces(objs["Receiver_ArmorTrim"], lambda c: not _in_saddle(c))
     for n in DECALS:
         _keep_faces(objs[n], lambda c: c.z > PEDESTAL_Z and not _in_saddle(c))
+    _chamfer_seams(objs, world)
+    _square_texels(objs)
+    _relay_vents(objs)
+    _match_bolts(objs, world)
+    for n, wide_only in SOFT_FOLD_PARTS.items():
+        print("soft folds made sharp on %s: %d" % (n, _harden_soft_folds(objs[n], wide_only)))
 
     lift_gun = Matrix.Translation((0, 0, Z_BORE))
     lift_port = Matrix.Translation((0, 0, Z_BOTTOM - (-1.25)))

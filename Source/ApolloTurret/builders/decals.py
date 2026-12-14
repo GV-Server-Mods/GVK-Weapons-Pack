@@ -14,7 +14,9 @@ UP = Vector((0, 0, 1))
 DL = 0.0015                # stand-off from the surface
 SEAM_W = 0.016              # panel line width: Keen's median on newer large-grid blocks (13 to 23 mm)
 THIN_W = SEAM_W             # there is one line weight; the name is left for the dropped versions' builders
-BOLT = 0.03                 # sunken bolt decal, across
+BOLT = 0.045                # every bolt head, across: the owner chose 45 mm over the cone's 30 mm for
+                            # the footplate (2026-12-12), then for the gun's 26 mm ones too: "I want all
+                            # of those rivets on same paintable textures to be similar in size" (2026-12-13)
 SEAM_U_PER_M = 0.5          # the line texture repeats along U
 
 PANEL_LINE = (0.0, 0.4834, 1.0, 0.5166)             # Atlas4 #3, all 34 px across, as the Artemis drum lays its seams
@@ -34,6 +36,7 @@ HANDLE_POCKET = (0.9443, 0.5679, 0.9951, 0.6826)    # #27, pill pocket with a ba
 LONG_BAR = (0.0088, 0.1890, 0.4912, 0.2485)         # #36, long bar with clipped ends, 988 x 122 px (long along U)
 WEDGE = (0.6504, 0.8179, 0.7310, 0.9946)            # #8, trapezoid wedge, one side clipped, 165 x 362 px
 STEP_RECESS = (0.8867, 0.2617, 0.9883, 0.3633)      # #35, square stepped recess
+VENT_COVER = (0.3804, 0.4429, 0.6196, 0.6821)       # #22, square vent cover: chamfered frame, mesh grille
 HINGED_LID = (0.3799, 0.2559, 0.4951, 0.4312)       # #31, hinged lid with a handle slot and two screws
 ACCESS_PANEL = (0.6245, 0.2544, 0.7505, 0.4331)     # #33, access panel: two inset rectangles, screw, tab, rivets
 SCREW_PLATE = (0.5049, 0.2534, 0.6201, 0.4331)      # #32, plate with four corner screws and a tall slot
@@ -63,7 +66,10 @@ LINE_PIECES = {LIGHT_BANDS: CLASSIC_SEAM}            # the line piece each mater
 LIGHT_DETAILS = LIGHT_BANDS
 CLASSIC_BOLT = (0.0034, 0.9712, 0.0278, 0.9971)
 BOLT_PIECES = {LIGHT_DETAILS: CLASSIC_BOLT}          # the bolt head each material draws; else SUNKEN_BOLT
-MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS, LIGHT_BANDS]
+# The radome hatch's ports and pulls in brushed steel, like those bolts (the owner: "What are you gonna do about the
+# still dark bits?", 2026-12-13); the vent stays black, an opening
+STEEL_DETAILS = "Atlas3_Chrome"
+MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS, LIGHT_BANDS, STEEL_DETAILS]
 
 
 def line_piece(material: str) -> tuple[float, float, float, float]:
@@ -111,6 +117,21 @@ OVER_SEAM = 0.0005
 # not used on the footplate: it has too few pixels to be laid large (a whole one 0.88 m wide, round h11, was "too
 # low" in resolution, "that needs to stay small"), and the owner then set it aside, "just use 36" (2026-12-12).
 
+# The two access hatches, ACCESS 01 on the footplate's prow and ACCESS 02 on the cone's front, are alike (the owner:
+# "Make that access 2 panel match the access 1 panel in size and decals", 2026-12-13). The hatch's top and bottom
+# are its stencil's.
+ACCESS_HATCH = (0.88, 0.64) # across, top to bottom (on the cone: across at its middle height, then up the slope)
+HATCH_CUT = 0.07            # the corners are cut off from this far before the corner; every other line's corner that
+                            # turns 45 degrees or more and is no join has the small chamfer (CORNER_CUT)
+HATCH_SLOT = (0.085, 0.09, 0.0423)  # a pill slot pointing into each cut corner: its centre this far in from both
+                            # sides, its length and width (the piece's own 110 x 234 px; 40 mm stretched it 6%)
+HATCH_RECESS = 0.48         # a #36 recess against the top: the owner's blue mark on the footplate's h24 straight-down
+                            # view, 0.48 m long ("add a 36 decal at the blue marks", 2026-12-12,
+                            # refs/footplate-markup-8-2026-12-12.png)
+HINGE = (0.25, 0.05, 0.113)     # two hinges, #27 pockets laid over the bottom seam across it: this far each side of
+                            # the middle, across, along the hatch (the owner: "put them centered on the bottom of both
+                            # of those panels, over the seam decal. My hope is it looks like a hinge", 2026-12-13)
+
 GLYPH_CAP_PX = 123.0
 GLYPHS = {   # TextAtlas: character -> (u0, v0, u1, v1, width px)
     "A": (0.0205, 0.8604, 0.0977, 0.9805, 79), "B": (0.1709, 0.8604, 0.2490, 0.9805, 80),
@@ -157,7 +178,9 @@ def faceted(pts, start, closed=True):
     """The polyline with each corner cut off by one straight piece, from start before the corner to start after
     it: a hard 45 degree cut on a square corner (the owner found turns in 22.5 degree steps too soft,
     2026-12-12). A corner that turns less than SHARP_TURN stays a plain kink, and so do an open line's two ends,
-    where it joins an edge or another line."""
+    where it joins an edge or another line. A cut longer than CORNER_CUT leaves corners of its own that turn 45
+    degrees, and each of those gets the small chamfer too (the owner: "I want that 7.5mm chamfer on those 45
+    degree angles too", 2026-12-13)."""
     pts = [Vector(p) for p in pts]
     n = len(pts)
     out = []
@@ -173,7 +196,7 @@ def faceted(pts, start, closed=True):
             out.append(p)
             continue
         out += [p + a * reach, p + b * reach]
-    return out
+    return out if start <= CORNER_CUT else faceted(out, CORNER_CUT, closed)
 
 
 Corner = tuple[Vector, tuple[float, float]]     # a decal face's corner: its point on the surface and its uv
@@ -234,10 +257,13 @@ def cut(corners: list[Corner], on_line: Vector, keep: Vector) -> list[Corner]:
 
 
 def area(corners: list[Corner]) -> float:
+    """Measured from the first corner: mathutils vectors are single precision, and summed about the origin, 4 m out,
+    the rounding (about 1e-6 m2) hid pieces of no size from SMALLEST_PIECE."""
     pts = [p for p, _ in corners]
     if len(pts) < 3:
         return 0.0
-    return sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector()).length / 2
+    o = pts[0]
+    return sum(((a - o).cross(b - o) for a, b in zip(pts[1:], pts[2:])), Vector()).length / 2
 
 
 class Decals:
@@ -264,6 +290,8 @@ class Decals:
         for hole in self.holes:
             pieces = [part for piece in pieces for part in hole.outside(piece)]
         for piece in pieces:
+            if area(piece) < SMALLEST_PIECE:      # a seam's end tip of no size: its UVs have no area, which the
+                continue                          # skill's shading_check faults (the normal map flips)
             pts = [p + nrm * lift for p, _ in piece]
             uvs = [st for _, st in piece]
             newell = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector())
@@ -313,7 +341,7 @@ class Decals:
                 self.face(material, [pts[i] - sides[i], pts[i] + sides[i], ends[i]],
                           [(u_base, v0), (u_base, v1), (u_tip, (v0 + v1) / 2)], nrm)
 
-    def quad(self, material, centre, nrm, u_dir, width, height, box, turn_deg=0.0):
+    def quad(self, material, centre, nrm, u_dir, width, height, box, turn_deg=0.0, lift=DL):
         """An atlas piece width (along u_dir) by height, turned turn_deg about the normal."""
         nrm = Vector(nrm).normalized()
         u_dir = (Vector(u_dir) - nrm * Vector(u_dir).dot(nrm)).normalized()
@@ -324,7 +352,7 @@ class Decals:
         a, b = u_dir * (width / 2), v_dir * (height / 2)
         bu0, bv0, bu1, bv1 = box
         self.face(material, [c - a - b, c + a - b, c + a + b, c - a + b],
-                  [(bu0, bv0), (bu1, bv0), (bu1, bv1), (bu0, bv1)], nrm)
+                  [(bu0, bv0), (bu1, bv0), (bu1, bv1), (bu0, bv1)], nrm, lift)
 
     def piece(self, p, nrm, along, box, length, width=None, material=DETAILS):
         """An atlas piece whose texture V runs along a direction: length along it, width across (default: the
@@ -367,9 +395,11 @@ class Decals:
         self.seam(chamfered([p - a - b, p + a - b, p + a + b, p - a + b], width * 0.3), nrm, closed=True, width=line)
 
     def bolt(self, p, nrm, size=BOLT, material=DETAILS):
-        """A sunken bolt head, turned to a random angle so the heads look individually tightened."""
+        """A sunken bolt head size tall and as wide as its piece's own proportion (bolt head #1 is 50 x 53 px),
+        turned to a random angle so the heads look individually tightened."""
         nrm = Vector(nrm).normalized()
-        self.quad(material, p, nrm, nrm.orthogonal(), size, size, BOLT_PIECES.get(material, SUNKEN_BOLT),
+        box = BOLT_PIECES.get(material, SUNKEN_BOLT)
+        self.quad(material, p, nrm, nrm.orthogonal(), size * (box[2] - box[0]) / (box[3] - box[1]), size, box,
                   self.random.uniform(0, 360))
 
     def slot(self, p, nrm, along, length, width=None, material=DETAILS):

@@ -20,7 +20,8 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize, offset_poly_var
-from decals import (ARROW, CAUTION_MOVING, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, LONG_RECESS,
+from decals import (ARROW, BOLT, CAUTION_MOVING, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, DL,
+                    ACCESS_HATCH, HANDLE_POCKET, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HINGE, LONG_RECESS, OVER_SEAM,
                     PILL_SLOT, SIGNS, Decals, Hole, faceted)
 
 UP = Vector((0, 0, 1))
@@ -63,7 +64,8 @@ PLATE_BEVEL = 0.012         # one flat chamfer on every fold, 12 mm back from th
                             # on a 45 degree fold; the owner kept it over a 9 mm one, 2026-12-12). On the bottom
                             # edge, where the slope meets the floor at 45 degrees, it comes out 9 mm across.
 PLATE_BEVEL_ANGLE = 20.0    # folds sharper than this get the chamfer: the skirt's hips are 23 to 31 degrees
-PLATE_SHARP = 18.0          # and are shaded as hard edges
+PLATE_SHARP = 10.0          # folds sharper than this are shaded as hard edges: the skirt's 12 and 14 degree folds
+                            # shaded as one soft gradient at 18 (the skill's shading_check: "soft fold", 2026-12-13)
 SIDE_FLAT, SHOULDER, REAR_DIAGONAL, BLOCK_SIDE = 3, 2, 4, 5     # left outline edges
 NOSE_CORNER, TAIL_CORNER = 0, 6     # the corner bevels' faces, left outline edges
 DARK_METAL = "PaintedMetal_VeryDark"
@@ -140,11 +142,8 @@ PAD_EDGE_GAP = PAD_CHAMFER + 0.003      # a decal against a pad's foot starts th
 # refs/footplate-markup-11-2026-12-12.png)
 VENT_LENGTH = 0.12
 VENT_INSET = 0.10           # a vent's centre, in from the panel's top line and from its leg
-HATCH_CUT = 0.07           # the hatch's corners are cut off from this far before the corner; every other line's
-                            # corner that turns 45 degrees or more and is no join has the small chamfer (cut_corners)
 BORDER_INSET = 0.085        # deck border line from the deck's sharp edge: 44 mm in from where its bevel starts
 BOLT_INSET = 0.05           # a bolt's centre from the lines beside it
-FOOT_BOLT = 0.045           # every footplate bolt head, across: the owner chose 45 mm over the cone's 30 mm (2026-12-12)
 SEAT_REACH = 0.06           # a bolt is seated on the plate as built from this far above the plain surface (past a
                             # pad's top)
 STENCIL = 0.03              # stencil height (Keen: 20 to 35 mm)
@@ -198,10 +197,7 @@ BRACKET_RECESS = (0.38, 0.045)      # the recess under each end of its long side
 PROW_RECESS = 0.56          # the three recesses on the prow's deck: the owner, they "should all be the same size
                             # (the smaller size of the 3)" (2026-12-12), which was 0.56 m; no blue mark on them
 PROW_RECESS_AT = 0.90       # the two against the border's long sides, ahead of the neck's seam
-HATCH_HALF = 0.44
-HATCH_RECESS = 0.48         # the recess inside the hatch, against its side nearest the cone: the owner's blue mark
-                            # on the h24 straight-down view, 0.48 m long ("add a 36 decal at the blue marks",
-                            # 2026-12-12, refs/footplate-markup-8-2026-12-12.png)
+HATCH_FROM_ROOT = 0.22      # the hatch (decals.ACCESS_HATCH) starts this far ahead of the prow's root
 TAIL_RECESS = 0.70          # the recess on the tail's deck, against the border: 1.00 m until the owner circled it
                             # on the same view, "should be shrunk like 30%"
 
@@ -472,6 +468,19 @@ def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifi
     plate_ob.modifiers.move(len(plate_ob.modifiers) - 1, 1)     # after the bevel, before the weighted normals
 
 
+def smooth_by_angle(plate_ob) -> None:
+    """Shade the plate by PLATE_SHARP after its booleans, ahead of the weighted normals. The booleans' faces come
+    flat shaded and their seams with the plate unmarked, so the skill's shading_check read the dark pads and the
+    ring's walls as faceted curves; Blender's Smooth by Angle modifier marks every fold past the angle on the
+    finished mesh instead, which shades them the same."""
+    with bpy.context.temp_override(object=plate_ob, active_object=plate_ob, selected_objects=[plate_ob],
+                                   selected_editable_objects=[plate_ob]):
+        bpy.ops.object.shade_auto_smooth(use_auto_smooth=True, angle=math.radians(PLATE_SHARP))
+    smooth = next(m for m in plate_ob.modifiers if m.type == 'NODES')
+    smooth.use_pin_to_last = False
+    plate_ob.modifiers.move(len(plate_ob.modifiers) - 1, len(plate_ob.modifiers) - 2)
+
+
 def build_channel(plate_ob, foot, col, parent):
     """The dark channel under the pedestal's foot, sunk into the deck."""
     cutter, floor = bmesh.new(), bmesh.new()
@@ -610,7 +619,7 @@ class Side:
         """A bolt head over the plain surface's point nearest p, left out where it would not lie flat."""
         seat = self.seat(p)
         if seat:
-            self.dec.bolt(seat.at, seat.nrm, FOOT_BOLT, seat.material)
+            self.dec.bolt(seat.at, seat.nrm, BOLT, seat.material)
 
     def fits(self, p) -> bool:
         """Would a bolt head over p lie flat (not over a chamfer, a pad's wall or past an edge)?"""
@@ -623,7 +632,7 @@ class Side:
         at, at_nrm, _, _ = self.built.ray_cast(loc + nrm * SEAT_REACH, -nrm, 2 * SEAT_REACH)
         if at is None:
             return None
-        u = at_nrm.orthogonal().normalized() * (FOOT_BOLT / 2)
+        u = at_nrm.orthogonal().normalized() * (BOLT / 2)
         v = at_nrm.cross(u)
         if any(self.built.find_nearest(at + a * u + b * v)[3] > FLAT_FIT
                for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1))):
@@ -1069,20 +1078,26 @@ def rear_decals(side: Side, plate: Plate) -> list[Vector]:
 
 
 def centre_decals(dec: Decals, plate: Plate, foot) -> None:
-    """The prow hatch on the centre line, with a slot across each cut corner and a recess inside it against its
-    side nearest the cone."""
+    """The prow hatch on the centre line, with a slot into each cut corner, a recess inside it against its side
+    nearest the cone (its stencil's top) and two hinges over its front seam (its foot)."""
     root = max(plate.neck, foot.front)
-    a0, a1 = root + 0.22, root + 0.86
+    across, along = ACCESS_HATCH
+    side = across / 2
+    a0, a1 = root + HATCH_FROM_ROOT, root + HATCH_FROM_ROOT + along
     nrm = plate.nrm(a1)
-    dec.loop([plate.at(a0, HATCH_HALF), plate.at(a1, HATCH_HALF), plate.at(a1, -HATCH_HALF),
-              plate.at(a0, -HATCH_HALF)], nrm, cut=HATCH_CUT)
+    dec.loop([plate.at(a0, side), plate.at(a1, side), plate.at(a1, -side), plate.at(a0, -side)], nrm, cut=HATCH_CUT)
+    inset, length, width = HATCH_SLOT
     for a, da in ((a0, 1), (a1, -1)):
-        for left, dl in ((HATCH_HALF, -1), (-HATCH_HALF, 1)):
-            centre = plate.at(a + da * 0.085, left + dl * 0.085)
-            dec.slot(centre, nrm, plate.at(a + da, left + dl) - plate.at(a, left), 0.09, 0.04)
+        for left, dl in ((side, -1), (-side, 1)):
+            centre = plate.at(a + da * inset, left + dl * inset)
+            dec.slot(centre, nrm, plate.at(a + da, left + dl) - plate.at(a, left), length, width)
     dec.text(plate.at((a0 + a1) / 2, 0), nrm, Vector((0, 1, 0)), "ACCESS 01", STENCIL)
     half = HATCH_RECESS / 2
     dec.recess(plate.at(a0, half), plate.at(a0, -half), plate.at(a1, 0) - plate.at(a0, 0), nrm, LONG_RECESS)
+    offset, hinge_w, hinge_h = HINGE
+    for left in (offset, -offset):
+        dec.quad(DETAILS, plate.at(a1, left), nrm, plate.at(a1, 1.0) - plate.at(a1, 0.0), hinge_w, hinge_h,
+                 HANDLE_POCKET, lift=DL + OVER_SEAM)
 
 
 def marking_decals(dec: Decals, plate: Plate, panels: list[Panel]) -> None:
@@ -1167,6 +1182,7 @@ def build_plate(col, parent, foot):
     ring, patches = ring_face(plate), dark_patches(plate)
     build_recesses(plate_ob, [ring])
     build_pads(plate_ob, patches)
+    smooth_by_angle(plate_ob)
     dec = Decals(holes=recess_holes([ring] + [face for patch in patches for face in patch]))
     plate_decals(plate, Surface(plain, surface_tree(plate_ob)), dec, foot)
     dec.finish("Plate_", col, parent)

@@ -945,3 +945,63 @@ Renders:
 - Radome: `renders/h39_radome_right.png`, `h39_radome_frontright.png`, `h39_radome_rearright.png`, `h39_radome_front.png`, `h39_radome_top.png`, `h39_radome_mount.png`, `h39_radome_sheet.png`, `h39_radome_bolts_zoom.png`.
 - Base set: `h39_top.png`, `h39_sheet.png`, `h39_persp.png`, `h39_pedestal.png`, `h39_deck.png`, `h39_rear.png`, `h39_ring.png`, `h39_drive.png`, `h39_front.png`, `h39_side.png`.
 - Previews the owner saw: `h39_preview_bolts_*` (head #3), `h39_bolt_heads.png` (two numbers per tile), `h39_bolt_heads_numbered.png`.
+
+## 2026-12-13: Steel radome ports, arm rings and conduits, a lined gun pit, a dull metal foot band, matched hatches, 45 mm bolts, a closed floor under the gun
+
+Round h40, built up over fourteen previews the owner steered.
+
+**Radome and arm** (`build_azimuth.py`):
+- The hatch's two round ports and the two #36 pulls on its seams are the decals' brushed steel variant, the light bolts' family (the owner: "What are you gonna do about the still dark bits?"). The vent stays black: its black is the hole.
+- The arm's seams are four whole rings wrapping all four sides over the rounded edges, in the paintable variant: one on each leg 3 cm past the elbow's inner corner, one 4.4 cm from each end (the owner: "dumbass random seams on the radome arm, looks bad, incomplete"). A pair of bolts sits beside each ring on the top and both sides, on the long panel's side (`ARM_BOLT_IN`; "put the bolts in more logical places next to the seams").
+- Under the beam a 6.4 cm power conduit runs between two 3.6 cm data cables from the drum to the radome's back plate, round the elbow on a 15 cm bend, held by three clamps, with a flange and hex gland nut at each end (`CONDUITS`, `build_conduits`; "power conduit running underneath the arm so it looks like data and electrical connections to the radome"). The foot plate reaches 12 cm lower so the fittings have somewhere to land. About 2,400 triangles.
+
+**Cone pedestal** (`build_azimuth.py`, `build_base.py`). The owner tried an armoured front (one plate and two cheeks bolted on, then a fully plated pedestal) and kept the round cone: "I like the cone style more".
+- The flared lip is gone. A separate band of `Metal_Dull` wraps the cone's foot, 1.2 cm proud and parallel to it, the cone's edge hidden inside it ("I think that ring should look like a separate", then "maybe chrome or a brighter metallic texture", then "metal dull" from a sheet of Chrome, Metal_Shiny and Metal_Dull). The hazard stripe runs all the way round it with no break; the pit's floor stays 10 cm above it.
+- Five panels: upright seams at 30 and 90 degrees each way, and lines 6 cm outside the breech pit's walls, parallel to them, meeting the drum's seams at the top, so the belts close into a frame round the pit. The belts sit 5 cm from the cone's top edge and 5 cm above the foot band ("they need to reach closer to the top and bottom edges of the cone (and be evenly spaced from top to bottom too)"). A bolt in each panel corner.
+- The front panel carries an ACCESS 02 hatch under the AZIMUTH DRIVE stencil, matched to the footplate's ACCESS 01 (0.88 x 0.64 m, cut corners, four corner slots, a recess along its top; both take their sizes from `decals.ACCESS_HATCH`), with two hinge pockets over each hatch's bottom seam ("Make that access 2 panel match the access 1 panel in size and decals", "put them centered on the bottom of both of those panels, over the seam decal"). The panels beside it have four slanted vent slots like the drum above; the rear panels two steel round ports and a #36 pull.
+
+**Gun pit** (`breech_pit.py`, `build_azimuth.py`):
+- Lined with `PaintedMetal_Darker` (BlackMetal read as a hole: "too dark, looks odd").
+- The faces the pit cuts into the cone, turning plate and saddle had no texture mapping (one pixel of the material each); the cutter now carries UVs ("you have missing textures here ... I can see inside surfaces").
+- Decals redone so every line closes or runs edge to edge ("lines just arbitrarily end, they're all the same and its boring"): a seam at each join, a bolt row on the turning plate's band, two hazard bands with a CAUTION MOVING PARTS sign between them, a drain grate on the lower floor, a bolted plate with an access panel on each wall.
+- Under the gun: the open strip the owner marked ("BRO FIX THIS STUPID GAP I CAN SEE THROUGH THE GUN") was the Artemis's floor between the drum halves, a thin open shell 9 cm above the turning plate, cut open by the pit, plus a ring left from its old saddle post with its top deleted. Both are removed; a closed slab at the same height, paint and rounded front edge replaces them (`CHANNEL_FLOOR`, `Az_ChannelFloor`), and the pit cuts a lined edge into it. A cradle and a belly block added on the way were the wrong reading of the mark and are deleted with the saddle ("what the hell is ALL OF THIS", "make this part go away, I never asked for that either"). From the front you now see under the drum to the back of the turret: open air.
+
+**Every turret** (`decals.py`, `import_gun.py`, `build_plate.py`):
+- Every bolt head on the paintable white is 45 mm (`decals.BOLT`): footplate, cone, arm, and the Apollo's copy of the gun's drum, whose bolts were 26 mm; their rows moved off the seams to the cone's spacing (`BOLT_CLEAR`). The gun's dark trim bolts stay 26 mm: a 45 mm head would overhang the booms' strips by 6 mm ("I want all of those rivets on same paintable textures to be similar in size").
+- Every seam corner of 45 degrees or more gets the 7.5 mm chamfer: the hatches' cut corners (they were missed) and the gun's seams, 32 corners on the rear boom panels and 22 on the drum (`_chamfer_seams`; "were all 45 degree angles excluded before", "Can you add the small chamfers on those seams on the gun body too?"). Four corners on the footplate's nose and tail border lines stay square: a seam ends at each.
+
+**Skill checks** (the owner: "check the /se-dev-blender skill for checks on seams and decals and texture UV maps", "don't use fable"):
+- Two zero-area seam pieces on the footplate: the empty-piece filter measured area in a way that lost precision 4 to 5 m from the origin. Fixed in `decals.area`.
+- Footplate shading: the skirt's 12 and 14 degree folds shaded as one soft gradient, and the booleans' faces came flat with unmarked seams, so the pads and ring walls read as faceted curves. `PLATE_SHARP` is 10 degrees and `smooth_by_angle` marks folds on the finished mesh. The look is unchanged (0.14% of pixels differ).
+- The gun's armour trim had one soft 6 degree fold from the Artemis: now hard.
+
+No Fable critic: the owner, "don't use fable its a giant waste".
+
+Renders:
+- Hero shot: `renders/h40_hero_front_left.png` (2400 x 1350, barrel level: "not with the barrel up in the air like that").
+- Previews the owner saw: `h40_preview_steel_*`, `h40_preview_arm_*`, `h40_preview2_arm_*`, `h40_preview2_conduit_zoom.png`, `h40_concept_pedestal.png`, `h40_cone_options.png`, `h40_preview3_cone_*`, `h40_preview4_armour_*`, `h40_preview5_cheek_options.png`, `h40_preview6_armour_*`, `h40_pedestal_compare.png`, `h40_preview7_*`, `h40_preview8_*`, `h40_preview9_*`, `h40_preview10_*`, `h40_preview11_*`, `h40_preview12_gun_chamfers.png`, `h40_preview12b_belly.png`, `h40_preview13_under_gun.png`, `h40_preview14_floor.png`, `h40_check_skirt_before_after.png`, `h40_check_barrel_preview.png`.
+
+## 2026-12-13: Skill check faults fixed: sharp barrel folds, decals draped over folds, Artemis decal art squared
+
+The owner, on the skill check report: "thats a dumbass excuse, why would you assume a block that isn't even done yet is correct? how about you ask me?", "all the fixes, not just that one, don't assume anything on another block overrides the skill, ask me", then "do the fixes". Round h41.
+
+**Change:**
+- **Barrel blades** (`import_gun.SOFT_FOLD_PARTS`): their 69 soft folds (up to 11 degrees) are hard edges, as the armour trim's in h40. The look barely changes.
+- **Decals over folds** (`builders/drape.py`, new, run last in `build_all.py`): a flat decal face laid across a fold in its surface, or tilted off it, is cut at the fold and each part laid 1.5 mm off its own face, mitred where they meet. Panel line parts stay welded so their strokes run unbroken; other parts stay separate. Cuts that would leave a strip under 0.3 mm are skipped. 615 faces draped across nine decal objects, most on the Artemis's own panel lines, ports and bolts (some were bent round a curve that is not the surface's).
+- **Stretched Artemis art** (`import_gun.SQUARE_TEXELS`): pieces whose art the Artemis stretched more than 5% are squared in the Apollo's copy: the drum's pill slots and the rear access panel shrink, the MXS-2859-B and OB40-E stencils grow (to 36 and 40 mm tall), and the breech's tall slots narrow as whole slots.
+- **The Apollo's own decals** (`decals.py`, `build_azimuth.py`): bolt heads take their piece's proportions, the hatch slots are 42.3 mm wide (were 40, stretched 6%), and the cone's vent slots 144.7 mm long (were 160) to match the drum's.
+
+**Checks** on the saved h41 build:
+- Height 4.07 m. Triangles: base 4,017 to 4,029 (the footplate's exact booleans vary by a few faces from build to build, as in earlier rounds), azimuth 24,020, elevation 17,612.
+- `shading_check`: PASS, 0 faults (the barrel was the last). `scene_checks`: PASS.
+- `keen_check`: 38 PASS, 9 WARN, 5 INFO. Decals inside their face: PASS (94% in h40). Decal art unstretched: 47%, PASS (band 43 to 93). Panel line strokes: median 0.96 m, PASS.
+- `check_winding.py`: 29 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings. Pit decal fit: 69 faces, 0 off.
+
+**Still stretched, waiting on the owner's pick** (each changes the look; `renders/h41_options_vents_stripe_gear.png`):
+- The cowl vents: 12 slatted vents (Atlas3 #24) on the flat tops of the two cowls round the drum, each run of 314 mm stretched 3 times and the short ones 1.3 times. keen counted their 60 decal pieces. `import_gun.COWL_VENTS` holds "fill" (three whole vents per run) and "one" (one whole vent per run); it stays "stretched".
+- The foot band's hazard stripe, stretched 1.5 times.
+- The toothed ring under the cone: its gear band squeezed 3 times.
+
+The remaining WARNs (3-facet rounds, smooth edges under 35 degrees, plain big faces, sign size and inset, Yellow density, VeryDark as shadow fill, plain Emissive) are style calls for the owner; decal snapping is a stage 2 step.
+
+Renders: `renders/h41_vents_where.png`, `h41_fixes_barrel.png`, `h41_fixes_breech_drum.png`, `h41_fixes_stencils_panel.png`, `h41_options_vents_stripe_gear.png`.

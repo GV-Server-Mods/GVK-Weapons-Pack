@@ -3,13 +3,25 @@
 A decal must lie flat on one facet, so lines are split where they cross from one facet to the next and letters are
 placed one by one.
 """
+import bisect
 import math
 from dataclasses import dataclass
 from mathutils import Matrix, Vector
 from common import AXIS_Y, offset_poly
-from decals import BOLT, DETAILS, SEAMS, SEAM_W, THIN_W, Decals, RecessPiece, faceted
+from decals import BOLT, DARK_DETAILS, DETAILS, DL, OVER_SEAM, SEAMS, SEAM_W, THIN_W, Decals, RecessPiece, faceted
 
 Waypoint = tuple[float, float]      # (degrees from the front, positive toward the gun's left; height fraction)
+
+
+@dataclass
+class Run:
+    """A stretch of a panel line on one plane: its points, the plane's normal, the facets it starts and ends on,
+    and the direction each end is cut along (None: square across)."""
+    points: list[Vector]
+    normal: Vector
+    first: int
+    last: int
+    cuts: tuple[Vector | None, Vector | None] = (None, None)
 
 
 @dataclass
@@ -24,6 +36,7 @@ class Revolved:
     segs: int = 64
     phase: float = 0.0
     frame: Matrix | None = None
+    bevel: float = 0.0          # the mesh's bevel width on the folds sharp() names
 
     @property
     def step(self) -> float:
@@ -78,6 +91,11 @@ class Revolved:
     def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float = SEAM_W,
              material: str = SEAMS) -> None:
         """A panel line through the waypoints, one mitred run per plane: per facet, or one run on a flat ring."""
+        for run in self._runs(waypoints, closed):
+            dec.seam(run.points, run.normal, width=width, material=material)
+
+    def _runs(self, waypoints: list[Waypoint], closed: bool) -> list["Run"]:
+        """The line through the waypoints split into one run per plane it crosses, in order."""
         pts = list(waypoints)
         if closed:
             mid = ((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2)
@@ -86,25 +104,46 @@ class Revolved:
         for start, end in zip(pts, pts[1:]):
             leg = self._leg(start, end)
             pieces += zip(leg, leg[1:])
-        run: list[Vector] = []
-        facet = None
+        runs: list[Run] = []
         for p, q in pieces:
             k = self.facet((p[0] + q[0]) / 2)
-            if run and k != facet and self.facet_normal(k).dot(self.facet_normal(facet)) < 1 - 1e-9:
-                dec.seam(run, self.facet_normal(facet), width=width, material=material)
-                run = []
-            if not run:
-                run = [self.point(*p)]
-            facet = k
-            run.append(self.point(*q))
-        if run:
-            dec.seam(run, self.facet_normal(facet), width=width, material=material)
+            if not runs or (k != runs[-1].last
+                            and self.facet_normal(k).dot(self.facet_normal(runs[-1].last)) < 1 - 1e-9):
+                runs.append(Run([self.point(*p)], self.facet_normal(k), k, k))
+            runs[-1].last = k
+            runs[-1].points.append(self.point(*q))
+        return runs
+
+    def sharp(self, k: int) -> bool:
+        """Whether the fold at vertex k is bevelled: a Revolved's facets meet at folds too soft to bevel."""
+        return False
+
+    def band(self, d0: float, d1: float, t0: float, t1: float) -> list[tuple[list[Vector], Vector]]:
+        """Quads round the surface from angle d0 to d1 between heights t0 and t1 (bottom edge first), one per
+        facet and one over each bevelled fold, in order. Each fold must run square across the band."""
+        quads: list[tuple[list[Vector], Vector]] = []
+        for k in range(self.facet(d0), self.facet(d1) + 1):
+            a, b = max(self.edge(k), d0), min(self.edge(k + 1), d1)
+            if b <= a:
+                continue
+            pts = [self.point(a, t0), self.point(b, t0), self.point(b, t1), self.point(a, t1)]
+            nrm = self.facet_normal(k)
+            along = (pts[1] - pts[0]).normalized() * self.bevel
+            if a == self.edge(k) and self.sharp(k):
+                pts[0], pts[3] = pts[0] + along, pts[3] + along
+                if quads:
+                    prev, prev_nrm = quads[-1]
+                    quads.append(([prev[1], pts[0], pts[3], prev[2]], (prev_nrm + nrm).normalized()))
+            if b == self.edge(k + 1) and self.sharp(k + 1):
+                pts[1], pts[2] = pts[1] - along, pts[2] - along
+            quads.append((pts, nrm))
+        return quads
 
     def bolt(self, dec: Decals, deg: float, t: float, size: float = BOLT, material: str = DETAILS) -> None:
         dec.bolt(self.point(deg, t), self.facet_normal(self.facet(deg)), size, material)
 
     def wrapped(self, dec: Decals, material: str, deg: float, t: float, size: tuple[float, float],
-                box: tuple[float, float, float, float]) -> None:
+                box: tuple[float, float, float, float], lift: float = DL) -> None:
         """An upright piece size (round, up the slope) metres centred on (deg, t), split where it crosses from one
         facet to the next, so a piece wider than a facet still lies on the surface. U runs round, V up."""
         u0, v0, u1, v1 = box
@@ -117,14 +156,36 @@ class Revolved:
                 continue
             ua, ub = (u0 + (u1 - u0) * (d - lo) / (hi - lo) for d in (a, b))
             dec.face(material, [self.point(a, t0), self.point(b, t0), self.point(b, t1), self.point(a, t1)],
-                     [(ua, v0), (ub, v0), (ub, v1), (ua, v1)], self.facet_normal(k))
+                     [(ua, v0), (ub, v0), (ub, v1), (ua, v1)], self.facet_normal(k), lift)
 
-    def recess(self, dec: Decals, deg: float, t0: float, t1: float, toward: float, piece: RecessPiece) -> None:
+    def ring_recess(self, dec: Decals, deg: float, t: float, toward: float, length: float, piece: RecessPiece,
+                    material: str = DARK_DETAILS) -> None:
+        """A recess piece length metres long with its wide edge on the ring line at height t, centred on deg and
+        reaching toward height toward; split where it crosses from one facet to the next, over the line as
+        Decals.recess lays one."""
+        reach = math.copysign(piece.depth(length) / self.slant, toward - t)
+        half = math.degrees(length / 2 / self.radius(t))
+        lo, hi = deg - half, deg + half
+        run, down = self.tangent(deg), self.point(deg, t + reach) - self.point(deg, t)
+        mirrored = piece.handed() * run.cross(down).dot(self.facet_normal(self.facet(deg))) < 0
+        for k in range(self.facet(lo), self.facet(hi) + 1):
+            a, b = max(self.edge(k), lo), min(self.edge(k + 1), hi)
+            if b <= a:
+                continue
+            sa, sb = ((d - lo) / (hi - lo) for d in (a, b))
+            if mirrored:
+                sa, sb = 1 - sa, 1 - sb
+            dec.face(material, [self.point(a, t), self.point(b, t), self.point(b, t + reach), self.point(a, t + reach)],
+                     [piece.uv(sa, 0), piece.uv(sb, 0), piece.uv(sb, 1), piece.uv(sa, 1)], self.facet_normal(k),
+                     lift=DL + OVER_SEAM)
+
+    def recess(self, dec: Decals, deg: float, t0: float, t1: float, toward: float, piece: RecessPiece,
+               material: str = DARK_DETAILS) -> None:
         """A recess piece with its wide edge on the upright line at deg from t0 to t1, reaching toward the angle
         toward. It lies on the line's facet, so the line must run down a facet's middle."""
         mid = (t0 + t1) / 2
         dec.recess(self.point(deg, t0), self.point(deg, t1), self.point(toward, mid) - self.point(deg, mid),
-                   self.facet_normal(self.facet(deg)), piece)
+                   self.facet_normal(self.facet(deg)), piece, material)
 
     def text(self, dec: Decals, deg: float, t: float, string: str, height: float) -> None:
         """Lettering centred on (deg, t), each letter on its own facet."""
@@ -134,6 +195,105 @@ class Revolved:
             d = deg + x * per_metre
             return self.point(d, t), self.facet_normal(self.facet(d)), self.tangent(d)
         dec.text_on(string, height, locate)
+
+
+@dataclass
+class Faceted(Revolved):
+    """A Revolved about the turning axis with its vertices at given angles (degrees, increasing over one turn from
+    the first), each at its own multiple of the radius: wide flat faces where the corners say so. Its rings at every
+    height are alike, so each face is flat. An angle names the point where its ray from the axis meets the face."""
+    corners: tuple[tuple[float, float], ...] = ()
+    even_step: float = 4.0      # the facets' step where they are even: a vent's slots sit this far apart
+    bevel_angle: float = 32.0   # folds sharper than this are bevelled: lines cross them on a strip of their
+                                # own, so they lie on the bevel instead of hanging over it
+
+    def __post_init__(self) -> None:
+        self.segs = len(self.corners)
+
+    @property
+    def step(self) -> float:
+        return self.even_step
+
+    def edge(self, k: int) -> float:
+        turns, i = divmod(k, self.segs)
+        return self.corners[i][0] + 360.0 * turns
+
+    def facet(self, deg: float) -> int:
+        turns = math.floor(round((deg - self.corners[0][0]) / 360.0, 9))
+        local = deg - 360.0 * turns
+        i = bisect.bisect_right([a for a, _ in self.corners], local + 1e-9) - 1
+        return i + self.segs * turns
+
+    def vertex(self, k: int, t: float) -> Vector:
+        p = Revolved.rim(self, self.edge(k), t)
+        centre = Vector((0.0, AXIS_Y, p.z))
+        return centre + (p - centre) * self.corners[k % self.segs][1]
+
+    def rim(self, deg: float, t: float) -> Vector:
+        k = self.facet(deg)
+        a, b = self.vertex(k, t), self.vertex(k + 1, t)
+        if abs(deg - self.edge(k)) < 1e-9:        # a corner, also where its facet's chord passes the axis
+            return a
+        ray = Revolved.rim(self, deg, t) - Vector((0.0, AXIS_Y, a.z))
+        side = b - a
+        # the ray from the axis, centre + s * ray, meets a + u * side
+        den = ray.x * side.y - ray.y * side.x
+        u = (a.x * ray.y - (a.y - AXIS_Y) * ray.x) / den
+        return a + side * u
+
+    def point(self, deg: float, t: float) -> Vector:
+        return self.rim(deg, t)
+
+    def tangent(self, deg: float) -> Vector:
+        k = self.facet(deg)
+        return (self.vertex(k + 1, 0) - self.vertex(k, 0)).normalized()
+
+    def sharp(self, k: int) -> bool:
+        """Whether the fold at vertex k, between facets k - 1 and k, is bevelled."""
+        turn = self.facet_normal(k - 1).dot(self.facet_normal(k))
+        return self.bevel > 0 and turn < math.cos(math.radians(self.bevel_angle))
+
+    def fold_line(self, k: int) -> Vector:
+        return (self.vertex(k, 1) - self.vertex(k, 0)).normalized()
+
+    def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float = SEAM_W,
+             material: str = SEAMS) -> None:
+        """As Revolved.path, with the line carried over each bevelled fold on a strip of its own, each piece cut
+        along the fold."""
+        runs = self._runs(waypoints, closed)
+        strips: list[Run] = []
+        for before, after in zip(runs, runs[1:]):
+            fold = self._fold_between(before, after)
+            if fold is None:
+                continue
+            line = self.fold_line(fold)
+            p = before.points[-1]
+            d_in = (p - before.points[-2]).normalized()
+            d_out = (after.points[1] - p).normalized()
+            before.points[-1] = p - d_in * (self.bevel / max(d_in.cross(line).length, 0.3))
+            after.points[0] = p + d_out * (self.bevel / max(d_out.cross(line).length, 0.3))
+            before.cuts = (before.cuts[0], line)
+            after.cuts = (line, after.cuts[1])
+            strips.append(Run([before.points[-1], after.points[0]], (before.normal + after.normal).normalized(),
+                              fold, fold, (line, line)))
+        for run in runs + strips:
+            dec.seam(run.points, run.normal, width=width, material=material, cuts=run.cuts)
+
+    def _fold_between(self, before: Run, after: Run) -> int | None:
+        """The bevelled fold vertex a line crosses from one run to the next, if any."""
+        k0, k1 = before.last, after.first
+        if abs(k0 - k1) != 1:
+            return None
+        fold = max(k0, k1)
+        return fold if self.sharp(fold) else None
+
+    def _leg(self, start: Waypoint, end: Waypoint) -> list[Waypoint]:
+        (d0, t0), (d1, t1) = start, end
+        lo, hi = min(d0, d1), max(d0, d1)
+        cuts = [self.edge(k) for k in range(self.facet(lo) + 1, self.facet(hi) + 1) if lo < self.edge(k) < hi]
+        if d1 < d0:
+            cuts.reverse()
+        return [start] + [(d, t0 + (t1 - t0) * (d - d0) / (d1 - d0)) for d in cuts] + [end]
 
 
 def wrap_uv(ob, surface: Revolved, scale: float = 0.40) -> None:

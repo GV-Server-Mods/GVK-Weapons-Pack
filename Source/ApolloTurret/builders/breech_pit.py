@@ -9,12 +9,13 @@ from dataclasses import dataclass
 import bmesh
 import bpy
 from mathutils import Vector
-from common import AXIS_Y, MAX_ELEVATION, SUBTYPE_ID
+from common import AXIS_Y, MAX_ELEVATION, SUBTYPE_ID, apply_box_uv
 
 PIT_MARGIN = 0.05           # clearance under and behind the swept gun
 EDGE_SAMPLE = 0.04          # spacing of the points taken along each gun edge
 BIN = 0.05
-LINER = "PaintedMetal_VeryDark"
+LINER = "PaintedMetal_Darker"  # (the owner: "The gun pit needs darker metal inside it", then of BlackMetal:
+                               # "too dark, looks odd"; the scratched variant was busy at this size)
 
 AHEAD = 0.8                 # how far ahead of the turning axis the sweep is followed
 Profile = list[tuple[float, float]]     # (distance behind the turning axis, height), front to rear
@@ -146,6 +147,7 @@ def cut_pit(parts, pit: Pit, outline: Profile, parent) -> None:
     bm.faces.new(sides[0][::-1])
     bm.faces.new(sides[1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    apply_box_uv(bm)            # the cut faces take the cutter's UVs: without them the liner shows one texel
     me = bpy.data.meshes.new("Helper_PitCutter")
     bm.to_mesh(me)
     bm.free()

@@ -1,5 +1,5 @@
 """New azimuth parts of the Apollo: the turning plate under the drum on its collar (version A) or cone (version B),
-the trunnion saddle between the drum halves, and the conical radome on the gun's right.
+the drum's floor between its halves, and the conical radome on the gun's right.
 
 The radome rides the azimuth part: it bolts to the right drum half, which turns but does not pitch. On the
 elevation part it would hang outside the drum halves (the supports) and its arm would have to pass through the
@@ -9,43 +9,87 @@ import math
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
-from breech_pit import carve_pit, cut_pit, measure_pit, pit_outline
+from mathutils.geometry import intersect_line_line
+from dataclasses import dataclass
+from breech_pit import LINER, Profile, carve_pit, cut_pit, measure_pit, pit_outline
 from common import (AXIS_Y, CONE_BOTTOM, CONE_BOTTOM_R, ROTOR_BOTTOM, ROTOR_TOP, TURNING_PLATE_H, VERSION, Z_BORE,
                     finalize, add_box, add_cyl, add_prism, loft_loops, offset_poly)
-from decals import (BOLT, DARK_BANDS, DARK_DETAILS, DETAILS, DL, HAZARD, HAZARD_PAIRS, KEYED_BORE, LONG_RECESS,
-                    LIGHT_BANDS, LIGHT_DETAILS, PILL_SLOT, RECT_VENT, SEAM_U_PER_M, SEAM_W, SIGNS, THIN_W, Decals,
-                    line_piece)
+from decals import (ACCESS_HATCH, ACCESS_PANEL, BOLT, CAUTION_MOVING, DARK_BANDS, DARK_DETAILS, DETAILS, DL,
+                    HANDLE_POCKET, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HAZARD, HAZARD_PAIRS, HINGE, KEYED_BORE,
+                    LONG_RECESS, OVER_SEAM, VENT_COVER, faceted,
+                    LIGHT_BANDS, LIGHT_DETAILS, PILL_SLOT, RECT_VENT, SEAM_U_PER_M, SEAM_W, SEAMS, SIGNS,
+                    STEEL_DETAILS, THIN_W, Decals, line_piece)
 from panels import CORNER
-from revolved import ConePatch, Revolved, wrap_uv
+from revolved import ConePatch, Revolved, Waypoint, wrap_uv
 
 ROTOR_R = 1.235             # inside the gear's tooth roots, so the teeth show from above
-SADDLE_TOP = Z_BORE - 0.62
+PIT_TOP = Z_BORE - 0.57     # what the gun sweeps below this height is cut away as the breech pit
+# The drum's floor between its halves, rebuilt closed: the Artemis's is an open shell 9 cm over the turning plate,
+# so where the breech pit cuts it, and round the flange its saddle post left, it showed its inside (the owner:
+# "missing and inverted textures letting me see inside parts that are not meant to be seen", 2026-12-13).
+CHANNEL_FLOOR = (Z_BORE - 0.97, 0.935)      # its top, as the Artemis's; its front edge's radius round the turning
+                                            # axis, as the Artemis's lip
 DRUM = "Receiver_Core"      # the Artemis drum (gunhouse) halves and their floor, on the azimuth part
 COLLAR_SEAMS = (32.5, 92.5, 147.5)          # upright seams, degrees each way from the front; the pit is behind
 # Version B's cone takes its seams from the drum above it (the owner: "follow the seams on the barrel body of the
 # gun rather than 5 arbitrary mismatched panels"): the drum has a belt seam 0.115 m above its foot, upright seams
 # at 29.7 and 150.3 degrees each way, bolts just inside its belts about 3.7 degrees in from the upright seams.
+CONE_TOP = ROTOR_TOP - TURNING_PLATE_H
 CONE_SEGS = 90                              # 4 degree facets: every upright seam and bolt below is on a facet's middle
-CONE_SEAMS = (30.0, 70.0, 110.0, 150.0)     # upright seams each way from the front: under the drum's, two between
-BELT_TOP, BELT_FOOT = 0.115, 0.15           # belt seams, metres along the slope below the top and above the lip
-PANEL_BOLT = 0.045                          # the footplate's bolt size (the owner's pick)
+CONE_SEAMS = (30.0, 90.0)                   # upright seams each way from the front: under the drum's, and about
+                                            # halfway to the pit's (the owner: "too repetitive")
+PIT_FRAME = 0.06                            # the belts' frame closes at the rear in lines up beside the breech pit,
+                                            # parallel to its walls and this far outside them, meeting the drum's
+                                            # 150.3 degree seams at the top (the owner: "needs to work around the gun
+                                            # pit better")
+BELT_IN = 0.05                              # the belts, metres along the slope from the cone's top edge and from
+                                            # the ring (the owner: "reach closer to the top and bottom edges of the
+                                            # cone (and be evenly spaced from top to bottom too)")
 BOLT_IN = (0.08, 0.045)                     # a bolt in each panel corner: metres from the upright seam (the drum's
                                             # 3.7 degrees) and from the belt
-PULL_LENGTH = 0.45                          # a #36 pull recess at mid-height on the front side of each upright seam,
-                                            # its wide edge on the seam, as the footplate lays #36 beside its seams
-VENT = (0.068, 0.160, 24.0, (-1, 0, 1), 0.22)  # the drum's slanted slots (Atlas3 #15), three centred low on each
-                                            # side's middle panel: width, length, tilt (top toward the front), facets
-                                            # from the panel's middle (each on a facet's middle), metres above the
-                                            # foot belt. Four would sit off the middle: an even group's middle is a
-                                            # facet's edge
-LIP_R, LIP_H, LIP_CHAMFER = 1.755, 0.07, 0.012     # the lip round the cone's foot (the owner: "a small lip at the
-                                                   # bottom edge of the cone with a hazard stripe decal")
+# Each pair of panels carries its own detail: the front an access hatch, those beside it the drum's vent slots, the
+# rear ones two steel ports and a #36 pull on their front seam.
+FRONT_HATCH = 0.15                          # the hatch's foot, metres above the foot belt: it stands midway between
+                                            # that belt and the drive's stencil
+PULL_LENGTH = 0.45
+VENT = (0.068, 0.1447, 24.0, (-1.5, -0.5, 0.5, 1.5), 0.22)  # the drum's four slanted slots (Atlas3 #15) on the
+                                            # panel's middle, a facet's edge: width, length (the piece's own 110 x
+                                            # 234 px, as the drum's now are: 160 stretched it 11%), tilt (top toward
+                                            # the front), facets from the middle (each on a facet's middle), metres
+                                            # above the foot belt
+PORTS = (122.0, (0.32, 0.56), 0.13)         # round ports (Atlas3 #10, steel) on the rear panels: the facet middle
+                                            # nearest theirs, metres above the foot belt, size
+# The foot ring: a separate metal band clamped round the cone's foot, its face parallel to the cone's and
+# RING_OUT proud of it, its back RING_BACK inside the cone; the cone starts SHELL_TUCK above the foot, inside it (the
+# owner: "The lip the hazard stripe is on sticks out a little too far", "that ring should look like a separate metal
+# part rather than grafted onto the cone").
+RING_H, RING_OUT, RING_BACK = 0.08, 0.012, 0.03
+RING_MAT = "Metal_Dull"                     # (the owner: "maybe chrome or a brighter metallic texture", then
+                                            # "metal dull" of chrome, shiny and dull metal)
+RING_BEVEL = 0.003
+SHELL_TUCK = 0.02
 STRIPE_H = 0.04
 STRIPE_STRETCH = 1.5                        # the stripes laid half as long again as the piece's own 45 degrees, so
-                                            # they read as stripes, not a dotted line, on a band this narrow
-STRIPE_CLEAR = 0.005                        # the stripe runs round to under the breech pit's walls, which end about
-                                            # 0.2 m above the lip (the owner: "run the stripe right to the slot"), and
-                                            # stops this far short of each
+                                            # they read as stripes, not a dotted line, on a band this narrow; then
+                                            # evened out to a whole number of pairs round the ring
+# The breech pit's lining as plates, every line closed or running from edge to edge (the owner, of loose seams on
+# it: "lazy and incomplete, lines just arbitrarily end, they're all the same and its boring"). Seams cross the floor
+# where it passes from the drum's floor to the turning plate and from that to the cone, the second running on along
+# both walls, with a row of bolts in the turning plate's band between them.
+# Below, each wall is one plate with an access panel, and the floor two: the upper, under the gun's rear end as it
+# swings down, banded in hazard stripes round a CAUTION MOVING PARTS sign, the lower with a drain grate.
+PIT_INSET = 0.05                            # the plates' outlines this far inside their edges and the seams
+PIT_BOLT_IN = 0.045                         # a bolt this far inside an outline's corners
+PIT_EDGE_BEVEL = 0.01                       # a seam ends this short of an edge the part's bevel rounds off
+PIT_MIN_PLATE = 0.25                        # a stretch of floor shorter than this (the lip at the cone's face) stays
+                                            # plain
+BAND_BOLTS = (5, 0.10, 0.08)                # the band's bolts across the floor, and how far the rows stop from the
+                                            # walls (from the floor on the walls) and from the band's rim
+PIT_STRIPES = (0.06, 0.035, 0.11)           # the hazard bands: wide, this far inside the outline, and this far short
+                                            # of the side outlines, clear of the corner bolts
+PIT_SIGN = 0.30                             # the sign (Atlas2 #17) across, its height from the piece
+PIT_GRATE = 0.34                            # the drain grate (Atlas3 #22, square vent cover) across
+WALL_PANEL = (0.20, 0.04)                   # the access panel (Atlas3 #33): tall, its top this far under the outline
 CHANNEL_HALF_W = 0.545      # the drum's central channel, where the breech pitches
 PIT_HALF_W = CHANNEL_HALF_W + 0.002     # the breech pit cut through the turning parts under it
 # Radome, as on the old Apollo: a drum at the rear, a cone narrowing forward to a flat grey face.
@@ -105,17 +149,40 @@ DRUM_R = 1.245              # the Artemis drum (gunhouse) radius at the height o
 # it and an elbow forward to the round plate on the radome's back.
 MOUNT_DEG = 15.0            # the foot's place on the drum, forward of the gun's right
 MOUNT_Z = RADOME_Z          # the beam level with the radome's middle (the owner: "the arm is too low")
-FOOT_LEN, FOOT_H, FOOT_T = 0.50, 0.30, 0.05     # along the drum, tall, thick: its top stays under z 0.86, where the
-                                                # drum's wall turns in to its top chamfer
+FOOT_LEN, FOOT_T = 0.50, 0.05  # along the drum, thick
+FOOT_Z = (-0.27, 0.15)      # the foot plate's bottom and top, metres from MOUNT_Z: its top stays under z 0.86, where
+                            # the drum's wall turns in to its top chamfer; it reaches down past the beam to take the
+                            # conduits' fittings (the drum's wall is upright from z 0.30 to 0.82 there)
 BEAM_W, BEAM_H = 0.24, 0.24
 ELBOW_CUT = 0.10            # the elbow's outer corner is cut off this far along each leg
-MOUNT_BOLT = (0.20, 0.10)   # the foot plate's bolts, metres along the drum and up from its middle
+MOUNT_BOLT = (0.20, 0.05)   # the foot plate's bolts, metres along the drum from its middle and in from its top and
+                            # bottom
 BACK_BOLT = (0.17, 0.12)    # the back plate's bolts, metres across and up from the radome's axis, either side of the
                             # beam, which meets the plate in its middle
-ARM_SEAM_END = 0.015        # the beam's seams stop this far short of each edge, clear of its 12 mm bevels
-ARM_JOINT = 0.03            # the elbow is a corner piece: a seam round each leg this far beyond the inner corner
-ARM_BOLT_Z = 0.07           # two bolts on the corner piece's cut-off face, this far above and below its middle
-MANTLET_R = 0.58
+ARM_BEVEL = 0.012           # the beam's edge bevel; its rings fold over it
+ARM_JOINT = 0.03            # the elbow is a corner piece: a ring round each leg this far past the last of the elbow's
+                            # corners on that leg (the inner corner or the start of the outer cut-off)
+ARM_COLLAR = 0.044          # a ring round the beam this far from each plate it enters: Keen's inset for a ring near
+                            # a part's end, 2.4 line widths (the owner, of a ring on each leg by the elbow, each
+                            # stopping short of the beam's edges: "dumbass random seams on the radome arm, looks
+                            # bad, incomplete, do better")
+ARM_BOLT_IN = (0.045, 0.07)     # a pair of bolts beside each ring on the beam's top and sides, on the side of the
+                                # panel between the leg's rings: metres from the ring and from the face's middle (the
+                                # owner, of two on the corner piece's cut-off face: "put the bolts in more logical
+                                # places next to the seams")
+# Conduits under the beam carry power and data to the radome (the owner: "power conduit running underneath the arm so
+# it looks like data and electrical connections to the radome"), with a fitting at each end and clamps on the way.
+CONDUITS = ((0.0, 0.032, 0), (0.062, 0.018, 1), (-0.062, 0.018, 1))  # a power conduit between two data cables:
+                                # metres across from the beam's middle, radius, material slot
+CONDUIT_MATS = ["PaintedMetal_VeryDark", "Rubber"]
+CONDUIT_DROP = 0.044        # their middles below the beam's bottom: a clamp's 12 mm above the power conduit
+CONDUIT_BEND = 0.15         # the middle conduit's bend radius round the elbow
+CONDUIT_SEGS, CONDUIT_ARC_STEPS = 16, 8
+CLAMP = (0.04, 0.012, 0.015, 0.02)  # a clamp in each leg's panel and one under the corner piece: its length along
+                                # the conduits, and how far it reaches under them and past the outer ones, its
+                                # bottom corners' chamfer
+FITTING = (0.016, 0.012, 0.014, 0.035)  # at each end a round flange on the plate this much wider than its conduit
+                                # and this thick, then a hex gland nut this much wider at its corners and this long
 # The Artemis sensor pair, moved from the right drum half's top to the left one's and doubled in size.
 SENSOR = ("Receiver_SensorAperture", "Receiver_SensorHoods", "Receiver_SensorHousing", "Receiver_SensorScanner",
           "Receiver_SensorYoke", "Receiver_ShinyHardware")
@@ -146,7 +213,7 @@ def shell(surface, name, col, parent):
     """A Revolved surface as a closed, painted part."""
     bm = bmesh.new()
     loft_loops(bm, [surface.ring(0), surface.ring(1)])
-    return finalize(bm, name, col, ["PaintedMetal_Colorable", "PaintedMetal_VeryDark"], parent, bevel=0.01)
+    return finalize(bm, name, col, ["PaintedMetal_Colorable", LINER], parent, bevel=0.01)
 
 
 def collar_decals(surface, dec):
@@ -168,54 +235,120 @@ def collar_decals(surface, dec):
     surface.text(dec, 0.0, 0.83, "TRAVERSE 01", 0.03)
 
 
-def cone_surfaces() -> tuple[Revolved, Revolved]:
-    """Version B's cone above its lip's ledge, and the lip's upright face."""
-    whole = Revolved(CONE_BOTTOM_R, CONE_BOTTOM, ROTOR_R, ROTOR_TOP - TURNING_PLATE_H, CONE_SEGS)
-    ledge = CONE_BOTTOM + LIP_H + LIP_CHAMFER
-    cone = Revolved(whole.radius((ledge - whole.z0) / (whole.z1 - whole.z0)), ledge, whole.r1, whole.z1, CONE_SEGS)
-    return cone, Revolved(LIP_R, CONE_BOTTOM, LIP_R, CONE_BOTTOM + LIP_H, CONE_SEGS)
+def cone_radius(z: float) -> float:
+    return CONE_BOTTOM_R + (ROTOR_R - CONE_BOTTOM_R) * (z - CONE_BOTTOM) / (CONE_TOP - CONE_BOTTOM)
 
 
-def cone_shell(cone: Revolved, lip: Revolved, col, parent):
-    """The cone on its lip: the lip's upright face, a 45 degree chamfer and a flat ledge in to the cone."""
-    chamfered = Revolved(LIP_R - LIP_CHAMFER, cone.z0, LIP_R - LIP_CHAMFER, cone.z0, CONE_SEGS)
+def on_cone(z0: float, z1: float, out: float = 0.0) -> Revolved:
+    """Version B's cone from height z0 to z1, moved out metres square to its slope."""
+    rise = CONE_TOP - CONE_BOTTOM
+    shift = out * math.hypot(ROTOR_R - CONE_BOTTOM_R, rise) / rise
+    return Revolved(cone_radius(z0) + shift, z0, cone_radius(z1) + shift, z1, CONE_SEGS)
+
+
+def cone_face() -> Revolved:
+    """The cone above its foot ring: what shows, and what its decals lie on."""
+    return on_cone(CONE_BOTTOM + RING_H, CONE_TOP)
+
+
+def ring_face() -> Revolved:
+    return on_cone(CONE_BOTTOM, CONE_BOTTOM + RING_H, RING_OUT)
+
+
+def build_foot_ring(col, parent):
+    """The foot ring: its face, a flat top in to its back inside the cone, the back and the bottom."""
+    face, back = ring_face(), on_cone(CONE_BOTTOM, CONE_BOTTOM + RING_H, -RING_BACK)
     bm = bmesh.new()
-    loft_loops(bm, [lip.ring(0), lip.ring(1), chamfered.ring(0), cone.ring(0), cone.ring(1)])
-    return finalize(bm, "Az_Cone", col, ["PaintedMetal_Colorable", "PaintedMetal_VeryDark"], parent, bevel=0.01)
+    rings = [[bm.verts.new(p) for p in loop] for loop in (face.ring(0), face.ring(1), back.ring(1), back.ring(0))]
+    for a, b in zip(rings, rings[1:] + rings[:1]):
+        for i in range(CONE_SEGS):
+            j = (i + 1) % CONE_SEGS
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    ob = finalize(bm, "Az_ConeRing", col, RING_MAT, parent, bevel=RING_BEVEL)
+    wrap_uv(ob, face)
+    return ob
 
 
-def cone_decals(cone: Revolved, lip: Revolved, dec: Decals) -> None:
-    """Version B's cone: one frame of belt seams round the top and the foot, closed by the rearmost upright seams
-    beside the breech pit, the other upright seams between the belts; a bolt in each panel corner, a #36 pull
-    recess on the front side of each upright seam, the drum's slanted vent slots on each side's middle panel, the
-    drive's stencil on the front panel and a hazard stripe round the lip."""
-    top, foot = 1 - BELT_TOP / cone.slant, BELT_FOOT / cone.slant
-    rear = CONE_SEAMS[-1]
-    ConePatch(cone, -rear, rear).loop(dec, [(0, foot), (1, foot), (1, top), (0, top)], cut=CORNER)
-    mid, half = (foot + top) / 2, PULL_LENGTH / 2 / cone.slant
+def cone_decals(dec: Decals) -> None:
+    """Version B's cone: one frame of belt seams round the top and the foot, closed at the rear by lines up beside
+    the breech pit, the other upright seams between the belts and a bolt in each panel corner; an access hatch on
+    the front panel under the drive's stencil, the drum's vent slots on the panels beside it, two steel ports and
+    a #36 pull on the rear panels, and a hazard stripe all round the foot ring."""
+    cone = cone_face()
+    top, foot = 1 - BELT_IN / cone.slant, BELT_IN / cone.slant
+    cone.path(dec, frame_loop(cone, foot, top), closed=True)
     for deg in CONE_SEAMS:
         for hand in (1, -1):
-            if deg != rear:
-                cone.path(dec, [(hand * deg, foot), (hand * deg, top)])
-            cone.recess(dec, hand * deg, mid - half, mid + half, hand * (deg - 10.0), LONG_RECESS)
-    edges = [-d for d in reversed(CONE_SEAMS)] + list(CONE_SEAMS)
-    for d0, d1 in zip(edges, edges[1:]):
-        corner_bolts(cone, dec, d0, d1, (foot, top))
+            cone.path(dec, [(hand * deg, foot), (hand * deg, top)])
+    for row in (foot + BOLT_IN[1] / cone.slant, top - BOLT_IN[1] / cone.slant):
+        pit = pit_frame_deg(cone, row)
+        edges = [-pit] + [-d for d in reversed(CONE_SEAMS)] + list(CONE_SEAMS) + [pit]
+        for d0, d1 in zip(edges, edges[1:]):
+            panel_bolts(cone, dec, d0, d1, row)
+    front_hatch(cone, dec, foot)
+    mid, half = (foot + top) / 2, PULL_LENGTH / 2 / cone.slant
+    port_deg, heights, size = PORTS
     for hand in (1, -1):
-        side_vent(cone, dec, hand * (CONE_SEAMS[1] + CONE_SEAMS[2]) / 2, foot + VENT[4] / cone.slant, hand)
+        side_vent(cone, dec, hand * sum(CONE_SEAMS) / 2, foot + VENT[4] / cone.slant, hand)
+        for h in heights:
+            cone.wrapped(dec, STEEL_DETAILS, hand * port_deg, foot + h / cone.slant, (size, size), KEYED_BORE)
+        seam = CONE_SEAMS[-1]
+        cone.recess(dec, hand * seam, mid - half, mid + half, hand * (seam + 10.0), LONG_RECESS)
     cone.text(dec, 0.0, top - (BOLT_IN[1] + 0.07) / cone.slant, "AZIMUTH DRIVE", 0.05)
-    hazard_stripe(lip, dec)
+    ring = ring_face()
+    t0, t1 = 0.5 - STRIPE_H / ring.slant / 2, 0.5 + STRIPE_H / ring.slant / 2
+    hazard_band(dec, ring.band(-180.0, 180.0, t0, t1), closed=True)
 
 
-def corner_bolts(cone: Revolved, dec: Decals, d0: float, d1: float, belts: tuple[float, float]) -> None:
-    """A bolt in each corner of the cone panel from d0 to d1, as far from the upright seams at the top as at the
-    foot."""
-    across, up = BOLT_IN
-    foot, top = belts
-    for t in (foot + up / cone.slant, top - up / cone.slant):
-        turn = math.degrees(across / cone.radius(t))
-        for deg in (d0 + turn, d1 - turn):
-            cone.bolt(dec, deg, t, PANEL_BOLT)
+def front_hatch(cone: Revolved, dec: Decals, foot: float) -> None:
+    """The front panel's access hatch, laid out as the footplate's: its outline with the corners cut, a slot into
+    each corner, its stencil in the middle, a recess against its top and two hinges over its foot."""
+    across, along = ACCESS_HATCH
+    t0 = foot + FRONT_HATCH / cone.slant
+    t1 = t0 + along / cone.slant
+    half = math.degrees(across / 2 / cone.radius((t0 + t1) / 2))
+    ConePatch(cone, -half, half).loop(dec, [(0, t0), (1, t0), (1, t1), (0, t1)], cut=HATCH_CUT)
+    inset, length, width = HATCH_SLOT
+    for t, rise in ((t0, 1), (t1, -1)):
+        t_slot = t + rise * inset / cone.slant
+        for hand in (1, -1):
+            deg = hand * (half - math.degrees(inset / cone.radius(t_slot)))
+            centre = cone.point(deg, t_slot)
+            dec.slot(centre, cone.facet_normal(cone.facet(deg)), centre - cone.point(hand * half, t), length, width)
+    cone.text(dec, 0.0, (t0 + t1) / 2, "ACCESS 02", 0.03)
+    cone.ring_recess(dec, 0.0, t1, t0, HATCH_RECESS, LONG_RECESS)
+    offset, *size = HINGE
+    for hand in (1, -1):
+        cone.wrapped(dec, DETAILS, hand * math.degrees(offset / cone.radius(t0)), t0, tuple(size), HANDLE_POCKET,
+                     lift=DL + OVER_SEAM)
+
+
+def pit_frame_deg(cone: Revolved, t: float) -> float:
+    """Where the frame's rear line on the gun's left crosses height t: PIT_FRAME outside the breech pit's wall."""
+    return 180.0 - math.degrees(math.asin((PIT_HALF_W + PIT_FRAME) / cone.radius(t)))
+
+
+def frame_loop(cone: Revolved, foot: float, top: float, rows: int = 6) -> list[Waypoint]:
+    """The belts round the front and the lines up the rear beside the breech pit, one closed loop with its four
+    corners cut: up the gun's left, then down its right."""
+    cut_t = CORNER / cone.slant
+    left = [(pit_frame_deg(cone, t), t) for t in (foot + (top - foot) * i / rows for i in range(rows + 1))]
+    left[0] = (pit_frame_deg(cone, foot + cut_t), foot + cut_t)
+    left[-1] = (pit_frame_deg(cone, top - cut_t), top - cut_t)
+    belt_cut = [math.degrees(CORNER / cone.radius(t)) for t in (foot, top)]
+    left = ([(pit_frame_deg(cone, foot) - belt_cut[0], foot)] + left
+            + [(pit_frame_deg(cone, top) - belt_cut[1], top)])
+    return left + [(-deg, t) for deg, t in reversed(left)]
+
+
+def panel_bolts(cone: Revolved, dec: Decals, d0: float, d1: float, t: float) -> None:
+    """A bolt at height t BOLT_IN in from each end of the panel from angle d0 to d1, slid off any fold it would
+    hang over, so it lies flat on one facet."""
+    turn = math.degrees(BOLT_IN[0] / cone.radius(t))
+    clear = math.degrees(BOLT / 2 / cone.radius(t))
+    for deg in (d0 + turn, d1 - turn):
+        lo = cone.edge(cone.facet(deg))
+        cone.bolt(dec, min(max(deg, lo + clear), lo + cone.step - clear), t, BOLT)
 
 
 def side_vent(surface: Revolved, dec: Decals, middle: float, t: float, hand: int, material: str = DETAILS,
@@ -233,37 +366,43 @@ def side_vent(surface: Revolved, dec: Decals, middle: float, t: float, hand: int
         dec.quad(material, surface.point(deg, t), nrm, u_dir, width, length, PILL_SLOT, turn)
 
 
-def hazard_stripe(lip: Revolved, dec: Decals) -> None:
-    """Yellow and black stripes round the lip's face, one quad per facet, the stripes running on unbroken from
-    facet to facet, round the front from under one wall of the breech pit's slot to under the other."""
+def hazard_band(dec: Decals, band: list[tuple[list[Vector], Vector]], closed: bool = False,
+                height: float = STRIPE_H) -> None:
+    """Yellow and black stripes along a band of quads height wide (each bottom edge first, in order), running on
+    unbroken from quad to quad; on a closed band evened out to a whole number of pairs, so they run on where it
+    meets itself. A quad takes several decal faces, each within the piece's five pairs."""
     u0, v0, u1, v1 = HAZARD
     span = (u1 - u0) / HAZARD_PAIRS                   # one stripe pair along U
-    pair_len = STRIPE_H * STRIPE_STRETCH * (u1 - u0) / (v1 - v0) / HAZARD_PAIRS     # its length on the lip
-    t0, t1 = 0.5 - STRIPE_H / LIP_H / 2, 0.5 + STRIPE_H / LIP_H / 2
-    end = 180.0 - math.degrees(math.asin((PIT_HALF_W + STRIPE_CLEAR) / LIP_R))
+    pair_len = height * STRIPE_STRETCH * (u1 - u0) / (v1 - v0) / HAZARD_PAIRS
+    if closed:
+        around = sum((pts[1] - pts[0]).length for pts, _ in band)
+        pair_len = around / round(around / pair_len)
     run = 0.0
-    for k in range(lip.facet(-end), lip.facet(end) + 1):
-        a, b = max(lip.edge(k), -end), min(lip.edge(k + 1), end)
-        if b <= a:
-            continue
-        pts = [lip.point(a, t0), lip.point(b, t0), lip.point(b, t1), lip.point(a, t1)]
-        u_a = u0 + (run / pair_len % 1.0) * span
-        u_b = u_a + (pts[1] - pts[0]).length / pair_len * span
-        dec.face(SIGNS, pts, [(u_a, v0), (u_b, v0), (u_b, v1), (u_a, v1)], lip.facet_normal(k))
-        run += (pts[1] - pts[0]).length
+    for pts, nrm in band:
+        length, done = (pts[1] - pts[0]).length, 0.0
+        while done < length - 1e-6:
+            u_a = u0 + (run / pair_len % 1.0) * span
+            step = min(length - done, (u1 - u_a) / span * pair_len)
+            f0, f1 = done / length, (done + step) / length
+            quad = [pts[0].lerp(pts[1], f0), pts[0].lerp(pts[1], f1), pts[3].lerp(pts[2], f1),
+                    pts[3].lerp(pts[2], f0)]
+            u_b = u_a + step / pair_len * span
+            dec.face(SIGNS, quad, [(u_a, v0), (u_b, v0), (u_b, v1), (u_a, v1)], nrm)
+            run, done = run + step, done + step
 
 
 def build_rotor(col, parent):
     """The turning plate and what carries it: a short collar on the fixed ring (A) or the cone that stands on the
-    footplate's ring (B). Returns the parts."""
+    footplate's ring (B). Returns the parts the breech pit cuts."""
     plate_bottom = ROTOR_TOP - TURNING_PLATE_H
     parts = [turning_plate(col, parent)]
     dec = Decals()
     if VERSION == "B":
-        cone, lip = cone_surfaces()
-        parts.append(cone_shell(cone, lip, col, parent))
-        wrap_uv(parts[-1], cone)
-        cone_decals(cone, lip, dec)
+        shell_surface = on_cone(CONE_BOTTOM + SHELL_TUCK, CONE_TOP)
+        parts.append(shell(shell_surface, "Az_Cone", col, parent))
+        wrap_uv(parts[-1], shell_surface)
+        build_foot_ring(col, parent)            # the pit's floor stays 0.12 m above it
+        cone_decals(dec)
     elif plate_bottom - ROTOR_BOTTOM > 0.05:
         collar = Revolved(ROTOR_R, ROTOR_BOTTOM, ROTOR_R, plate_bottom, 72)
         parts.append(shell(collar, "Az_Collar", col, parent))
@@ -274,10 +413,10 @@ def build_rotor(col, parent):
 
 def build_breech_pit(parts, parent, elevation):
     """Cut the pit the gun's rear end swings into at high elevation through the turning parts under it: the drum's
-    floor, the saddle, the turning plate and the collar or cone. In A it stops just above the fixed ring. It is as
-    wide as the channel between the drum halves."""
+    floor between its halves, the turning plate and the collar or cone, and carve it out of the Artemis drum. In A it
+    stops just above the fixed ring. It is as wide as the channel between the drum halves."""
     bpy.context.view_layer.update()
-    top = SADDLE_TOP + 0.05
+    top = PIT_TOP
     pit = measure_pit(elevation, top, CHANNEL_HALF_W)
     pit.half_width = PIT_HALF_W
     if VERSION == "B":
@@ -288,24 +427,188 @@ def build_breech_pit(parts, parent, elevation):
     pit.half_width = CHANNEL_HALF_W - 0.001
     carve_pit(bpy.data.objects[DRUM], pit, outline)
     print("APOLLO pit half width %.2f, floor %s" % (pit.half_width, [(round(y, 2), round(z, 2)) for y, z in pit.floor]))
+    return outline
 
 
-def build_saddle(col, parent):
-    """Low ridge across the channel under the trunnion axis; its 24 degree flanks clear the gun at +-20."""
-    profile = [(AXIS_Y - 0.70, Z_BORE - 0.93), (AXIS_Y - 0.06, SADDLE_TOP), (AXIS_Y + 0.06, SADDLE_TOP),
-               (AXIS_Y + 0.70, Z_BORE - 0.93)]
+@dataclass
+class FloorPoint:
+    """A point on the breech pit's floor: metres along its side view from the front, behind the turning axis and
+    up, and the floor's normal there."""
+    s: float
+    y: float
+    z: float
+    normal: Vector
+
+    @property
+    def centre(self) -> Vector:
+        return Vector((0.0, AXIS_Y + self.y, self.z))
+
+
+def floor_points(outline: Profile, step: float = 0.002) -> list[FloorPoint]:
+    """The pit's floor, its outline between the front and the rear wall, every step metres and at each fold."""
+    floor = outline[1:-1]
+    points: list[FloorPoint] = []
+    s = 0.0
+    for (ay, az), (by, bz) in zip(floor, floor[1:]):
+        length = math.hypot(by - ay, bz - az)
+        if length < 1e-9:
+            continue
+        normal = Vector((0.0, az - bz, by - ay)) / length
+        for i in range(math.ceil(length / step)):
+            f = i * step / length
+            points.append(FloorPoint(s + i * step, ay + (by - ay) * f, az + (bz - az) * f, normal))
+        s += length
+    return points
+
+
+def folds(points: list[FloorPoint]) -> list[FloorPoint]:
+    """The floor's folds, each with the normal of the stretch after it."""
+    return [p for before, p in zip(points, points[1:]) if p.normal != before.normal]
+
+
+def nearest(floor: list[FloorPoint], s: float) -> FloorPoint:
+    return min(floor, key=lambda p: abs(p.s - s))
+
+
+def floor_at(floor: list[FloorPoint], z: float) -> FloorPoint:
+    """Where the floor first comes down to height z."""
+    return next(p for p in floor if p.z <= z)
+
+
+def wall_y(z: float) -> float:
+    """How far behind the turning axis the cone's outer face meets the pit's walls at height z."""
+    return math.sqrt(cone_radius(z) ** 2 - PIT_HALF_W ** 2)
+
+
+def wall_point(side: int, y: float, z: float) -> Vector:
+    return Vector((side * PIT_HALF_W, AXIS_Y + y, z))
+
+
+def inset(pts: list[Vector], d: float) -> list[Vector]:
+    """A convex polygon's corners moved d inside both of their edges."""
+    out = []
+    for i, p in enumerate(pts):
+        a, b = (pts[i - 1] - p).normalized(), (pts[(i + 1) % len(pts)] - p).normalized()
+        out.append(p + (a + b).normalized() * (d / math.sin(a.angle(b) / 2)))
+    return out
+
+
+def plate(dec: Decals, pts: list[Vector], nrm: Vector, bolts: tuple[int, ...]) -> None:
+    """A plate's outline PIT_INSET inside its edges, its corners chamfered, and a bolt inside the corners named."""
+    dec.seam(faceted(inset(pts, PIT_INSET), CORNER), nrm, closed=True, material=DARK_BANDS)
+    for i, p in enumerate(inset(pts, PIT_INSET + PIT_BOLT_IN)):
+        if i in bolts:
+            dec.bolt(p, nrm, BOLT, DARK_DETAILS)
+
+
+def pit_decals(col, parent, outline: Profile) -> None:
+    """The pit's lining as plates: seams across the floor at the turning plate's top and foot, a bolt row in its
+    band, the floor's two plates below it and a plate on each wall."""
+    dec = Decals()
+    floor = floor_points(outline)
+    top, joint = floor_at(floor, ROTOR_TOP), floor_at(floor, CONE_TOP)
+    tip = next(p for p in floor if p.y >= wall_y(p.z))
+    stops = [joint] + [p for p in folds(floor) if joint.s < p.s < tip.s] + [tip]
+    plates = [(a, b) for a, b in zip(stops, stops[1:]) if b.s - a.s >= PIT_MIN_PLATE]
+    floor_seam(dec, top, CHANNEL_HALF_W - PIT_EDGE_BEVEL)  # the floor's bevel rounds its corners with the walls
+    floor_seam(dec, joint, PIT_HALF_W - DL)
+    band_bolts(dec, floor, top, joint)
+    for a, b in plates:
+        across = Vector((PIT_HALF_W, 0.0, 0.0))
+        plate(dec, [a.centre - across, a.centre + across, b.centre + across, b.centre - across], a.normal,
+              (0, 1, 2, 3))
+    swing_marking(dec, *plates[0])
+    drain_grate(dec, *plates[-1])
+    for side in (1, -1):
+        wall_plate(dec, side, joint, tip, plates[-1])
+    dec.finish("Pit_", col, parent)
+
+
+def floor_seam(dec: Decals, p: FloorPoint, half: float) -> None:
+    """A seam across the floor at p, wall to wall."""
+    across = Vector((half, 0.0, 0.0))
+    dec.seam([p.centre - across, p.centre + across], p.normal, material=DARK_BANDS)
+
+
+def band_bolts(dec: Decals, floor: list[FloorPoint], top: FloorPoint, joint: FloorPoint) -> None:
+    """A row of bolts along the middle of the turning plate's band, across the floor and along each wall to its
+    rim, about as far apart."""
+    count, from_floor, from_rim = BAND_BOLTS
+    mid = nearest(floor, (top.s + joint.s) / 2)
+    reach = PIT_HALF_W - from_floor
+    pitch = 2 * reach / (count - 1)
+    for i in range(count):
+        dec.bolt(mid.centre + Vector((-reach + pitch * i, 0.0, 0.0)), mid.normal, BOLT, DARK_DETAILS)
+    z = (ROTOR_TOP + CONE_TOP) / 2
+    y0, y1 = floor_at(floor, z).y + from_floor, wall_y(CONE_TOP) - from_rim
+    n = round((y1 - y0) / pitch) + 1
+    for side in (1, -1):
+        for i in range(n):
+            dec.bolt(wall_point(side, y0 + (y1 - y0) * i / (n - 1), z), Vector((-side, 0.0, 0.0)), BOLT,
+                     DARK_DETAILS)
+
+
+def swing_marking(dec: Decals, a: FloorPoint, b: FloorPoint) -> None:
+    """The plate under the gun's rear end as it swings down: a hazard band across each end inside its outline and a
+    CAUTION MOVING PARTS sign between them, upright to someone behind the gun."""
+    wide, gap, short = PIT_STRIPES
+    across = Vector((PIT_HALF_W - PIT_INSET - short, 0.0, 0.0))
+    down = (b.centre - a.centre).normalized()
+    for at in (PIT_INSET + gap, (b.s - a.s) - PIT_INSET - gap - wide):
+        p = a.centre + down * at
+        q = p + down * wide
+        hazard_band(dec, [([p - across, p + across, q + across, q - across], a.normal)], height=wide)
+    u0, v0, u1, v1 = CAUTION_MOVING
+    dec.quad(SIGNS, (a.centre + b.centre) / 2, a.normal, (-down).cross(a.normal), PIT_SIGN,
+             PIT_SIGN * (v1 - v0) / (u1 - u0), CAUTION_MOVING)
+
+
+def drain_grate(dec: Decals, a: FloorPoint, b: FloorPoint) -> None:
+    """The lower plate's drain grate on its middle."""
+    up = (a.centre - b.centre).normalized()
+    dec.quad(DARK_DETAILS, (a.centre + b.centre) / 2, a.normal, up.cross(a.normal), PIT_GRATE, PIT_GRATE,
+             VENT_COVER)
+
+
+def wall_plate(dec: Decals, side: int, joint: FloorPoint, tip: FloorPoint,
+               lower: tuple[FloorPoint, FloorPoint]) -> None:
+    """A wall below the turning plate: the joint's seam along it to the rim, then one plate between that seam, the
+    cone's face and the floor, bolted at its three corners, with an access panel in its wide top. The plate's tip
+    is where the cone's face and the floor's lower plate meet, below the lip, so its outline runs clear of that."""
+    nrm = Vector((-side, 0.0, 0.0))
+    rim = wall_y(CONE_TOP)
+    slope = Vector((0.0, joint.normal.z, -joint.normal.y))
+    dec.seam([wall_point(side, joint.y + DL / joint.normal.y, joint.z),
+              wall_point(side, rim - PIT_EDGE_BEVEL, CONE_TOP)], nrm, material=DARK_BANDS, cuts=(slope, None))
+    fold, low = lower
+    corner = wall_point(side, rim, CONE_TOP)
+    face_end = wall_point(side, tip.y, tip.z)
+    fold3, low3 = wall_point(side, fold.y, fold.z), wall_point(side, low.y, low.z)
+    tip3 = intersect_line_line(corner, face_end, fold3, low3)[0]
+    pts = [wall_point(side, joint.y, joint.z), corner, tip3, fold3]
+    plate(dec, pts, nrm, (0, 1, 2))
+    height = WALL_PANEL[0]
+    z = CONE_TOP - PIT_INSET - WALL_PANEL[1] - height / 2
+    front = pts[0].lerp(pts[3], (z - pts[0].z) / (pts[3].z - pts[0].z))
+    rear = pts[1].lerp(pts[2], (z - pts[1].z) / (pts[2].z - pts[1].z))
+    u0, v0, u1, v1 = ACCESS_PANEL
+    dec.quad(DARK_DETAILS, (front + rear) / 2, nrm, Vector((0.0, 0.0, 1.0)).cross(nrm),
+             height * (u1 - u0) / (v1 - v0), height, ACCESS_PANEL)
+
+
+def build_channel_floor(col, parent):
+    """The drum's floor between its halves, from the turning plate up to the Artemis's floor height: a closed slab, so
+    the breech pit cuts a lined edge into it. Nothing stands on it under the gun (the owner: "I don't want any of
+    this crap you added here under the gun", "make this part go away, I never asked for that either", 2026-12-13)."""
+    top, radius = CHANNEL_FLOOR
+    side = CHANNEL_HALF_W - 0.001
+    reach = math.asin(side / radius)
+    front = [(radius * math.sin(a), AXIS_Y - radius * math.cos(a))
+             for a in (reach * (2 * i / 16 - 1) for i in range(17))]
+    outline = front + [(side, AXIS_Y + radius), (-side, AXIS_Y + radius)]   # the pit takes all of it behind its floor
     bm = bmesh.new()
-    loft_loops(bm, [[(x, y, z) for y, z in profile] for x in (-CHANNEL_HALF_W, CHANNEL_HALF_W)])
-    return finalize(bm, "Az_TrunnionSaddle", col, "PaintedMetal_Colorable", parent, bevel=0.01)
-
-
-def build_mantlet(col, elevation):
-    """Dark belly under the breech, round about the trunnion axis so it clears the saddle at every elevation."""
-    arc = [math.radians(200 + 140 * i / 12) for i in range(13)]
-    profile = [(AXIS_Y + MANTLET_R * math.cos(a), Z_BORE + MANTLET_R * math.sin(a)) for a in arc]
-    bm = bmesh.new()
-    loft_loops(bm, [[(x, y, z) for y, z in profile] for x in (-0.48, 0.48)])
-    finalize(bm, "El_MantletBelly", col, "PaintedMetal_VeryDark", elevation, bevel=0.008)
+    loft_loops(bm, [[(x, y, z) for x, y in outline] for z in (ROTOR_TOP, top)])
+    return finalize(bm, "Az_ChannelFloor", col, "PaintedMetal_Darker", parent, bevel=0.01)
 
 
 def build_radome(col, parent):
@@ -384,11 +687,11 @@ def radome_decals(dec: Decals) -> None:
     for deg in seams:
         over_edge(cone, drum, dec, deg, belt, back)
     for k in range(8):
-        dec.bolt(radome_point(45.0 * k, cover_bolt_r, cap_y), (0, 1, 0), PANEL_BOLT, LIGHT_DETAILS)
+        dec.bolt(radome_point(45.0 * k, cover_bolt_r, cap_y), (0, 1, 0), BOLT, LIGHT_DETAILS)
     for d0, d1 in zip(seams, seams[1:] + [seams[0] + 360.0]):
         for surface, t in ((cone, belt + RADOME_BOLT_IN / cone.slant), (drum, back - RADOME_BOLT_IN / drum.slant)):
             for deg in (d0 + surface.step, d1 - surface.step):
-                surface.bolt(dec, deg, t, PANEL_BOLT, LIGHT_DETAILS)
+                surface.bolt(dec, deg, t, BOLT, LIGHT_DETAILS)
     hatch(drum, dec, seams)
 
 
@@ -441,7 +744,7 @@ def hatch(drum: Revolved, dec: Decals, seams: list[float]) -> None:
     its seams, reaching into it."""
     spread, at, size = HATCH_PORTS
     for side in (1, -1):
-        drum.wrapped(dec, DARK_DETAILS, HATCH + side * spread, at / drum.slant, (size, size), KEYED_BORE)
+        drum.wrapped(dec, STEEL_DETAILS, HATCH + side * spread, at / drum.slant, (size, size), KEYED_BORE)
     u0, v0, u1, v1 = RECT_VENT
     along = drum.rim(HATCH, 1) - drum.rim(HATCH, 0)
     vent_t = 1 - (RADOME_REAR_BELT + (SEAM_W + HATCH_VENT) / 2) / drum.slant
@@ -450,7 +753,7 @@ def hatch(drum: Revolved, dec: Decals, seams: list[float]) -> None:
     mid = (DRUM_FRONT + RADOME_DRUM_LEN - RADOME_REAR_BELT) / 2 / drum.slant
     half = HATCH_PULL / 2 / drum.slant
     for seam in (max(d for d in seams if d < HATCH), min(d for d in seams if d > HATCH)):
-        drum.recess(dec, seam, mid - half, mid + half, HATCH, LONG_RECESS)
+        drum.recess(dec, seam, mid - half, mid + half, HATCH, LONG_RECESS, STEEL_DETAILS)
 
 
 def beam_outline(start: Vector, elbow: Vector, end: Vector) -> list[Vector]:
@@ -475,7 +778,7 @@ def clear_decals_under(frame: Matrix) -> None:
         covered = []
         for face in bm.faces:
             p = to_foot @ (ob.matrix_world @ face.calc_center_median())
-            if abs(p.x - DRUM_R) < 0.08 and abs(p.y) < FOOT_LEN / 2 and abs(p.z - MOUNT_Z) < FOOT_H / 2:
+            if abs(p.x - DRUM_R) < 0.08 and abs(p.y) < FOOT_LEN / 2 and FOOT_Z[0] < p.z - MOUNT_Z < FOOT_Z[1]:
                 covered.append(face)
         if covered:
             bmesh.ops.delete(bm, geom=covered, context='FACES')
@@ -492,40 +795,173 @@ def build_radome_mount(col, parent, slab_back: float, dec: Decals) -> None:
     out = (frame.to_3x3() @ Vector((1, 0, 0))).to_2d()
     axis = Vector((0.0, AXIS_Y))
     elbow = axis + out * (RADOME_X / out.x)
-    outline = beam_outline(Vector((RADOME_X, slab_back - 0.01)), elbow, axis + out * (DRUM_R + FOOT_T / 2 - 0.01))
+    path = (Vector((RADOME_X, slab_back - 0.01)), elbow, axis + out * (DRUM_R + FOOT_T / 2 - 0.01))
+    outline = beam_outline(*path)
     bm = bmesh.new()
     add_prism(bm, [(p.x, p.y, MOUNT_Z - BEAM_H / 2) for p in outline], (0, 0, 1), BEAM_H)
-    finalize(bm, "Az_RadomeArm", col, "PaintedMetal_Colorable", parent, bevel=0.012)
+    finalize(bm, "Az_RadomeArm", col, "PaintedMetal_Colorable", parent, bevel=ARM_BEVEL)
     bm = bmesh.new()
-    add_box(bm, FOOT_T, FOOT_LEN, FOOT_H, (DRUM_R, 0, MOUNT_Z))
+    add_box(bm, FOOT_T, FOOT_LEN, FOOT_Z[1] - FOOT_Z[0], (DRUM_R, 0, MOUNT_Z + sum(FOOT_Z) / 2))
     bm.transform(frame)
     finalize(bm, "Az_RadomeMountBase", col, "PaintedMetal_VeryDark", parent, bevel=0.008)
-    mount_decals(dec, frame, outline, slab_back)
+    rings = arm_rings(outline, path)
+    build_conduits(col, parent, (Vector((RADOME_X, slab_back)), elbow, axis + out * (DRUM_R + FOOT_T / 2)), rings)
+    mount_decals(dec, frame, slab_back, rings)
 
 
-def mount_decals(dec: Decals, frame: Matrix, outline: list[Vector], slab_back: float) -> None:
-    """Bolts round the foot plate's corners and the radome's back plate, clear of the beam; the beam's elbow made
-    a corner piece, a seam round each leg beside it and two bolts on its cut-off face."""
+Ring = tuple[Vector, Vector, int]      # a ring round the beam: its centre and the leg's direction from the elbow
+                                       # (plan), and which way along it the leg's panel between its rings lies
+
+
+def arm_rings(outline: list[Vector], path: tuple[Vector, Vector, Vector]) -> list[Ring]:
+    """The beam's rings, by leg: the elbow made a corner piece, a ring round each leg this side of its last
+    corner, and a ring round the beam near each of its ends. path: the beam's centre line, from its end in the
+    back plate through the elbow to its end in the foot plate, each end 1 cm inside its plate."""
+    tip_back, elbow, tip_foot = path
+    inner = outline[1]
+    rings: list[Ring] = []
+    for tip, chamfer_start in ((tip_back, outline[5]), (tip_foot, outline[4])):
+        along = (tip - elbow).normalized()
+        past = max((inner - elbow).dot(along), (chamfer_start - elbow).dot(along))
+        rings.append((elbow + along * (past + ARM_JOINT), along, 1))
+        rings.append((tip - along * (0.01 + ARM_COLLAR), along, -1))
+    return rings
+
+
+def mount_decals(dec: Decals, frame: Matrix, slab_back: float, rings: list[Ring]) -> None:
+    """Bolts round the foot plate's corners and the radome's back plate, clear of the beam and the conduits; the
+    beam's rings, each with bolts beside it."""
     out = frame.to_3x3() @ Vector((1, 0, 0))
     for y in (MOUNT_BOLT[0], -MOUNT_BOLT[0]):
-        for z in (MOUNT_BOLT[1], -MOUNT_BOLT[1]):
-            dec.bolt(frame @ Vector((DRUM_R + FOOT_T / 2, y, MOUNT_Z + z)), out, PANEL_BOLT, DARK_DETAILS)
+        for z in (FOOT_Z[1] - MOUNT_BOLT[1], FOOT_Z[0] + MOUNT_BOLT[1]):
+            dec.bolt(frame @ Vector((DRUM_R + FOOT_T / 2, y, MOUNT_Z + z)), out, BOLT, DARK_DETAILS)
     for x in (BACK_BOLT[0], -BACK_BOLT[0]):
         for z in (BACK_BOLT[1], -BACK_BOLT[1]):
-            dec.bolt(Vector((RADOME_X + x, slab_back, RADOME_Z + z)), (0, 1, 0), PANEL_BOLT, DARK_DETAILS)
-    inner, cut = outline[1], (outline[4] + outline[5]) / 2
-    d1, d2 = (outline[1] - outline[0]).normalized(), (outline[2] - outline[1]).normalized()
-    top, bottom, end = MOUNT_Z + BEAM_H / 2, MOUNT_Z - BEAM_H / 2, ARM_SEAM_END
-    for d, near in ((d1, inner - d1 * ARM_JOINT), (d2, inner + d2 * ARM_JOINT)):
-        side = Vector((-d.y, d.x))                  # toward the leg's outer side
-        far = near + side * BEAM_W
-        for z, nrm in ((top, (0, 0, 1)), (bottom, (0, 0, -1))):
-            dec.seam([at_height(near + side * end, z), at_height(far - side * end, z)], nrm)
-        for p, nrm in ((near, -side), (far, side)):
-            dec.seam([at_height(p, bottom + end), at_height(p, top - end)], nrm.to_3d())
-    corner = (cut - inner).normalized().to_3d()
-    for z in (ARM_BOLT_Z, -ARM_BOLT_Z):
-        dec.bolt(at_height(cut, MOUNT_Z + z), corner, BOLT, DETAILS)
+            dec.bolt(Vector((RADOME_X + x, slab_back, RADOME_Z + z)), (0, 1, 0), BOLT, DARK_DETAILS)
+    for centre, along, into in rings:
+        beam_ring(dec, centre, along)
+        ring_bolts(dec, centre, along, into)
+
+
+def ring_bolts(dec: Decals, centre: Vector, along: Vector, into: int) -> None:
+    """A pair of bolts beside a ring on the beam's top and on each side, on the panel's side of it; the conduits
+    run under the beam."""
+    away, spread = ARM_BOLT_IN
+    c = at_height(centre + along * (into * away), MOUNT_Z)
+    side, up = Vector((-along.y, along.x, 0.0)), Vector((0.0, 0.0, 1.0))
+    for nrm, across, depth in ((up, side, BEAM_H / 2), (side, up, BEAM_W / 2), (-side, up, BEAM_W / 2)):
+        for s in (spread, -spread):
+            dec.bolt(c + nrm * depth + across * s, nrm, BOLT, DETAILS)
+
+
+def left(d: Vector) -> Vector:
+    """The plan direction a quarter turn counter-clockwise from d."""
+    return Vector((-d.y, d.x))
+
+
+def rotated(d: Vector, angle: float) -> Vector:
+    c, s = math.cos(angle), math.sin(angle)
+    return Vector((d.x * c - d.y * s, d.x * s + d.y * c))
+
+
+Sample = tuple[Vector, Vector]       # a plan point and direction on a conduit's line
+
+
+def conduit_line(back: Vector, elbow: Vector, foot: Vector) -> tuple[list[Sample], Sample]:
+    """The middle conduit's line in plan as (point, direction) samples, from 1 cm inside the back plate's face (back)
+    round the elbow on an arc to 1 cm inside the foot plate's face (foot), and the arc's middle sample."""
+    d1, d2 = (elbow - back).normalized(), (foot - elbow).normalized()
+    turn = math.acos(max(-1.0, min(1.0, d1.dot(d2))))
+    hand = 1.0 if d1.x * d2.y - d1.y * d2.x > 0 else -1.0       # +1 turning counter-clockwise
+    start = elbow - d1 * (CONDUIT_BEND * math.tan(turn / 2))
+    centre = start + left(d1) * (CONDUIT_BEND * hand)
+    arc = []
+    for i in range(CONDUIT_ARC_STEPS + 1):
+        d = rotated(d1, hand * turn * i / CONDUIT_ARC_STEPS)
+        arc.append((centre - left(d) * (CONDUIT_BEND * hand), d))
+    return [(back - d1 * 0.01, d1)] + arc + [(foot + d2 * 0.01, d2)], arc[CONDUIT_ARC_STEPS // 2]
+
+
+def tube_ring(p: Vector, d: Vector, z: float, r: float) -> list[Vector]:
+    """A conduit's cross-section at plan point p, square to plan direction d, its middle at height z."""
+    across, up = left(d).to_3d(), Vector((0.0, 0.0, 1.0))
+    centre = Vector((p.x, p.y, z))
+    angles = [2 * math.pi * k / CONDUIT_SEGS for k in range(CONDUIT_SEGS)]
+    return [centre + (across * math.cos(a) + up * math.sin(a)) * r for a in angles]
+
+
+def build_conduits(col, parent, ends: tuple[Vector, Vector, Vector], rings: list[Ring]) -> None:
+    """The conduits under the beam, from fittings on the radome's back plate round the elbow to fittings on the
+    foot plate, held by a clamp in the middle of each leg's panel and one under the corner piece. ends: the back
+    plate's face, the elbow and the foot plate's face (plan)."""
+    line, bend_middle = conduit_line(*ends)
+    z = MOUNT_Z - BEAM_H / 2 - CONDUIT_DROP
+    bm = bmesh.new()
+    for across, r, slot in CONDUITS:
+        before = set(bm.faces)
+        loft_loops(bm, [tube_ring(p + left(d) * across, d, z, r) for p, d in line])
+        for f in set(bm.faces) - before:
+            f.material_index = slot
+    finalize(bm, "Az_RadomeConduits", col, CONDUIT_MATS, parent)
+    bm = bmesh.new()
+    for (a, along, _), (b, _, _) in (rings[0:2], rings[2:4]):
+        conduit_clamp(bm, (a + b) / 2, along, z)
+    conduit_clamp(bm, *bend_middle, z)
+    finalize(bm, "Az_RadomeConduitClamps", col, "PaintedMetal_VeryDark", parent, bevel=0.004)
+    bm = bmesh.new()
+    back, _, foot = ends
+    for face, travel, outward in ((back, line[0][1], line[0][1]), (foot, line[-1][1], -line[-1][1])):
+        for across, r, _ in CONDUITS:
+            p = face + left(travel) * across
+            conduit_fitting(bm, Vector((p.x, p.y, z)), outward.to_3d(), r)
+    finalize(bm, "Az_RadomeConduitFittings", col, "PaintedMetal_Darker", parent, bevel=0.002)
+
+
+def conduit_clamp(bm, p: Vector, d: Vector, z: float) -> None:
+    """A block hanging from the beam's bottom round the conduits at plan point p, square to plan direction d; z is
+    the conduits' middle."""
+    length, below, past, chamfer = CLAMP
+    half = max(abs(a) + r for a, r, _ in CONDUITS) + past
+    top, bottom = MOUNT_Z - BEAM_H / 2 + 0.003, z - max(r for _, r, _ in CONDUITS) - below
+    profile = [(-half, top), (half, top), (half, bottom + chamfer), (half - chamfer, bottom),
+               (-half + chamfer, bottom), (-half, bottom + chamfer)]
+    across = left(d).to_3d()
+    add_prism(bm, [Vector((p.x, p.y, h)) + across * a for a, h in profile], d.to_3d(), length, lift=-length / 2)
+
+
+def conduit_fitting(bm, p: Vector, outward: Vector, r: float) -> None:
+    """A conduit's fitting on a plate's face at p: a flange, then a gland nut."""
+    flange_w, flange_t, gland_w, gland_l = FITTING
+    for radius, length, segs in ((r + flange_w, flange_t, CONDUIT_SEGS), (r + gland_w, gland_l, 6)):
+        start = p - outward * 0.002
+        turn = outward.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        m = Matrix.Translation(start + outward * ((length + 0.002) / 2)) @ turn
+        bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=radius,
+                              radius2=radius, depth=length + 0.002, matrix=m)
+
+
+def beam_ring(dec: Decals, centre: Vector, along: Vector) -> None:
+    """A seam round the beam, square to it at centre (plan), over all four faces and folded over the four bevels
+    between them; the folds are mitred, so the ring closes without a gap."""
+    side = Vector((-along.y, along.x)).to_3d()
+    up = Vector((0.0, 0.0, 1.0))
+    hw, hh, b = BEAM_W / 2, BEAM_H / 2, ARM_BEVEL
+    folds = [(hw - b, hh), (-hw + b, hh), (-hw, hh - b), (-hw, -hh + b), (-hw + b, -hh), (hw - b, -hh),
+             (hw, -hh + b), (hw, hh - b)]                  # round the section: top, bevel, side, bevel, ...
+    points = [at_height(centre, MOUNT_Z) + side * a + up * h for a, h in folds]
+    normals = []
+    for (a0, h0), (a1, h1) in zip(folds, folds[1:] + folds[:1]):
+        normals.append((side * (h1 - h0) - up * (a1 - a0)).normalized())     # outward, square to the face
+    lifted = [mitred_lift(p, normals[i - 1], normals[i]) for i, p in enumerate(points)]
+    half = along.to_3d() * (SEAM_W / 2)
+    u0, v0, _, v1 = line_piece(SEAMS)
+    u = u0
+    for i, nrm in enumerate(normals):
+        p, q = lifted[i], lifted[(i + 1) % len(lifted)]
+        u_next = u + (q - p).length * SEAM_U_PER_M
+        dec.face(SEAMS, [p - half, q - half, q + half, p + half], [(u, v0), (u_next, v0), (u_next, v1), (u, v1)],
+                 nrm, lift=0.0)
+        u = u_next
 
 
 def at_height(p: Vector, z: float) -> Vector:
@@ -551,8 +987,9 @@ def move_sensor() -> None:
 
 def build_azimuth(col, parent, elevation):
     parts = build_rotor(col, parent)
-    parts.append(build_saddle(col, parent))
-    build_breech_pit(parts, parent, elevation)
-    build_mantlet(col, elevation)
+    parts.append(build_channel_floor(col, parent))
+    outline = build_breech_pit(parts, parent, elevation)
+    if VERSION == "B":
+        pit_decals(col, parent, outline)
     build_radome(col, parent)
     move_sensor()
