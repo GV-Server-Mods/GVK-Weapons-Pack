@@ -68,12 +68,21 @@ SQUARE_TEXELS = [
     ("Decals_DrumPanelsAndBolts", (0.0049, 0.4429, 0.0586, 0.6826), "narrow"),   # Atlas3 #20 tall slots, 0.60
 ]
 SQUARE_WITHIN = 0.05         # texels this close to square are left as they are
-# The cowls' slatted vents (Atlas3 #24, 236 x 492 px) are runs of quads round the cowl tops' curved edge, each run one
-# vent: 314 mm runs stretch it 3 times, 136 mm runs 1.3 times. COWL_VENTS lays them again at the piece's own
-# proportion: "fill" as many whole vents as fit each run, "one" a single vent in the middle of each run; "stretched"
-# leaves them as the Artemis has them (the owner's pick from the h41 preview).
+# The cowls' vents: the Artemis lays the slatted vent (Atlas3 #24, 236 x 492 px) along runs of quads round the cowl
+# tops' curved edge, stretched 3 times on its 314 mm runs and 1.3 times on its 136 mm ones. They are laid again as the
+# vent grille (Decals #30) the Artemis lays round the cowls' inner curve, whole slots in rows along each run at about
+# that grille's scale (the owner: "Can you make these cowl vents just use the grated catwalk texture thats already
+# right there?").
 SLATTED_VENT = (0.6924, 0.4424, 0.8076, 0.6826)
-COWL_VENTS = "stretched"
+GRILLE_HOST = "Decals_WarningsAndLugBolts"     # the Artemis decals that carry the grille, and its material
+GRILLE_MATERIAL = "Decals"
+ATLAS_PX = 2048
+GRILLE_CORNER = (1472, 384)     # #30's top left corner on its atlas, px from the atlas's top left
+GRILLE_PITCH = (57.5, 23.0)     # its slots' spacing along them and across, px
+GRILLE_FIRST = (28.5, 11.0)     # its first slot's centre from its corner, px; a slot is 46 x 11 px
+GRILLE_SLOT_W = 11.0
+GRILLE_COLS = 9                 # whole slots along it after the first, which has 6 px before it
+GRILLE_SCALE = 0.000814         # metres per px on the cowls' inner curve
 
 
 @dataclass
@@ -278,54 +287,53 @@ def _run_edges(run, uv) -> list[Edge]:
     return edges
 
 
-def _edge_at(edges: list[Edge], s: float) -> tuple[Vector, Vector]:
-    for (s0, a0, b0), (s1, a1, b1) in zip(edges, edges[1:]):
-        if s <= s1 + 1e-9:
-            k = (s - s0) / (s1 - s0)
-            return a0.lerp(a1, k), b0.lerp(b1, k)
-    return edges[-1][1], edges[-1][2]
+def _grille_box(length: float, width: float) -> tuple[float, float, float, float]:
+    """The grille's uv box for a vent this long and wide: whole slots along it from mid gap to mid gap, and as many
+    whole rows across as fit, centred, at about GRILLE_SCALE."""
+    (pitch_u, pitch_v), (first_u, first_v) = GRILLE_PITCH, GRILLE_FIRST
+    cols = min(GRILLE_COLS, max(1, round(length / (pitch_u * GRILLE_SCALE))))
+    px_per_m = cols * pitch_u / length
+    half = width * px_per_m / 2
+    rows = max(1, int((2 * half - GRILLE_SLOT_W) / pitch_v) + 1)
+    x0 = first_u + pitch_u / 2
+    y_mid = first_v + pitch_v * (1 + (rows - 1) / 2)    # rows from the second on
+    cx, cy = GRILLE_CORNER
+    return ((cx + x0) / ATLAS_PX, 1 - (cy + y_mid + half) / ATLAS_PX,
+            (cx + x0 + cols * pitch_u) / ATLAS_PX, 1 - (cy + y_mid - half) / ATLAS_PX)
 
 
-def _vent_spans(length: float, natural: float) -> list[tuple[float, float]]:
-    """Where along a run of this length its vents lie, each natural long, gaps even."""
-    n = max(1, int(length / natural + 0.05)) if COWL_VENTS == "fill" else 1
-    gap = (length - n * natural) / (n + 1)
-    return [(gap + k * (natural + gap), gap + k * (natural + gap) + natural) for k in range(n)]
-
-
-def _relay_vent_run(bm, uv, run) -> None:
-    """One vent run replaced by whole vents at the piece's own proportion, laid along the same curve."""
+def _relay_vent_run(bm, uv, run, material: int) -> None:
+    """One vent run replaced by the grille along the same curve: u along it, v across."""
     edges = _run_edges(run, uv)
-    u0, v0, u1, v1 = SLATTED_VENT
-    across = sum(((a - b).length for _, a, b in edges), 0.0) / len(edges)
+    length = edges[-1][0]
+    width = sum(((a - b).length for _, a, b in edges), 0.0) / len(edges)
+    u0, v0, u1, v1 = _grille_box(length, width)
     up = run[0].normal.copy()
-    like = run[0]
-    for s0, s1 in _vent_spans(edges[-1][0], across * (v1 - v0) / (u1 - u0)):
-        cuts = [s0] + [s for s, _, _ in edges if s0 < s < s1] + [s1]
-        for a, b in zip(cuts, cuts[1:]):
-            (pa, qa), (pb, qb) = _edge_at(edges, a), _edge_at(edges, b)
-            va, vb = (v0 + (v1 - v0) * (s - s0) / (s1 - s0) for s in (a, b))
-            corners = [(pa, (u0, va)), (qa, (u1, va)), (qb, (u1, vb)), (pb, (u0, vb))]
-            if (qa - pa).cross(pb - pa).dot(up) < 0:
-                corners.reverse()
-            f = bm.faces.new([bm.verts.new(p) for p, _ in corners])
-            f.material_index, f.smooth = like.material_index, like.smooth
-            for loop, (_, st) in zip(f.loops, corners):
-                loop[uv].uv = st
+    verts = [(bm.verts.new(a), bm.verts.new(b), u0 + (u1 - u0) * s / length) for s, a, b in edges]
+    for (pa, qa, ua), (pb, qb, ub) in zip(verts, verts[1:]):
+        corners = [(pa, (ua, v0)), (qa, (ua, v1)), (qb, (ub, v1)), (pb, (ub, v0))]
+        if (qa.co - pa.co).cross(pb.co - pa.co).dot(up) < 0:
+            corners.reverse()
+        f = bm.faces.new([v for v, _ in corners])
+        f.material_index, f.smooth = material, run[0].smooth
+        for loop, (_, st) in zip(f.loops, corners):
+            loop[uv].uv = st
     bmesh.ops.delete(bm, geom=run, context='FACES')
 
 
 def _relay_vents(objs) -> None:
-    """The cowls' vents laid again as COWL_VENTS says."""
-    if COWL_VENTS == "stretched":
-        return
+    """The cowls' vents laid again as the grille, in the grille's own material."""
     me = objs["Decals_DarkPortsBoltsVents"].data
+    grille = next(m for m in objs[GRILLE_HOST].data.materials if m and m.name == GRILLE_MATERIAL)
+    if grille not in list(me.materials):
+        me.materials.append(grille)
+    material = list(me.materials).index(grille)
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.normal_update()
     uv = bm.loops.layers.uv.active
     for run in _pieces([f for f in bm.faces if _in_box(f, uv, SLATTED_VENT)]):
-        _relay_vent_run(bm, uv, run)
+        _relay_vent_run(bm, uv, run, material)
     bm.to_mesh(me)
     bm.free()
 

@@ -68,10 +68,9 @@ RING_MAT = "Metal_Dull"                     # (the owner: "maybe chrome or a bri
                                             # "metal dull" of chrome, shiny and dull metal)
 RING_BEVEL = 0.003
 SHELL_TUCK = 0.02
-STRIPE_H = 0.04
-STRIPE_STRETCH = 1.5                        # the stripes laid half as long again as the piece's own 45 degrees, so
-                                            # they read as stripes, not a dotted line, on a band this narrow; then
-                                            # evened out to a whole number of pairs round the ring
+STRIPE_H = 0.06                             # the foot band's hazard stripe at the piece's own 45 degrees, 60 mm
+                                            # tall (the owner's pick of 40 and 60 mm, "This looks better"); it was
+                                            # 40 mm stretched 1.5 times along, which the skill's keen_check flags
 # The breech pit's lining as plates, every line closed or running from edge to edge (the owner, of loose seams on
 # it: "lazy and incomplete, lines just arbitrarily end, they're all the same and its boring"). Seams cross the floor
 # where it passes from the drum's floor to the turning plate and from that to the cone, the second running on along
@@ -373,7 +372,7 @@ def hazard_band(dec: Decals, band: list[tuple[list[Vector], Vector]], closed: bo
     meets itself. A quad takes several decal faces, each within the piece's five pairs."""
     u0, v0, u1, v1 = HAZARD
     span = (u1 - u0) / HAZARD_PAIRS                   # one stripe pair along U
-    pair_len = height * STRIPE_STRETCH * (u1 - u0) / (v1 - v0) / HAZARD_PAIRS
+    pair_len = height * (u1 - u0) / (v1 - v0) / HAZARD_PAIRS
     if closed:
         around = sum((pts[1] - pts[0]).length for pts, _ in band)
         pair_len = around / round(around / pair_len)

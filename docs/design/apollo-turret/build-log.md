@@ -1005,3 +1005,21 @@ The owner, on the skill check report: "thats a dumbass excuse, why would you ass
 The remaining WARNs (3-facet rounds, smooth edges under 35 degrees, plain big faces, sign size and inset, Yellow density, VeryDark as shadow fill, plain Emissive) are style calls for the owner; decal snapping is a stage 2 step.
 
 Renders: `renders/h41_vents_where.png`, `h41_fixes_barrel.png`, `h41_fixes_breech_drum.png`, `h41_fixes_stencils_panel.png`, `h41_options_vents_stripe_gear.png`.
+
+## 2026-12-13: Cowl vents as the catwalk grille, a 60 mm hazard stripe, gear blocks at their own spacing
+
+The owner, on `renders/h41_options_vents_stripe_gear.png`: of the cowl vents, "Can you make these cowl vents just use the grated catwalk texture thats already right there?"; of the 60 mm stripe, "This looks better"; of the gear blocks 16 cm apart, "This also looks better". Round h42.
+
+**Change:**
+- **Cowl vents** (`import_gun._relay_vents`, `_grille_box`): the "grated catwalk texture" is the vent grille (`Decals_Atlas_A_01` #30, a grid of pill slots 57.5 x 23 px apart) the Artemis lays round the cowls' inner curve at 0.81 mm per px. Each of the 12 vent pockets on the cowl tops now holds that grille instead of the slatted vent: whole slots along the pocket from mid gap to mid gap and as many whole rows across as fit, centred, so the 314 mm pockets carry 7 x 3 slots and the 136 mm ones 3 x 3, at 0.78 to 0.79 mm per px. The grille faces take the `Decals` material from `Decals_WarningsAndLugBolts`, as the catwalk does. The fill and one-vent options are gone.
+- **Hazard stripe** (`build_azimuth.STRIPE_H`, `hazard_band`): 60 mm tall at the piece's own 45 degrees. `STRIPE_STRETCH` is gone, so the breech pit's two hazard bands are at their own 45 degrees too.
+- **Gear band** (`build_base.TOOTH_ASPECT`, `build_gear`): the blocks round the toothed ring under the cone are spaced at their own proportion to the band's height, a whole number round the ring (65, about 16 cm apart); they were squeezed 3 times (200, 5 cm apart).
+
+**Checks** on the saved h42 build:
+- Height 4.07 m. Triangles: base 4,019 to 4,025, azimuth 24,024, elevation 17,612.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 38 PASS, 9 WARN, 5 INFO, the same rules as h41; decal art unstretched 51% (47% in h41). Stretched decal faces: 21 (176 in h41), all thin strips of the drum's draped pill slots and one bolt sliver, 5 to 8% off.
+- `check_winding.py`: 29 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings. Pit decal fit: 71 faces, 0 off.
+
+`design.md`: the cowl vents, the stripe's height.
+
+Renders: `renders/h42_vents_grille.png`, `h42_vents_grille_zoom.png`, `h42_hazard_60mm.png`, `h42_gear_blocks.png`.

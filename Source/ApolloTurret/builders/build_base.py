@@ -35,10 +35,13 @@ END_FLAT_GROWTH = 0.2               # how much of the side flare the end flats' 
 CHANNEL_OUT = 0.12                  # dark channel round the foot, sunk into the deck
 
 GEAR_R, GEAR_H, GEAR_SEGS = 1.34, 0.23, 96      # the ring: a plain disc
-TEETH_PER_SEGMENT = 2                           # the band decal carries eight teeth per repeat: 192 teeth
+TEETH = 8                                       # the band decal's blocks per repeat
+TOOTH_ASPECT = (GEAR_BAND[2] - GEAR_BAND[0]) / TEETH / (GEAR_BAND[3] - GEAR_BAND[1])     # a block's spacing over
+                                                # the band's height, unstretched (Atlas4 is square): the owner's
+                                                # pick, "This also looks better", over blocks squeezed 3 times
 RACE_H = 0.03
 TURNING_PLATE_R = 1.235                         # build_azimuth.ROTOR_R: what covers the disc's top
-FOOT_RING_SEGS = 100                            # version B's thin ring under the cone: 200 teeth, 5 cm apart
+FOOT_RING_SEGS = 100                            # version B's thin ring under the cone
 
 def pedestal_dims(name=PEDESTAL):
     """The foot's (half width, half length, half side flat, half end flat); the diagonal faces stay flat because
@@ -156,9 +159,10 @@ def build_gear(col, parent, ring):
     u0, v0, u1, v1 = GEAR_BAND
     step = 2 * math.pi / ring.segs
     z_lo, z_hi = ring.band
+    teeth = round(2 * math.pi * radius / ((z_hi - z_lo) * TOOTH_ASPECT))     # whole blocks round the ring
     for k in range(ring.segs):
         a, b = k * step, (k + 1) * step
-        ua, ub = (u0 + (u1 - u0) * i * TEETH_PER_SEGMENT / 8 for i in (k, k + 1))
+        ua, ub = (u0 + (u1 - u0) * i * teeth / ring.segs / TEETH for i in (k, k + 1))
         uvs = [(ua, v0), (ub, v0), (ub, v1), (ua, v1)]
         outward = rim_point(1.0, (a + b) / 2, 0) - Vector((0, AXIS_Y, 0))
         dec.face(DARK_BANDS, [rim_point(radius, a, z_lo), rim_point(radius, b, z_lo), rim_point(radius, b, z_hi),
