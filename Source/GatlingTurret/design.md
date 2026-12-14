@@ -105,6 +105,10 @@ Any change to those objects here reaches the Avenger at its next build.
   it after any change to Main, then export. Since 2026-12-02; the first LODs (25 / 60 m, no LOD3) left the LOD1
   radome faceted with scrambled shading (owner: "looks like broken trash").
 - Build stages: BS1 to BS3 for the main scene.
+- Shading (2026-12-14, hub GVK-Settings#869): every smooth part carries a Weighted Normal modifier (`FACE_AREA`,
+  keep sharp) at weight 100, except `El_Radome` at 50: at 100 its big front panels pull their neighbours' normals
+  10 faces up to 8 degrees off. The radome chin's two side facet fans shade flat (sharp edges). `shading_check.py`
+  evaluates modifiers only in the active scene, so run it with each scene active.
 
 ## Open questions
 
