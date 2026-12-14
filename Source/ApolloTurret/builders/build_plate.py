@@ -60,12 +60,16 @@ OUTLINE_RISE = 0.072        # the slope runs on down to the floor from the outli
 SKIRT = BASE_TOP - Z_BOTTOM
 NECK = 2                    # outline index where the prow starts; ahead of it the deck slopes down
 PROW_SLOPE = 0.0462         # the plate thins from 0.48 m at the neck to 0.36 m at the nose, 2.6 m ahead
-PLATE_BEVEL = 0.012         # one flat chamfer on every fold, 12 mm back from the fold on each face (22 mm across
-                            # on a 45 degree fold; the owner kept it over a 9 mm one, 2026-12-12). On the bottom
-                            # edge, where the slope meets the floor at 45 degrees, it comes out 9 mm across.
-PLATE_BEVEL_ANGLE = 20.0    # folds sharper than this get the chamfer: the skirt's hips are 23 to 31 degrees
-PLATE_SHARP = 10.0          # folds sharper than this are shaded as hard edges: the skirt's 12 and 14 degree folds
-                            # shaded as one soft gradient at 18 (the skill's shading_check: "soft fold", 2026-12-13)
+PLATE_BEVEL = 0.012         # a bevel on every fold, 12 mm back from the fold on each face (22 mm across on a 45
+                            # degree fold; the owner kept it over a 9 mm one, 2026-12-12), rounded in ROUND_SEGS
+                            # facets. On the bottom edge, where the slope meets the floor at 45 degrees, it comes
+                            # out 9 mm across.
+PLATE_BEVEL_ANGLE = 20.0    # folds sharper than this get the bevel: the skirt's hips are 23 to 31 degrees
+ROUND_SEGS = 3              # the folds' and pads' bevels are rounds of this many facets (Keen rounds bevels over
+                            # about 20 mm with 3, keen_check; the owner picked it from h43_preview_rounds.png)
+PLATE_SMOOTH = 35.0         # edges under this shade smooth, so a round reads as one curve (Keen: under 35 degrees)
+PLATE_SHARP = 10.0          # but the unbevelled folds sharper than this are marked hard: the skirt's 12 and 14
+                            # degree folds shaded as one soft gradient (the skill's shading_check: "soft fold")
 SIDE_FLAT, SHOULDER, REAR_DIAGONAL, BLOCK_SIDE = 3, 2, 4, 5     # left outline edges
 NOSE_CORNER, TAIL_CORNER = 0, 6     # the corner bevels' faces, left outline edges
 DARK_METAL = "PaintedMetal_VeryDark"
@@ -290,12 +294,20 @@ class HalfSpace:
     n: Vector
     d: float
 
-    def chamfer(self, other: "HalfSpace", cut: float) -> "HalfSpace":
-        """The half-space that cuts a chamfer across the edge where this plane meets other's, cut back along
-        other's plane."""
-        both = self.n + other.n
-        sine = math.sqrt(max(0.0, 1.0 - self.n.dot(other.n) ** 2))
-        return HalfSpace(both / both.length, (self.d + other.d - cut * sine) / both.length)
+    def rounded(self, other: "HalfSpace", cut: float) -> list["HalfSpace"]:
+        """The half-spaces that round the edge where this plane meets other's with ROUND_SEGS facets, cut back
+        along both planes: each facet is a chord of the arc tangent to both planes there."""
+        turn = math.acos(max(-1.0, min(1.0, self.n.dot(other.n))))
+        if turn < 1e-4:
+            return []
+        radius = cut / math.tan(turn / 2)
+        facets = []
+        for k in range(ROUND_SEGS):
+            f = (k + 0.5) / ROUND_SEGS
+            a, b = (math.sin(w * turn) / math.sin(turn) for w in (1 - f, f))
+            facets.append(HalfSpace(self.n * a + other.n * b, a * (self.d - radius) + b * (other.d - radius)
+                                    + radius * math.cos(turn / (2 * ROUND_SEGS))))
+        return facets
 
 
 def add_convex(bm: bmesh.types.BMesh, bounds: list[HalfSpace]) -> None:
@@ -403,9 +415,25 @@ def build_plate_mesh(plate: Plate, col, parent):
     bm.faces.new(top[right_neck:] + top[:left_neck + 1])
     bm.faces.new(top[left_neck:left_block + 1] + top[right_block:right_neck + 1])
     bm.faces.new(top[left_block:right_block + 1])
-    # no rounded corners and no wide bevels: the owner found them too soft (2026-12-12)
-    return finalize(bm, "Base_Plate", col, ["PaintedMetal_Colorable", DARK_METAL], parent, bevel=PLATE_BEVEL,
-                    smooth_deg=PLATE_SHARP, bevel_angle=PLATE_BEVEL_ANGLE)
+    # no rounded corners in plan and no wider bevels: the owner found them too soft (2026-12-12); the folds' bevels
+    # keep their size as 3-facet rounds (the owner's pick, 2026-12-13)
+    plate_ob = finalize(bm, "Base_Plate", col, ["PaintedMetal_Colorable", DARK_METAL], parent, bevel=PLATE_BEVEL,
+                        smooth_deg=PLATE_SMOOTH, bevel_angle=PLATE_BEVEL_ANGLE, bevel_segments=ROUND_SEGS)
+    harden_soft_folds(plate_ob)
+    return plate_ob
+
+
+def harden_soft_folds(plate_ob) -> None:
+    """Mark hard the folds too shallow to be bevelled but sharper than PLATE_SHARP, which PLATE_SMOOTH would shade
+    smooth."""
+    bm = bmesh.new()
+    bm.from_mesh(plate_ob.data)
+    low, high = math.radians(PLATE_SHARP), math.radians(PLATE_BEVEL_ANGLE)
+    for edge in bm.edges:
+        if edge.is_manifold and low < edge.calc_face_angle(0.0) < high:
+            edge.smooth = False
+    bm.to_mesh(plate_ob.data)
+    bm.free()
 
 
 def corner_faces(plate: Plate, corner: "DarkCorner") -> list[DarkFace]:
@@ -469,13 +497,13 @@ def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifi
 
 
 def smooth_by_angle(plate_ob) -> None:
-    """Shade the plate by PLATE_SHARP after its booleans, ahead of the weighted normals. The booleans' faces come
-    flat shaded and their seams with the plate unmarked, so the skill's shading_check read the dark pads and the
-    ring's walls as faceted curves; Blender's Smooth by Angle modifier marks every fold past the angle on the
-    finished mesh instead, which shades them the same."""
+    """Shade the plate by PLATE_SMOOTH after its booleans, ahead of the weighted normals, keeping the folds
+    harden_soft_folds marked. The booleans' faces come flat shaded and their seams with the plate unmarked, so the
+    skill's shading_check read the dark pads and the ring's walls as faceted curves; Blender's Smooth by Angle
+    modifier marks every fold past the angle on the finished mesh instead, which shades them the same."""
     with bpy.context.temp_override(object=plate_ob, active_object=plate_ob, selected_objects=[plate_ob],
                                    selected_editable_objects=[plate_ob]):
-        bpy.ops.object.shade_auto_smooth(use_auto_smooth=True, angle=math.radians(PLATE_SHARP))
+        bpy.ops.object.shade_auto_smooth(use_auto_smooth=True, angle=math.radians(PLATE_SMOOTH))
     smooth = next(m for m in plate_ob.modifiers if m.type == 'NODES')
     smooth.use_pin_to_last = False
     plate_ob.modifiers.move(len(plate_ob.modifiers) - 1, len(plate_ob.modifiers) - 2)
@@ -502,7 +530,7 @@ def build_recesses(plate_ob, faces: list[DarkFace]) -> None:
 
 def pad_bounds(patch: list[DarkFace]) -> list[HalfSpace]:
     """The half-spaces whose meet is the pad over a patch of dark faces: each face's plane lifted RAISE, the walls,
-    the floor, and a chamfer PAD_CHAMFER back across every edge of the pad's top: along each wall, along each fold
+    the floor, and a round PAD_CHAMFER back across every edge of the pad's top: along each wall, along each fold
     between two of the patch's faces and along the pad's foot on the floor."""
     floor = HalfSpace(DOWN, -Z_BOTTOM)
     bounds = [floor]
@@ -510,12 +538,12 @@ def pad_bounds(patch: list[DarkFace]) -> list[HalfSpace]:
     for face, top in zip(patch, tops):
         bounds.append(top)
         for wall in face.walls():
-            bounds += [wall, wall.chamfer(top, PAD_CHAMFER)]
+            bounds += [wall] + wall.rounded(top, PAD_CHAMFER)
         if face.on_floor():
-            bounds.append(floor.chamfer(top, PAD_CHAMFER))
+            bounds += floor.rounded(top, PAD_CHAMFER)
     for (i, a), (j, b) in itertools.combinations(enumerate(patch), 2):
         if a.shares_fold(b):
-            bounds.append(tops[i].chamfer(tops[j], PAD_CHAMFER))
+            bounds += tops[i].rounded(tops[j], PAD_CHAMFER)
     return bounds
 
 

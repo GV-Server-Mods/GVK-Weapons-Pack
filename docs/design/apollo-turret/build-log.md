@@ -1023,3 +1023,22 @@ The owner, on `renders/h41_options_vents_stripe_gear.png`: of the cowl vents, "C
 `design.md`: the cowl vents, the stripe's height.
 
 Renders: `renders/h42_vents_grille.png`, `h42_vents_grille_zoom.png`, `h42_hazard_60mm.png`, `h42_gear_blocks.png`.
+
+## 2026-12-13: Bevels over 20 mm as 3-facet rounds
+
+The skill's `keen_check` warned that Keen rounds bevels over about 20 mm with 3 facets (on about half its large-grid blocks) while every Apollo bevel in that range was one flat facet. The owner, going through the style warnings one at a time, asked for a preview, then picked "All three" from `renders/h43_preview_rounds.png`. Round h43.
+
+**Change:**
+- **Footplate folds** (`build_plate.ROUND_SEGS`, `PLATE_SMOOTH`, `harden_soft_folds`): the 12 mm bevel on every fold sharper than 20 degrees is a 3-facet round of the same size. The plate shades smooth under 35 degrees (Keen's figure) so a round reads as one curve; the folds too shallow to bevel but sharper than 10 degrees (the skirt's 12 and 14 degree folds) are marked hard, so the shading check's soft-fold fault stays fixed.
+- **Dark pads** (`HalfSpace.rounded`, `pad_bounds`): every edge of a pad's top is rounded in 3 facets, 16 mm back on each face, in place of one chamfer plane: each facet is a chord of the arc tangent to both faces there.
+- **Radome arm elbow** (`build_azimuth.ELBOW_ROUND`, `round_corner`, `rounded_outline`): both corners of the elbow's cut-off are rounded in plan in 3 facets, 35 mm back along each face (the size the beam's bevel came out there), so the cut-off and its corners read as one curved bend. The rings beside the elbow keep their 3 cm from where the round starts.
+
+**Checks** on the saved h43 build:
+- Height 4.07 m. Triangles: base 5,021 to 5,031 (about 1,000 more), azimuth 24,064, elevation 17,612.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 39 PASS, 8 WARN, 5 INFO; "Above about 20 mm, round the edge with 3 facets" PASS at 92% (0% in h42).
+- `check_winding.py`: 29 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings.
+- Decal fit: pit 71 faces, 0 off; radome and arm 554 faces, 0 off; footplate 538 faces, 161 off, all of the expected kind (lines ending against a pad's wall, and hip seams whose side corners touch the next skirt face; those now run 4 mm on over the bottom edge's round, 30 more pieces).
+
+`design.md`: the rounds, the elbow.
+
+Renders: `renders/h43_preview_rounds.png` (the preview the owner picked from).

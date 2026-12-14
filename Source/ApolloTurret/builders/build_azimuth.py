@@ -154,6 +154,8 @@ FOOT_Z = (-0.27, 0.15)      # the foot plate's bottom and top, metres from MOUNT
                             # conduits' fittings (the drum's wall is upright from z 0.30 to 0.82 there)
 BEAM_W, BEAM_H = 0.24, 0.24
 ELBOW_CUT = 0.10            # the elbow's outer corner is cut off this far along each leg
+ELBOW_ROUND = 0.035         # and both corners of the cut rounded in 3 facets from this far back along each face, the
+                            # size the beam's bevel came out there (the owner's pick from h43_preview_rounds.png)
 MOUNT_BOLT = (0.20, 0.05)   # the foot plate's bolts, metres along the drum from its middle and in from its top and
                             # bottom
 BACK_BOLT = (0.17, 0.12)    # the back plate's bolts, metres across and up from the radome's axis, either side of the
@@ -766,6 +768,34 @@ def beam_outline(start: Vector, elbow: Vector, end: Vector) -> list[Vector]:
             outer - d1 * ELBOW_CUT, start + l1 * half]
 
 
+CUT_CORNERS = (4, 5)        # the beam outline's corners at the ends of the elbow's cut
+
+
+def round_corner(before: Vector, corner: Vector, after: Vector, back: float, segs: int = 3) -> list[Vector]:
+    """A plan corner as a round of segs facets: points on the arc tangent to both sides, back from the corner."""
+    a, b = (before - corner).normalized(), (after - corner).normalized()
+    turn = math.pi - a.angle(b)
+    start, end = corner + a * back, corner + b * back
+    inward = Vector((-a.y, a.x))
+    if inward.dot(b) < 0:
+        inward = -inward
+    centre = start + inward * (back / math.tan(turn / 2))
+    arm = start - centre
+    hand = 1.0 if arm.cross(end - centre) > 0 else -1.0
+    return [centre + Matrix.Rotation(hand * turn * k / segs, 2) @ arm for k in range(segs + 1)]
+
+
+def rounded_outline(outline: list[Vector]) -> list[Vector]:
+    """The beam's plan outline with the elbow's cut corners rounded."""
+    out = []
+    for i, p in enumerate(outline):
+        if i in CUT_CORNERS:
+            out += round_corner(outline[i - 1], p, outline[(i + 1) % len(outline)], ELBOW_ROUND)
+        else:
+            out.append(p)
+    return out
+
+
 def clear_decals_under(frame: Matrix) -> None:
     """Delete the Artemis decal faces the mount's foot plate covers (the long side vent and two panel bolts)."""
     to_foot = frame.inverted()
@@ -797,7 +827,7 @@ def build_radome_mount(col, parent, slab_back: float, dec: Decals) -> None:
     path = (Vector((RADOME_X, slab_back - 0.01)), elbow, axis + out * (DRUM_R + FOOT_T / 2 - 0.01))
     outline = beam_outline(*path)
     bm = bmesh.new()
-    add_prism(bm, [(p.x, p.y, MOUNT_Z - BEAM_H / 2) for p in outline], (0, 0, 1), BEAM_H)
+    add_prism(bm, [(p.x, p.y, MOUNT_Z - BEAM_H / 2) for p in rounded_outline(outline)], (0, 0, 1), BEAM_H)
     finalize(bm, "Az_RadomeArm", col, "PaintedMetal_Colorable", parent, bevel=ARM_BEVEL)
     bm = bmesh.new()
     add_box(bm, FOOT_T, FOOT_LEN, FOOT_Z[1] - FOOT_Z[0], (DRUM_R, 0, MOUNT_Z + sum(FOOT_Z) / 2))
@@ -819,9 +849,9 @@ def arm_rings(outline: list[Vector], path: tuple[Vector, Vector, Vector]) -> lis
     tip_back, elbow, tip_foot = path
     inner = outline[1]
     rings: list[Ring] = []
-    for tip, chamfer_start in ((tip_back, outline[5]), (tip_foot, outline[4])):
+    for tip, chamfer_start in ((tip_back, outline[CUT_CORNERS[1]]), (tip_foot, outline[CUT_CORNERS[0]])):
         along = (tip - elbow).normalized()
-        past = max((inner - elbow).dot(along), (chamfer_start - elbow).dot(along))
+        past = max((inner - elbow).dot(along), (chamfer_start - elbow).dot(along) + ELBOW_ROUND)
         rings.append((elbow + along * (past + ARM_JOINT), along, 1))
         rings.append((tip - along * (0.01 + ARM_COLLAR), along, -1))
     return rings
