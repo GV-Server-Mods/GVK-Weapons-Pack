@@ -1126,3 +1126,7 @@ Shown the nose options (`renders/h48_nose_options.png`), the owner picked "1 NOW
 **Checks** on the saved h49 build: `shading_check` PASS, `scene_checks` PASS, `keen_check` 40 PASS, 6 WARN, 5 INFO (the same six); footplate decal fit 666 faces, 222 off, all of the expected kind (as in h48).
 
 Renders: `renders/h49_bracket_recesses.png`.
+
+## 2026-12-13: An 8-sided footplate previewed, 12 sides kept
+
+The owner drew straight lines over the hero shot (`refs/footplate-markup-12-2026-12-13.png`): "I'm curious how it would look if we straighten out some lines like my markup in red. Essentially turning the entire footplate into primarily an 8 sided body rather than a 12 sided one". A scratch build moved the four inside corners onto the straight line between their neighbours (the prow's long side and the shoulder one face, the rear diagonal and the block's side one face). That filled the inside corners in and turned the dark ring's diagonal sides with the new folds. Shown the preview (`renders/h50_preview_8_sides.png`, `renders/h50_preview_8_sides_top_rear.png`), the owner picked "Keep 12 sides". No model change. Round h50.
