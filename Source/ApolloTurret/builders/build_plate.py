@@ -2,10 +2,10 @@
 every face at 45 degrees, a small bevel across
 each of the nose's corners and each of the rear block's, about 45 degrees off the edges it joins, on the
 deck's edge as on the foot's) as geometry, and its dark faces: the eight-sided ring on the deck round the cone
-sunk 2 cm into it; the four corners, the nose's and the tail's faces between them, six trapezoid panels, the prow's
-two brackets and its two deck strips standing 4 cm proud of it (the owner's red marks,
-footplate-markup-13-2026-12-13.png and footplate-markup-14-2026-12-13.png: "the entire front and back edges of the
-footplate are the raised verydark panel"); its panel lines, dark
+sunk 2 cm into it; the four corners, the nose's and the tail's faces between them, six trapezoid panels and the
+prow's two brackets standing 4 cm proud of it (the owner's red marks, footplate-markup-13-2026-12-13.png and
+footplate-markup-14-2026-12-13.png: "the entire front and back edges of the footplate are the raised verydark
+panel"; the deck strips that drawing also marked were built and turned down, 2026-12-13); its panel lines, dark
 trapezoid recesses, bolts, vents, slots and stencil as decals, laid out after
 the owner's drawings (docs/design/apollo-turret/refs/footplate-mockup-2026-12-12.png and
 footplate-markup-2-2026-12-12.png, not to scale; the prow's lines after the red lines the owner drew over a
@@ -154,7 +154,6 @@ RAISE = 0.04
 PAD_CHAMFER = 0.016         # back from each of a pad's edges, on both faces
 PAD_EDGE_GAP = PAD_CHAMFER + 0.003      # a decal against a pad's foot starts this far up its face
 PAD_SLIT = 0.001            # between two pads that meet at a seam: pads whose walls touch broke the booleans
-PAD_ROOT = 0.03             # how far a bevelled prism pad reaches into the plate under its face
 # An oval vent (Atlas3 #15, the black pill slot, at its own proportions) inside each top corner of the six panels,
 # at 45 degrees to the panel's top line and pointing at the corner: the owner's cyan marks, "I want to add the oval
 # vent decals where these cyan marks are located. They should be at 45 degree angles on the face" (2026-12-12,
@@ -487,8 +486,7 @@ def ring_face(plate: Plate) -> DarkFace:
 def dark_patches(plate: Plate) -> list[list[DarkFace]]:
     """The plate's raised dark faces, in the groups that stand as one pad: each of the six panels and the two
     brackets with its piece of the band (no wall along the slope's foot between them, or along the plate's bottom
-    edge), each corner's faces together, and the nose's and the tail's face between their corners. The strip panels
-    on the prow's deck are not convex: build_pads takes their outlines apart."""
+    edge), each corner's faces together, and the nose's and the tail's face between their corners."""
     patches = []
     for panel in ring_panels(plate) + [bracket_panel(plate)]:
         outline = panel.outline()
@@ -576,32 +574,14 @@ def pad_bounds(patch: list[DarkFace]) -> list[HalfSpace]:
     return bounds
 
 
-def add_rounded_prism(bm: bmesh.types.BMesh, outline: list[Vector]) -> None:
-    """The pad over a flat dark face that is not convex (corners counter-clockwise seen from outside, every edge a
-    wall): a prism from PAD_ROOT under the face to RAISE over it, its walls square to the face, its top's edges
-    rounded as pad_bounds rounds a convex pad's. Two convex pads that overlap there left the booleans open edges."""
-    nrm = DarkFace(outline, [True] * len(outline)).normal()
-    top = [bm.verts.new(p + nrm * RAISE) for p in outline]
-    low = [bm.verts.new(p - nrm * PAD_ROOT) for p in outline]
-    lid = bm.faces.new(top)
-    bm.faces.new(low[::-1])
-    for i in range(len(outline)):
-        j = (i + 1) % len(outline)
-        bm.faces.new([low[i], low[j], top[j], top[i]])
-    bmesh.ops.bevel(bm, geom=list(lid.edges), offset=PAD_CHAMFER, offset_type='OFFSET', segments=ROUND_SEGS,
-                    profile=0.5, affect='EDGES', clamp_overlap=False)
-
-
-def build_pads(plate_ob, patches: list[list[DarkFace]], outlines: list[list[Vector]]) -> None:
-    """Each patch of dark faces as one pad standing RAISE proud of the plate, down to the floor, and each outline's
-    pad (add_rounded_prism), joined to the plate by one boolean. A patch's pad is convex (the plate is convex under
-    each patch), so it is the meet of half-spaces (pad_bounds); it fills the plate under it, which the union
-    swallows. No two pads touch: the union broke where two walls met."""
+def build_pads(plate_ob, patches: list[list[DarkFace]]) -> None:
+    """Each patch of dark faces as one pad standing RAISE proud of the plate, down to the floor, joined to the
+    plate by one boolean. A pad is convex (the plate is convex under each patch), so it is the meet of half-spaces
+    (pad_bounds); it fills the plate under it, which the union swallows. No two pads touch or overlap: where two
+    walls met, or two pieces of one pad overlapped, the booleans left the plate open."""
     pads = bmesh.new()
     for patch in patches:
         add_convex(pads, pad_bounds(patch))
-    for outline in outlines:
-        add_rounded_prism(pads, outline)
     cut_from_plate(plate_ob, pads, "Helper_DarkPads", "RaisedDark", 'UNION')
 
 
@@ -874,33 +854,6 @@ def prow_strip(plate: Plate) -> Strip:
                  leave, deck_point(plate, STRIP_X, leave.y + STRIP_SLANT), Vector((STRIP_X, ring_y, BASE_TOP)))
 
 
-def on_prow_deck(plate: Plate, p: Vector) -> Vector:
-    """p on the prow's deck carried on past the neck's fold (the ring's front side stands 3.6 cm behind that fold,
-    where this plane is 1.7 mm above the main deck)."""
-    return Vector((p.x, p.y, BASE_TOP - plate.slope * (plate.y_neck - p.y)))
-
-
-def strip_outline(plate: Plate) -> list[Vector]:
-    """The strip panel's dark face (gun's left), counter-clockwise from above, on the prow's deck plane. It turns in
-    where the neck's seam turns, so it is not convex: its pad is a bevelled prism (add_rounded_prism)."""
-    strip = prow_strip(plate)
-    return [on_prow_deck(plate, p) for p in (strip.leave, strip.joint, strip.turn, strip.rim_neck, strip.rim_strip,
-                                             strip.inner)]
-
-
-def strip_faces(plate: Plate) -> list[DarkFace]:
-    """The strip panel's dark face (gun's left) as two convex pieces that overlap, for cutting lines off at its edge
-    (decals.Hole needs a convex mouth): the part ahead of the neck's seam, in to the strip's line, and the part
-    inside the neck's seam's slant, carried on to the border."""
-    strip = prow_strip(plate)
-    across = Vector((STRIP_X, strip.joint.y, 0.0))
-    slant_end = Vector((*meet(strip.turn, strip.turn - strip.rim_neck, strip.leave, strip.joint - strip.leave), 0.0))
-    ahead = [strip.leave, strip.joint, across, strip.inner]
-    inside = [strip.rim_strip, strip.inner, strip.leave, slant_end, strip.rim_neck]
-    return [DarkFace([on_prow_deck(plate, p) for p in ahead], [True] * len(ahead)),
-            DarkFace([on_prow_deck(plate, p) for p in inside], [True] * len(inside))]
-
-
 def rear_corner(plate: Plate) -> tuple[Vector, Vector]:
     """The two corners of the rear block's border line at the tail's corner bevel (gun's left): where the block's
     seam ends, and where the tail's does."""
@@ -1073,14 +1026,10 @@ def panel_recess_length(panels: list[Panel]) -> float:
     return min(RECESS_LENGTH, narrowest - 2 * RECESS_MARGIN)
 
 
-def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, length: float, nrm: Vector,
-                raised: bool = False) -> None:
+def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, length: float, nrm: Vector) -> None:
     """A long dark recess on the inner side of a seam, centred on on_line, with its wide edge on the seam's centre
     line, over the seam's inner half: the owner wanted them "even closer to the seam lines so they are on top,
-    and the edge of the decal is at the center of the seam, not at the edge of the seam" (2026-12-12). raised: the
-    seam is a pad's foot, and the recess lies on the pad's top with its wide edge where the pad's round ends."""
-    if raised:
-        on_line = on_line + inward.normalized() * PAD_EDGE_GAP + nrm * RAISE
+    and the edge of the decal is at the center of the seam, not at the edge of the seam" (2026-12-12)."""
     half = along.normalized() * (length / 2)
     side.recess(on_line - half, on_line + half, inward, nrm)
 
@@ -1177,7 +1126,7 @@ def prow_decals(side: Side, plate: Plate) -> list[Vector]:
     skirt_seam(side, nose_seam, [cut_front], tip=True)
     side.bolt(cut_rear + Vector((-BOLT_INSET, 0.03, 0)))
     side.bolt(cut_front + Vector((-0.03, BOLT_INSET, 0)))
-    # strip panel (a dark pad): one line from the border in, then straight back to the ring
+    # strip panel: one line from the border in, then straight back to the ring
     side.over_folds(cut_corners([strip.rim_strip, strip.inner, strip.leave]), tip=True, start_tip=True)
     side.bolt(strip.inner + Vector((BOLT_INSET, BOLT_INSET, 0)))
     # skirt: a bracket (a dark pad) with a recess hanging from each end of its long side, on the pad's top
@@ -1189,7 +1138,7 @@ def prow_decals(side: Side, plate: Plate) -> list[Vector]:
     lift = flank.down * PAD_EDGE_GAP + flank.nrm * RAISE
     side.recess(first + run * gap + lift, first + run * (gap + length) + lift, flank.down, flank.nrm)
     side.recess(last - run * (gap + length) + lift, last - run * gap + lift, flank.down, flank.nrm)
-    seam_recess(side, joint + ahead * PROW_RECESS_AT, ahead, flank.inward(), PROW_RECESS, nrm, raised=True)
+    seam_recess(side, joint + ahead * PROW_RECESS_AT, ahead, flank.inward(), PROW_RECESS, nrm)
     return [joint, cut_rear, cut_front, deck_point(plate, 0.0, cut_front.y)]
 
 
@@ -1326,12 +1275,10 @@ def build_plate(col, parent, foot):
     if foot.channel:
         build_channel(plate_ob, foot, col, parent)
     plain = surface_tree(plate_ob)
-    ring, patches, strip = ring_face(plate), dark_patches(plate), strip_outline(plate)
+    ring, patches = ring_face(plate), dark_patches(plate)
     build_recesses(plate_ob, [ring])
-    build_pads(plate_ob, patches, [strip, [flipped(p, -1) for p in reversed(strip)]])
-    strips = strip_faces(plate)
-    strips += [face.mirrored() for face in strips]
-    dec = Decals(holes=recess_holes([ring] + [face for patch in patches for face in patch] + strips))
+    build_pads(plate_ob, patches)
+    dec = Decals(holes=recess_holes([ring] + [face for patch in patches for face in patch]))
     plate_decals(plate, Surface(plain, surface_tree(plate_ob)), dec, foot)
     dec.finish("Plate_", col, parent)
     return plate

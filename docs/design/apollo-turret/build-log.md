@@ -1144,3 +1144,11 @@ The nose's and the tail's pads meet their corners' at the corner seams, with a s
 **Checks** on the saved h51 build: `shading_check` PASS, `scene_checks` PASS, `keen_check` 40 PASS, 6 WARN, 5 INFO (the same six), winding 29 closed parts, 0 inside out, sweep 27 clear; decal fit: pit 71 and radome 554 faces, none off; footplate 687 faces, 301 off, all of the expected kind (245 a line half against a pad's wall, 56 on a round, none above 2.4 mm). The plate mesh is closed (0 open edges).
 
 Renders: `renders/h51_raised_panels.png`, `renders/h51_notch.png`.
+
+## 2026-12-13: The deck strips turned down
+
+Of h51: "I like most of it, but not the deck strips, we'll figure out something different there". The two strips on the prow's deck are plain deck again with their line, as before h51, and the prow's recess against the border is back on the deck. The nose's, the tail's and the brackets' raised panels stay. Round h52.
+
+**Checks** on the saved h52 build: `shading_check` PASS, `scene_checks` PASS, `keen_check` 40 PASS, 6 WARN, 5 INFO (the same six), winding 29 closed parts, 0 inside out, sweep 27 clear; decal fit: pit 71 and radome 554 faces, none off; footplate 677 faces, 267 off, all of the expected kind (211 a line half against a pad's wall, 56 on a round, none above 2.4 mm). The plate mesh is closed.
+
+Renders: `renders/h52_strips_plain.png`.
