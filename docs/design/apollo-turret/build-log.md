@@ -1084,3 +1084,16 @@ Style warning 5 of `keen_check`: the only yellow on the model is the conveyor po
 **Checks** on the saved h46 build:
 - Height 4.07 m. Triangles: base about 5,020 to 5,045, azimuth 24,064, elevation 17,612.
 - `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO; "Map Yellow port frames denser" PASS at 0.700 UV per metre.
+
+## 2026-12-13: VeryDark and the glowing core kept; the style warnings done
+
+Style warnings 6 and 7 of `keen_check`, the last two, put to the owner one at a time. No model change. Round h47.
+
+- **VeryDark as shadow fill** (warning 6): `PaintedMetal_VeryDark` covers 40% of the model's faces (the gun's rear boxes, barrel blades and yoke shaft, the bull gear, the footplate's dark pads, the turning plate); Keen uses it mostly as recess shadow (2.2%, PASS to 13%). Shown those parts in `PaintedMetal_Darker` (`renders/h47_preview_darker.png`), the owner picked "Keep VeryDark". The warning stays.
+- **Plain Emissive** (warning 7): the barrel's glowing core tube is 6.5 m2 of `Emissive3` (2.5%); Keen keeps plain Emissive to small flat panels (0.1%, PASS to 0.6%), which would mean dimming about three quarters of the visible glow. The owner picked "Keep the glow". The warning stays.
+
+Of the seven style warnings: 3-facet rounds (h43), smooth shading under 35 degrees (h44) and Yellow mapping (h46) fixed; plain big faces, sign size and inset, VeryDark and plain Emissive kept as the owner chose (h45, h47), the deck's caution sign removed on the way. `keen_check` on the h46 build: 40 PASS, 6 WARN, 5 INFO; the sixth WARN is decal snapping, a stage 2 task.
+
+`design.md`: the material list (the footplate's dark pads and ring, the rear boxes and barrel blades are VeryDark, not Darker).
+
+Renders: `renders/h47_preview_darker.png`.
