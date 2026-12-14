@@ -1118,3 +1118,11 @@ The owner: "I want to add that vertical edge all the way around the foot again. 
 The nose next: the owner, "Then I want to look at doing something about the footplate nose, it looks kinda unsubstantial". Options shown from scratch builds: thicker toward the nose (0.42 m), full height to the nose (0.48 m), a nose 24 cm wider a side, and the last two together.
 
 Renders: `renders/h48_band.png`, `renders/h48_nose_options.png`.
+
+## 2026-12-13: The nose kept; the bracket's recesses put back
+
+Shown the nose options (`renders/h48_nose_options.png`), the owner picked "1 NOW": the nose stays as it is. Of the prow bracket's two #36 recesses, which h48 moved down onto the band: "why did you relocate these #36 decals!?!? those were not on the bottom before, put them back!" They hang from the ends of the bracket's long side again, on the slope; the bracket stays where h48 put it, 15 cm up the slope from the band's top. Round h49.
+
+**Checks** on the saved h49 build: `shading_check` PASS, `scene_checks` PASS, `keen_check` 40 PASS, 6 WARN, 5 INFO (the same six); footplate decal fit 666 faces, 222 off, all of the expected kind (as in h48).
+
+Renders: `renders/h49_bracket_recesses.png`.

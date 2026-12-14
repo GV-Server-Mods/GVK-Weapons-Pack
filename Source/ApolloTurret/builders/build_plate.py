@@ -204,10 +204,10 @@ STRIP_LEN = 1.84            # where that line leaves the border, ahead of the ne
 STRIP_SLANT = 0.07          # and how far back it runs on its way in from the border
 BRACKET_U = (0.47, 2.19)    # the skirt bracket's corners, along the face's top fold
 BRACKET_RISE = 0.15         # its long side above the slope's foot
-BRACKET_RECESS = (0.38, 0.045)      # the recess under each end of its long side: length, gap from the return (the
-                            # owner's blue marks: 0.34 to 0.42 m long, drawn in place of one 0.60 m recess). They
-                            # hung from the long side until the band came back; now they sit on the band under it
-                            # like every #36 round the foot
+BRACKET_RECESS = (0.38, 0.045)      # the recess under each end of its long side: length, gap from the corner
+                            # (the owner's blue marks: 0.34 to 0.42 m long, drawn in place of one 0.60 m recess).
+                            # They hang from the long side: h48 moved them down onto the band and the owner had them
+                            # put back, "those were not on the bottom before, put them back!" (2026-12-13)
 PROW_RECESS = 0.56          # the three recesses on the prow's deck: the owner, they "should all be the same size
                             # (the smaller size of the 3)" (2026-12-12), which was 0.56 m; no blue mark on them
 PROW_RECESS_AT = 0.90       # the two against the border's long sides, ahead of the neck's seam
@@ -1051,7 +1051,7 @@ def prow_decals(side: Side, plate: Plate) -> list[Vector]:
     the border, where it turns for the dark ring; a seam straight across the skirt behind the nose's corner bevel
     and one straight ahead down the nose's skirt, each ending on a corner of the border; the strip panel's line
     from the border in and back to the ring; the recess against the border; the skirt's bracket with a small
-    recess on the band under each end of its long side. Returns that side's half of the border line, neck to nose (left side
+    recess under each end of its long side. Returns that side's half of the border line, neck to nose (left side
     coordinates)."""
     flank = skirt_of(plate, 1)
     nrm = deck_normal(plate, plate.top[0].y)
@@ -1085,15 +1085,15 @@ def prow_decals(side: Side, plate: Plate) -> list[Vector]:
     inner = deck_point(plate, STRIP_X, leave.y + STRIP_SLANT)
     side.over_folds(cut_corners([rim(STRIP_X), inner, leave]), tip=True, start_tip=True)
     side.bolt(inner + Vector((BOLT_INSET, BOLT_INSET, 0)))
-    # skirt: a bracket with a recess on the band under each end of its long side
+    # skirt: a bracket with a recess hanging from each end of its long side
     returns = (flank.fall_through(BRACKET_U[0], BRACKET_RISE, -SPLAY),
                flank.fall_through(BRACKET_U[1], BRACKET_RISE, SPLAY))
     bracket(side, returns, BRACKET_RISE)
-    first, last = (fall.at(fall.depth()) for fall in returns)
+    first, last = (fall.above(BRACKET_RISE) for fall in returns)
     run = (last - first).normalized()
     length, gap = BRACKET_RECESS
-    band_recess(side, flank, first + run * gap, first + run * (gap + length))
-    band_recess(side, flank, last - run * (gap + length), last - run * gap)
+    side.recess(first + run * gap, first + run * (gap + length), flank.down, flank.nrm)
+    side.recess(last - run * (gap + length), last - run * gap, flank.down, flank.nrm)
     seam_recess(side, joint + ahead * PROW_RECESS_AT, ahead, flank.inward(), PROW_RECESS, nrm)
     return [joint, cut_rear, cut_front, deck_point(plate, 0.0, cut_front.y)]
 
