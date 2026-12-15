@@ -107,8 +107,14 @@ Any change to those objects here reaches the Avenger at its next build.
 - Build stages: BS1 to BS3 for the main scene.
 - Shading (2026-12-14, hub GVK-Settings#869): every smooth part carries a Weighted Normal modifier (`FACE_AREA`,
   keep sharp) at weight 100, except `El_Radome` at 50: at 100 its big front panels pull their neighbours' normals
-  10 faces up to 8 degrees off. The radome chin's two side facet fans shade flat (sharp edges). `shading_check.py`
-  evaluates modifiers only in the active scene, so run it with each scene active.
+  10 faces up to 8 degrees off. The radome chin's two side facet fans shade flat (sharp edges). The electronics
+  box's 20 rounded fin faces shade smooth and its other faces stay flat (smoothing the whole box folded its flat
+  panels up to 48 degrees); the status lamp shades smooth, sharp by 30 degrees. `shading_check.py` evaluates
+  modifiers only in the active scene, so run it with each scene active, and save the file with
+  `GVK_GatlingTurret` active (`scene_checks.py` reads positions the same way).
+- Forward marker (owner, 2026-12-14): `Az_DecalForwardArrow`, vanilla `Atlas2` piece #7 (white triangle), 0.338 x
+  0.22 m on the hub plate in front of the centre ring, pointing forward, so the placement ghost (which draws the
+  azimuth subpart but not the gun) shows which way the gun faces. `tools/lods.py` keeps it in LOD1 and LOD2.
 
 ## Open questions
 
