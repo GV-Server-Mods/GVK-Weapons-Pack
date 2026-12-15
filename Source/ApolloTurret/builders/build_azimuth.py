@@ -18,7 +18,7 @@ from decals import (ACCESS_HATCH, ACCESS_PANEL, BOLT, CAUTION_MOVING, DARK_BANDS
                     HANDLE_POCKET, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HAZARD, HAZARD_PAIRS, HINGE, KEYED_BORE,
                     LONG_RECESS, OVER_SEAM, VENT_COVER, faceted,
                     LIGHT_BANDS, LIGHT_DETAILS, PILL_SLOT, RECT_VENT, SEAM_U_PER_M, SEAM_W, SEAMS, SIGNS,
-                    STEEL_DETAILS, THIN_W, Decals, line_piece)
+                    STEEL_DETAILS, THIN_CORNER_CUT, THIN_W, BOLT_CLEAR, Decals, line_piece)
 from panels import CORNER
 from revolved import ConePatch, Revolved, Waypoint, wrap_uv
 
@@ -48,8 +48,8 @@ PIT_FRAME = 0.045                           # the belts' frame closes at the rea
 BELT_IN = 0.05                              # the belts, metres along the slope from the cone's top edge and from
                                             # the ring (the owner: "reach closer to the top and bottom edges of the
                                             # cone (and be evenly spaced from top to bottom too)")
-BOLT_IN = (0.08, 0.045)                     # a bolt in each panel corner: metres from the upright seam (the drum's
-                                            # 3.7 degrees) and from the belt
+BOLT_IN = (0.08, BOLT / 2 + SEAM_W / 2 + BOLT_CLEAR)   # a bolt in each panel corner: metres from the upright
+                                            # seam (the drum's 3.7 degrees) and from the belt (0.045 by the 16 mm line)
 # Each pair of panels carries its own detail: the front an access hatch, those beside it the drum's vent slots, the
 # rear ones two steel ports and a #36 pull on their front seam.
 FRONT_HATCH = 0.113                         # the hatch's foot, metres above the foot belt: it stood midway between
@@ -182,8 +182,9 @@ ARM_COLLAR = 0.044          # a ring round the beam this far from each plate it 
                             # a part's end, 2.4 line widths (the owner, of a ring on each leg by the elbow, each
                             # stopping short of the beam's edges: "dumbass random seams on the radome arm, looks
                             # bad, incomplete, do better")
-ARM_BOLT_IN = (0.045, 0.07)     # a pair of bolts beside each ring on the beam's top and sides, on the side of the
-                                # panel between the leg's rings: metres from the ring and from the face's middle (the
+ARM_BOLT_IN = (BOLT / 2 + SEAM_W / 2 + BOLT_CLEAR, 0.07)   # a pair of bolts beside each ring on the beam's top and
+                                # sides, on the side of the panel between the leg's rings: metres from the ring and
+                                # from the face's middle (0.045 from the 16 mm line; the
                                 # owner, of two on the corner piece's cut-off face: "put the bolts in more logical
                                 # places next to the seams")
 # Conduits under the beam carry power and data to the radome (the owner: "power conduit running underneath the arm so
@@ -540,7 +541,7 @@ def inset(pts: list[Vector], d: float) -> list[Vector]:
 
 def plate(dec: Decals, pts: list[Vector], nrm: Vector, bolts: tuple[int, ...]) -> None:
     """A plate's outline PIT_INSET inside its edges, its corners chamfered, and a bolt inside the corners named."""
-    dec.seam(faceted(inset(pts, PIT_INSET), CORNER), nrm, closed=True, material=DARK_BANDS)
+    dec.seam(faceted(inset(pts, PIT_INSET), THIN_CORNER_CUT), nrm, closed=True, material=DARK_BANDS)
     for i, p in enumerate(inset(pts, PIT_INSET + PIT_BOLT_IN)):
         if i in bolts:
             dec.bolt(p, nrm, BOLT, DARK_DETAILS)
@@ -751,11 +752,11 @@ def edge_belt(cone: Revolved, drum: Revolved, dec: Decals) -> None:
     meet without a crack."""
     on_cone, on_drum = 1 - RADOME_BEVEL / cone.slant, RADOME_BEVEL / drum.slant
     chord = (cone.rim(cone.edge(0), on_cone) - drum.rim(drum.edge(0), on_drum)).length
-    rest = (SEAM_W - chord) / 2
+    rest = (THIN_W - chord) / 2
     rows = ((cone, on_cone - rest / cone.slant), (cone, on_cone), (drum, on_drum),
             (drum, on_drum + rest / drum.slant))
     u0, v0, _, v1 = line_piece(LIGHT_BANDS)
-    across = (v0, v0 + (v1 - v0) * rest / SEAM_W, v1 - (v1 - v0) * rest / SEAM_W, v1)
+    across = (v0, v0 + (v1 - v0) * rest / THIN_W, v1 - (v1 - v0) * rest / THIN_W, v1)
     for k in range(RADOME_SEGS):
         a, b = cone.edge(k), cone.edge(k + 1)
         on_cone_n, on_drum_n = cone.facet_normal(k), drum.facet_normal(k)
@@ -786,7 +787,7 @@ def hatch(drum: Revolved, dec: Decals, seams: list[float]) -> None:
         drum.wrapped(dec, STEEL_DETAILS, HATCH + side * spread, at / drum.slant, (size, size), KEYED_BORE)
     u0, v0, u1, v1 = RECT_VENT
     along = drum.rim(HATCH, 1) - drum.rim(HATCH, 0)
-    vent_t = 1 - (RADOME_REAR_BELT + (SEAM_W + HATCH_VENT) / 2) / drum.slant
+    vent_t = 1 - (RADOME_REAR_BELT + (THIN_W + HATCH_VENT) / 2) / drum.slant
     dec.quad(DARK_DETAILS, drum.point(HATCH, vent_t), drum.facet_normal(drum.facet(HATCH)), along,
              HATCH_VENT, HATCH_VENT * (v1 - v0) / (u1 - u0), RECT_VENT)
     mid = (DRUM_FRONT + RADOME_DRUM_LEN - RADOME_REAR_BELT) / 2 / drum.slant

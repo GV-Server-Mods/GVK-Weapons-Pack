@@ -12,11 +12,14 @@ from mathutils import Vector
 
 UP = Vector((0, 0, 1))
 DL = 0.0015                # stand-off from the surface
-SEAM_W = 0.016              # panel line width: Keen's median on newer large-grid blocks (13 to 23 mm)
-THIN_W = SEAM_W             # there is one line weight; the name is left for the dropped versions' builders
+SEAM_W = 0.037              # panel line width on painted faces: Keen's classic seam at the median of Keen's
+                            # classic blocks (29 to 51 mm; the owner: "can we look at using the keen seam on all of
+                            # the painted surfaces?", then "Keen seam, 37 mm", 2026-12-14)
+THIN_W = 0.016              # on the dark faces and the radome's fixed white: Keen's median on newer blocks (13 to 23 mm)
 BOLT = 0.045                # every bolt head, across: the owner chose 45 mm over the cone's 30 mm for
                             # the footplate (2026-12-12), then for the gun's 26 mm ones too: "I want all
                             # of those rivets on same paintable textures to be similar in size" (2026-12-13)
+BOLT_CLEAR = 0.0145         # a bolt head's edge from a line's edge beside it: a head 45 mm from a 16 mm line's middle
 SEAM_U_PER_M = 0.5          # the line texture repeats along U
 
 PANEL_LINE = (0.0, 0.4834, 1.0, 0.5166)             # Atlas4 #3, all 34 px across, as the Artemis drum lays its seams
@@ -52,14 +55,16 @@ CODE_MXS = (0.0126, 0.3857, 0.1285, 0.4034)          # Atlas2 #41, white stencil
 CODE_SERIAL = (0.0132, 0.2373, 0.123, 0.2495)        # Atlas2 #49, white serial D0124D0000E4, 225 x 25 px
 HAZARD = (0.0, 0.0, 0.25, 0.0498)                    # Atlas2 #66, yellow and black stripes at 45 degrees, 512 x 102 px:
 HAZARD_PAIRS = 5                                     # it holds five stripe pairs along U and tiles along U
-SEAMS, DETAILS, DARK_DETAILS, TEXT = "Atlas4_Colorable", "Atlas3_Colorable", "Atlas3_Darker", "TextAtlasDark"
+# Painted faces' lines: Keen's classic panel seam (Decals_Atlas_A_01 #58, below) on that atlas's paintable variant
+SEAMS, DETAILS, DARK_DETAILS, TEXT = "PanelingColorable", "Atlas3_Colorable", "Atlas3_Darker", "TextAtlasDark"
 DARK_BANDS, SIGNS = "Atlas4_Darker", "Atlas2"
 # The radome's fixed white shell: Keen's classic panel seam (Decals_Atlas_A_01 #58, a groove with one bevelled
 # side, 2048 x 34 px) on the plain decal material, a fixed mid grey lighter than Atlas4 #3 in its Darker variant
 # (the owner: "they look too contrasted right now", "go with Keen's classic seam", 2026-12-13)
 LIGHT_BANDS = "Decals"
 CLASSIC_SEAM = (0.0, 0.0073, 1.0, 0.0239)
-LINE_PIECES = {LIGHT_BANDS: CLASSIC_SEAM}            # the line piece each material draws seams with; else PANEL_LINE
+LINE_PIECES = {LIGHT_BANDS: CLASSIC_SEAM, SEAMS: CLASSIC_SEAM}  # each material's line piece; else PANEL_LINE
+LINE_WIDTHS = {LIGHT_BANDS: THIN_W, DARK_BANDS: THIN_W}         # each material's line width; else SEAM_W
 # Its bolts, on the same material and atlas: bolt head #1, a round head with two opposed notches (Decals_Atlas_A_01,
 # 50 x 53 px), light bare metal (the owner: "make the bolts lighter to match the seams", then "number 1" from the
 # sheet of the eleven heads, 2026-12-13)
@@ -75,6 +80,10 @@ MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS, LIGHT_BANDS,
 def line_piece(material: str) -> tuple[float, float, float, float]:
     """The atlas box a seam on this material is drawn with."""
     return LINE_PIECES.get(material, PANEL_LINE)
+
+
+def line_width(material: str) -> float:
+    return LINE_WIDTHS.get(material, SEAM_W)
 
 
 @dataclass(frozen=True)
@@ -169,9 +178,16 @@ def chamfered(pts, cut):
 SHARP_TURN = 44.5           # degrees: a line's corner that turns this much or more is cut off by a chamfer. The
                             # owner: "I want every decal seam that is 45 degrees or sharper that isn't an a join to
                             # have a small clean chamfer" (2026-12-12); the half degree is room for rounding
-CORNER_CUT = 0.0075         # that chamfer starts this far before the corner, about half a line width. At 0.03 the
+THIN_CORNER_CUT = 0.0075    # that chamfer starts this far before the corner, about half a line width. At 0.03 the
                             # owner found it "too large, I want it even smaller", and at 0.015 "halve them again"
-                            # (2026-12-12)
+                            # (2026-12-12), on a 16 mm line
+CORNER_CUT = 0.0175         # on a SEAM_W line: half its width as before, and long enough that the line's inner edge
+                            # does not fold over itself on a square corner (it needs 10.8 mm)
+
+
+def corner_cut(width: float) -> float:
+    """The chamfer of a line this wide."""
+    return CORNER_CUT if width > (THIN_W + SEAM_W) / 2 else THIN_CORNER_CUT
 
 
 def faceted(pts, start, closed=True):
@@ -301,11 +317,12 @@ class Decals:
             for loop, st in zip(f.loops, uvs):
                 loop[uv].uv = st
 
-    def seam(self, pts, nrm, closed=False, width=SEAM_W, material=SEAMS, tips=(False, False), cuts=(None, None)):
-        """A panel line along pts with mitred corners. tips: does the (start, end) stop on another line's centre?
-        Such an end closes in a point there instead of a square cut. cuts: the direction the (start, end) is cut
-        along instead of square across, for a line that goes on over a fold: the fold's direction, so the line
-        does not hang over the fold where it crosses at a slant."""
+    def seam(self, pts, nrm, closed=False, width=None, material=SEAMS, tips=(False, False), cuts=(None, None)):
+        """A panel line along pts with mitred corners, width wide (default: its material's). tips: does the (start,
+        end) stop on another line's centre? Such an end closes in a point there instead of a square cut. cuts: the
+        direction the (start, end) is cut along instead of square across, for a line that goes on over a fold: the
+        fold's direction, so the line does not hang over the fold where it crosses at a slant."""
+        width = width or line_width(material)
         ends = [Vector(p) for p in pts]
         nrm = Vector(nrm).normalized()
         n = len(ends)
@@ -361,7 +378,7 @@ class Decals:
         width = width or length * (box[2] - box[0]) / (box[3] - box[1])
         self.quad(material, p, nrm, Vector(along).cross(nrm), width, length, box)
 
-    def loop(self, pts, nrm, inset=0.0, cut=0.0, width=SEAM_W):
+    def loop(self, pts, nrm, inset=0.0, cut=0.0, width=None):
         """A closed panel line round a polygon, optionally moved inward by inset; cut is how far before each corner
         its turn begins."""
         pts = self.inset_points(pts, nrm, inset) if inset else [Vector(p) for p in pts]
@@ -381,7 +398,7 @@ class Decals:
             moved.append(p + bisector * (inset / max(bisector.dot(s_in), 0.3)))
         return moved
 
-    def tick(self, p, nrm, along, length, width=THIN_W):
+    def tick(self, p, nrm, along, length, width=None):
         """A short thin line centred on p (the sheet's grey tick marks)."""
         half = Vector(along).normalized() * (length / 2)
         self.seam([Vector(p) - half, Vector(p) + half], nrm, width=width)

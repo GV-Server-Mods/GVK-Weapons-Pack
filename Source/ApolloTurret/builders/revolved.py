@@ -8,7 +8,7 @@ import math
 from dataclasses import dataclass
 from mathutils import Matrix, Vector
 from common import AXIS_Y, offset_poly
-from decals import BOLT, DARK_DETAILS, DETAILS, DL, OVER_SEAM, SEAMS, SEAM_W, THIN_W, Decals, RecessPiece, faceted
+from decals import BOLT, DARK_DETAILS, DETAILS, DL, OVER_SEAM, SEAMS, Decals, RecessPiece, faceted
 
 Waypoint = tuple[float, float]      # (degrees from the front, positive toward the gun's left; height fraction)
 
@@ -88,7 +88,7 @@ class Revolved:
             cuts.reverse()
         return [start] + [(d, t0 + (t1 - t0) * (d - d0) / (d1 - d0)) for d in cuts] + [end]
 
-    def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float = SEAM_W,
+    def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float | None = None,
              material: str = SEAMS) -> None:
         """A panel line through the waypoints, one mitred run per plane: per facet, or one run on a flat ring."""
         for run in self._runs(waypoints, closed):
@@ -256,7 +256,7 @@ class Faceted(Revolved):
     def fold_line(self, k: int) -> Vector:
         return (self.vertex(k, 1) - self.vertex(k, 0)).normalized()
 
-    def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float = SEAM_W,
+    def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float | None = None,
              material: str = SEAMS) -> None:
         """As Revolved.path, with the line carried over each bevelled fold on a strip of its own, each piece cut
         along the fold."""
@@ -329,7 +329,7 @@ class ConePatch:
     def _from_metres(self, pts) -> list[Waypoint]:
         return [self._waypoint(x / self.width, y / self.height) for x, y in pts]
 
-    def loop(self, dec: Decals, st, cut: float = 0.0, inset: float = 0.0, width: float = SEAM_W) -> None:
+    def loop(self, dec: Decals, st, cut: float = 0.0, inset: float = 0.0, width: float | None = None) -> None:
         pts = [(s * self.width, t * self.height) for s, t in st]
         if inset:
             pts = offset_poly(pts, inset)
@@ -337,10 +337,10 @@ class ConePatch:
             pts = faceted(pts, cut)
         self.surface.path(dec, self._from_metres(pts), closed=True, width=width)
 
-    def seam(self, dec: Decals, st, width: float = SEAM_W) -> None:
+    def seam(self, dec: Decals, st, width: float | None = None) -> None:
         self.surface.path(dec, [self._waypoint(s, t) for s, t in st], width=width)
 
-    def tick(self, dec: Decals, s: float, t: float, across: bool, length: float, width: float = THIN_W) -> None:
+    def tick(self, dec: Decals, s: float, t: float, across: bool, length: float, width: float | None = None) -> None:
         ds, dt = (length / 2 / self.width, 0.0) if across else (0.0, length / 2 / self.height)
         self.surface.path(dec, [self._waypoint(s - ds, t - dt), self._waypoint(s + ds, t + dt)], width=width)
 

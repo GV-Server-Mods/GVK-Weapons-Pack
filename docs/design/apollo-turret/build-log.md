@@ -1208,3 +1208,22 @@ The owner: "we should put the same clamps on the back side next to the gun pit t
 - Line spacing, measured from the nearest sharp edge: the drum's frame 11.2 m of line at 5.0 cm (8.5 before), the clamp steps 5.0 cm, the pit lines 4.5 to 5.5 cm. The cone's lines are mirror-symmetric face for face.
 
 Renders: `renders/h55_rear_clamps_round1.png`, `renders/h55_rear_clamps_round2.png`, `renders/h55_seams_5cm_round1.png` (as built).
+
+## 2026-12-14: Keen's classic seam on every painted face
+
+The owner: "can we look at using the keen seam on all of the painted surfaces? I want to see what that looks like". From a preview of three (Atlas4 #3 at 16 mm as built, Keen's seam at 16 mm, Keen's seam at 37 mm), the pick: "Keen seam, 37 mm: a bevelled groove at Keen's classic width; it stays readable on light paint. Lines keep their 5 cm spacing; bolts and corner cuts are re-spaced for the wider line." Round h56.
+
+**Change:**
+- `decals.py`: painted faces' lines are `Decals_Atlas_A_01` #58 on `PanelingColorable` (the atlas's paintable variant; on plain `Decals` it is a fixed grey that ignores paint), 37 mm (`SEAM_W`). Each line material keeps its own width: the dark faces' Atlas4 #3 and the radome shell's #58 on `Decals` stay 16 mm (`THIN_W`). A line's corner chamfer is about half its width: 17.5 mm (`CORNER_CUT`; at 7.5 mm a 37 mm line's inner edge folds over itself on a square corner), 7.5 mm on the 16 mm lines.
+- Bolts keep their old clearance from the wider line: the cone's corner bolts and the radome arm's ring bolts 5.55 cm from a line's middle (4.5 before), the footplate's 6.05 cm (5.0 before); the gun's drum bolts slide clear by the same 14.5 mm (`decals.BOLT_CLEAR`).
+- `import_gun.py`: the Artemis drum's painted lines (Atlas4 #3, 17 mm) are redrawn on the same centre lines as the Apollo's, before their corners are chamfered; all 502 faces, the tips' halves widened about the line's middle in their texture. Its dark lines stay.
+- `drape.py` finds a line by its material's line piece.
+
+**Checks** on the saved h56 build:
+- Triangles: base 7,006, azimuth 31,824, elevation 17,612.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings.
+- Decal fit: clamps 191 faces, cone 380, pit 65 and radome 554, none off; footplate 678 faces, 267 off, as in h52.
+- Line spacing, measured from the nearest sharp edge: unchanged, the drum's frame 11.0 m of line at 5.0 cm, the clamp steps and the cone's pit lines at 5.0 cm.
+
+Review sheets (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\` `h56_preview_keen_seams.png` (the three options), `h56_keen_seams_cone.png` and `h56_keen_seams_drum.png` (before and after, as built).

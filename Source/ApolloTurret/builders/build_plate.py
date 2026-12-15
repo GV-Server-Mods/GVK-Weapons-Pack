@@ -161,7 +161,8 @@ PAD_SLIT = 0.001            # between two pads that meet at a seam: pads whose w
 VENT_LENGTH = 0.12
 VENT_INSET = 0.10           # a vent's centre, in from the panel's top line and from its leg
 BORDER_INSET = 0.085        # deck border line from the deck's sharp edge: 44 mm in from where its bevel starts
-BOLT_INSET = 0.05           # a bolt's centre from the lines beside it
+BOLT_INSET = 0.0605         # a bolt's centre from the lines beside it: 19.5 mm clear of a SEAM_W line, as 0.05 was
+                            # of the 16 mm line
 SEAT_REACH = 0.06           # a bolt is seated on the plate as built from this far above the plain surface (past a
                             # pad's top)
 STENCIL = 0.03              # stencil height (Keen: 20 to 35 mm)

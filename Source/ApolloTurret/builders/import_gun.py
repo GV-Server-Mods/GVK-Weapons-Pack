@@ -18,7 +18,7 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import ARTEMIS_BLEND, KEEN_SMOOTH, Z_BORE, Z_BOTTOM, add_smooth_by_angle
-from decals import BOLT, CORNER_CUT, SHARP_TURN, SUNKEN_BOLT
+from decals import BOLT, BOLT_CLEAR, CLASSIC_SEAM, SEAM_W, SEAMS, SHARP_TURN, SUNKEN_BOLT, corner_cut
 
 ELEV = ["Barrel_EmissiveRails", "Barrel_ThreeBlades", "Breech_Coupler", "Breech_DorsalCore",
         "Breech_GroovedDrum", "Breech_LaunchRingEmissive", "Breech_RearCap", "Breech_SabotBore",
@@ -39,13 +39,17 @@ PEDESTAL_Z = -1.07       # Artemis coords: below the drum bottom (-1.06) is the 
 # BOLT, each about its centre, and slide straight away from the nearest other decal until they keep BOLT_CLEAR from
 # it. The dark ones keep their size: most stand on the booms' narrow strips, which a 45 mm head overhangs by 6 mm.
 BOLT_DECALS = ["Decals_DrumPanelsAndBolts"]
-BOLT_CLEAR = 0.0145      # as on the cone, where a head's centre is 45 mm from a belt's centre line: less half the line
-                         # and half the head
 # The Artemis's panel lines are one quad per straight run, mitred where two meet. In the Apollo's copy each corner
 # that turns SHARP_TURN or more gets the small chamfer the Apollo's own lines have (the owner: "Can you add the small
 # chamfers on those seams on the gun body too? those 90 degree corners", 2026-12-13).
 SEAM_DECALS = ["Decals_BoxPanelLines", "Decals_DrumSeams"]
 SEAM_V = (0.4834, 0.5166)   # the Atlas4 line piece's v, across a line
+# The Artemis's painted lines are that piece 17 mm across on Atlas4_Colorable. In the Apollo's copy they are the Apollo's
+# own: Keen's classic seam on SEAMS, SEAM_W across about the same centre line (the owner: "Keen seam, 37 mm",
+# 2026-12-14). The dark ones stay.
+ARTEMIS_SEAMS = "Atlas4_Colorable"
+ARTEMIS_SEAM_W = 0.017
+KEEN_V = (CLASSIC_SEAM[1], CLASSIC_SEAM[3])
 NODE = 0.002                 # line ends closer than this meet
 # The Artemis frames each drum half's round side with lines 8.5 cm in from its edges. In the Apollo's copy they stand
 # 5 cm in, as the cone's lines do from theirs (the owner: "I want those seam lines on the cone and on the gun to have
@@ -460,7 +464,7 @@ def _lines(bm, uv, mw: Matrix) -> list[_Line]:
     out = []
     for f in bm.faces:
         corners = [(mw @ loop.vert.co, loop[uv].uv.copy()) for loop in f.loops]
-        if len(corners) != 4 or any(min(abs(st.y - v) for v in SEAM_V) > 0.004 for _, st in corners):
+        if len(corners) != 4 or any(min(abs(st.y - v) for v in SEAM_V + KEEN_V) > 0.004 for _, st in corners):
             continue
         us = sorted({round(st.x, 5) for _, st in corners})
         ends = [sorted((c for c in corners if round(c[1].x, 5) == u), key=lambda c: c[1].y) for u in us]
@@ -495,7 +499,7 @@ def _cut_corner(a: _Line, ea: int, b: _Line, eb: int) -> list[Corner] | None:
     back, on = a.centre(1 - ea) - p, b.centre(1 - eb) - p
     if math.degrees(math.pi - back.angle(on)) < SHARP_TURN or a.nrm.dot(b.nrm) < 0.99:
         return None
-    reach = min(CORNER_CUT, 0.45 * back.length, 0.45 * on.length)
+    reach = min(corner_cut(a.width(ea, back.normalized())), 0.45 * back.length, 0.45 * on.length)
     pa, pb = p + back.normalized() * reach, p + on.normalized() * reach
     d_in, d_cut, d_out = -back.normalized(), (pb - pa).normalized(), on.normalized()
     side_a = _mitre(a.nrm, d_in, d_cut, a.width(ea, d_in))
@@ -579,8 +583,59 @@ def _widen_drum_frame(objs, world) -> None:
         bm.free()
 
 
+def _on_band(f, uv, band: tuple[float, float]) -> bool:
+    return all(band[0] - 0.004 < loop[uv].uv.y < band[1] + 0.004 for loop in f.loops)
+
+
+def _widen(f, uv, factor: float) -> bool:
+    """A line face scaled factor times across: a run about the middle of each end (its two corners at one u, which
+    keeps a mitred end on its mitre), any other piece (a tip's halves) about the line's middle in its texture."""
+    ends: dict[float, list] = defaultdict(list)
+    for loop in f.loops:
+        ends[round(loop[uv].uv.x, 5)].append(loop.vert)
+    if len(ends) == 2 and all(len(vs) == 2 for vs in ends.values()):
+        for a, b in ends.values():
+            mid = (a.co + b.co) / 2
+            a.co, b.co = mid + (a.co - mid) * factor, mid + (b.co - mid) * factor
+        return True
+    axes = _texel_axes(f, uv)
+    if axes is None:
+        return False
+    moves = [axes[1] * (loop[uv].uv.y - sum(SEAM_V) / 2) * (factor - 1) for loop in f.loops]
+    for loop, move in zip(f.loops, moves):
+        loop.vert.co += move
+    return True
+
+
+def _keen_lines(objs) -> None:
+    """The Artemis's painted lines redrawn as Keen's classic seam, SEAM_W across."""
+    seams = bpy.data.materials[SEAMS]
+    for n in SEAM_DECALS:
+        me = objs[n].data
+        names = [m.name.split(".")[0] if m else "" for m in me.materials]
+        if ARTEMIS_SEAMS not in names:
+            continue
+        source = names.index(ARTEMIS_SEAMS)
+        me.materials.append(seams)
+        target = len(me.materials) - 1
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        uv = bm.loops.layers.uv.active
+        faces = [f for f in bm.faces if f.material_index == source and _on_band(f, uv, SEAM_V)]
+        bmesh.ops.split_edges(bm, edges=list({e for f in faces for e in f.edges}))
+        widened = sum(_widen(f, uv, SEAM_W / ARTEMIS_SEAM_W) for f in faces)
+        for f in faces:
+            for loop in f.loops:
+                share = (loop[uv].uv.y - SEAM_V[0]) / (SEAM_V[1] - SEAM_V[0])
+                loop[uv].uv.y = KEEN_V[0] + share * (KEEN_V[1] - KEEN_V[0])
+            f.material_index = target
+        bm.to_mesh(me)
+        bm.free()
+        print("keen lines on %s: %d faces, %d widened" % (n, len(faces), widened))
+
+
 def _chamfer_seams(objs, world) -> None:
-    """The Artemis panel lines' sharp corners cut off with CORNER_CUT, as on the Apollo's own lines."""
+    """The Artemis panel lines' sharp corners cut off as on the Apollo's own lines."""
     for n in SEAM_DECALS:
         bm = bmesh.new()
         bm.from_mesh(objs[n].data)
@@ -616,6 +671,7 @@ def import_gun(col, base_root, az_root, el_root):
     for n in DECALS:
         _keep_faces(objs[n], lambda c: c.z > PEDESTAL_Z and not _in_saddle(c))
     _widen_drum_frame(objs, world)
+    _keen_lines(objs)
     _chamfer_seams(objs, world)
     _square_texels(objs)
     _relay_vents(objs)

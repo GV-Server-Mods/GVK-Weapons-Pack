@@ -3,7 +3,7 @@ span of the turning cone (version B, revolved.ConePatch). A patch is addressed b
 from the foot to the top.
 """
 from common import Face
-from decals import CORNER_CUT, SEAM_W, THIN_W, Decals
+from decals import CORNER_CUT, Decals
 
 CORNER = CORNER_CUT     # a small chamfer across each corner of a panel outline that turns 45 degrees or more. They
                         # turned sharp for a while at the owner's word, who then asked for the chamfer on every
@@ -25,13 +25,13 @@ class FlatPatch:
     def at(self, s: float, t: float):
         return self.face.at(1 - s if self.mirrored else s, t)
 
-    def loop(self, dec: Decals, st, cut: float = 0.0, inset: float = 0.0, width: float = SEAM_W) -> None:
+    def loop(self, dec: Decals, st, cut: float = 0.0, inset: float = 0.0, width: float | None = None) -> None:
         dec.loop([self.at(s, t) for s, t in st], self.face.nrm, inset=inset, cut=cut, width=width)
 
-    def seam(self, dec: Decals, st, width: float = SEAM_W) -> None:
+    def seam(self, dec: Decals, st, width: float | None = None) -> None:
         dec.seam([self.at(s, t) for s, t in st], self.face.nrm, width=width)
 
-    def tick(self, dec: Decals, s: float, t: float, across: bool, length: float, width: float = THIN_W) -> None:
+    def tick(self, dec: Decals, s: float, t: float, across: bool, length: float, width: float | None = None) -> None:
         along = self.at(s + 0.05, t) - self.at(s - 0.05, t) if across else self.at(s, t + 0.05) - self.at(s, t - 0.05)
         dec.tick(self.at(s, t), self.face.nrm, along, length, width)
 
