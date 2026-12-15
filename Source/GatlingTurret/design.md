@@ -56,7 +56,10 @@ the names are ours to pick. Checked in the WeaponCore source (`Coreparts/Definit
 
 1. Main scene: plinth, base disc, conveyor port, mountpoint, conveyor highlight.
 2. Azimuth subpart `MissileTurretBase1`: turntable, A-frame legs, pistons. Pivot on the vertical axis through
-   the block centre.
+   the block centre. Its empty in the main scene, `subpart_MissileTurretBase1`, is turned 180 degrees about Z
+   (2026-12-13, hub GVK-Settings#869): the G-menu placement ghost draws this subpart at the empty's full
+   rotation, while the turret code keeps only its position, so an unrotated empty showed the ghost backwards.
+   Keep it turned on every re-export. The ghost never draws the nested elevation and barrel subparts.
 3. Elevation subpart `MissileTurretBarrels`: cradle, mantlet, hex plate, radome, camera window. Pivot on the
    leg bearing axis.
 4. Spin subpart (proposed name `GatlingBarrel`): the 6-barrel cluster. Origin on the barrel axis, barrels along
@@ -102,6 +105,16 @@ Any change to those objects here reaches the Avenger at its next build.
   it after any change to Main, then export. Since 2026-12-02; the first LODs (25 / 60 m, no LOD3) left the LOD1
   radome faceted with scrambled shading (owner: "looks like broken trash").
 - Build stages: BS1 to BS3 for the main scene.
+- Shading (2026-12-14, hub GVK-Settings#869): every smooth part carries a Weighted Normal modifier (`FACE_AREA`,
+  keep sharp) at weight 100, except `El_Radome` at 50: at 100 its big front panels pull their neighbours' normals
+  10 faces up to 8 degrees off. The radome chin's two side facet fans shade flat (sharp edges). The electronics
+  box's 20 rounded fin faces shade smooth and its other faces stay flat (smoothing the whole box folded its flat
+  panels up to 48 degrees); the status lamp shades smooth, sharp by 30 degrees. `shading_check.py` evaluates
+  modifiers only in the active scene, so run it with each scene active, and save the file with
+  `GVK_GatlingTurret` active (`scene_checks.py` reads positions the same way).
+- Forward marker (owner, 2026-12-14): `Az_DecalForwardArrow`, vanilla `Atlas2` piece #7 (white triangle), 0.338 x
+  0.22 m on the hub plate in front of the centre ring, pointing forward, so the placement ghost (which draws the
+  azimuth subpart but not the gun) shows which way the gun faces. `tools/lods.py` keeps it in LOD1 and LOD2.
 
 ## Open questions
 

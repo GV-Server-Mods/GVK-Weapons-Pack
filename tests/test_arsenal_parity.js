@@ -19,16 +19,52 @@ const built = SP.buildStudioData(src.cs, src.sbc, {}, src.extraMods);
 check('GVK_Weapons and Kharak Arsenal build with no errors (shared helpers and ammo identical, no block in both)',
   built.errors.length === 0, built.errors);
 
-const player = built.weapons.find((w) => w.subtypeId === 'SentinelTurret');
-const npc = built.weapons.find((w) => w.subtypeId === 'SentinelTurret_NPC');
+const player = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_SentinelTurret');
+const npc = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_SentinelTurret_NPC');
 check('the player Sentinel comes from Kharak Arsenal, the NPC Sentinel from GVK_Weapons',
   player && player.mod === 'Kharak Arsenal' && npc && !npc.mod, [player && player.mod, npc && npc.mod]);
+check('the hidden legacy SentinelTurret is not a Studio weapon of its own (hub GVK-Settings#869)',
+  !built.weapons.some((w) => w.subtypeId === 'SentinelTurret'), built.weapons.filter((w) => w.subtypeId === 'SentinelTurret').length);
+const proto = (w) => (w.components || []).filter((c) => c.name === 'PrototechMachinery').reduce((n, c) => n + c.count, 0);
 // parseAll's weapon name is the WeaponCore PartName
 const partOf = (cs, sub) => (SP.parseAll(cs).weapons.find((w) => w.subtypeIds.includes(sub)) || {}).name;
-const parts = [partOf(src.extraMods[0].cs, 'SentinelTurret'), partOf(src.cs, 'SentinelTurret_NPC'), partOf(src.cs, 'SentinelTurret')];
-check('both Sentinels are WeaponCore part "Sentinel Turret", and GVK_Weapons no longer mounts the player block',
-  parts[0] === 'Sentinel Turret' && parts[1] === 'Sentinel Turret' && parts[2] === undefined, parts);
-const proto = (w) => (w.components || []).filter((c) => c.name === 'PrototechMachinery').reduce((n, c) => n + c.count, 0);
+const parts = [partOf(src.extraMods[0].cs, 'KharakArsenal_SentinelTurret'), partOf(src.cs, 'KharakArsenal_SentinelTurret_NPC'), partOf(src.cs, 'SentinelTurret'),
+  partOf(src.cs, 'KharakArsenal_SentinelTurret'), partOf(src.extraMods[0].cs, 'SentinelTurret')];
+check('every Sentinel id is WeaponCore part "Sentinel Turret": KharakArsenal_SentinelTurret in Kharak Arsenal, KharakArsenal_SentinelTurret_NPC and the legacy SentinelTurret on one GVK_Weapons definition, and no id in both mods',
+  parts[0] === 'Sentinel Turret' && parts[1] === 'Sentinel Turret' && parts[2] === 'Sentinel Turret' && parts[3] === undefined && parts[4] === undefined, parts);
+const mounts = (SP.parseAll(src.cs).weapons.find((w) => w.subtypeIds.includes('KharakArsenal_SentinelTurret_NPC')) || {}).subtypeIds || [];
+check('the NPC Sentinel definition mounts KharakArsenal_SentinelTurret_NPC and the legacy SentinelTurret once each',
+  mounts.filter((s) => s === 'KharakArsenal_SentinelTurret_NPC').length === 1 && mounts.filter((s) => s === 'SentinelTurret').length === 1, mounts);
+const gatlingSbc = src.sbc.cubeBlocks['CubeBlocks_Ballistics_Gatlings.sbc'];
+const legacy = SP.parseCubeBlocks(gatlingSbc).SentinelTurret;
+const legacyText = (gatlingSbc.match(/<Definition\b(?:(?!<\/Definition>)[\s\S])*?<SubtypeId>SentinelTurret<\/SubtypeId>[\s\S]*?<\/Definition>/) || [''])[0];
+check('the legacy SentinelTurret has Kharak\'s parts and 81 s weld, is not Public and its name leaves out "Sentinel" (no G-menu search for "sentinel" lists it, hub GVK-Settings#869)',
+  legacy && legacy.displayName === '*Gatling* Legacy Turret' && proto(legacy) === 3 && legacy.buildTimeSeconds === 81 &&
+  /<GuiVisible>false<\/GuiVisible>/.test(legacyText) && /<Public>false<\/Public>/.test(legacyText),
+  legacy && [legacy.displayName, proto(legacy), legacy.buildTimeSeconds, legacyText.length]);
+// The game's G-menu text search lists every Public, enabled block whose name matches, whatever its GuiVisible or variant group
+// (MyGuiScreenToolbarConfigBase.AddCubeDefinitionsToBlocks). Kharak's names are the ModAdjuster patch's.
+{
+  const patchNames = {};
+  for (const m of src.sbc.modAdjuster.join('\n').matchAll(/<SubtypeId>([^<]+)<\/SubtypeId>[\s\S]*?<DisplayName>([^<]*)<\/DisplayName>/g)) patchNames[m[1]] = m[2];
+  const searchable = [];
+  for (const files of [src.sbc.cubeBlocks, src.extraMods[0].cubeBlocks]) {
+    for (const text of Object.values(files)) {
+      for (const m of text.matchAll(/<Definition\b[^>]*>(?:(?!<\/Definition>)[\s\S])*?<\/Definition>/g)) {
+        const sub = (m[0].match(/<SubtypeId>([^<]*)<\/SubtypeId>/) || [])[1];
+        const name = patchNames[sub] || (m[0].match(/<DisplayName>([^<]*)<\/DisplayName>/) || [])[1] || '';
+        if (/sentinel/i.test(name) && !/<Public>false<\/Public>/.test(m[0]) && !/<Enabled>false<\/Enabled>/.test(m[0])) searchable.push(sub);
+      }
+    }
+  }
+  // Every _NPC gun stays Public: Block Restrictions bans it for players and removes and refunds a captured one (owner, 2026-12-13).
+  check('a G-menu search for "sentinel" lists the player Sentinel and the NPC Sentinel like every other NPC gun, and not the legacy block',
+    searchable.slice().sort().join() === 'KharakArsenal_SentinelTurret,KharakArsenal_SentinelTurret_NPC', searchable);
+  const groups = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'BlockVariantGroups.sbc'), 'utf8');
+  const gatlings = (groups.match(/Subtype="GVK_Ballistics_Gatlings"[\s\S]*?<\/BlockVariantGroup>/) || [''])[0];
+  check('the Gatlings variant group lists the player Sentinel and neither the legacy nor the NPC block',
+    /Subtype="KharakArsenal_SentinelTurret"/.test(gatlings) && !/Subtype="SentinelTurret"/.test(gatlings) && !/_NPC"/.test(gatlings), gatlings.length);
+}
 check('Kharak\'s patch gives the player Sentinel 3 PrototechMachinery, 81 s weld and its Kharak name',
   player && proto(player) === 3 && player.buildTimeSeconds === 81 && player.displayName === '*Gatling* Sentinel Turret',
   player && [proto(player), player.buildTimeSeconds, player.displayName]);

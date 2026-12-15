@@ -5,7 +5,7 @@
 # The NPC Sentinel here has the same loading block as the player one in Kharak Arsenal.
 # 10 boxes: loads of 4, 4 and 2, 300 rounds. Expect a pause every 120 shots: runs 120,120,60.
 set player rep:SPRT=-1000
-build gun LargeBlockBatteryBlock LargeMissileTurret/SentinelTurret_NPC at=here
+build gun LargeBlockBatteryBlock LargeMissileTurret/KharakArsenal_SentinelTurret_NPC at=here
 set gun owner=player:None
 set gun/Sentinel OnOff=false
 set gun/Sentinel item:AmmoMagazine/NATO_25x184mm=10

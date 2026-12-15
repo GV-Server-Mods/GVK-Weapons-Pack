@@ -1,0 +1,20 @@
+# Hub GVK-Settings#869: the hidden legacy SentinelTurret that Kharak grids placed before the player block became
+# KharakArsenal_SentinelTurret fires like the NPC Sentinel: it is mounted on the same WeaponCore definition (PartName
+# "Sentinel Turret", Ballistics_Gatlings_Sentinel_Loading). 4 boxes of 30 rounds are one 120-shot burst.
+set player rep:SPRT=-1000
+build gun LargeBlockBatteryBlock LargeMissileTurret/SentinelTurret at=here
+until gun/Sentinel WC_Grids=true within=10
+set gun owner=player:None
+set gun/Sentinel OnOff=false
+set gun/Sentinel item:AmmoMagazine/NATO_25x184mm=4
+expect gun/Sentinel item:AmmoMagazine/NATO_25x184mm=4
+build tgt LargeBlockArmorBlock@-1,0,0 LargeBlockArmorBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockBatteryBlock@0,0,-1 LargeDecoy@1,0,-1 at=gun/Sentinel+0,8,-300 noplate
+# A tiny damage modifier keeps the target standing (WeaponCore never targets an indestructible grid, AiDatabase.cs:390).
+set tgt owner=pirate dmgmod=0.01
+set gun/Sentinel OnOff=true
+wait 1
+set gun/Sentinel shots=0
+until gun/Sentinel shots>=120 within=40
+wait 5
+expect gun/Sentinel shots=120
+expect gun/Sentinel item:AmmoMagazine/NATO_25x184mm=0
