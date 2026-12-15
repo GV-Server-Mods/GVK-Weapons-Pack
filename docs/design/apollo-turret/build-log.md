@@ -1310,3 +1310,22 @@ The owner, of h59's nose shroud: "What if you widen the shroud so it matches the
 - Groove direction: one joint running apart, on the cone, as before. Mitres: 1,558 joints, broken 30 and sharp 16 (34 and 16 in h59), none new.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h60*.png`, `h61*.png`.
+
+## 2026-12-15: The tail brought down to the nose's height
+
+The owner, of h61: "Something about the back verydark foot looks off. It's too tall and large or something, can we shrink the back height down so the top of those feet at the front and near are the same height? Maybe that will extend the back shroud a little further down and back and possibly increase its slope angle, I don't want to extend the outer footprint back further back though." Previews h62pre (one slope) and h62fold (a fold across the tail's top at the rear slab's front seam, the slab on the deck's own slope behind it, its top level with the nose slab's to the millimetre); the owner picked the single slope ("1"). Round h62.
+
+**Change:**
+- `build_plate.py`: the rear block's deck slopes down from where its sides begin (`Plate.tail_slope`, 9.3 degrees, solved so the tail's edge stands at the nose's height, -2.157); the skirts keep their 45 degrees, so the deck's tail edge moves 14 cm back over the same floor outline. `deck_z`, `nrm`, `rear_corner` and `block_border` follow the slope.
+- `shroud.py`: the tail's top runs from the top of its vent face, kept 0.176 m tall (`TAIL_FACE`), down to the lowered edge, 21 degrees; it widens from 1.89 m to 2.13 m (`Shroud.half_at`), as its sides stay on the skirt planes. Keeping one width would have left the top about 5 cm over the deck at the vent, no room for the vent or the terminal.
+- The rear slab's highest point comes down from -1.926 to -2.002 (the nose slab's -2.070); its outer end is level with the nose slab's.
+
+**Checks** on the h62 build:
+- Triangles: base 8,265 (8,203 in h61), azimuth 32,016, elevation 17,806.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: clamps, rotor, pit and radome none off; footplate 794 faces, 263 off, none floating, the same kinds as h61.
+- Decal faces lying over others, 1 mm2 or more: 178 pairs (171 in h61), the new ones line over line under the points where the tail's lines end on its seams.
+- Groove direction: one joint running apart, on the cone, as before. Mitres: 1,560 joints, broken 30 and sharp 16, as in h61.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h62pre_*.png`, `h62fold_*.png`, `h62pick_tail_side.png`.

@@ -362,6 +362,13 @@ class Plate:
         self.foot = [Vector((x, y, BAND_TOP)) for x, y in self.outline]       # the slope's foot, on the band's top
         self.slope = PROW_SLOPE
         self.y_neck = offset_poly_var(self.outline, insets)[NECK][1]
+        # the rear block's deck slopes down from where its sides begin, so the tail's edge stands as high as the
+        # nose's (the owner: "shrink the back height down so the top of those feet at the front and rear are the same
+        # height", 2026-12-15); its skirts keep their slope, so the footprint stays where it is
+        self.tail_slope, self.y_tail = 0.0, 0.0
+        level = [self.deck_corner(i, insets) for i in range(self.n)]
+        self.y_tail = level[self.n // 2 - 3].y
+        self.tail_slope = self.tail_slope_to(level[0].z, insets)
         self.top = [self.deck_corner(i, insets) for i in range(self.n)]
         self.y_nose = self.top[0].y
         self.neck = AXIS_Y - self.y_neck       # metres ahead of the axis
@@ -378,22 +385,40 @@ class Plate:
 
     def deck_corner(self, i, insets):
         """Where the two skirt planes at outline corner i meet the deck, so every skirt face is flat."""
-        on_prow = i < NECK or i > self.n - 1 - NECK
-        deck = Vector((0.0, -self.slope, 1.0)) if on_prow else UP
         planes = [self.skirt_plane((i - 1) % self.n, insets[i - 1]), self.skirt_plane(i, insets[i]),
-                  (deck, BASE_TOP - (self.slope * self.y_neck if on_prow else 0.0))]
+                  self.deck_plane(i)]
         rows = Matrix([p[0] for p in planes])
         return rows.inverted() @ Vector([p[1] for p in planes])
 
+    def deck_plane(self, i):
+        """(normal, offset) of the deck at outline corner i: the prow's slope up to the neck, the tail's slope from
+        where the rear block's sides begin, else level."""
+        if i < NECK or i > self.n - 1 - NECK:
+            return Vector((0.0, -self.slope, 1.0)), BASE_TOP - self.slope * self.y_neck
+        if self.n // 2 - 2 <= i <= self.n // 2 + 1:
+            return Vector((0.0, self.tail_slope, 1.0)), BASE_TOP + self.tail_slope * self.y_tail
+        return UP, BASE_TOP
+
+    def tail_slope_to(self, z, insets):
+        """The tail's slope that brings the tail's edge, along its skirt planes, down to height z."""
+        i = self.n // 2 - 1
+        planes = [self.skirt_plane(i - 1, insets[i - 1]), self.skirt_plane(i, insets[i]), (UP, z)]
+        corner = Matrix([p[0] for p in planes]).inverted() @ Vector([p[1] for p in planes])
+        return (BASE_TOP - z) / (corner.y - self.y_tail)
+
     def deck_z(self, y):
-        return BASE_TOP - self.slope * max(self.y_neck - y, 0.0)
+        return BASE_TOP - self.slope * max(self.y_neck - y, 0.0) - self.tail_slope * max(y - self.y_tail, 0.0)
 
     def at(self, ahead, left):
         y = AXIS_Y - ahead
         return Vector((left, y, self.deck_z(y)))
 
     def nrm(self, ahead):
-        return Vector((0, -self.slope, 1)).normalized() if ahead > self.neck else UP
+        if ahead > self.neck:
+            return Vector((0, -self.slope, 1)).normalized()
+        if AXIS_Y - ahead > self.y_tail:
+            return Vector((0, self.tail_slope, 1)).normalized()
+        return UP
 
     def mirror_edge(self, edge):
         return self.n - 2 - edge
@@ -837,14 +862,14 @@ def rear_corner(plate: Plate) -> tuple[Vector, Vector]:
     bevel = (plate.top[half - 2], plate.top[half - 1])
     cut_front = block_border(plate, bevel[0].y - CUT_SEAM)
     tail_line = Vector((0.0, bevel[1].y - BORDER_INSET, BASE_TOP))
-    return cut_front, Vector((*meet(cut_front, bevel[1] - bevel[0], tail_line, ACROSS), BASE_TOP))
+    return cut_front, deck_point(plate, *meet(cut_front, bevel[1] - bevel[0], tail_line, ACROSS))
 
 
 def block_border(plate: Plate, y: float) -> Vector:
     """The rear block's border line at y, beside the fold along the block's side (gun's left)."""
     block = skirt_of(plate, plate.n // 2 - 3)
     edge = block.origin + block.inward() * BORDER_INSET
-    return Vector((edge.x + block.along.x / block.along.y * (y - edge.y), y, BASE_TOP))
+    return deck_point(plate, edge.x + block.along.x / block.along.y * (y - edge.y), y)
 
 
 def ring_outline(plate: Plate) -> list[Vector]:

@@ -1,7 +1,6 @@
 """The armour shrouds on the footplate's prow and tail, unioned into it. Each carries the 45 degree skirt faces under
-it (its sides, its corners, its end) on up to a flat top of one width, which comes down to the deck along the nose's
-or the tail's edge; its face toward the cone, which turns close behind it, leans back off the cone and holds a
-louvred vent.
+it (its sides, its corners, its end) on up to a flat top, which comes down to the deck along the nose's or the tail's
+edge; its face toward the cone, which turns close behind it, leans back off the cone and holds a louvred vent.
 
 The prow's: the owner drew it over the h57 views and an AI concept sheet, none to scale ("It sits on top of the
 current front nose surface", docs/design/apollo-turret/refs/footplate-markup-15-2026-12-14.png,
@@ -10,7 +9,11 @@ the previews (2026-12-14 and 15): a flat top of one width ("I don't like how it 
 nose, then "widen the shroud so it matches the footplate edges and continues those slopes" (renders h60pre_wide):
 its top is 1.32 m wide and 0.43 m over the deck at the vent. Then "I want to do the same for the tail end"
 (h60pre_tail) and "keep it and detail it": the rear block's deck is 0.70 m long and narrows 7 cm a side, so the same
-rules give a top 1.91 m wide and 0.16 m over the deck at its vent, which holds one louvre.
+rules gave a top 1.91 m wide and 0.16 m over the deck at its vent, which holds one louvre. Then the rear block's deck
+came down to the nose's height ("shrink the back height down so the top of those feet at the front and rear are the
+same height", h62): the tail's vent face keeps its height (TAIL_FACE) and its top runs steeper to the lowered edge,
+widening from 1.89 m to 2.13 m as its sides stay on the skirt's slopes. A fold across the top that levelled the rear
+slab with the nose's was turned down for this single slope (h62fold).
 
 The decks' details are laid on them ("transfer and integrate all of the details that were underneath it to the
 surface, try to keep a similar theme, but work it into the new shapes"): their seams run from the floor over the top
@@ -46,6 +49,8 @@ STRIP_LEN = 1.84            # the prow's strip lines, this far ahead of the neck
 STRIP_X = 0.55              # on the top they turn in at 45 degrees to this far from the centre line, as on the deck,
 STRIP_RUN = 0.035           # this far in from the top's edge, and run straight back to the neck's seam
 FOLD_END = 0.004            # a line along a side stops this far short of where the vent face's round begins
+TAIL_FACE = 0.176           # the tail's vent face, as tall as it stood before the tail's edge came down (h61): the top
+                            # runs from its top edge, steeper, down to that edge, and widens toward it
 REAR_SEAM = 0.28            # the tail's seam, behind the deck's fold where the block's side begins: the owner's red
                             # line on the h30 straight-down view (refs/footplate-markup-10-2026-12-12.png)
 REAR_BOX_X = 0.66           # the two lines on the tail's top from that seam back to the border line, from the centre
@@ -153,12 +158,16 @@ class Shroud:
         return Vector((x, y, self.top_z(y)))
 
     def half(self) -> float:
-        """The top's half-width: where the side's foot meets the end's edge."""
+        """The top's half-width at the end's edge: where the side's foot meets it."""
         return self.side_x(self.y_end, self.plate.deck_z(self.y_end))
+
+    def half_at(self, y: float) -> float:
+        """The top's half-width at y: the prow's is one width all along, the tail's widens toward its end."""
+        return self.side_x(y, self.top_z(y))
 
     def edge(self, y: float) -> Vector:
         """The top's side edge (gun's left)."""
-        return self.on_top(self.half(), y)
+        return self.on_top(self.half_at(y), y)
 
     def away(self) -> Vector:
         """Along the top, away from the cone."""
@@ -175,7 +184,7 @@ class Shroud:
         and the top meet."""
         sign = 1 if p.x >= 0 else -1
         q = flipped(p, sign)
-        if q.x <= self.half():
+        if q.x <= self.half_at(q.y):
             return self.on_top(p.x, p.y)
         if abs(self.corner.n.dot(q) - self.corner.d) < SOLID_TOLERANCE:
             return flipped(meet3(self.side, self.corner, self.top), sign)
@@ -184,9 +193,8 @@ class Shroud:
     def edge_v(self, fall: Fall) -> float:
         """How far down a skirt face from its top fold the line fall (gun's left) meets the top's edge over it:
         negative, the side carrying the face on up."""
-        skirt = fall.skirt
-        return ((self.half() - skirt.origin.x - skirt.along.x * fall.u)
-                / (skirt.along.x * fall.lean + skirt.down.x))
+        start, n = fall.at(0.0), self.top.n
+        return (self.top.d - n.dot(start)) / n.dot(fall.at(1.0) - start)
 
     def vent_frame(self) -> VentFrame:
         origin = deck_point(self.plate, 0.0, self.face_y)
@@ -196,15 +204,22 @@ class Shroud:
 
 
 def make_shroud(plate: Plate, name: str, ends: tuple[float, float], way: int,
-                edges: tuple[int, int, int]) -> Shroud:
+                edges: tuple[int, int, int], face_height: float | None = None) -> Shroud:
     """A shroud from the end's edge (y) to the vent's face (y), on the skirt faces over the outline edges given: the
-    side's, the corner's and the end's (gun's left)."""
+    side's, the corner's and the end's (gun's left). Its top holds the end's edge and runs level across; it holds the
+    side's level-across direction too, so its edges run straight back at one width, unless face_height sets how tall
+    the vent's face stands."""
     y_end, face_y = ends
     side_edge, corner_edge, end_edge = edges
     side = skirt_face(plate, side_edge)
     end_line = deck_point(plate, 0.0, y_end)
-    # the top holds the end's edge and the side's level-across direction, so its edges run straight
-    top = Vector((0.0, side.n.y, side.n.z)).normalized()
+    if face_height is None:
+        top = Vector((0.0, side.n.y, side.n.z)).normalized()
+    else:
+        up = Vector((0.0, -LEAN * way, 1.0)).normalized()
+        run = deck_point(plate, 0.0, face_y) + up * face_height - end_line
+        top = Vector((0.0, -run.z, run.y)) * (1 if run.y > 0 else -1)
+        top.normalize()
     face = Vector((0.0, way, LEAN)).normalized()
     deck_up = deck_normal(plate, y_end)
     return Shroud(plate, name, y_end, face_y, way,
@@ -223,7 +238,7 @@ def prow_shroud(plate: Plate) -> Shroud:
 def tail_shroud(plate: Plate) -> Shroud:
     tail = plate.n // 2 - 1
     return make_shroud(plate, "Tail", (plate.top[tail].y, plate.top[BLOCK_SIDE].y), -1,
-                       (BLOCK_SIDE, TAIL_CORNER, tail))
+                       (BLOCK_SIDE, TAIL_CORNER, tail), TAIL_FACE)
 
 
 def build_shroud(plate_ob, shroud: Shroud) -> None:
