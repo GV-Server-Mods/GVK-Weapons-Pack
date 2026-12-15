@@ -771,3 +771,14 @@ Before, only the radome shell and the plinth's outer plates took paint. Now the 
 - **Material only:** a script moved those slots from `PaintedMetal_Darker` (pods, pod armour) and `PaintedMetal_VeryDark` (plate, wings) to `PaintedMetal_Colorable`. No vertex or UV changed.
 - **LODs:** only the Azimuth and ElevCenter scenes rebuilt (`tools/lods.py`); triangle counts are the same as before.
 - **Checks:** shading per scene, the same 8 findings as before this change; decal snap the same as the plate build; export of every scene I007. Azimuth and ElevCenter and their LOD1–3 changed, materials only (positions and dummies the same); the rest the same. Build stages use the Construction material and did not change. Before and after: `docs/design/AvengerTurret/paintable-pods-plate-built-now-after.png`.
+
+## 2026-12-14 — The 8 shading findings fixed (owner: "explain, stop using was already there on an old model, that doesn't mean it was made right"; hub GVK-Settings#868)
+
+Until now every export let these 8 through as a baseline. Each fix only corrects shading: no shape, UV or material changed, except the weld slivers. `tools/fix_shading_findings.py` rewrites only the normals it names; every other corner moved under 0.05°. Close-ups, where/now/after: `docs/design/AvengerTurret/shading-findings-now-after.png`.
+
+- **Plinth (`Base_PlinthBody`, 128 faces):** the 2.7 cm lip round the turntable well (64 faces) and the 45° chamfer round each side's door opening (16 a side) were flat-shaded, so they showed facets. Now smooth inside each strip and sharp at its border. The lip faces the turntable under its rim, and the door frame covers most of the chamfer.
+- **Equipment box fin frame (`AzB_Pwr_El_ElecBox`, 20) and status lamp bezel (`AzB_Pwr_El_StatusLamp`, 40):** rounded corners were flat-shaded; now round, as on the Sentinel's lamp.
+- **Weld frame (`AzB_WeldsFrame`):** 8 sliver triangles (1 × 4 mm) whose UVs collapsed to a line, so the game could draw a speck where it works out the bump map. Their short edges were merged (beads move under 1 mm; faces 1332 → 1324).
+- **Radome sight recess (`Az_RadomeShell`, 2 faces):** a 1 cm groove in the back wall, behind the sight. The wide panels beside it bent its edge faces 12.6°; its edges with the panels are now sharp, and the groove shades evenly inside.
+- **Flash hiders, IR window, lens (`Barrels_FlashHiders`, `Sgt_El_CameraIR`, `Sgt_El_CameraLens`):** weighted normals stored. The flash hiders don't change (0°), the IR window up to 6.3° and the lens up to 3.1°.
+- **Checks:** shading per scene 0 faults (was 8); Azimuth LODs rebuilt for the welds; export of every scene I007. Normals against the shipped models: the base, Azimuth with its LOD1–3, and Sight changed and were shipped. Barrel, ElevCenter, the mantlets, the Sight LODs and the base LODs didn't change.
