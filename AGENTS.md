@@ -37,4 +37,4 @@ Player weapons move one at a time to Kharak Arsenal (GV-Server-Mods/Kharak-Arsen
 
 ## Design and reference files
 
-Keep design notes, tool data, final renders, icons and reference images up to about 5 MB each in `Docs/design/<item>/`; put bigger sources (`.blend` work files, high-resolution reference sheets, videos) in `C:\Users\blayl\source\reference\GVK_Weapons\<item>\` and link them from the design doc, never only in a session scratchpad. Full rule: `~/.agents/AGENTS.md` §7.
+Keep design notes, tool data, icons and reference images up to about 5 MB each in `Docs/design/<item>/`. Review renders (previews, before/after shots, check sheets, the owner's screenshots) go only in `C:\Users\blayl\source\reference\GVK_Weapons\<item>\`, outside git (owner, 2026-12-14), as do bigger sources (`.blend` work files, high-resolution reference sheets, videos); never leave them only in a session scratchpad. Full rule: `~/.agents/AGENTS.md` §7.
