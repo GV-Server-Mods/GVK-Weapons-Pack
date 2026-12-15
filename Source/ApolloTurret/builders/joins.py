@@ -1,8 +1,9 @@
 """Every line ending on another closes in a point that lies over that line's near half (se-dev-blender, references/
-atlas-regions/seams.md, "Joins and ends"). Two decal faces at one height show in no set order: inside one mesh the
-face order decides, untried in game, and between two meshes they z-fight (the owner: "this seams is not correctly
-mitered", 2026-12-14, of a cone stem whose point showed on one facet and hid under the clamp step's line on the
-next). So the other line is cut away under every point, and no line lies over another.
+atlas-regions/seams.md, "Joins and ends"). Where two decals overlap, the game draws them with no depth write, so draw
+order decides, set only by face order inside one mesh (se-dev-blender, references/decals.md, "Lay layered decals side
+by side, not stacked"), and renders z-fight (the owner: "this seams is not correctly mitered", 2026-12-14, of a cone
+stem whose point showed on one facet and hid under the clamp step's line on the next). So the other line is cut away
+under every point, and no line lies over another.
 
 Run on the finished decal objects, after the drape.
 """
