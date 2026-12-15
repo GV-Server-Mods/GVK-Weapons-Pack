@@ -1270,3 +1270,24 @@ The owner, of a cone stem in the h57 renders: "at H57 this seams is not correctl
 - Mitres: 1,586 joints; broken as before (box panel outlines, footplate, the pit outline's corner), plus the drum's ring line meeting itself at a point between two tips.
 
 Review sheet (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h58_line_joins_before_after.png`.
+
+## 2026-12-15: Nose shroud
+
+The owner drew an armour shroud over the h57 side and front views ("It sits on top of the current front nose surface"; `refs/footplate-markup-15-2026-12-14.png`, `-16-`) with an AI concept (`refs/shroud-concept-2026-12-14.png`), keeping "the verydark metal front toe plate" and the plate's sides. Previews h59pre to h59pre5: a flat top ("you have some extra fold down the center"), sides at the skirt's 45 degrees from the border line ("the front hangs over the edges, and the back is too far in" until the sides were made parallel to the skirt faces), no lip at the nose, and a top of one width ("I don't like how it narrows at the top"). Those leave two shapes; the owner picked A: 45 degree sides, the back 0.41 m high in place of the drawn 0.58 m. Then: "transfer and integrate all of the details that were underneath it to the surface ... The back side of the cowl should look like a mechanical vent of sorts with some simple structural bits". Round h59.
+
+**Change:**
+- `shroud.py` (new): the shroud's planes and its rounded convex hull, joined to the plate by a boolean before the plain surface is taken, so lines drape over it; the vent (a 6 cm dark pocket, seven louvres, two straps, each set its own boolean); its decals: the neck's seam over it, a second seam where the strip line left the border, bolts by the neck's seam on the side faces, a #36 recess at each side's foot, the hatch centred on the top between the two seams, the axis triangle ahead of the neck's seam, top corner bolts, the nose's #36 against the top's front edge, two bolts on each strap.
+- `footplate.py` (new): builds the plate, the shroud and its vent, the dark faces and the decals in that order; `build_base.py` calls it in place of `build_plate.build_plate`.
+- `build_plate.py`: what lay on the prow's deck inside the border (the neck seam's run to the ring, the strip panel's line, their bolts, the two deck recesses, the hatch, the front triangle, the nose recess) is gone from it; `cut_from_plate` takes the material the cutter adds and the boolean it goes after; `Side.over_folds` takes the cut at an end that stops on a fold; `concave_trim` gives where a line stops on each side of a concave fold, so its two halves, each 1.5 mm off their faces, meet (the shroud's foot).
+- `decals.py`: a bolt can be laid square to a direction, turned whole quarter turns, on a strap too narrow for its corners at any angle.
+
+**Checks** on the h59 build:
+- Triangles: base 7,763 (7,098 in h58), azimuth 32,016, elevation 17,806.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings.
+- Decal fit: clamps, rotor, pit and radome none off; footplate 717 faces, 270 off, none on the shroud (the first build had 16 there: lines laid across its foot, the strip seam's end on the deck, and strap bolts whose corners hung off the straps at a slant).
+- Decal faces lying over others, 1 mm² or more: 158 pairs (165 in h58).
+- Groove direction: none mirrored, none on the scratches, 5 joints running apart: h58's 4 and the right nose corner's border, where three lines meet as at the left one.
+- Mitres: 1,588 joints, broken 34 and sharp 16, as in h58.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h59_*.png`.

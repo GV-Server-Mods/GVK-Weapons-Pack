@@ -1,5 +1,6 @@
-"""The Apollo's fixed base: footplate (build_plate) and, in version A, the eight-sided pedestal with the toothed ring
-on top of it; in version B only the toothed ring, on the footplate under the turning cone (build_azimuth).
+"""The Apollo's fixed base: footplate (footplate: the plate and its shroud) and, in version A, the eight-sided
+pedestal with the toothed ring on top of it; in version B only the toothed ring, on the footplate under the turning
+cone (build_azimuth).
 
 After docs/design/apollo-turret/concept-sheet-base-only.png (an AI drawing, not to scale: it sets the look, not
 sizes). Real geometry only where the sheet shows depth: the pedestal's planes, the channel round its foot, two
@@ -12,7 +13,8 @@ import bmesh
 from mathutils import Vector
 from common import (AXIS_Y, BASE_TOP, CONE_BOTTOM, FOOT_CHANNEL_R, FOOT_RING_GAP, FOOT_RING_R, PED_TOP, PEDESTAL,
                     VERSION, add_cyl, finalize, loft_closed, loft_loops, octagon_xy, offset_poly, Face)
-from build_plate import CHANNEL_DEPTH, FLOOR_LINE_GAP, SUNK, Footprint, build_plate
+from build_plate import CHANNEL_DEPTH, FLOOR_LINE_GAP, SUNK, Footprint
+from footplate import build_footplate
 from decals import DARK_BANDS, GEAR_BAND, THIN_W, Decals
 from panels import FlatPatch, diag_panel, flat_panel, front_panel
 
@@ -183,7 +185,7 @@ def foot_ring():
 
 
 def build_base(col, parent):
-    build_plate(col, parent, footprint())
+    build_footplate(col, parent, footprint())
     if VERSION == "B":
         build_gear(col, parent, foot_ring())
         return

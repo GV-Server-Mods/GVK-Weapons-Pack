@@ -418,13 +418,17 @@ class Decals:
         p = Vector(p)
         self.seam(chamfered([p - a - b, p + a - b, p + a + b, p - a + b], width * 0.3), nrm, closed=True, width=line)
 
-    def bolt(self, p, nrm, size=BOLT, material=DETAILS):
+    def bolt(self, p, nrm, size=BOLT, material=DETAILS, square_to=None):
         """A sunken bolt head size tall and as wide as its piece's own proportion (bolt head #1 is 50 x 53 px),
-        turned to a random angle so the heads look individually tightened."""
+        turned to a random angle so the heads look individually tightened. square_to: lay it square to that
+        direction, turned a random number of quarter turns, on a strip too narrow for its corners at any angle."""
         nrm = Vector(nrm).normalized()
         box = BOLT_PIECES.get(material, SUNKEN_BOLT)
-        self.quad(material, p, nrm, nrm.orthogonal(), size * (box[2] - box[0]) / (box[3] - box[1]), size, box,
-                  self.random.uniform(0, 360))
+        if square_to is None:
+            u_dir, turn = nrm.orthogonal(), self.random.uniform(0, 360)
+        else:
+            u_dir, turn = Vector(square_to), 90.0 * self.random.randrange(4)
+        self.quad(material, p, nrm, u_dir, size * (box[2] - box[0]) / (box[3] - box[1]), size, box, turn)
 
     def slot(self, p, nrm, along, length, width=None, material=DETAILS):
         """A pill slot lying along a direction (a handle slot or a slot mark)."""

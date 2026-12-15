@@ -24,9 +24,7 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize, offset_poly_var
-from decals import (ARROW, BOLT, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, DL,
-                    ACCESS_HATCH, HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HINGE, LONG_RECESS,
-                    OVER_SEAM,
+from decals import (ARROW, BOLT, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, DL, LONG_RECESS,
                     PILL_SLOT, SIGNS, Decals, Hole, faceted)
 
 UP = Vector((0, 0, 1))
@@ -196,28 +194,18 @@ SPLAY = 0.36               # a bracket's two returns spread apart toward the flo
 # refs/footplate-markup-6-2026-12-12.png; the two sides of the drawing agree to about a centimetre). Its three
 # seams up the skirt run straight across the plate or straight ahead, seen from above, where they used to run
 # parallel to the faces' end edges.
-NECK_SEAM = 0.32            # the neck's seam, ahead of the deck's fold at the neck
-NECK_PAST = 0.16            # it runs on this far inside the border before it turns for the dark ring
-NECK_RIM = 0.735            # where it meets the ring's front side, from the centre line (the line it kept when it
-                            # ran on to the channel's rim, 0.70 from the centre line)
+NECK_SEAM = 0.32            # the neck's seam, ahead of the deck's fold at the neck; over the shroud (shroud.py)
 CUT_SEAM = 0.12             # the seam on the prow's long side, behind the end of the nose's corner bevel. The
                             # border cuts its corner parallel to the bevel from this seam's end, and the nose's
                             # seam stands where that cut meets the border's nose side. The rear block's corners
                             # are laid out the same way, the block's side for the prow's and the tail for the
                             # nose: the owner, "do the same style on the tail of the footplate" (2026-12-12)
-STRIP_X = 0.55              # the strip panel's inner line, from the centre line
-STRIP_LEN = 1.84            # where that line leaves the border, ahead of the neck's seam
-STRIP_SLANT = 0.07          # and how far back it runs on its way in from the border
 BRACKET_U = (0.47, 2.19)    # the skirt bracket's corners, along the face's top fold
 BRACKET_RISE = 0.15         # its long side above the slope's foot
 BRACKET_RECESS = (0.38, 0.045)      # the recess under each end of its long side: length, gap from the corner
                             # (the owner's blue marks: 0.34 to 0.42 m long, drawn in place of one 0.60 m recess).
                             # They hang from the long side: h48 moved them down onto the band and the owner had them
                             # put back, "those were not on the bottom before, put them back!" (2026-12-13)
-PROW_RECESS = 0.56          # the three recesses on the prow's deck: the owner, they "should all be the same size
-                            # (the smaller size of the 3)" (2026-12-12), which was 0.56 m; no blue mark on them
-PROW_RECESS_AT = 0.90       # the two against the border's long sides, ahead of the neck's seam
-HATCH_FROM_ROOT = 0.22      # the hatch (decals.ACCESS_HATCH) starts this far ahead of the prow's root
 TAIL_RECESS = 0.70          # the recess on the tail's deck, against the border: 1.00 m until the owner circled it
                             # on the same view, "should be shrunk like 30%"
 
@@ -513,14 +501,16 @@ def floor_below(p: Vector) -> Vector:
 
 
 def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifier: str,
-                   operation: str = 'DIFFERENCE') -> None:
+                   operation: str = 'DIFFERENCE', material: int = 1, after: str | None = None) -> None:
     """One boolean on the plate (operation 'UNION' adds the cutter to it instead); the cutter stays out of the
-    export. What it cuts or adds is dark metal: the cutter's faces are on the plate's second material, shaded smooth
-    and mapped as the plate's are, and the new faces take all three from them; finalize's Smooth by Angle, which
-    the booleans go ahead of, then hardens its folds past KEEN_SMOOTH. Flat shaded, every edge of the pads' rounds
-    came out hard."""
+    export. What it cuts or adds is on the plate's material index material, dark metal unless given: the cutter's
+    faces are on it, shaded smooth and mapped as the plate's are, and the new faces take all three from them;
+    finalize's Smooth by Angle, which the booleans go ahead of, then hardens its folds past KEEN_SMOOTH. Flat shaded,
+    every edge of the pads' rounds came out hard. The boolean goes right after the bevel, or right after the boolean
+    named after (a cut into what another boolean added). No two solids in one cutter may touch or overlap: the
+    booleans then left the plate open."""
     for f in cutter.faces:
-        f.material_index = 1
+        f.material_index = material
         f.smooth = True
     cutter.normal_update()
     apply_box_uv(cutter)
@@ -535,7 +525,10 @@ def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifi
     helper.display_type = 'WIRE'
     mod = plate_ob.modifiers.new(modifier, 'BOOLEAN')
     mod.operation, mod.solver, mod.object, mod.material_mode = operation, 'EXACT', helper, 'INDEX'
-    plate_ob.modifiers.move(len(plate_ob.modifiers) - 1, 1)     # after the bevel, before the weighted normals
+    index = plate_ob.modifiers.find(after) if after else 0
+    if index < 0:
+        raise KeyError(after)
+    plate_ob.modifiers.move(len(plate_ob.modifiers) - 1, index + 1)     # before the weighted normals
 
 
 def build_channel(plate_ob, foot, col, parent):
@@ -626,6 +619,13 @@ def draped(tree: BVHTree, pts: list[Vector], step: float = 0.004) -> list[Stretc
     return [s for s in out if len(s.points) > 1 and (s.points[-1] - s.points[0]).length > 1e-4]
 
 
+def concave_trim(before: Vector, after: Vector) -> float:
+    """How far short of a concave fold a line stops on each face, so its two halves, each DL off its own face, meet
+    there: the faces' normals before and after the fold. Draped across the fold, the line's corner on it has no
+    one normal, so such a line is drawn as two lines that stop there (shroud.shroud_decals)."""
+    return DL * math.tan(math.acos(max(-1.0, min(1.0, before.dot(after)))) / 2)
+
+
 def fold_crossing(tree: BVHTree, a: Vector, b: Vector, nrm_a: Vector) -> tuple[Vector, Vector]:
     """Where a line laid on the mesh from a to b leaves the flat piece whose normal is nrm_a: the point on the
     fold (to 0.1 mm) and the next piece's normal."""
@@ -709,10 +709,17 @@ class Side:
         """A slot at p on a flat face with normal nrm, placed as given: a pad's top is not in the surface tree."""
         self.dec.slot(self.m(p), self.m(nrm), self.m(along), length, width)
 
-    def over_folds(self, pts, tip: bool = False, start_tip: bool = False) -> None:
+    def over_folds(self, pts, tip: bool = False, start_tip: bool = False,
+                   end_cuts: tuple[Vector | None, Vector | None] = (None, None)) -> None:
         """A line that crosses folds, laid on the bevelled mesh; tip: its end stops on another line, start_tip:
-        its start does. Whatever of it lies under the plate is dropped."""
+        its start does; end_cuts: the directions its start and its end are cut along, for an end at a fold it does
+        not cross (the fold's direction). Whatever of it lies under the plate is dropped."""
         stretches = [s for s in draped(self.tree, [self.m(p) for p in pts]) if s.nrm.z > UNDERSIDE]
+        if not stretches:
+            return
+        for s, end, cut in ((stretches[0], 0, end_cuts[0]), (stretches[-1], 1, end_cuts[1])):
+            if s.folds[end] is None and cut is not None:
+                s.folds[end] = self.m(cut)
         for i, s in enumerate(stretches):
             tips = (start_tip and i == 0, tip and i == len(stretches) - 1)
             self.dec.seam(s.points, s.nrm, tips=tips, cuts=s.folds)
@@ -835,25 +842,9 @@ def prow_corner(plate: Plate) -> tuple[Vector, Vector]:
     return cut_rear, deck_point(plate, *meet(cut_rear, plate.top[1] - plate.top[0], nose_line, ACROSS))
 
 
-@dataclass
-class Strip:
-    """The strip panel on one side of the prow's deck (gun's left), after the owner's red lines: the neck's seam
-    leaves the border at joint and turns at turn for the ring's front side (rim_neck); the strip's own line leaves
-    the border at leave, turns at inner and runs straight back to the ring (rim_strip)."""
-    joint: Vector
-    turn: Vector
-    rim_neck: Vector
-    leave: Vector
-    inner: Vector
-    rim_strip: Vector
-
-
-def prow_strip(plate: Plate) -> Strip:
-    ring_y = ring_outline(plate)[0].y
-    joint = prow_border(plate, plate.y_neck - NECK_SEAM)
-    leave = prow_border(plate, joint.y - STRIP_LEN)
-    return Strip(joint, deck_point(plate, joint.x - NECK_PAST, joint.y), Vector((NECK_RIM, ring_y, BASE_TOP)),
-                 leave, deck_point(plate, STRIP_X, leave.y + STRIP_SLANT), Vector((STRIP_X, ring_y, BASE_TOP)))
+def neck_joint(plate: Plate) -> Vector:
+    """Where the neck's seam crosses the prow's border line (gun's left)."""
+    return prow_border(plate, plate.y_neck - NECK_SEAM)
 
 
 def rear_corner(plate: Plate) -> tuple[Vector, Vector]:
@@ -1101,36 +1092,19 @@ def panel_decals(side: Side, panel: Panel) -> None:
 
 
 def prow_decals(side: Side, plate: Plate) -> list[Vector]:
-    """One side of the prow, after the owner's red lines: the neck's seam straight across the skirt and on inside
-    the border, where it turns for the dark ring; a seam straight across the skirt behind the nose's corner bevel
-    and one straight ahead down the nose's skirt, each ending on a corner of the border; the strip panel's line
-    from the border in and back to the ring; the recess against the border; the skirt's bracket with a small
-    recess under each end of its long side. Returns that side's half of the border line, neck to nose (left side
-    coordinates)."""
+    """One side of the prow, after the owner's red lines: a seam straight across the skirt behind the nose's
+    corner bevel and one straight ahead down the nose's skirt, each ending on a corner of the border; the skirt's
+    bracket with a small recess under each end of its long side. The neck's seam and what lay on the deck inside
+    the border are the shroud's (shroud.shroud_decals). Returns that side's half of the border line, neck to nose
+    (left side coordinates)."""
     flank = skirt_of(plate, 1)
-    nrm = deck_normal(plate, plate.top[0].y)
-    ahead = -flank.along
-    strip = prow_strip(plate)
-    joint, turn = strip.joint, strip.turn
-    # neck: straight across the skirt and the border, then a turn for the ring's front side
-    back = (strip.rim_neck - turn).normalized()
-    neck = across_fall(flank, joint.y)
-    skirt_seam(side, neck, cut_corners([neck.at(0.0), turn, strip.rim_neck])[1:], tip=True)
-    for sideways in (-BOLT_INSET, BOLT_INSET):
-        spot = strip.rim_neck - back * 0.07 + back.cross(UP) * sideways
-        side.bolt(Vector((spot.x, spot.y, BASE_TOP)))
-    side.bolt(joint + ahead * BOLT_INSET + flank.inward() * BOLT_INSET)
+    joint = neck_joint(plate)
     # corner bevel: the flank's seam ends on the border's corner, the border cuts its corner parallel to the
     # bevel from there, and the nose's seam comes straight up to the corner that cut ends on
     cut_rear, cut_front = prow_corner(plate)
     nose_seam, long_side_seam = nose_corner_seams(plate)
     skirt_seam(side, long_side_seam, [cut_rear], tip=True)
     skirt_seam(side, nose_seam, [cut_front], tip=True)
-    side.bolt(cut_rear + Vector((-BOLT_INSET, 0.03, 0)))
-    side.bolt(cut_front + Vector((-0.03, BOLT_INSET, 0)))
-    # strip panel: one line from the border in, then straight back to the ring
-    side.over_folds(cut_corners([strip.rim_strip, strip.inner, strip.leave]), tip=True, start_tip=True)
-    side.bolt(strip.inner + Vector((BOLT_INSET, BOLT_INSET, 0)))
     # skirt: a bracket (a dark pad) with a recess hanging from each end of its long side, on the pad's top
     bracket = bracket_panel(plate)
     panel_line(side, bracket)
@@ -1140,7 +1114,6 @@ def prow_decals(side: Side, plate: Plate) -> list[Vector]:
     lift = flank.down * PAD_EDGE_GAP + flank.nrm * RAISE
     side.recess(first + run * gap + lift, first + run * (gap + length) + lift, flank.down, flank.nrm)
     side.recess(last - run * (gap + length) + lift, last - run * gap + lift, flank.down, flank.nrm)
-    seam_recess(side, joint + ahead * PROW_RECESS_AT, ahead, flank.inward(), PROW_RECESS, nrm)
     return [joint, cut_rear, cut_front, deck_point(plate, 0.0, cut_front.y)]
 
 
@@ -1178,41 +1151,15 @@ def rear_decals(side: Side, plate: Plate) -> list[Vector]:
     return [joint, cut_front, cut_rear, Vector((0.0, cut_rear.y, BASE_TOP))]
 
 
-def centre_decals(dec: Decals, plate: Plate, foot) -> None:
-    """The prow hatch on the centre line, with a slot into each cut corner, a recess inside it against its side
-    nearest the cone (its stencil's top) and two hinges over its front seam (its foot)."""
-    root = max(plate.neck, foot.front)
-    across, along = ACCESS_HATCH
-    side = across / 2
-    a0, a1 = root + HATCH_FROM_ROOT, root + HATCH_FROM_ROOT + along
-    nrm = plate.nrm(a1)
-    dec.loop([plate.at(a0, side), plate.at(a1, side), plate.at(a1, -side), plate.at(a0, -side)], nrm, cut=HATCH_CUT,
-             small=HATCH_CHAMFER)
-    inset, length, width = HATCH_SLOT
-    for a, da in ((a0, 1), (a1, -1)):
-        for left, dl in ((side, -1), (-side, 1)):
-            centre = plate.at(a + da * inset, left + dl * inset)
-            dec.slot(centre, nrm, plate.at(a + da, left + dl) - plate.at(a, left), length, width)
-    dec.text(plate.at((a0 + a1) / 2, 0), nrm, Vector((0, 1, 0)), "ACCESS 01", STENCIL)
-    half = HATCH_RECESS / 2
-    dec.recess(plate.at(a0, half), plate.at(a0, -half), plate.at(a1, 0) - plate.at(a0, 0), nrm, LONG_RECESS)
-    offset, hinge_w, hinge_h = HINGE
-    for left in (offset, -offset):
-        dec.quad(DETAILS, plate.at(a1, left), nrm, plate.at(a1, 1.0) - plate.at(a1, 0.0), hinge_w, hinge_h,
-                 HANDLE_POCKET, lift=DL + OVER_SEAM)
-
-
 def marking_decals(dec: Decals, plate: Plate, panels: list[Panel]) -> None:
-    """The plate's printed markings: a white triangle ahead of the dark ring and one behind it on the centre line,
-    pointing at the turning axis; a white stencil code on the top of two dark side panels, one each side, front left
+    """The plate's printed markings: a white triangle behind the dark ring on the centre line, pointing at the
+    turning axis (the one ahead of it is on the shroud's top); a white stencil code on the top of two dark side panels, one each side, front left
     and rear right. The rear deck's CAUTION MOVING PARTS sign is gone (the owner: "remove the one on the foot",
     2026-12-13)."""
     base, out = AXIS_MARK
     depth = base * (ARROW[2] - ARROW[0]) / (ARROW[3] - ARROW[1])      # Atlas2 is square: box ratio = pixel ratio
-    ring = ring_outline(plate)
-    for y, toward in ((ring[0].y - out, 1.0), (ring[-1].y + out, -1.0)):
-        dec.quad(SIGNS, deck_point(plate, 0.0, y), deck_normal(plate, y), Vector((0.0, -toward, 0.0)), depth,
-                 base, ARROW)
+    dec.quad(SIGNS, Vector((0.0, ring_outline(plate)[-1].y + out, BASE_TOP)), UP, Vector((0.0, 1.0, 0.0)), depth, base,
+             ARROW)
     for panel, sign, box in ((panels[0], 1, CODE_MXS), (panels[-1], -1, CODE_SERIAL)):
         skirt = panel.skirt
         first, last = panel.legs
@@ -1237,9 +1184,9 @@ def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot) -> None:
     that pad's wall or the top of that recess's wall, and dec cuts off the half that would lie under the pad or over
     the recess), the bolts seated on the plate as built (Side.seat): the line round the dark ring and the circle on
     its sunk floor; a border line on
-    the prow and one on the rear block, each with dark trapezoid recesses against its inner side, and a line each
-    side of the rear block's deck from the ring to its border; seams across the skirt at the neck, across the rear
-    block and beside each corner face, with bolts beside them; a strip panel each side of the prow; a hatch; a
+    the prow and one on the rear block, the rear's with a dark trapezoid recess against its inner side, and a line
+    each side of the rear block's deck from the ring to its border; seams across the skirt across the rear block and
+    beside each corner face, with bolts beside them; a
     bracket on each of the prow's long skirt faces and a recess at the foot of the nose's and the tail's (each fits
     between its two seams, RECESS_MARGIN clear of each: the owner's blue mark on the nose's is that size); the
     line round each of the six dark panels round the cone, the recess at each one's foot and its two vents. One
@@ -1253,7 +1200,6 @@ def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot) -> None:
         for panel in panels:
             panel_decals(side, panel)
             foot_recess(side, panel.skirt, panel_recess_length(panels), RAISE)
-    centre_decals(dec, plate, foot)
     marking_decals(dec, plate, panels)
     dec.seam(ring_line(plate), UP, closed=True)
     if foot.floor_line:
@@ -1265,23 +1211,7 @@ def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot) -> None:
     nose_y, tail_y = prow[-1].y, rear[-1].y
     nose_nrm = deck_normal(plate, nose_y)
     dec.seam(both_halves(prow), nose_nrm, tips=(True, True))    # each end stops on a neck seam
-    seam_recess(whole, deck_point(plate, 0.0, nose_y), ACROSS, Vector((0, 1, 0)), PROW_RECESS, nose_nrm)
     dec.seam(both_halves(rear), UP, tips=(True, True))          # each end stops on the rear seam
     seam_recess(whole, Vector((0.0, tail_y, BASE_TOP)), ACROSS, Vector((0, -1, 0)), TAIL_RECESS, UP)
     for skirt, seam_x in ((skirt_of(plate, plate.n - 1), prow[-2].x), (skirt_of(plate, plate.n // 2 - 1), rear[-2].x)):
         foot_recess(whole, skirt, min(RECESS_LENGTH, 2 * (seam_x - RECESS_MARGIN)), RAISE)
-
-
-def build_plate(col, parent, foot):
-    plate = Plate()
-    plate_ob = build_plate_mesh(plate, col, parent)
-    if foot.channel:
-        build_channel(plate_ob, foot, col, parent)
-    plain = surface_tree(plate_ob)
-    ring, patches = ring_face(plate), dark_patches(plate)
-    build_recesses(plate_ob, [ring])
-    build_pads(plate_ob, patches)
-    dec = Decals(holes=recess_holes([ring] + [face for patch in patches for face in patch]))
-    plate_decals(plate, Surface(plain, surface_tree(plate_ob)), dec, foot)
-    dec.finish("Plate_", col, parent)
-    return plate
