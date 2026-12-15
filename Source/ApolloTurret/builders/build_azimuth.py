@@ -15,7 +15,7 @@ from breech_pit import LINER, Profile, carve_pit, cut_pit, measure_pit, pit_outl
 from common import (AXIS_Y, CONE_BOTTOM, CONE_BOTTOM_R, ROTOR_BOTTOM, ROTOR_TOP, TURNING_PLATE_H, VERSION, Z_BORE,
                     finalize, add_box, add_cyl, add_prism, loft_loops, offset_poly)
 from decals import (ACCESS_HATCH, ACCESS_PANEL, BOLT, CAUTION_MOVING, DARK_BANDS, DARK_DETAILS, DETAILS, DL,
-                    HANDLE_POCKET, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HAZARD, HAZARD_PAIRS, HINGE, KEYED_BORE,
+                    HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HAZARD, HAZARD_PAIRS, HINGE, KEYED_BORE,
                     LONG_RECESS, OVER_SEAM, VENT_COVER, faceted,
                     LIGHT_BANDS, LIGHT_DETAILS, PILL_SLOT, RECT_VENT, SEAM_U_PER_M, SEAM_W, SEAMS, SIGNS,
                     STEEL_DETAILS, THIN_CORNER_CUT, THIN_W, BOLT_CLEAR, Decals, line_piece)
@@ -353,7 +353,7 @@ def front_hatch(cone: Revolved, dec: Decals, foot: float) -> None:
     t0 = foot + FRONT_HATCH / cone.slant
     t1 = t0 + along / cone.slant
     half = math.degrees(across / 2 / cone.radius((t0 + t1) / 2))
-    ConePatch(cone, -half, half).loop(dec, [(0, t0), (1, t0), (1, t1), (0, t1)], cut=HATCH_CUT)
+    ConePatch(cone, -half, half).loop(dec, [(0, t0), (1, t0), (1, t1), (0, t1)], cut=HATCH_CUT, small=HATCH_CHAMFER)
     inset, length, width = HATCH_SLOT
     for t, rise in ((t0, 1), (t1, -1)):
         t_slot = t + rise * inset / cone.slant

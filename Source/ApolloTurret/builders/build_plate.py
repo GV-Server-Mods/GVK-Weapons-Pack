@@ -25,7 +25,8 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize, offset_poly_var
 from decals import (ARROW, BOLT, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, DL,
-                    ACCESS_HATCH, HANDLE_POCKET, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HINGE, LONG_RECESS, OVER_SEAM,
+                    ACCESS_HATCH, HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HINGE, LONG_RECESS,
+                    OVER_SEAM,
                     PILL_SLOT, SIGNS, Decals, Hole, faceted)
 
 UP = Vector((0, 0, 1))
@@ -1185,7 +1186,8 @@ def centre_decals(dec: Decals, plate: Plate, foot) -> None:
     side = across / 2
     a0, a1 = root + HATCH_FROM_ROOT, root + HATCH_FROM_ROOT + along
     nrm = plate.nrm(a1)
-    dec.loop([plate.at(a0, side), plate.at(a1, side), plate.at(a1, -side), plate.at(a0, -side)], nrm, cut=HATCH_CUT)
+    dec.loop([plate.at(a0, side), plate.at(a1, side), plate.at(a1, -side), plate.at(a0, -side)], nrm, cut=HATCH_CUT,
+             small=HATCH_CHAMFER)
     inset, length, width = HATCH_SLOT
     for a, da in ((a0, 1), (a1, -1)):
         for left, dl in ((side, -1), (-side, 1)):

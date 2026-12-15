@@ -8,7 +8,10 @@ import math
 from dataclasses import dataclass
 from mathutils import Matrix, Vector
 from common import AXIS_Y, offset_poly
-from decals import BOLT, DARK_DETAILS, DETAILS, DL, OVER_SEAM, SEAMS, Decals, RecessPiece, faceted
+from decals import BOLT, CORNER_CUT, DARK_DETAILS, DETAILS, DL, OVER_SEAM, SEAMS, Decals, RecessPiece, faceted
+
+SHORT_PIECE = 0.04          # m: a line crosses a fold this near a corner of its path without splitting there
+SHALLOW = math.cos(math.radians(45.0))  # nor where it meets the fold at under 45 degrees
 
 Waypoint = tuple[float, float]      # (degrees from the front, positive toward the gun's left; height fraction)
 
@@ -22,6 +25,16 @@ class Run:
     first: int
     last: int
     cuts: tuple[Vector | None, Vector | None] = (None, None)
+
+
+Tips = tuple[bool, bool]
+
+
+def seam_runs(dec: Decals, runs: list[Run], width: float | None, material: str, tips: Tips = (False, False)) -> None:
+    """Each run as a seam, the line's first and last ends closed in points if tips says so."""
+    for i, run in enumerate(runs):
+        ends = (tips[0] and i == 0, tips[1] and i == len(runs) - 1)
+        dec.seam(run.points, run.normal, width=width, material=material, tips=ends, cuts=run.cuts)
 
 
 @dataclass
@@ -79,20 +92,69 @@ class Revolved:
         a = self.edge(self.facet(deg))
         return self.rim(a, t).lerp(self.rim(a + self.step, t), (deg - a) / self.step)
 
+    def _folds(self, lo: float, hi: float) -> list[int]:
+        """The folds strictly between two angles."""
+        return list(range(self.facet(lo) + 1, math.ceil(round((hi - self.phase) / self.step, 9))))
+
     def _leg(self, start: Waypoint, end: Waypoint) -> list[Waypoint]:
-        """start to end with a point wherever the line crosses to the next facet."""
+        """start to end with a point wherever the line crosses to the next facet, but within SHORT_PIECE of either
+        end: a shorter piece beside a corner can't carry the corner's mitre (its corners crossed over and it turned
+        over, round h57), so the line runs on over that fold and the drape lays it down. Bevelled folds are always
+        crossed at a point, the line going over them on a strip of its own."""
         (d0, t0), (d1, t1) = start, end
-        lo, hi = min(d0, d1), max(d0, d1)
-        cuts = [self.edge(k) for k in range(self.facet(lo) + 1, math.ceil(round((hi - self.phase) / self.step, 9)))]
+        folds = self._folds(min(d0, d1), max(d0, d1))
         if d1 < d0:
-            cuts.reverse()
-        return [start] + [(d, t0 + (t1 - t0) * (d - d0) / (d1 - d0)) for d in cuts] + [end]
+            folds.reverse()
+        a, b = self.point(*start), self.point(*end)
+        crossings = []
+        for k in folds:
+            d = self.edge(k)
+            p = (d, t0 + (t1 - t0) * (d - d0) / (d1 - d0))
+            room = min((self.point(*p) - a).length, (self.point(*p) - b).length)
+            if self.sharp(k) or (room >= SHORT_PIECE and not self._shallow(b - a, k)):
+                crossings.append(p)
+        return [start] + crossings + [end]
+
+    def _shallow(self, along: Vector, fold: int) -> bool:
+        """Does a line this way cross the fold at a slant too shallow to cut it along the fold (its ends' corners
+        would land far along it)? It runs on over the fold then, and the drape lays it down."""
+        return along.length > 1e-9 and abs(along.normalized().dot(self.fold_line(fold))) > SHALLOW
 
     def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float | None = None,
-             material: str = SEAMS) -> None:
-        """A panel line through the waypoints, one mitred run per plane: per facet, or one run on a flat ring."""
-        for run in self._runs(waypoints, closed):
-            dec.seam(run.points, run.normal, width=width, material=material)
+             material: str = SEAMS, tips: Tips = (False, False)) -> None:
+        """A panel line through the waypoints, one mitred run per plane: per facet, or one run on a flat ring. tips: as
+        Decals.seam's, for the line's two ends."""
+        runs = self._runs(waypoints, closed)
+        self._mitre_folds(runs, waypoints, closed)
+        seam_runs(dec, runs, width, material, tips)
+
+    def fold_line(self, k: int) -> Vector:
+        """Up fold k, between facets k - 1 and k."""
+        return (self.rim(self.edge(k), 1) - self.rim(self.edge(k), 0)).normalized()
+
+    def _on_fold(self, deg: float) -> int | None:
+        k = self.facet(deg)
+        return next((fold for fold in (k, k + 1) if abs(self.edge(fold) - deg) < 1e-6), None)
+
+    def _mitre_folds(self, runs: list[Run], waypoints: list[Waypoint], closed: bool) -> None:
+        """Runs on neighbouring facets cut along the fold between them, and an end crossing onto a fold cut along it,
+        so pieces meet edge to edge: cut square across each, they left a hairline wedge on every fold, light on the
+        groove (the owner's "broken" lines, 2026-12-14). Bevelled folds are carried over on strips of their own."""
+        for before, after in zip(runs, runs[1:]):
+            fold = max(before.last, after.first)
+            if abs(before.last - after.first) == 1 and not self.sharp(fold):
+                line = self.fold_line(fold)
+                before.cuts, after.cuts = (before.cuts[0], line), (line, after.cuts[1])
+        if closed or not runs:
+            return
+        for run, (deg, _), (other, _), end in ((runs[0], waypoints[0], waypoints[1], 0),
+                                                (runs[-1], waypoints[-1], waypoints[-2], 1)):
+            fold = self._on_fold(deg)
+            along = run.points[1] - run.points[0] if end == 0 else run.points[-1] - run.points[-2]
+            if fold is None or abs(other - deg) < 1e-9 or self.sharp(fold) or self._shallow(along, fold):
+                continue
+            line = self.fold_line(fold)
+            run.cuts = (line, run.cuts[1]) if end == 0 else (run.cuts[0], line)
 
     def _runs(self, waypoints: list[Waypoint], closed: bool) -> list["Run"]:
         """The line through the waypoints split into one run per plane it crosses, in order."""
@@ -100,14 +162,14 @@ class Revolved:
         if closed:
             mid = ((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2)
             pts = [mid] + pts[1:] + [pts[0], mid]
-        pieces: list[tuple[Waypoint, Waypoint]] = []
+        pieces: list[tuple[Waypoint, Waypoint, bool]] = []      # and whether the piece starts on a fold crossed
         for start, end in zip(pts, pts[1:]):
             leg = self._leg(start, end)
-            pieces += zip(leg, leg[1:])
+            pieces += [(p, q, i > 0) for i, (p, q) in enumerate(zip(leg, leg[1:]))]
         runs: list[Run] = []
-        for p, q in pieces:
+        for p, q, crossed in pieces:
             k = self.facet((p[0] + q[0]) / 2)
-            if not runs or (k != runs[-1].last
+            if not runs or (crossed and k != runs[-1].last
                             and self.facet_normal(k).dot(self.facet_normal(runs[-1].last)) < 1 - 1e-9):
                 runs.append(Run([self.point(*p)], self.facet_normal(k), k, k))
             runs[-1].last = k
@@ -257,10 +319,11 @@ class Faceted(Revolved):
         return (self.vertex(k, 1) - self.vertex(k, 0)).normalized()
 
     def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float | None = None,
-             material: str = SEAMS) -> None:
+             material: str = SEAMS, tips: Tips = (False, False)) -> None:
         """As Revolved.path, with the line carried over each bevelled fold on a strip of its own, each piece cut
         along the fold."""
         runs = self._runs(waypoints, closed)
+        self._mitre_folds(runs, waypoints, closed)
         strips: list[Run] = []
         for before, after in zip(runs, runs[1:]):
             fold = self._fold_between(before, after)
@@ -276,8 +339,8 @@ class Faceted(Revolved):
             after.cuts = (line, after.cuts[1])
             strips.append(Run([before.points[-1], after.points[0]], (before.normal + after.normal).normalized(),
                               fold, fold, (line, line)))
-        for run in runs + strips:
-            dec.seam(run.points, run.normal, width=width, material=material, cuts=run.cuts)
+        seam_runs(dec, runs, width, material, tips)
+        seam_runs(dec, strips, width, material)
 
     def _fold_between(self, before: Run, after: Run) -> int | None:
         """The bevelled fold vertex a line crosses from one run to the next, if any."""
@@ -287,13 +350,8 @@ class Faceted(Revolved):
         fold = max(k0, k1)
         return fold if self.sharp(fold) else None
 
-    def _leg(self, start: Waypoint, end: Waypoint) -> list[Waypoint]:
-        (d0, t0), (d1, t1) = start, end
-        lo, hi = min(d0, d1), max(d0, d1)
-        cuts = [self.edge(k) for k in range(self.facet(lo) + 1, self.facet(hi) + 1) if lo < self.edge(k) < hi]
-        if d1 < d0:
-            cuts.reverse()
-        return [start] + [(d, t0 + (t1 - t0) * (d - d0) / (d1 - d0)) for d in cuts] + [end]
+    def _folds(self, lo: float, hi: float) -> list[int]:
+        return [k for k in range(self.facet(lo) + 1, self.facet(hi) + 1) if lo < self.edge(k) < hi]
 
 
 def wrap_uv(ob, surface: Revolved, scale: float = 0.40) -> None:
@@ -329,12 +387,13 @@ class ConePatch:
     def _from_metres(self, pts) -> list[Waypoint]:
         return [self._waypoint(x / self.width, y / self.height) for x, y in pts]
 
-    def loop(self, dec: Decals, st, cut: float = 0.0, inset: float = 0.0, width: float | None = None) -> None:
+    def loop(self, dec: Decals, st, cut: float = 0.0, inset: float = 0.0, width: float | None = None,
+             small: float = CORNER_CUT) -> None:
         pts = [(s * self.width, t * self.height) for s, t in st]
         if inset:
             pts = offset_poly(pts, inset)
         if cut:
-            pts = faceted(pts, cut)
+            pts = faceted(pts, cut, small=small)
         self.surface.path(dec, self._from_metres(pts), closed=True, width=width)
 
     def seam(self, dec: Decals, st, width: float | None = None) -> None:

@@ -1227,3 +1227,26 @@ The owner: "can we look at using the keen seam on all of the painted surfaces? I
 - Line spacing, measured from the nearest sharp edge: unchanged, the drum's frame 11.0 m of line at 5.0 cm, the clamp steps and the cone's pit lines at 5.0 cm.
 
 Review sheets (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\` `h56_preview_keen_seams.png` (the three options), `h56_keen_seams_cone.png` and `h56_keen_seams_drum.png` (before and after, as built).
+
+## 2026-12-14: Keen's seam mitred, run one way, off its scratches
+
+The owner: "you have some broken miters and missing 45 degree chamfers. Also the Access panels corners are too close to the chamfers so they look too round overall in the corners now"; for the hatches, "B: 10 mm small chamfers". Round h57.
+
+**Change:**
+- `grooves.py` (new), run after the drape: every face of Keen's seam (#58) is made right-handed, turned so each line's one-sided groove runs one way along it (neighbours found by shared corners), and laid in the strip's clean run, u 0.15 to 0.74 (`decals.CLASSIC_CLEAN_U`): the strip has light scratch marks at u 0.13, 0.14 and 0.96, fainter from 0.75 to 0.86.
+- `revolved.py`: on the cone a line's pieces meet along the facet folds (no square ends leaving a light hairline); a line is not split at a fold within 4 cm of a corner (`SHORT_PIECE`) or crossed at under 45 degrees (`SHALLOW`), where the drape lays it over the fold. Open paths take end tips.
+- `cone_clamps.py`: a clamp step's line takes over the foot belt from the first fold 3 cm out beyond its corner (`RUN_IN`), so the belt corners are chamfered like any other; the rear upright seam ends in a point on the step line's middle.
+- `decals.py`, `build_azimuth.py`, `build_plate.py`: the access hatches' 7 cm corner cuts get 10 mm chamfers of their own (`HATCH_CHAMFER`); their slots 9.25 cm in (8.5 before).
+
+**Checks** on the h57 build:
+- Classic seams: 1,904 faces, 347 mirrored, 183 turned, 1,304 moved off the scratches.
+- Triangles: base 7,020, azimuth 31,618, elevation 17,612.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings.
+- Decal fit: clamps 227 faces, pit 65, radome 457 and rotor 344, none off; footplate 678 faces, 267 off, as in h52.
+- Groove direction: 5 faces against their neighbour (7 before), all at the footplate's prow and tail 45-degree joints; none mirrored (16 before).
+- Mitres: outside the footplate and the box panels' outlines, one broken corner left, the gun pit's dark outline (as before).
+
+Left for the footplate round: the 5 groove flips at the prow and tail joints, and a light streak across a line at the footplate's deck fold.
+
+Review sheets (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\` `h57_hatch_corner_options.png`, `h57_line_candidates.png`, `h57_seam_fixes_before_after.png`; markup views `h57_persp.png`, `h57_front.png`, `h57_side.png` and the base-only `h57base_front.png`, `h57base_side.png`, `h57base_top.png`.

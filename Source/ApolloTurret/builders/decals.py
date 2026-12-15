@@ -63,6 +63,10 @@ DARK_BANDS, SIGNS = "Atlas4_Darker", "Atlas2"
 # (the owner: "they look too contrasted right now", "go with Keen's classic seam", 2026-12-13)
 LIGHT_BANDS = "Decals"
 CLASSIC_SEAM = (0.0, 0.0073, 1.0, 0.0239)
+# Its scratches: light marks across the strip at u 0.13 and 0.14, 0.96, and fainter from 0.75 to 0.86 and under 0.14
+# (read from the atlas's cm and add alpha), which read as broken lines where a line's U crossed them (the owner's
+# "broken miters", 2026-12-14). Every line's U is kept in the clean run between (grooves.py).
+CLASSIC_CLEAN_U = (0.15, 0.74)
 LINE_PIECES = {LIGHT_BANDS: CLASSIC_SEAM, SEAMS: CLASSIC_SEAM}  # each material's line piece; else PANEL_LINE
 LINE_WIDTHS = {LIGHT_BANDS: THIN_W, DARK_BANDS: THIN_W}         # each material's line width; else SEAM_W
 # Its bolts, on the same material and atlas: bolt head #1, a round head with two opposed notches (Decals_Atlas_A_01,
@@ -132,7 +136,10 @@ OVER_SEAM = 0.0005
 ACCESS_HATCH = (0.88, 0.64) # across, top to bottom (on the cone: across at its middle height, then up the slope)
 HATCH_CUT = 0.07            # the corners are cut off from this far before the corner; every other line's corner that
                             # turns 45 degrees or more and is no join has the small chamfer (CORNER_CUT)
-HATCH_SLOT = (0.085, 0.09, 0.0423)  # a pill slot pointing into each cut corner: its centre this far in from both
+HATCH_CHAMFER = 0.010       # the cut's own two corners' chamfer: at CORNER_CUT the corners read as round (the owner:
+                            # "the Access panels corners are too close to the chamfers so they look too round", then
+                            # 10 mm, the least a SEAM_W line's 45 degree turn takes without folding over, 2026-12-14)
+HATCH_SLOT = (0.0925, 0.09, 0.0423)  # a pill slot pointing into each cut corner: its centre this far in from both
                             # sides, its length and width (the piece's own 110 x 234 px; 40 mm stretched it 6%)
 HATCH_RECESS = 0.48         # a #36 recess against the top: the owner's blue mark on the footplate's h24 straight-down
                             # view, 0.48 m long ("add a 36 decal at the blue marks", 2026-12-12,
@@ -190,13 +197,13 @@ def corner_cut(width: float) -> float:
     return CORNER_CUT if width > (THIN_W + SEAM_W) / 2 else THIN_CORNER_CUT
 
 
-def faceted(pts, start, closed=True):
+def faceted(pts, start, closed=True, small=CORNER_CUT):
     """The polyline with each corner cut off by one straight piece, from start before the corner to start after
     it: a hard 45 degree cut on a square corner (the owner found turns in 22.5 degree steps too soft,
     2026-12-12). A corner that turns less than SHARP_TURN stays a plain kink, and so do an open line's two ends,
-    where it joins an edge or another line. A cut longer than CORNER_CUT leaves corners of its own that turn 45
-    degrees, and each of those gets the small chamfer too (the owner: "I want that 7.5mm chamfer on those 45
-    degree angles too", 2026-12-13)."""
+    where it joins an edge or another line. A cut longer than small leaves corners of its own that turn 45
+    degrees, and each of those gets a small chamfer of that size too (the owner: "I want that 7.5mm chamfer on
+    those 45 degree angles too", 2026-12-13)."""
     pts = [Vector(p) for p in pts]
     n = len(pts)
     out = []
@@ -212,7 +219,7 @@ def faceted(pts, start, closed=True):
             out.append(p)
             continue
         out += [p + a * reach, p + b * reach]
-    return out if start <= CORNER_CUT else faceted(out, CORNER_CUT, closed)
+    return out if start <= small else faceted(out, small, closed, small)
 
 
 Corner = tuple[Vector, tuple[float, float]]     # a decal face's corner: its point on the surface and its uv
@@ -378,11 +385,11 @@ class Decals:
         width = width or length * (box[2] - box[0]) / (box[3] - box[1])
         self.quad(material, p, nrm, Vector(along).cross(nrm), width, length, box)
 
-    def loop(self, pts, nrm, inset=0.0, cut=0.0, width=None):
+    def loop(self, pts, nrm, inset=0.0, cut=0.0, width=None, small=CORNER_CUT):
         """A closed panel line round a polygon, optionally moved inward by inset; cut is how far before each corner
-        its turn begins."""
+        its turn begins, small the chamfer on the cut's own corners."""
         pts = self.inset_points(pts, nrm, inset) if inset else [Vector(p) for p in pts]
-        self.seam(faceted(pts, cut) if cut else pts, nrm, closed=True, width=width)
+        self.seam(faceted(pts, cut, small=small) if cut else pts, nrm, closed=True, width=width)
 
     @staticmethod
     def inset_points(pts, nrm, inset):
