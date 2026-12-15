@@ -27,7 +27,7 @@ from grooves import tidy_classic_seams
 from joins import clip_under_tips
 
 MATS = ["PaintedMetal_Colorable", "PaintedMetal_Darker", "PaintedMetal_VeryDark", "Metal_Dull", "BlackMetal",
-        "PlasticWhite", "Rubber"] + DECAL_MATERIALS
+        "PlasticWhite", "Rubber", "Terminal"] + DECAL_MATERIALS
 
 
 def seut_scene():

@@ -1291,3 +1291,22 @@ The owner drew an armour shroud over the h57 side and front views ("It sits on t
 - Mitres: 1,588 joints, broken 34 and sharp 16, as in h58.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h59_*.png`.
+
+## 2026-12-15: Shrouds at full width, the tail's shroud, seams along the old fold, terminal panel
+
+The owner, of h59's nose shroud: "What if you widen the shroud so it matches the footplate edges and continues those slopes?" (preview h60pre_wide: "I like that"), then "I want to do the same for the tail end" (h60pre_tail), then "Yes keep it and detail it. I want the top of the verydark metal foot slabs to integrate better with the sloped top surfaces now, because like at the back the new ramp cuts through it". Then, on h60: "I want more interesting seam lines on the front like we used to have. I also want seam lines where along where the top of the plate used to be located running along the sides longways on the shroud. Also we need a terminal access panel on the back" (picked: the tail shroud's top, a flush screen; then "Why isn't putting it over the seam an option?"). Rounds h60 and h61.
+
+**Change:**
+- `shroud.py`: both shrouds from one rule: their sides, corners and end are the plate's own skirt planes, the top holds the end's edge and the side's level-across direction (so its edges run at one width), the vent face leans back off the cone. Prow 1.32 m wide, tail 1.91 m. The deck's lines and details are carried up onto them (`Shroud.lifted`); the dark slabs' deck pieces lie on the tops (`capped`). The prow's strip lines come up from the bracket's line, over the top's edge, in at 45 degrees to 0.55 m off the centre line and back to the neck's seam (h61); a line along each side where the deck's fold ran (`fold_line`), in pieces ending in points on the seams it meets; bolts under the fold line as on the skirts, and under the top's edge where the side is tall enough. The prow's vent has 8 louvres, lifted so the lowest clears the pocket's floor by 6 mm (touching it sealed a void, which `check_winding` found); the tail's has one.
+- `terminal.py` (new): Keen's Terminal keypad screen (146 x 250 mm) in an 18 mm recess with 45 degree walls over the tail's rear seam; the recess's mouth cuts the lines off; `TerminalScreen_section_1` and `detector_terminal_1` (SEUT's unit box, display size 0.5: the game reads a detector as a unit box under its matrix, `MyUseObjectsComponent`; scene_checks caught a box built at display size 1.0). The tail's triangle moves between the terminal and the tail's recess.
+- `build_plate.py`: the prow's and the rear deck's decals move to `shroud.py`; `bracket_decals` keeps the bracket's line and recesses. `footplate.py` adds the tail shroud, the terminal and its hole. `build_all.py` links the `Terminal` material.
+
+**Checks** on the h61 build:
+- Triangles: base 8,203 (7,763 in h59), azimuth 32,016, elevation 17,806.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 64 closed parts, 0 inside out. `sweep_check.py`: clear at every angle from -20 to +45 degrees on 8 headings.
+- Decal fit: clamps, rotor, pit and radome none off; footplate 766 faces, 263 off (270 in h59), none floating: lines against the dark slabs' walls and the corner seams under the slabs' edges, as before.
+- Decal faces lying over others, 1 mm2 or more: 171 pairs (158 in h59). The new ones are line over line, 3 to 38 mm2, under the points where the fold lines and the strip lines end on the seams they meet; close renders show the joins clean.
+- Groove direction: one joint running apart, on the cone, as before. Mitres: 1,558 joints, broken 30 and sharp 16 (34 and 16 in h59), none new.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h60*.png`, `h61*.png`.

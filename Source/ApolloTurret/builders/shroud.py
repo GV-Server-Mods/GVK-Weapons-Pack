@@ -1,43 +1,62 @@
-"""The armour shroud on the prow's deck, unioned into the footplate: a wedge that rises from the nose's border line to
-0.42 m at its back, behind which the cone turns, with a louvred vent in its back.
+"""The armour shrouds on the footplate's prow and tail, unioned into it. Each carries the 45 degree skirt faces under
+it (its sides, its corners, its end) on up to a flat top of one width, which comes down to the deck along the nose's
+or the tail's edge; its face toward the cone, which turns close behind it, leans back off the cone and holds a
+louvred vent.
 
-The owner drew it over the h57 views and an AI concept sheet, none to scale ("It sits on top of the current front nose
-surface", docs/design/apollo-turret/refs/footplate-markup-15-2026-12-14.png, footplate-markup-16-2026-12-14.png,
-shroud-concept-2026-12-14.png), keeping "the verydark metal front toe plate" and the plate's sides as they were. On the
-previews (2026-12-14 and 15): a flat top, one width all along ("I don't like how it narrows at the top"); each side
-parallel to the skirt face under it, from the inner edge of the deck's border line ("continue the 45 degree angle from
-the edges of the footplate, and they should start at the seam lines"); no lip at the nose. Those three leave two ways
-(renders h59pre5): the owner picked A, 45 degree sides with the back lower than the drawn 0.58 m, over steeper sides.
-The prow's deck details it covers are laid on it ("transfer and integrate all of the details that were underneath it
-to the surface, try to keep a similar theme, but work it into the new shapes"), and its back is "a mechanical vent of
-sorts with some simple structural bits": louvres in a dark pocket, two straps across them.
+The prow's: the owner drew it over the h57 views and an AI concept sheet, none to scale ("It sits on top of the
+current front nose surface", docs/design/apollo-turret/refs/footplate-markup-15-2026-12-14.png,
+footplate-markup-16-2026-12-14.png, shroud-concept-2026-12-14.png), keeping "the verydark metal front toe plate". On
+the previews (2026-12-14 and 15): a flat top of one width ("I don't like how it narrows at the top"), no lip at the
+nose, then "widen the shroud so it matches the footplate edges and continues those slopes" (renders h60pre_wide):
+its top is 1.32 m wide and 0.43 m over the deck at the vent. Then "I want to do the same for the tail end"
+(h60pre_tail) and "keep it and detail it": the rear block's deck is 0.70 m long and narrows 7 cm a side, so the same
+rules give a top 1.91 m wide and 0.16 m over the deck at its vent, which holds one louvre.
+
+The decks' details are laid on them ("transfer and integrate all of the details that were underneath it to the
+surface, try to keep a similar theme, but work it into the new shapes"): their seams run from the floor over the top
+to the floor, each dark slab's outline runs up the skirt, over the top's edge and round the border line, and the
+prow's deck recesses hang from its top's edges. The vent is "a mechanical vent of sorts with some simple structural
+bits of sorts": louvres in a dark pocket, two straps across them. The dark slabs at the nose and the tail follow the
+top ("I want the top of the verydark metal foot slabs to integrate better with the sloped top surfaces now, because
+like at the back the new ramp cuts through it", 2026-12-15): their tops lie RAISE over it out to the border line
+(capped).
 """
 from collections.abc import Iterator
 from dataclasses import dataclass
 
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
-from build_plate import (AXIS_MARK, BOLT_INSET, BORDER_INSET, FOLD, NOSE_CORNER, PLATE_BEVEL, SKIRT, STENCIL,
-                         SUNK_REACH, HalfSpace, Plate, Side, Surface, across_fall, add_convex, concave_trim,
-                         cut_from_plate, deck_normal, deck_point, flipped, neck_joint, prow_border, prow_corner,
-                         skirt_bolts, skirt_of)
+from build_plate import (AXIS_MARK, BLOCK_SIDE, BOLT_INSET, EDGE_GAP, FOLD, NECK_SEAM, NOSE_CORNER, PLATE_BEVEL,
+                         SKIRT, SOLID_TOLERANCE, STENCIL, SUNK_REACH, TAIL_CORNER, DarkFace, Fall, HalfSpace, Plate,
+                         Side, Surface, across_fall, add_convex, both_halves, bracket_panel, cut_corners,
+                         cut_from_plate, deck_normal, deck_point, flipped, nose_corner_seams, prow_corner, rear_corner,
+                         seam_recess, skirt_bolts, skirt_of, skirt_seam, tail_corner_seams)
 from common import add_prism, offset_poly_var
 from decals import (ACCESS_HATCH, ARROW, BOLT, DETAILS, DL, HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS,
-                    HATCH_SLOT, HINGE, LONG_RECESS, OVER_SEAM, SEAM_W, SIGNS, Decals)
+                    HATCH_SLOT, HINGE, LONG_RECESS, OVER_SEAM, SIGNS, Decals)
+from terminal import Terminal
 
 ACROSS = Vector((1.0, 0.0, 0.0))
-FOOT_IN = SEAM_W / 2 + DL   # the sides stand on the border line's inner edge, where its decal (DL up) meets them
-LEAN = 0.27 / 0.58          # the back leans forward this far per metre up, as drawn
+LONG_SIDE = 1               # the prow's long side, on the gun's left (outline edge)
+LEAN = 0.27 / 0.58          # the vent's face leans back off the cone this far per metre up, as drawn
 SINK = 0.03                 # the solid reaches this far under the deck; the union keeps what stands above it
-STRIP_LEN = 1.84            # the second seam over it, this far ahead of the neck's: where the strip panel's line left
-                            # the border on the deck
-PROW_RECESS = 0.56          # the prow's three recesses: the owner, they "should all be the same size (the smaller size
-                            # of the 3)" (2026-12-12)
-PROW_RECESS_AT = 0.90       # one at each side's foot, its middle this far along the foot from the neck's seam
-RECESS_UP = 0.003           # its wide edge this far up the face from the foot, off the border line's decal
-TOP_BOLT = 0.075            # a bolt in each of the top's front corners, this far in from its folds
-# The vent, in the back face's frame: across it, up it, out of it.
+STRIP_LEN = 1.84            # the prow's strip lines, this far ahead of the neck's seam: where the strip panel's line
+                            # left the border on the deck. Down the side each ends on the bracket's line.
+STRIP_X = 0.55              # on the top they turn in at 45 degrees to this far from the centre line, as on the deck,
+STRIP_RUN = 0.035           # this far in from the top's edge, and run straight back to the neck's seam
+FOLD_END = 0.004            # a line along a side stops this far short of where the vent face's round begins
+REAR_SEAM = 0.28            # the tail's seam, behind the deck's fold where the block's side begins: the owner's red
+                            # line on the h30 straight-down view (refs/footplate-markup-10-2026-12-12.png)
+REAR_BOX_X = 0.66           # the two lines on the tail's top from that seam back to the border line, from the centre
+                            # line: they boxed the middle of the rear deck, from the ring to the border (drawn 0.66)
+PROW_RECESS = 0.56          # the prow's recesses: the owner, they "should all be the same size (the smaller size of
+                            # the 3)" (2026-12-12)
+TAIL_RECESS = 0.70          # the tail's recess, against the border line: 1.00 m until the owner circled it, "should be
+                            # shrunk like 30%"
+TOP_BOLT = 0.075            # a bolt on the prow's top this far in from its side edge, beside each seam over the edge
+CORNER_BOLT = 0.03          # a bolt inside each corner of the tail slab's border, this far along the border's side
+# The vent, in its face's frame: across it, up it, out of it.
 VENT_FRAME = (0.06, 0.07, 0.07)     # the face left round the pocket: at its foot, at its sides, at its top
 VENT_DEPTH = 0.06
 LOUVRE_PITCH = 0.045
@@ -45,6 +64,8 @@ LOUVRE_T = 0.01
 LOUVRE_FALL = (-0.035, 0.06)        # a louvre falls this far down the face over this much of the pocket's depth, so
                                     # it sheds outward and hides the pocket's floor
 LOUVRE_SHY = 0.003                  # its outer edge, inside the face
+LOUVRE_CLEAR = 0.006                # the lowest louvre's outer edge, at least this far over the pocket's floor: touching
+                                    # it sealed a void under the louvre
 INTO = 0.01                         # a part reaches this far into what it stands on, so the union joins them
 STRAP_U = 0.27                      # two straps across the louvres, this far each side of the middle
 STRAP_W = 0.07                      # a bolt head (45 mm) with room each side
@@ -58,55 +79,66 @@ def mirror(h: HalfSpace) -> HalfSpace:
     return HalfSpace(flipped(h.n, -1), h.d)
 
 
-def skirt_like(plate: Plate, edge: int, foot: Vector) -> HalfSpace:
-    """Under the plane through foot parallel to the skirt face over an outline edge (45 degrees)."""
+def skirt_face(plate: Plate, edge: int) -> HalfSpace:
+    """Under the plane of the skirt face over an outline edge (45 degrees)."""
     n = -plate.skirt_plane(edge, SKIRT)[0].normalized()
-    return HalfSpace(n, n.dot(foot))
+    return HalfSpace(n, n.dot(plate.foot[edge]))
 
 
-def inward_of(a: Vector, b: Vector, toward: Vector) -> Vector:
-    """The level direction square to the line a-b, on toward's side of it."""
-    run = (b - a).to_2d().normalized()
-    side = Vector((-run.y, run.x, 0.0))
-    return side if side.to_2d().dot((toward - a).to_2d()) > 0 else -side
+def meet3(a: HalfSpace, b: HalfSpace, c: HalfSpace) -> Vector:
+    """The point on all three planes."""
+    return Matrix([a.n, b.n, c.n]).inverted() @ Vector((a.d, b.d, c.d))
+
+
+def at_y(a: Vector, b: Vector, y: float) -> Vector:
+    """The point of the line through a and b at y."""
+    return a.lerp(b, (y - a.y) / (b.y - a.y))
 
 
 @dataclass(frozen=True)
-class BackFrame:
-    """The back face: across it (the gun's left), up it from the deck, out of it, and its height up the face."""
+class VentFrame:
+    """The vent's face: across it (the gun's left on the prow, its right on the tail, so the frame turns the same
+    way on both), up it from the deck, out of it, and its height up the face."""
     origin: Vector
+    across: Vector
     up: Vector
     out: Vector
     height: float
 
     def at(self, u: float, v: float, w: float = 0.0) -> Vector:
-        return self.origin + ACROSS * u + self.up * v + self.out * w
+        return self.origin + self.across * u + self.up * v + self.out * w
 
     def toward(self, u: float, v: float, w: float) -> Vector:
-        return (ACROSS * u + self.up * v + self.out * w).normalized()
+        return (self.across * u + self.up * v + self.out * w).normalized()
 
 
 @dataclass(frozen=True)
 class Shroud:
-    """The shroud's planes (outward normals), the side and the nose's corner on the gun's left, and the plate."""
+    """A shroud's planes (outward normals): its top, its vent's face toward the cone, the side and the corner on the
+    gun's left, its end at the nose or the tail, and its bottom under the deck. y_end: where the top comes down to
+    the deck, along the end's edge; face_y: where the vent's face stands on the deck; way: 1 on the prow (the vent
+    faces +y), -1 on the tail; name: its booleans' prefix."""
     plate: Plate
-    y_front: float
+    name: str
+    y_end: float
+    face_y: float
+    way: int
     top: HalfSpace
-    back: HalfSpace
+    face: HalfSpace
     side: HalfSpace
     corner: HalfSpace
-    front: HalfSpace
+    end: HalfSpace
     bottom: HalfSpace
 
     def faces(self) -> list[HalfSpace]:
-        return [self.top, self.back, self.front, self.bottom, self.side, mirror(self.side), self.corner,
+        return [self.top, self.face, self.end, self.bottom, self.side, mirror(self.side), self.corner,
                 mirror(self.corner)]
 
     def bounds(self) -> list[HalfSpace]:
         """Its half-spaces, every convex edge rounded as the plate's folds are."""
-        out = self.faces() + self.top.rounded(self.back, PLATE_BEVEL)
+        out = self.faces() + self.top.rounded(self.face, PLATE_BEVEL)
         for side, corner in ((self.side, self.corner), (mirror(self.side), mirror(self.corner))):
-            for a, b in ((self.top, side), (self.back, side), (self.top, corner), (side, corner)):
+            for a, b in ((self.top, side), (self.face, side), (self.top, corner), (side, corner)):
                 out += a.rounded(b, PLATE_BEVEL)
         return out
 
@@ -121,67 +153,108 @@ class Shroud:
         return Vector((x, y, self.top_z(y)))
 
     def half(self) -> float:
-        """The top's half-width: where the side's foot meets the nose's line."""
-        return self.foot(self.y_front).x
-
-    def foot(self, y: float) -> Vector:
-        """The side's foot on the deck (gun's left)."""
-        z = self.plate.deck_z(y)
-        return Vector((self.side_x(y, z), y, z))
+        """The top's half-width: where the side's foot meets the end's edge."""
+        return self.side_x(self.y_end, self.plate.deck_z(self.y_end))
 
     def edge(self, y: float) -> Vector:
         """The top's side edge (gun's left)."""
         return self.on_top(self.half(), y)
 
-    def up_side(self, y: float, s: float) -> Vector:
-        """The point s metres up the side face from its foot, on the line straight across it at y."""
-        foot = self.foot(y)
-        return foot + (self.edge(y) - foot).normalized() * s
+    def away(self) -> Vector:
+        """Along the top, away from the cone."""
+        n = self.top.n
+        return Vector((0.0, -self.way * n.z, self.way * n.y)).normalized()
 
-    def side_height(self, y: float) -> float:
-        return (self.edge(y) - self.foot(y)).length
+    def holds(self, y: float) -> bool:
+        """Is y between the vent's face and the end's edge?"""
+        return min(self.face_y, self.y_end) <= y <= max(self.face_y, self.y_end)
 
-    def down_top(self) -> Vector:
-        """Along the top toward the nose."""
-        return Vector((0.0, -self.top.n.z, self.top.n.y)).normalized()
+    def lifted(self, p: Vector) -> Vector:
+        """A point of the deck under the shroud, carried up onto it: straight up onto the top; from the deck's fold
+        up the side to the top's edge; from the fold's corner with the corner face to where the side, the corner
+        and the top meet."""
+        sign = 1 if p.x >= 0 else -1
+        q = flipped(p, sign)
+        if q.x <= self.half():
+            return self.on_top(p.x, p.y)
+        if abs(self.corner.n.dot(q) - self.corner.d) < SOLID_TOLERANCE:
+            return flipped(meet3(self.side, self.corner, self.top), sign)
+        return flipped(self.edge(q.y), sign)
 
-    def back_frame(self) -> BackFrame:
-        origin = deck_point(self.plate, 0.0, self.plate.y_neck)
-        up = Vector((0.0, -LEAN, 1.0)).normalized()
+    def edge_v(self, fall: Fall) -> float:
+        """How far down a skirt face from its top fold the line fall (gun's left) meets the top's edge over it:
+        negative, the side carrying the face on up."""
+        skirt = fall.skirt
+        return ((self.half() - skirt.origin.x - skirt.along.x * fall.u)
+                / (skirt.along.x * fall.lean + skirt.down.x))
+
+    def vent_frame(self) -> VentFrame:
+        origin = deck_point(self.plate, 0.0, self.face_y)
+        up = Vector((0.0, -LEAN * self.way, 1.0)).normalized()
         height = (self.top.d - self.top.n.dot(origin)) / self.top.n.dot(up)
-        return BackFrame(origin, up, self.back.n, height)
+        return VentFrame(origin, ACROSS * self.way, up, self.face.n, height)
 
 
-def make_shroud(plate: Plate) -> Shroud:
-    y_front = plate.top[0].y + BORDER_INSET + FOOT_IN
-    middle = deck_point(plate, 0.0, (plate.y_neck + y_front) / 2)
-    border = (prow_border(plate, -1.0), prow_border(plate, 0.0))
-    long_foot = border[1] + inward_of(*border, middle) * FOOT_IN
-    cut_rear, cut_front = prow_corner(plate)
-    corner_foot = cut_rear + inward_of(cut_rear, cut_front, middle) * FOOT_IN
-    side = skirt_like(plate, 1, deck_point(plate, long_foot.x, long_foot.y))
-    nose = deck_point(plate, 0.0, y_front)
-    # the top holds the nose's line and the side's level-across direction, so its edges run straight back
+def make_shroud(plate: Plate, name: str, ends: tuple[float, float], way: int,
+                edges: tuple[int, int, int]) -> Shroud:
+    """A shroud from the end's edge (y) to the vent's face (y), on the skirt faces over the outline edges given: the
+    side's, the corner's and the end's (gun's left)."""
+    y_end, face_y = ends
+    side_edge, corner_edge, end_edge = edges
+    side = skirt_face(plate, side_edge)
+    end_line = deck_point(plate, 0.0, y_end)
+    # the top holds the end's edge and the side's level-across direction, so its edges run straight
     top = Vector((0.0, side.n.y, side.n.z)).normalized()
-    back = Vector((0.0, 1.0, LEAN)).normalized()
-    deck_up = Vector((0.0, -plate.slope, 1.0)).normalized()
-    return Shroud(plate, y_front,
-                  top=HalfSpace(top, top.dot(nose)),
-                  back=HalfSpace(back, back.dot(deck_point(plate, 0.0, plate.y_neck))),
+    face = Vector((0.0, way, LEAN)).normalized()
+    deck_up = deck_normal(plate, y_end)
+    return Shroud(plate, name, y_end, face_y, way,
+                  top=HalfSpace(top, top.dot(end_line)),
+                  face=HalfSpace(face, face.dot(deck_point(plate, 0.0, face_y))),
                   side=side,
-                  corner=skirt_like(plate, NOSE_CORNER, deck_point(plate, corner_foot.x, corner_foot.y)),
-                  front=skirt_like(plate, plate.n - 1, nose),
-                  bottom=HalfSpace(-deck_up, -deck_up.dot(nose - deck_up * SINK)))
+                  corner=skirt_face(plate, corner_edge),
+                  end=skirt_face(plate, end_edge),
+                  bottom=HalfSpace(-deck_up, -deck_up.dot(end_line - deck_up * SINK)))
+
+
+def prow_shroud(plate: Plate) -> Shroud:
+    return make_shroud(plate, "Prow", (plate.top[0].y, plate.y_neck), 1, (LONG_SIDE, NOSE_CORNER, plate.n - 1))
+
+
+def tail_shroud(plate: Plate) -> Shroud:
+    tail = plate.n // 2 - 1
+    return make_shroud(plate, "Tail", (plate.top[tail].y, plate.top[BLOCK_SIDE].y), -1,
+                       (BLOCK_SIDE, TAIL_CORNER, tail))
 
 
 def build_shroud(plate_ob, shroud: Shroud) -> None:
     bm = bmesh.new()
     add_convex(bm, shroud.bounds())
-    cut_from_plate(plate_ob, bm, "Helper_Shroud", "Shroud", 'UNION', material=0)
+    cut_from_plate(plate_ob, bm, "Helper_" + shroud.name + "Shroud", shroud.name + "Shroud", 'UNION', material=0)
 
 
-def vent_outline(frame: BackFrame, shroud: Shroud) -> list[tuple[float, float]]:
-    """The pocket's mouth on the back face as (across, up), counter-clockwise: foot, sides, top."""
+def lift_onto(p: Vector, shrouds: list[Shroud]) -> Vector:
+    for shroud in shrouds:
+        if shroud.holds(p.y) and abs(p.z - shroud.plate.deck_z(p.y)) < SOLID_TOLERANCE:
+            return shroud.lifted(p)
+    return p
+
+
+def capped(patches: list[list[DarkFace]], shrouds: list[Shroud]) -> list[list[DarkFace]]:
+    """The dark pads with every deck point under a shroud carried up onto it (Shroud.lifted): a slab's top then
+    lies RAISE over the shroud's top out to the border line, its skirt faces run on up to the top's edges, and its
+    walls, upright, stand where they stood."""
+    out = []
+    for patch in patches:
+        faces = []
+        for face in patch:
+            points = [lift_onto(p, shrouds) for p in face.points]
+            faces.append(DarkFace(points, face.walled, face.upright, face.seam_heading))
+        out.append(faces)
+    return out
+
+
+def vent_outline(frame: VentFrame, shroud: Shroud) -> list[tuple[float, float]]:
+    """The pocket's mouth on the vent's face as (across, up), counter-clockwise: foot, sides, top."""
     def half(v: float) -> float:
         p = frame.at(0.0, v)
         return shroud.side_x(p.y, p.z)
@@ -192,7 +265,7 @@ def vent_outline(frame: BackFrame, shroud: Shroud) -> list[tuple[float, float]]:
     return offset_poly_var(face, [bottom, sides, top, sides])
 
 
-def vent_walls(frame: BackFrame, vent: list[tuple[float, float]], reach: float) -> list[HalfSpace]:
+def vent_walls(frame: VentFrame, vent: list[tuple[float, float]], reach: float) -> list[HalfSpace]:
     """Inside the pocket's four walls, each moved reach out into the solid round it."""
     walls = []
     for (u0, v0), (u1, v1) in zip(vent, vent[1:] + vent[:1]):
@@ -201,7 +274,7 @@ def vent_walls(frame: BackFrame, vent: list[tuple[float, float]], reach: float) 
     return walls
 
 
-def louvres(frame: BackFrame, vent: list[tuple[float, float]]) -> Iterator[list[HalfSpace]]:
+def louvres(frame: VentFrame, vent: list[tuple[float, float]]) -> Iterator[list[HalfSpace]]:
     floor_v, top_v = vent[0][1], vent[2][1]
     count = max(1, round((top_v - floor_v) / LOUVRE_PITCH))
     pitch = (top_v - floor_v) / count
@@ -210,8 +283,10 @@ def louvres(frame: BackFrame, vent: list[tuple[float, float]]) -> Iterator[list[
     held = vent_walls(frame, vent, INTO) + [
         HalfSpace(-frame.out, -frame.out.dot(frame.at(0.0, 0.0, -VENT_DEPTH - INTO))),
         HalfSpace(frame.out, frame.out.dot(frame.at(0.0, 0.0, -LOUVRE_SHY)))]
+    drop = (-fall.x * (VENT_DEPTH / 2 - LOUVRE_SHY) + LOUVRE_T / 2) / fall.y
+    lift = max(0.0, drop + LOUVRE_CLEAR - pitch / 2)
     for k in range(count):
-        mid = across.dot(frame.at(0.0, floor_v + pitch * (k + 0.5), -VENT_DEPTH / 2))
+        mid = across.dot(frame.at(0.0, floor_v + lift + pitch * (k + 0.5), -VENT_DEPTH / 2))
         yield held + [HalfSpace(across, mid + LOUVRE_T / 2), HalfSpace(-across, -mid + LOUVRE_T / 2)]
 
 
@@ -219,11 +294,12 @@ def strap_ends(vent: list[tuple[float, float]]) -> tuple[float, float]:
     return vent[0][1] - STRAP_PAST, vent[2][1] + STRAP_PAST
 
 
-def straps(frame: BackFrame, vent: list[tuple[float, float]]) -> Iterator[list[HalfSpace]]:
+def straps(frame: VentFrame, vent: list[tuple[float, float]]) -> Iterator[list[HalfSpace]]:
     low, high = strap_ends(vent)
     for u in (-STRAP_U, STRAP_U):
         top = HalfSpace(frame.out, frame.out.dot(frame.at(u, low, STRAP_H)))
-        sides = [HalfSpace(ACROSS, u + STRAP_W / 2), HalfSpace(-ACROSS, -(u - STRAP_W / 2)),
+        mid = frame.across.dot(frame.at(u, low))
+        sides = [HalfSpace(frame.across, mid + STRAP_W / 2), HalfSpace(-frame.across, -mid + STRAP_W / 2),
                  HalfSpace(frame.up, frame.up.dot(frame.at(u, high))),
                  HalfSpace(-frame.up, -frame.up.dot(frame.at(u, low)))]
         rounds = [r for side in sides for r in top.rounded(side, STRAP_ROUND)]
@@ -231,54 +307,95 @@ def straps(frame: BackFrame, vent: list[tuple[float, float]]) -> Iterator[list[H
 
 
 def build_vent(plate_ob, shroud: Shroud) -> None:
-    """The pocket cut into the back (dark, as every cut into the plate), then the louvres (dark) and the straps
-    (the plate's own colour) joined to it, each set by its own boolean: no two solids in one boolean may overlap
-    (cut_from_plate), and the straps cross the louvres."""
-    frame = shroud.back_frame()
+    """The pocket cut into the vent's face (dark, as every cut into the plate), then the louvres (dark) and the
+    straps (the plate's own colour) joined to it, each set by its own boolean: no two solids in one boolean may
+    overlap (cut_from_plate), and the straps cross the louvres."""
+    frame = shroud.vent_frame()
     vent = vent_outline(frame, shroud)
     pocket = bmesh.new()
     add_prism(pocket, [frame.at(u, v) for u, v in vent], frame.out, VENT_DEPTH + SUNK_REACH, lift=-VENT_DEPTH)
-    cut_from_plate(plate_ob, pocket, "Helper_VentPocket", "VentPocket", after="Shroud")
-    before = "VentPocket"
-    for name, material, parts in (("VentLouvres", 1, louvres(frame, vent)), ("VentStraps", 0, straps(frame, vent))):
+    before = shroud.name + "VentPocket"
+    cut_from_plate(plate_ob, pocket, "Helper_" + before, before, after=shroud.name + "Shroud")
+    for part, material, parts in (("VentLouvres", 1, louvres(frame, vent)), ("VentStraps", 0, straps(frame, vent))):
         bm = bmesh.new()
         for bounds in parts:
             add_convex(bm, bounds)
+        name = shroud.name + part
         cut_from_plate(plate_ob, bm, "Helper_" + name, name, 'UNION', material, after=before)
         before = name
 
 
-def over_top(shroud: Shroud, y: float, rise: float = 0.0) -> list[Vector]:
-    """A seam straight across the shroud at y: up the side face on the gun's left from rise above its foot, over
-    the top and down the other side to the same height."""
-    left = [shroud.up_side(y, rise), shroud.edge(y)]
-    return left + [flipped(p, -1) for p in reversed(left)]
+def over_top(shroud: Shroud, fall: Fall) -> list[Vector]:
+    """A seam from the floor up a skirt face along fall (straight across the plate), on up the side and over the
+    top, and down the other side to the floor."""
+    y = fall.at(0.0).y
+    return both_halves(fall.to_floor()[::-1] + [shroud.edge(y), shroud.on_top(0.0, y)])
 
 
-def flank_bolts(side: Side, shroud: Shroud, y: float) -> None:
-    """A bolt each side of a seam across a side face, near its foot and near its top, as the skirt's seams have."""
-    for at in (y - BOLT_INSET, y + BOLT_INSET):
-        for s in (FOLD + BOLT_INSET, shroud.side_height(at) - FOLD - BOLT_INSET):
-            side.bolt(shroud.up_side(at, s))
+def slab_outline(shroud: Shroud, fall: Fall, corners: list[Vector]) -> list[Vector]:
+    """A dark slab's outline: from the floor up the skirt along its seam's fall, on up the side and over the top's
+    edge to the border line, round the border's corners (deck points, gun's left) and across, and back down the
+    other side to the floor, as one line."""
+    left = fall.to_floor()[::-1] + [shroud.edge(corners[0].y)] + [shroud.lifted(p) for p in corners]
+    return both_halves(left + [shroud.on_top(0.0, corners[-1].y)])
 
 
-def side_decals(side: Side, shroud: Shroud, neck_y: float, strip_y: float) -> None:
-    """One side: bolts beside the neck's seam on its face, one on the top inside the strip panel's front corner,
-    where the strip's line turned in on the deck, and a recess against the face's foot, where the deck's recess lay
-    against the border line."""
-    flank_bolts(side, shroud, neck_y)
-    side.bolt(shroud.on_top(shroud.half() - TOP_BOLT, strip_y + BOLT_INSET))
-    start = shroud.up_side(neck_y, RECESS_UP)
-    along = (shroud.foot(neck_y - 1.0) - shroud.foot(neck_y)).normalized()
-    middle = start + along * PROW_RECESS_AT
-    half = along * (PROW_RECESS / 2)
-    side.recess(middle - half, middle + half, shroud.edge(neck_y) - start, shroud.side.n)
+def seam_bolts(side: Side, shroud: Shroud, falls: list[Fall]) -> None:
+    """Bolts on falls beside a seam: the skirt's two rows under the line along the old fold (fold_line), and one
+    under the top's edge where the side over that line is tall enough to hold it."""
+    skirt_bolts(side, falls)
+    for fall in falls:
+        v = shroud.edge_v(fall) + FOLD + BOLT_INSET
+        if v <= -BOLT_INSET:
+            side.bolt(fall.at(v))
 
 
-def front_corner_y(shroud: Shroud) -> float:
-    """Where the top's side edge meets the nose's corner face."""
-    c, t, x = shroud.corner, shroud.top, shroud.half()
-    return (c.d - c.n.x * x - c.n.z * t.d / t.n.z) / (c.n.y - c.n.z * t.n.y / t.n.z)
+def fold_line(side: Side, shroud: Shroud, edge: tuple[Vector, Vector], stops: list[Vector]) -> None:
+    """A line along the side where the deck's fold ran before the shroud carried the skirt face on up (the owner:
+    "seam lines where the top of the plate used to be located running along the sides longways on the shroud",
+    2026-12-15): along edge (that fold's deck corners, gun's left, the vent's end second) from stops[0], on the dark
+    slab's outline, through each seam crossing it (stops[1:]) to the vent's face, where it stops short of the face's
+    round, cut along its edge. It ends in a point on each seam, so it is one piece between each two."""
+    face, nrm = shroud.face, shroud.side.n
+    along = nrm.cross(face.n).normalized()
+    square = nrm.cross(along)
+    if face.n.dot(square) > 0:
+        square = -square
+    start, run = edge[0], edge[1] - edge[0]
+    level = face.d + (PLATE_BEVEL + FOLD_END) * face.n.dot(square)
+    pts = stops + [start + run * ((level - face.n.dot(start)) / face.n.dot(run))]
+    for k in range(len(pts) - 1):
+        last = k == len(pts) - 2
+        side.seam(pts[k:k + 2], nrm, tips=(True, not last), cuts=(None, side.m(along) if last else None))
+
+
+def rear_seam_y(plate: Plate) -> float:
+    return plate.top[BLOCK_SIDE].y + REAR_SEAM
+
+
+def tail_terminal(tail: Shroud) -> Terminal:
+    """The terminal panel, centred on the rear seam on the tail's top, its screen's top edge toward the cone."""
+    return Terminal(tail.on_top(0.0, rear_seam_y(tail.plate)), tail.top.n, -tail.away())
+
+
+def flank_recess(side: Side, shroud: Shroud, y: float) -> None:
+    """A recess hanging from the top's side edge (gun's left), centred at y, its wide edge where the edge's round
+    ends: the deck's recess against the border line, carried up."""
+    run = (shroud.edge(y + 1.0) - shroud.edge(y)).normalized()
+    down = shroud.side.n.cross(run)
+    if down.z > 0:
+        down = -down
+    centre = shroud.edge(y) + down * EDGE_GAP
+    half = run * (PROW_RECESS / 2)
+    side.recess(centre - half, centre + half, down, shroud.side.n)
+
+
+def axis_arrow(dec: Decals, shroud: Shroud, centre: Vector) -> None:
+    """The white triangle centred at centre on the top's centre line, pointing at the turning axis, as each one stood
+    beside the dark ring."""
+    base = AXIS_MARK[0]
+    depth = base * (ARROW[2] - ARROW[0]) / (ARROW[3] - ARROW[1])      # Atlas2 is square: box ratio = pixel ratio
+    dec.quad(SIGNS, centre, shroud.top.n, shroud.away(), depth, base, ARROW)
 
 
 def hatch(dec: Decals, at, nrm: Vector, up: Vector) -> None:
@@ -300,54 +417,99 @@ def hatch(dec: Decals, at, nrm: Vector, up: Vector) -> None:
         dec.quad(DETAILS, at(along, left), nrm, ACROSS, hinge_w, hinge_h, HANDLE_POCKET, lift=DL + OVER_SEAM)
 
 
-def top_decals(dec: Decals, shroud: Shroud, neck_y: float, strip_y: float) -> None:
-    """The top: the triangle that stood ahead of the dark ring, just ahead of the neck's seam and pointing at the
-    turning axis; the hatch in the middle of the panel between the two seams (on the deck it started just ahead of
-    the triangle, which crowded it there); and the nose's recess against the top's front edge."""
-    nrm, down = shroud.top.n, shroud.down_top()
-    start = shroud.on_top(0.0, neck_y)
-    base, out = AXIS_MARK
-    depth = base * (ARROW[2] - ARROW[0]) / (ARROW[3] - ARROW[1])
-    dec.quad(SIGNS, start + down * out, nrm, down, depth, base, ARROW)
-    panel = (shroud.on_top(0.0, strip_y) - start).length
-    first = start + down * ((panel - ACCESS_HATCH[1]) / 2)
-    hatch(dec, lambda a, left: first + down * a + ACROSS * left, nrm, -down)
-    nose = PROW_RECESS / 2
-    dec.recess(shroud.on_top(nose, shroud.y_front), shroud.on_top(-nose, shroud.y_front), -down, nrm, LONG_RECESS)
-
-
 def vent_decals(dec: Decals, shroud: Shroud) -> None:
     """A bolt near each end of each strap."""
-    frame = shroud.back_frame()
+    frame = shroud.vent_frame()
     low, high = strap_ends(vent_outline(frame, shroud))
     for u in (-STRAP_U, STRAP_U):
         for v in (low + STRAP_BOLT, high - STRAP_BOLT):
             dec.bolt(frame.at(u, v, STRAP_H), frame.out, BOLT, DETAILS, square_to=ACROSS)
 
 
-def shroud_decals(dec: Decals, surface: Surface, shroud: Shroud) -> None:
-    """The neck's seam from floor to floor: up each skirt and across the deck to the shroud's foot, and over the
-    shroud from foot to foot; a second seam over it, from foot to foot, where the strip panel's line left the border
-    (it meets the border line at its inner edge, where the side stands); then each side, the top and the vent. A
-    line stops on each side of the shroud's foot (concave_trim), its ends cut along the foot."""
-    plate = shroud.plate
-    joint = neck_joint(plate)
-    neck = across_fall(skirt_of(plate, 1), joint.y)
+def prow_decals(dec: Decals, surface: Surface, prow: Shroud) -> None:
+    """The prow, its deck's and its long sides' lines carried onto the shroud: the nose slab's outline (the long
+    side's seam behind the corner bevel, over the top's edge and round the border line); the seam straight ahead
+    down the nose's skirt to the border's corner; the neck's seam from floor to floor; on each side the strip
+    panel's line up from the bracket's line, over the top's edge, in at 45 degrees and straight back to the neck's
+    seam, as it ran on the deck (the owner: "I want more interesting seam lines on the front like we used to have",
+    2026-12-15); the line along the old fold (fold_line); bolts beside the seams that run up the sides, near the foot
+    and under the top's edge, and on the top beside the slab's outline and ahead of each strip line; a recess hanging
+    from each side's top edge, between the two seams; on the top the triangle just ahead of the neck's seam, the
+    hatch in the middle of the panel between the seams (on the deck it started just ahead of the triangle, which
+    crowded it there), and the nose's recess against the slab's border line; and the vent."""
+    plate = prow.plate
     whole = Side(dec, surface, 1)
-    for y in (joint.y, joint.y - STRIP_LEN):
-        foot_run = shroud.foot(y - 1.0) - shroud.foot(y)
-        rise = concave_trim(deck_normal(plate, y), shroud.side.n)
-        whole.over_folds(over_top(shroud, y, rise), end_cuts=(foot_run, flipped(foot_run, -1)))
-    foot = shroud.foot(joint.y)
-    foot_run = shroud.foot(joint.y - 1.0) - foot
-    on_deck = foot + (neck.at(0.0) - foot).normalized() * concave_trim(deck_normal(plate, joint.y), shroud.side.n)
-    strip_y = joint.y - STRIP_LEN
+    flank = skirt_of(plate, LONG_SIDE)
+    cut_rear, cut_front = prow_corner(plate)
+    nose_seam, long_seam = nose_corner_seams(plate)
+    neck_y = plate.y_neck - NECK_SEAM
+    strip_y = neck_y - STRIP_LEN
+    neck = across_fall(flank, neck_y)
+    whole.over_folds(slab_outline(prow, long_seam, [cut_rear, cut_front]))
+    whole.over_folds(over_top(prow, neck))
+    bracket = bracket_panel(plate).line()
+    half = prow.half()
+    turn = half - STRIP_RUN
+    strip = [at_y(bracket[1], bracket[2], strip_y)] + cut_corners([
+        prow.edge(strip_y), prow.on_top(turn, strip_y), prow.on_top(STRIP_X, strip_y + turn - STRIP_X),
+        prow.on_top(STRIP_X, neck_y)])
+    fold = (plate.top[LONG_SIDE], plate.top[LONG_SIDE + 1])
     for sign in (1, -1):
         side = Side(dec, surface, sign)
-        side.over_folds(neck.to_floor()[::-1] + [neck.at(0.0), on_deck], end_cuts=(None, foot_run))
-        skirt_bolts(side, [neck.beside(-BOLT_INSET), neck.beside(BOLT_INSET)])
-        side_decals(side, shroud, joint.y, strip_y)
-        corner_y = front_corner_y(shroud)
-        side.bolt(shroud.on_top(shroud.half() - TOP_BOLT, corner_y + TOP_BOLT))
-    top_decals(dec, shroud, joint.y, strip_y)
-    vent_decals(dec, shroud)
+        side.over_folds(strip, tip=True, start_tip=True)
+        fold_line(side, prow, fold, [long_seam.at(0.0), at_y(*fold, strip_y), neck.at(0.0)])
+        skirt_seam(side, nose_seam, [prow.lifted(cut_front)], tip=True)
+        for fall in (neck, long_seam):
+            seam_bolts(side, prow, [fall.beside(-BOLT_INSET), fall.beside(BOLT_INSET)])
+        flank_recess(side, prow, (neck_y + strip_y) / 2)
+        side.bolt(prow.on_top(half - TOP_BOLT, strip_y - BOLT_INSET))
+        side.bolt(prow.on_top(half - TOP_BOLT, cut_rear.y + BOLT_INSET))
+    start, away = prow.on_top(0.0, neck_y), prow.away()
+    axis_arrow(dec, prow, start + away * AXIS_MARK[1])
+    panel = (prow.on_top(0.0, strip_y) - start).length
+    first = start + away * ((panel - ACCESS_HATCH[1]) / 2)
+    hatch(dec, lambda a, left: first + away * a + ACROSS * left, prow.top.n, -away)
+    seam_recess(whole, prow.on_top(0.0, cut_front.y), ACROSS, -away, PROW_RECESS, prow.top.n)
+    vent_decals(dec, prow)
+
+
+def tail_decals(dec: Decals, surface: Surface, tail: Shroud) -> None:
+    """The tail, its deck's and its block sides' lines carried onto the shroud: the tail slab's outline (the
+    block's seam ahead of the corner bevel, over the top's edge and round the border line); the seam straight back
+    down the tail's skirt to the border's corner; the rear seam from floor to floor, stopping at the terminal's
+    recess; the line along the old fold (fold_line); their bolts as on the deck (the rear seam's on its near side, the
+    slab seam's on its far side, one centred between them: the owner, of the pairs there, "a few bolts too close to
+    each other inside a panel", 2026-12-12); a bolt inside each of the border's corners; on the top two lines from the
+    rear seam back to the border line, the triangle between the terminal and the tail's recess against the border
+    line; and the vent."""
+    plate = tail.plate
+    whole = Side(dec, surface, 1)
+    block = skirt_of(plate, BLOCK_SIDE)
+    cut_front, cut_rear = rear_corner(plate)
+    block_seam, tail_seam = tail_corner_seams(plate)
+    rear_y = rear_seam_y(plate)
+    rear = across_fall(block, rear_y)
+    whole.over_folds(slab_outline(tail, block_seam, [cut_front, cut_rear]))
+    whole.over_folds(over_top(tail, rear))
+    between = Fall(block, (rear.u + block_seam.u) / 2, (rear.lean + block_seam.lean) / 2)
+    fold = (plate.top[TAIL_CORNER], plate.top[BLOCK_SIDE])
+    for sign in (1, -1):
+        side = Side(dec, surface, sign)
+        fold_line(side, tail, fold, [block_seam.at(0.0), rear.at(0.0)])
+        skirt_seam(side, tail_seam, [tail.lifted(cut_rear)], tip=True)
+        for falls in ([rear.beside(-BOLT_INSET)], [block_seam.beside(BOLT_INSET)], [between]):
+            seam_bolts(side, tail, falls)
+        side.bolt(tail.on_top(cut_front.x - BOLT_INSET, cut_front.y - CORNER_BOLT))
+        side.bolt(tail.on_top(cut_rear.x - CORNER_BOLT, cut_rear.y - BOLT_INSET))
+        side.seam([tail.on_top(REAR_BOX_X, rear_y), tail.on_top(REAR_BOX_X, cut_rear.y)], tail.top.n,
+                  tips=(True, True))
+    terminal, away = tail_terminal(tail), tail.away()
+    recess_edge = (tail.on_top(0.0, cut_rear.y) - terminal.centre).dot(away) - LONG_RECESS.depth(TAIL_RECESS)
+    axis_arrow(dec, tail, terminal.centre + away * ((terminal.reach() + recess_edge) / 2))
+    seam_recess(whole, tail.on_top(0.0, cut_rear.y), ACROSS, -away, TAIL_RECESS, tail.top.n)
+    vent_decals(dec, tail)
+
+
+def shroud_decals(dec: Decals, surface: Surface, prow: Shroud, tail: Shroud) -> None:
+    prow_decals(dec, surface, prow)
+    tail_decals(dec, surface, tail)
