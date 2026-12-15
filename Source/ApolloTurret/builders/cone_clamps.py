@@ -33,7 +33,7 @@ from mathutils import Matrix, Vector
 from build_azimuth import (BELT_IN, BOLT_IN, CONE_SEAMS, CONE_SEGS, CONE_TOP, PIT_FRAME, PIT_HALF_W, ROTOR_R, RING_H,
                            RING_MAT, cone_face, cone_radius, foot_belt, pit_frame_deg)
 from common import AXIS_Y, CONE_BOTTOM, ROTOR_TOP, SUBTYPE_ID, apply_box_uv, finalize
-from decals import BOLT, CLASSIC_SEAM, KEYED_BORE, SEAM_U_PER_M, SEAM_W, SEAMS, STEEL_DETAILS, Decals
+from decals import BOLT, CLASSIC_SEAM, DL, KEYED_BORE, SEAM_U_PER_M, SEAM_W, SEAMS, STEEL_DETAILS, Decals
 from panels import CORNER
 
 Outline = list[tuple[float, float]]     # (across the seam, height), counter-clockwise seen from outside
@@ -41,6 +41,9 @@ Plane = tuple[Vector, Vector]           # a point on it and its normal, in world
 
 CONE = cone_face()
 SLOPE = (cone_radius(CONE_TOP) - cone_radius(CONE_BOTTOM)) / (CONE_TOP - CONE_BOTTOM)   # radius per metre up
+# The decals stand DL off the cone's sloping face, so a line's edge at height z on the face is this much higher on
+# them: the level cuts are made there, else a cut line and the line meeting it overlapped or parted by 0.6 mm
+CUT_LIFT = DL * Vector((1.0, -SLOPE)).normalized().y
 OUT = Vector((1.0, -SLOPE)).normalized()        # the cone's outward normal in (radius, height)
 RING_TOP = CONE_BOTTOM + RING_H
 SEAT = 0.005                # a flat back this far inside the round face it stands on, where it is furthest out
@@ -292,8 +295,8 @@ class Notch:
     """The panel lines' step round a clamp, its line through path (across, height) from belt to belt, taking over the
     belt from a fold out beyond each corner. Inside, the belt is taken away to those folds, the upright seam down (or
     up) to z_edge and other decals to edge across. A step by the breech pit opens onto the line framing it on side pit
-    (1 across, -1 back, 0 none): it runs from the belt to that line, and the line is cut away to z_pit, where the
-    step's path ends on it."""
+    (1 across, -1 back, 0 none): it runs from the belt to that line and takes it over to z_pit, where both are cut
+    level."""
     frame: SeamFrame
     path: Outline
     half: float             # its upright lines' middles, across
@@ -315,18 +318,19 @@ class Notch:
         if s <= 0 or abs(math.hypot(s, u) - cone_radius(z)) >= 0.02 or not RING_TOP < z <= CONE_TOP + 0.001:
             return False
         lo, hi = (self.path[0][0], self.path[-1][0]) if lines else (-self.edge, self.edge)
+        lift = CUT_LIFT if lines else 0.0
         if not self.pit:
-            return lo - reach < u < hi + reach and self.below(z, self.z_edge, reach)
+            return lo - reach < u < hi + reach and self.below(z, self.z_edge + lift, reach)
         line = pit_line_u(self.frame, z)
         if abs(u - line) < PIT_NEAR + reach:
-            return self.below(z, self.z_pit, reach)
+            return self.below(z, self.z_pit + lift, reach)
         outer = abs(self.path[0][0]) if lines else self.edge
-        return -outer - reach < u * self.pit < abs(line) and self.below(z, self.z_edge, reach)
+        return -outer - reach < u * self.pit < abs(line) and self.below(z, self.z_edge + lift, reach)
 
     def planes(self) -> list[tuple[Vector, Vector]]:
         """Level cuts across the upright seam and the pit line; the belt needs none, its pieces ending on folds."""
         heights = [self.z_edge] + ([self.z_pit] if self.pit else [])
-        return [(Vector((0.0, 0.0, z)), Vector((0.0, 0.0, 1.0))) for z in heights]
+        return [(Vector((0.0, 0.0, z + CUT_LIFT)), Vector((0.0, 0.0, 1.0))) for z in heights]
 
     @property
     def z_line(self) -> float:
@@ -428,14 +432,16 @@ def on_belt(frame: SeamFrame, point: tuple[float, float]) -> tuple[float, float]
 
 def step_path(frame: SeamFrame, points: Outline, pit: int, across: float) -> tuple[Outline, float]:
     """A step's path through points from the belt, run in along the belt and its corners cut, and the height it ends
-    at: at a step by the breech pit, its line across at height across turned onto the line framing the pit."""
+    at: at a step by the breech pit, its line across at height across turned onto the line framing the pit and run
+    on along it RUN_IN past that corner's cut, as along the belt (ended on the corner's cut, square to it, it met the
+    pit line's level cut askew: the owner's "not correctly mitered", 2026-12-14)."""
     if not pit:
         return cut_corners([on_belt(frame, points[0])] + points + [on_belt(frame, points[-1])]), 0.0
     outer = [(-pit * abs(u), z) for u, z in points[:2]]
     outer = [on_belt(frame, outer[0])] + outer
-    on_line = [(pit_line_u(frame, z), z) for z in (across, 2 * across - points[0][1])]
-    path = cut_corners(outer + on_line)[:-1]
-    return path, path[-1][1]
+    z_end = across + math.copysign(CORNER + RUN_IN, across - points[0][1])
+    on_line = [(pit_line_u(frame, z), z) for z in (across, z_end)]
+    return cut_corners(outer + on_line), z_end
 
 
 def foot_step(frame: SeamFrame, spec: UClamp, z1: float) -> Notch:
@@ -541,7 +547,7 @@ def stem_tip(bm: bmesh.types.BMesh, world: Matrix, notch: Notch) -> None:
     def on_cut(v: bmesh.types.BMVert) -> bool:
         p = world @ v.co
         s, z, u = notch.frame.local(p)
-        return s > 0 and abs(z - notch.z_edge) < 1e-4 and abs(u) < SEAM_W
+        return s > 0 and abs(z - notch.z_edge - CUT_LIFT) < 1e-4 and abs(u) < SEAM_W
 
     bm.normal_update()
     edges = [e for e in bm.edges if e.is_boundary and all(on_cut(v) for v in e.verts)]
@@ -667,7 +673,7 @@ def build_cone_clamps(col, parent) -> None:
     cut_lines(clamps.notches, parent)
     trim_covered_decals(clamps.solids, parent)
     for notch in clamps.notches:
-        CONE.path(clamps.dec, [notch.frame.waypoint(u, z) for u, z in notch.path])
+        CONE.path(clamps.dec, [notch.frame.waypoint(u, z) for u, z in notch.path], level=(False, bool(notch.pit)))
         corner_bolts(clamps.dec, notch)
     for foot, top in rear_steps:    # an upright seam on the rear clamps' own, from step to step (the owner: "do a
         CONE.path(clamps.dec, [(n.frame.deg, t_of(n.z_line)) for n in (foot, top)], tips=(True, True))  # vertical

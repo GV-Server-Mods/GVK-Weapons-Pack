@@ -1250,3 +1250,23 @@ The owner: "you have some broken miters and missing 45 degree chamfers. Also the
 Left for the footplate round: the 5 groove flips at the prow and tail joints, and a light streak across a line at the footplate's deck fold.
 
 Review sheets (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\` `h57_hatch_corner_options.png`, `h57_line_candidates.png`, `h57_seam_fixes_before_after.png`; markup views `h57_persp.png`, `h57_front.png`, `h57_side.png` and the base-only `h57base_front.png`, `h57base_side.png`, `h57base_top.png`.
+
+## 2026-12-14: Lines cut away under every point that ends on them
+
+The owner, of a cone stem in the h57 renders: "at H57 this seams is not correctly mitered". Its point lay over the clamp step's line at the same height, in another decal object: on one facet the step's line drew over it and that half ended square, on the next the point showed. A scan for decal faces lying over others found the same at every T-join, between objects and inside them. Round h58.
+
+**Change:**
+- `joins.py` (new), run after the drape: every line face that narrows to a point on its band's middle (a line's end tip, at most 45 mm across) cuts away whatever line face lies under it, so no line lies over another. 281 tips, 98 lines cut, 201 cuts.
+- `cone_clamps.py`: by the gun pit, the clamp step's line runs 3 cm on along the pit line past its corner's chamfer, as along the belt, and ends level where the pit line is cut level (it ended on the chamfer, square to it, and the pit line's level cut met it askew). The level cuts across the upright seams and the pit line are made at the decals' height, 1.5 mm off the sloping face, 0.6 mm above the face's own (`CUT_LIFT`): they overlapped or parted by that much.
+- `revolved.py`: a cone path's end can be cut level (`level`).
+
+**Checks** on the h58 build:
+- Triangles: base 7,098, azimuth 32,016, elevation 17,806.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings.
+- Decal fit: clamps 253 faces, rotor 342, pit 65 and radome 457, none off; footplate 725 faces, 271 off (the h52 faces, some now cut in two).
+- Decal faces lying over others, 1 mm² or more: 165 pairs (365 in h57). Between the clamps' and the cone's lines, 3 under 10 mm² (16 up to 342 mm² before). Left: the radome's crossing lines, dark decals laid over lines on the cone, the footplate and the radome, the gun box's dark lines, the pit outline.
+- Groove direction (se-dev-blender `seam_grooves.py`, proposed): none mirrored, none on the scratches, 4 joints running apart: the footplate's prow and tail, and one on a rear step's belt line that renders as in h57.
+- Mitres: 1,586 joints; broken as before (box panel outlines, footplate, the pit outline's corner), plus the drum's ring line meeting itself at a point between two tips.
+
+Review sheet (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h58_line_joins_before_after.png`.

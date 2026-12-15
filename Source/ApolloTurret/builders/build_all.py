@@ -24,6 +24,7 @@ from cone_clamps import build_cone_clamps
 from decals import MATERIALS as DECAL_MATERIALS
 from drape import drape
 from grooves import tidy_classic_seams
+from joins import clip_under_tips
 
 MATS = ["PaintedMetal_Colorable", "PaintedMetal_Darker", "PaintedMetal_VeryDark", "Metal_Dull", "BlackMetal",
         "PlasticWhite", "Rubber"] + DECAL_MATERIALS
@@ -77,6 +78,7 @@ def build_all():
     meshes = [o for o in main.objects if o.type == 'MESH' and not o.hide_render]
     decals = [o for o in meshes if o.name.startswith("Decals_")]
     print("APOLLO draped %s" % drape(decals, [o for o in meshes if o not in decals]))
+    print("APOLLO line tips %s" % clip_under_tips(decals))
     print("APOLLO classic seams %s" % tidy_classic_seams(decals))
 
     bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=False, do_recursive=True)

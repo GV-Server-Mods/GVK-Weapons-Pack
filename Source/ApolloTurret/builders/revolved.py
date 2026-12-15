@@ -28,6 +28,7 @@ class Run:
 
 
 Tips = tuple[bool, bool]
+UP = Vector((0.0, 0.0, 1.0))
 
 
 def seam_runs(dec: Decals, runs: list[Run], width: float | None, material: str, tips: Tips = (False, False)) -> None:
@@ -35,6 +36,15 @@ def seam_runs(dec: Decals, runs: list[Run], width: float | None, material: str, 
     for i, run in enumerate(runs):
         ends = (tips[0] and i == 0, tips[1] and i == len(runs) - 1)
         dec.seam(run.points, run.normal, width=width, material=material, tips=ends, cuts=run.cuts)
+
+
+def level_ends(runs: list[Run], level: Tips) -> None:
+    """The line's first and last ends cut level where level says so, as the level cut of a line it takes over there
+    ends that line: the two then meet edge to edge."""
+    if level[0]:
+        runs[0].cuts = (UP.cross(runs[0].normal), runs[0].cuts[1])
+    if level[1]:
+        runs[-1].cuts = (runs[-1].cuts[0], UP.cross(runs[-1].normal))
 
 
 @dataclass
@@ -121,11 +131,12 @@ class Revolved:
         return along.length > 1e-9 and abs(along.normalized().dot(self.fold_line(fold))) > SHALLOW
 
     def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float | None = None,
-             material: str = SEAMS, tips: Tips = (False, False)) -> None:
+             material: str = SEAMS, tips: Tips = (False, False), level: Tips = (False, False)) -> None:
         """A panel line through the waypoints, one mitred run per plane: per facet, or one run on a flat ring. tips: as
-        Decals.seam's, for the line's two ends."""
+        Decals.seam's, for the line's two ends; level: is that end cut level?"""
         runs = self._runs(waypoints, closed)
         self._mitre_folds(runs, waypoints, closed)
+        level_ends(runs, level)
         seam_runs(dec, runs, width, material, tips)
 
     def fold_line(self, k: int) -> Vector:
@@ -319,11 +330,12 @@ class Faceted(Revolved):
         return (self.vertex(k, 1) - self.vertex(k, 0)).normalized()
 
     def path(self, dec: Decals, waypoints: list[Waypoint], closed: bool = False, width: float | None = None,
-             material: str = SEAMS, tips: Tips = (False, False)) -> None:
+             material: str = SEAMS, tips: Tips = (False, False), level: Tips = (False, False)) -> None:
         """As Revolved.path, with the line carried over each bevelled fold on a strip of its own, each piece cut
         along the fold."""
         runs = self._runs(waypoints, closed)
         self._mitre_folds(runs, waypoints, closed)
+        level_ends(runs, level)
         strips: list[Run] = []
         for before, after in zip(runs, runs[1:]):
             fold = self._fold_between(before, after)
