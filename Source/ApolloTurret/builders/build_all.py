@@ -20,6 +20,7 @@ from common import (BLEND_PATH, SUBTYPE_ID, AXIS_Y, GEAR_TOP, PEDESTAL, PIVOT, R
 from import_gun import import_gun
 from build_base import build_base
 from build_azimuth import build_azimuth
+from cone_clamps import build_cone_clamps
 from decals import MATERIALS as DECAL_MATERIALS
 from drape import drape
 
@@ -69,6 +70,8 @@ def build_all():
     import_gun(main, root, az, el)
     build_base(main, root)
     build_azimuth(main, az, el)
+    if VERSION == "B":
+        build_cone_clamps(main, az)
     m = empty("muzzle_projectile_1", main, (0, -5.95 - AXIS_Y, 0), el, 'ARROWS', 0.4, (0, 0, math.pi))
     meshes = [o for o in main.objects if o.type == 'MESH' and not o.hide_render]
     decals = [o for o in meshes if o.name.startswith("Decals_")]

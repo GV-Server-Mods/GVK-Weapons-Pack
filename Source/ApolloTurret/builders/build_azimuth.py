@@ -49,25 +49,38 @@ BOLT_IN = (0.08, 0.045)                     # a bolt in each panel corner: metre
                                             # 3.7 degrees) and from the belt
 # Each pair of panels carries its own detail: the front an access hatch, those beside it the drum's vent slots, the
 # rear ones two steel ports and a #36 pull on their front seam.
-FRONT_HATCH = 0.15                          # the hatch's foot, metres above the foot belt: it stands midway between
-                                            # that belt and the drive's stencil
+FRONT_HATCH = 0.113                         # the hatch's foot, metres above the foot belt: it stood midway between
+                                            # that belt and the drive's stencil, and stayed when the belt came back
+                                            # 3.7 cm higher, as the vents and ports did
 PULL_LENGTH = 0.45
-VENT = (0.068, 0.1447, 24.0, (-1.5, -0.5, 0.5, 1.5), 0.22)  # the drum's four slanted slots (Atlas3 #15) on the
+VENT = (0.068, 0.1447, 24.0, (-1.5, -0.5, 0.5, 1.5), 0.183)  # the drum's four slanted slots (Atlas3 #15) on the
                                             # panel's middle, a facet's edge: width, length (the piece's own 110 x
                                             # 234 px, as the drum's now are: 160 stretched it 11%), tilt (top toward
                                             # the front), facets from the middle (each on a facet's middle), metres
                                             # above the foot belt
-PORTS = (122.0, (0.32, 0.56), 0.13)         # round ports (Atlas3 #10, steel) on the rear panels: the facet middle
+PORTS = (122.0, (0.283, 0.523), 0.13)         # round ports (Atlas3 #10, steel) on the rear panels: the facet middle
                                             # nearest theirs, metres above the foot belt, size
-# The foot ring: a separate metal band clamped round the cone's foot, its face parallel to the cone's and
-# RING_OUT proud of it, its back RING_BACK inside the cone; the cone starts SHELL_TUCK above the foot, inside it (the
-# owner: "The lip the hazard stripe is on sticks out a little too far", "that ring should look like a separate metal
-# part rather than grafted onto the cone").
-RING_H, RING_OUT, RING_BACK = 0.08, 0.012, 0.03
+# The foot ring: a separate metal band clamped round the cone's foot, its face upright and RING_OUT out from the
+# cone's at its top, its back RING_BACK inside the cone (the owner: "that ring should look like a separate metal
+# part rather than grafted onto the cone", then "the stripe plate outer edge should also be vertical"), deep enough to
+# floor the foot clamps' pockets. Above it the cone's panels stop where a foot belt ran and overhang an
+# undercut, a vertical wall UNDERCUT_IN behind their foot edge, so the ring's flat top is a ledge for the foot clamps
+# to stand on (the owner, 2026-12-14: "The cone panels should have a small overhang, then the warning strip plate
+# sticks out a little further, and that gives a horizontal face for these lower brackets to attach to", then of a
+# 7.5 cm ring under a lip: "the stripe plate sticks out too far now", "undercut a few CM back from the face of the
+# cone (and have a vertical face)", marked over the foot belt; 12 mm was once "a little too far", before the undercut).
+RING_H, RING_OUT, RING_BACK = 0.08, 0.046, 0.12  # 3.3 cm out, then 1 cm more for prouder foot clamps (the owner)
+                                                 # and 3 mm over the clamps' buried feet
+UNDERCUT_IN = 0.04
+UNDERCUT_CLEAR = 0.012                      # the panels' foot edge this far under the panel lines' ends, clear of
+                                            # its bevel
+UNDERCUT_MAT = "PaintedMetal_Darker"
+UNDERCUT_SINK = 0.002                       # its wall's foot this far into the ring, so no two faces lie on one
+                                            # another
+UNDERCUT_BACK = 0.03                        # the wall's thickness
 RING_MAT = "Metal_Dull"                     # (the owner: "maybe chrome or a brighter metallic texture", then
                                             # "metal dull" of chrome, shiny and dull metal)
 RING_BEVEL = 0.003
-SHELL_TUCK = 0.02
 STRIPE_H = 0.06                             # the foot band's hazard stripe at the piece's own 45 degrees, 60 mm
                                             # tall (the owner's pick of 40 and 60 mm, "This looks better"); it was
                                             # 40 mm stretched 1.5 times along, which the skill's keen_check flags
@@ -253,30 +266,58 @@ def cone_face() -> Revolved:
 
 
 def ring_face() -> Revolved:
-    return on_cone(CONE_BOTTOM, CONE_BOTTOM + RING_H, RING_OUT)
+    top = CONE_BOTTOM + RING_H
+    radius = cone_radius(top) + RING_OUT
+    return Revolved(radius, CONE_BOTTOM, radius, top, CONE_SEGS)
 
 
-def build_foot_ring(col, parent):
-    """The foot ring: its face, a flat top in to its back inside the cone, the back and the bottom."""
-    face, back = ring_face(), on_cone(CONE_BOTTOM, CONE_BOTTOM + RING_H, -RING_BACK)
+def panel_edge() -> float:
+    """The height of the cone panels' foot edge over the undercut: UNDERCUT_CLEAR under where the first foot belt
+    ran, BELT_IN up the slope from the ring."""
+    cone = cone_face()
+    return cone.z0 + (cone.z1 - cone.z0) * BELT_IN / cone.slant - UNDERCUT_CLEAR
+
+
+def foot_belt(cone: Revolved) -> float:
+    """The foot belt's height fraction on the cone: BELT_IN up the slope from the panels' foot edge, as the top belt
+    is under the top edge (the owner, of a cone with none: "Foot belt line back")."""
+    return (panel_edge() - cone.z0) / (cone.z1 - cone.z0) + BELT_IN / cone.slant
+
+
+def undercut_radius() -> float:
+    """The undercut's wall: UNDERCUT_IN behind the panels' foot edge."""
+    return cone_radius(panel_edge()) - UNDERCUT_IN
+
+
+def build_band(face: Revolved, back: Revolved, name: str, material: str, col, parent):
+    """A band round the cone: its face, a flat top in to its back, the back and the bottom."""
     bm = bmesh.new()
     rings = [[bm.verts.new(p) for p in loop] for loop in (face.ring(0), face.ring(1), back.ring(1), back.ring(0))]
     for a, b in zip(rings, rings[1:] + rings[:1]):
         for i in range(CONE_SEGS):
             j = (i + 1) % CONE_SEGS
             bm.faces.new((a[i], a[j], b[j], b[i]))
-    ob = finalize(bm, "Az_ConeRing", col, RING_MAT, parent, bevel=RING_BEVEL)
+    ob = finalize(bm, name, col, material, parent, bevel=RING_BEVEL)
     wrap_uv(ob, face)
     return ob
 
 
+def build_foot_ring(col, parent):
+    """The foot ring, and the undercut's wall standing on it up into the cone."""
+    ring = ring_face()
+    build_band(ring, on_cone(ring.z0, ring.z1, -RING_BACK), "Az_ConeRing", RING_MAT, col, parent)
+    z0, z1, r = ring.z1 - UNDERCUT_SINK, panel_edge() + UNDERCUT_BACK, undercut_radius()
+    build_band(Revolved(r, z0, r, z1, CONE_SEGS), Revolved(r - UNDERCUT_BACK, z0, r - UNDERCUT_BACK, z1, CONE_SEGS),
+               "Az_ConeUndercut", UNDERCUT_MAT, col, parent)
+
+
 def cone_decals(dec: Decals) -> None:
-    """Version B's cone: one frame of belt seams round the top and the foot, closed at the rear by lines up beside
-    the breech pit, the other upright seams between the belts and a bolt in each panel corner; an access hatch on
-    the front panel under the drive's stencil, the drum's vent slots on the panels beside it, two steel ports and
-    a #36 pull on the rear panels, and a hazard stripe all round the foot ring."""
+    """Version B's cone: belt seams round the top and the foot, closed at the rear by lines beside the breech pit,
+    upright seams between them and a bolt in each panel corner; an
+    access hatch on the front panel under the drive's stencil, the drum's vent slots on the panels beside it, two
+    steel ports and a #36 pull on the rear panels, and a hazard stripe all round the foot ring."""
     cone = cone_face()
-    top, foot = 1 - BELT_IN / cone.slant, BELT_IN / cone.slant
+    top, foot = 1 - BELT_IN / cone.slant, foot_belt(cone)
     cone.path(dec, frame_loop(cone, foot, top), closed=True)
     for deg in CONE_SEAMS:
         for hand in (1, -1):
@@ -399,7 +440,7 @@ def build_rotor(col, parent):
     parts = [turning_plate(col, parent)]
     dec = Decals()
     if VERSION == "B":
-        shell_surface = on_cone(CONE_BOTTOM + SHELL_TUCK, CONE_TOP)
+        shell_surface = on_cone(panel_edge(), CONE_TOP)
         parts.append(shell(shell_surface, "Az_Cone", col, parent))
         wrap_uv(parts[-1], shell_surface)
         build_foot_ring(col, parent)            # the pit's floor stays 0.12 m above it
