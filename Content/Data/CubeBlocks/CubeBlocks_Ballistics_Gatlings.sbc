@@ -714,6 +714,8 @@
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="3" y="3" z="3"/>
+			<!-- Placed by the middle of its base, as the player Sentinel in Kharak Arsenal (owner, 2026-12-14). -->
+			<Center x="1" y="0" z="1"/>
 			<ModelOffset x="0" y="0" z="0"/>
 			<Model>Models\GVK_GatlingTurret\GVK_GatlingTurret.mwm</Model>
 			<Components>
@@ -798,6 +800,8 @@
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="3" y="3" z="3"/>
+			<!-- Placed by the middle of its base, as the player Sentinel in Kharak Arsenal (owner, 2026-12-14). -->
+			<Center x="1" y="0" z="1"/>
 			<ModelOffset x="0" y="0" z="0"/>
 			<Model>Models\GVK_GatlingTurret\GVK_GatlingTurret.mwm</Model>
 			<Components>
