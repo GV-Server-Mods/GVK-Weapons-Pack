@@ -68,8 +68,8 @@ Zero baked textures, zero custom DDS files, zero legacy `SE_Blocks Slot #1` / `D
 
 | Surface / Part | Material | Colorable | Notes |
 |---|---|---|---|
-| Radome shell, plinth outer armor plates, barbette/collar accent plates | `PaintedMetal_Colorable` | Yes | Takes player paint & armor skins identically to Sentinel |
-| Plinth recessed armor frame, barbette, azimuth collar, cheek pods, octagonal collar plate, mantlets | `PaintedMetal_Darker` (+ `PaintedMetalScratched_Darker` on the bevels of the X legs, base flanges, outrigger braces, coin rim and equipment box only) | No | Matches Sentinel's dark mechanical finish; edge wear kept to the frame (owner, 2026-11-29) |
+| Radome shell, plinth outer armor plates, barbette/collar accent plates, gun pods and their armour, front armour plate and its wings (the plate's X stays dark) | `PaintedMetal_Colorable` | Yes | Takes player paint & armor skins identically to Sentinel; pods, plate and wings since 2026-12-14 (owner) |
+| Plinth recessed armor frame, barbette, azimuth collar, octagonal collar plate, mantlets | `PaintedMetal_Darker` (+ `PaintedMetalScratched_Darker` on the bevels of the X legs, base flanges, outrigger braces, coin rim and equipment box only) | No | Matches Sentinel's dark mechanical finish; edge wear kept to the frame (owner, 2026-11-29) |
 | Turret core, race rings, clamp rings, gimbal yokes, barrel shrouds, keypad bezels, inner pockets | `PaintedMetal_VeryDark` | No | Deep structural contrast |
 | 6-barrel clusters, mid & double muzzle clamp rings, flash hiders, lens bezel | `BlackMetal` | No | Dark gun metal matching Sentinel `Sp_Barrels` and reference photos |
 | Shallow barrel bore floors | `BlackMattePlastic` | No | Non-reflective dark bore interiors |
