@@ -1171,3 +1171,20 @@ The owner, with an AI concept sheet (`refs/cone-clamps-concept-2026-12-13.png`, 
 - Decal fit: clamps 159 faces, cone 387, pit 71 and radome 554, none off; footplate 677 faces, 267 off, as in h52.
 
 Renders, in order: `renders/h53_preview_cone_clamps.png`, `renders/h53_cone_clamps_vs_concept.png`, `renders/h53_cone_clamps_round5_vs_concept.png`, `renders/h53_round5_matched_view.png`, `renders/h53_cone_clamps_round6_vs_concept.png`, `renders/h53_round6_front.png`, `renders/h53_cone_clamps_round7_vs_markup.png`, `renders/h53_cone_clamps_round8_vs_markup.png`, `renders/h53_cone_clamps_round9_vs_markup.png`, `renders/h53_cone_clamps_round10_vs_markup.png`, `renders/h53_cone_clamps_round11.png`, `renders/h53_cone_clamps_round12.png`.
+
+## 2026-12-14: The top clamps in worn metal, square to their faces
+
+The owner, of the h53 top clamps: "make those top clamps worn metal too, and they look too curved on the outer front face. The bottom of that top clamp doesn't look orthagonal to the front face with the bolts, it looks like it slopes level with the ground (bad)". A flat strap with no step was turned down ("I told you I want to keep the step, It just looked like the corners were too rounded before"), then a 2 cm square step: "make the step down a little deeper and more slope on the step". Round h54.
+
+**Change** (`cone_clamps.py`):
+- The top clamps (`Az_ConeTopClamps`) are `Metal_Dull` with 8 mm chamfers, as the foot clamps are, in place of paint and 12 mm rolled edges; their two tab bolts are chrome (`Atlas3_Chrome`), and so is the bore on each foot clamp's large bolt.
+- Each is run out along the cone's normal, not level from the turning axis, so its foot and its sides stand square to its faces.
+- The block stays 6 cm proud; the tab is 3 cm (from 4), and the block's underside slopes down to it at 45 degrees over 3 cm.
+
+**Checks** on the saved h54 build:
+- Triangles: base 7,016, azimuth 29,752, elevation 17,612.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before h53.
+- `check_winding.py`: 53 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings.
+- Decal fit: clamps 148 faces, cone 387, pit 71 and radome 554, none off; footplate 677 faces, 267 off, as in h52.
+
+Renders: `renders/h54_top_clamps_round13b.png` (the 2 cm square step), `renders/h54_top_clamps_round13c.png` (as built).
