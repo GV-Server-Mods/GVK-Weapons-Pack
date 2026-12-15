@@ -7,7 +7,7 @@
 			<Description/>
 			<Blocks>
 				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="GVK_AvengerGatlingTurret"/>
-				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="SentinelTurret"/>
+				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_SentinelTurret"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype=""/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="SmallGatlingTurret"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="LargeGatlingTurretReskin"/>
@@ -243,7 +243,7 @@
 			<Blocks>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="LargeGatlingTurret_NPC"/>
 				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="GVK_AvengerGatlingTurret_NPC"/>
-				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="SentinelTurret_NPC"/>
+				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_SentinelTurret_NPC"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="SmallGatlingTurret_NPC"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="LargeGatlingTurretReskin_NPC"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="SmallGatlingTurretReskin_NPC"/>

@@ -5,11 +5,12 @@ const SHIPCORE_GROUPS = {
   "source": {
     "repo": "GV-Server-Mods/GVK-ShipCoreFramework",
     "file": "Content/Data/ShipCoreConfig_Groups.xml",
-    "commit": "75948c4236426c7cc9e994c31298b9d8b6e4f7a2"
+    "commit": "bdedbafb8815b6aed25792c21970b25906f40a10"
   },
   "upWeapons": {
     "ConveyorSorter/GVK_AvengerGatlingTurret": 6,
     "LargeMissileTurret/SentinelTurret": 3,
+    "LargeMissileTurret/KharakArsenal_SentinelTurret": 3,
     "LargeGatlingTurret/": 3,
     "LargeGatlingTurret/LargeGatlingTurretReskin": 3,
     "LargeGatlingTurret/SmallGatlingTurret": 2,

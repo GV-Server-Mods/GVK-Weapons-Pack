@@ -33,7 +33,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## Kharak Arsenal
 
-Player weapons move one at a time to Kharak Arsenal (GV-Server-Mods/Kharak-Arsenal, public weapons mod, hub GVK-Settings#864); the Sentinel is there now. Its `_NPC` copy, the ammo overrides, assembler tabs and G-menu groups stay here. A CoreParts helper or ammo, sound, particle or material both mods define stays identical: `tests/test_arsenal_parity.js` checks it. The Weapon Studio reads Kharak Arsenal and Kharak's ModAdjuster patch on it (GVK_Settings) through `tools/mod_sources.js`; from a workspace, point `KHARAK_ARSENAL_DIR` and `GVK_SETTINGS_DIR` at the matching branches.
+Player weapons move one at a time to Kharak Arsenal (GV-Server-Mods/Kharak-Arsenal, public weapons mod, hub GVK-Settings#864); the Sentinel is there now as `KharakArsenal_SentinelTurret` (every Kharak Arsenal gun is `KharakArsenal_<Name>`, hub GVK-Settings#869). Here it keeps a hidden legacy block on the old id `SentinelTurret`, mounted on the NPC copy's WeaponCore definition (so one weapon setup serves both ids), and goes at a season wipe; a moved gun leaves the same kind of block. Its `_NPC` copy, the ammo overrides, assembler tabs and G-menu groups stay here. A CoreParts helper or ammo, sound, particle or material both mods define stays identical: `tests/test_arsenal_parity.js` checks it. The Weapon Studio reads Kharak Arsenal and Kharak's ModAdjuster patch on it (GVK_Settings) through `tools/mod_sources.js`; from a workspace, point `KHARAK_ARSENAL_DIR` and `GVK_SETTINGS_DIR` at the matching branches.
 
 ## Design and reference files
 

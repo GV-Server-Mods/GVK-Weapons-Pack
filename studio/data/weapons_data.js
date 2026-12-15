@@ -6915,9 +6915,9 @@ const BUNDLED_WEAPONS_DATA = [
       }
     ],
     "icon": "icons/L__Gatling_Turret_NPC.png",
-    "subtypeId": "SentinelTurret_NPC",
+    "subtypeId": "KharakArsenal_SentinelTurret_NPC",
     "blockTypeId": "LargeMissileTurret",
-    "blockSubtypeId": "SentinelTurret_NPC",
+    "blockSubtypeId": "KharakArsenal_SentinelTurret_NPC",
     "ammoName": "NATO_25x184mm",
     "buildTimeSeconds": 81,
     "pcu": 3,
@@ -6934,7 +6934,7 @@ const BUNDLED_WEAPONS_DATA = [
       "loading": "Ballistics_Gatlings_Sentinel_Loading",
       "ui": "Common_Weapons_Hardpoint_Ui_FullDisable",
       "ai": "Common_Weapons_Hardpoint_Ai_BasicTurret",
-      "audio": "Ballistics_Gatlings_Hardpoint_Audio",
+      "audio": "Ballistics_Gatlings_Sentinel_Audio",
       "other": "Ballistics_Gatlings_Hardpoint_Other",
       "graphics": null
     },
@@ -23006,9 +23006,9 @@ const BUNDLED_WEAPONS_DATA = [
       }
     ],
     "icon": "icons/L__Gatling_Turret.png",
-    "subtypeId": "SentinelTurret",
+    "subtypeId": "KharakArsenal_SentinelTurret",
     "blockTypeId": "LargeMissileTurret",
-    "blockSubtypeId": "SentinelTurret",
+    "blockSubtypeId": "KharakArsenal_SentinelTurret",
     "ammoName": "NATO_25x184mm",
     "buildTimeSeconds": 81,
     "pcu": 3,
@@ -23025,7 +23025,7 @@ const BUNDLED_WEAPONS_DATA = [
       "loading": "Ballistics_Gatlings_Sentinel_Loading",
       "ui": "Common_Weapons_Hardpoint_Ui_FullDisable",
       "ai": "Common_Weapons_Hardpoint_Ai_BasicTurret",
-      "audio": "Ballistics_Gatlings_Hardpoint_Audio",
+      "audio": "Ballistics_Gatlings_Sentinel_Audio",
       "other": "Ballistics_Gatlings_Hardpoint_Other",
       "graphics": null
     },
