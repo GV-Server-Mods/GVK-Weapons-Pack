@@ -32,16 +32,19 @@ CHANNEL_FLOOR = (Z_BORE - 0.97, 0.935)      # its top, as the Artemis's; its fro
 DRUM = "Receiver_Core"      # the Artemis drum (gunhouse) halves and their floor, on the azimuth part
 COLLAR_SEAMS = (32.5, 92.5, 147.5)          # upright seams, degrees each way from the front; the pit is behind
 # Version B's cone takes its seams from the drum above it (the owner: "follow the seams on the barrel body of the
-# gun rather than 5 arbitrary mismatched panels"): the drum has a belt seam 0.115 m above its foot, upright seams
-# at 29.7 and 150.3 degrees each way, bolts just inside its belts about 3.7 degrees in from the upright seams.
+# gun rather than 5 arbitrary mismatched panels"): the drum has a belt seam 0.08 m above its foot, upright seams
+# at 28 and 152 degrees each way, bolts just inside its belts about 3.7 degrees in from the upright seams (import_gun
+# moves the Artemis's lines to 5 cm from the drum's edges, as the cone's).
 CONE_TOP = ROTOR_TOP - TURNING_PLATE_H
-CONE_SEGS = 90                              # 4 degree facets: every upright seam and bolt below is on a facet's middle
-CONE_SEAMS = (30.0, 90.0)                   # upright seams each way from the front: under the drum's, and about
+CONE_SEGS = 90                              # 4 degree facets: every bolt below is on a facet's middle
+CONE_SEAMS = (28.0, 90.0)                   # upright seams each way from the front: under the drum's (on a fold: its
+                                            # line lies on the facet behind, 0.6 mm off the one in front), and about
                                             # halfway to the pit's (the owner: "too repetitive")
-PIT_FRAME = 0.06                            # the belts' frame closes at the rear in lines up beside the breech pit,
-                                            # parallel to its walls and this far outside them, meeting the drum's
-                                            # 150.3 degree seams at the top (the owner: "needs to work around the gun
-                                            # pit better")
+PIT_FRAME = 0.045                           # the belts' frame closes at the rear in lines up beside the breech pit,
+                                            # parallel to its walls and this far outside them, 5 cm along the face
+                                            # (4.8 at the foot) as every line from its edge, 1.4 cm short of the
+                                            # drum's 152 degree seams at the top (the owner: "needs to work around the
+                                            # gun pit better")
 BELT_IN = 0.05                              # the belts, metres along the slope from the cone's top edge and from
                                             # the ring (the owner: "reach closer to the top and bottom edges of the
                                             # cone (and be evenly spaced from top to bottom too)")
@@ -89,7 +92,8 @@ STRIPE_H = 0.06                             # the foot band's hazard stripe at t
 # where it passes from the drum's floor to the turning plate and from that to the cone, the second running on along
 # both walls, with a row of bolts in the turning plate's band between them.
 # Below, each wall is one plate with an access panel, and the floor two: the upper, under the gun's rear end as it
-# swings down, banded in hazard stripes round a CAUTION MOVING PARTS sign, the lower with a drain grate.
+# swings down, with a CAUTION MOVING PARTS sign (its two hazard bands gone, the owner: "I dont like those two extra
+# warning hazard stripes inside the gun pit"), the lower with a drain grate.
 PIT_INSET = 0.05                            # the plates' outlines this far inside their edges and the seams
 PIT_BOLT_IN = 0.045                         # a bolt this far inside an outline's corners
 PIT_EDGE_BEVEL = 0.01                       # a seam ends this short of an edge the part's bevel rounds off
@@ -97,8 +101,6 @@ PIT_MIN_PLATE = 0.25                        # a stretch of floor shorter than th
                                             # plain
 BAND_BOLTS = (5, 0.10, 0.08)                # the band's bolts across the floor, and how far the rows stop from the
                                             # walls (from the floor on the walls) and from the band's rim
-PIT_STRIPES = (0.06, 0.035, 0.11)           # the hazard bands: wide, this far inside the outline, and this far short
-                                            # of the side outlines, clear of the corner bolts
 PIT_SIGN = 0.30                             # the sign (Atlas2 #17) across, its height from the piece
 PIT_GRATE = 0.34                            # the drain grate (Atlas3 #22, square vent cover) across
 WALL_PANEL = (0.20, 0.04)                   # the access panel (Atlas3 #33): tall, its top this far under the outline
@@ -331,7 +333,8 @@ def cone_decals(dec: Decals) -> None:
     mid, half = (foot + top) / 2, PULL_LENGTH / 2 / cone.slant
     port_deg, heights, size = PORTS
     for hand in (1, -1):
-        side_vent(cone, dec, hand * sum(CONE_SEAMS) / 2, foot + VENT[4] / cone.slant, hand)
+        fold = cone.edge(round((sum(CONE_SEAMS) / 2 - cone.phase) / cone.step))   # the panel's middle's nearest:
+        side_vent(cone, dec, hand * fold, foot + VENT[4] / cone.slant, hand)        # each slot on a facet's middle
         for h in heights:
             cone.wrapped(dec, STEEL_DETAILS, hand * port_deg, foot + h / cone.slant, (size, size), KEYED_BORE)
         seam = CONE_SEAMS[-1]
@@ -591,15 +594,9 @@ def band_bolts(dec: Decals, floor: list[FloorPoint], top: FloorPoint, joint: Flo
 
 
 def swing_marking(dec: Decals, a: FloorPoint, b: FloorPoint) -> None:
-    """The plate under the gun's rear end as it swings down: a hazard band across each end inside its outline and a
-    CAUTION MOVING PARTS sign between them, upright to someone behind the gun."""
-    wide, gap, short = PIT_STRIPES
-    across = Vector((PIT_HALF_W - PIT_INSET - short, 0.0, 0.0))
+    """The plate under the gun's rear end as it swings down: a CAUTION MOVING PARTS sign on its middle, upright to
+    someone behind the gun."""
     down = (b.centre - a.centre).normalized()
-    for at in (PIT_INSET + gap, (b.s - a.s) - PIT_INSET - gap - wide):
-        p = a.centre + down * at
-        q = p + down * wide
-        hazard_band(dec, [([p - across, p + across, q + across, q - across], a.normal)], height=wide)
     u0, v0, u1, v1 = CAUTION_MOVING
     dec.quad(SIGNS, (a.centre + b.centre) / 2, a.normal, (-down).cross(a.normal), PIT_SIGN,
              PIT_SIGN * (v1 - v0) / (u1 - u0), CAUTION_MOVING)

@@ -47,6 +47,17 @@ BOLT_CLEAR = 0.0145      # as on the cone, where a head's centre is 45 mm from a
 SEAM_DECALS = ["Decals_BoxPanelLines", "Decals_DrumSeams"]
 SEAM_V = (0.4834, 0.5166)   # the Atlas4 line piece's v, across a line
 NODE = 0.002                 # line ends closer than this meet
+# The Artemis frames each drum half's round side with lines 8.5 cm in from its edges. In the Apollo's copy they stand
+# 5 cm in, as the cone's lines do from theirs (the owner: "I want those seam lines on the cone and on the gun to have
+# the same distance from edges and features", then "5 cm, as the cone", 2026-12-14), the uprights over the cone's
+# front seams; the bolts just inside a line move with it. In Artemis coordinates, degrees from the front each way.
+DRUM_AXIS_Y = 2.5
+DRUM_SIDE_R = 1.2475         # the drum's 1.246 and the decals' 1.5 mm lift
+DRUM_ON = 0.004              # a decal corner this close to that radius lies on the round side
+DRUM_ROWS = ((0.345, 0.38), (-0.945, -0.98))        # the top and bottom lines: from, to
+DRUM_UPRIGHTS = ((29.70, 28.0), (150.30, 152.0))    # the front and rear lines, 5.04 cm from the canyon's corners
+DRUM_LINE = 0.0105           # a corner this close to a line's middle is on it (half its 17 mm and 2 mm)
+DRUM_BOLT_IN = 0.10          # a bolt this close inside a line moves with it
 # The Artemis's armour trim folds 6 degrees between wide flat faces and shades the fold smooth, a soft gradient across
 # them (the skill's shading_check: "flat-face tilt/soft fold", on the Artemis's own file too). The Apollo's copy marks
 # each such fold beside a wide face sharp. Wide as shading_check counts it: over WIDE_AREA and WIDE_ACROSS across.
@@ -513,6 +524,61 @@ def _add_face(bm, uv, inv: Matrix, corners: list[Corner], nrm: Vector, like) -> 
         loop[uv].uv = st
 
 
+def _drum_angle(p: Vector) -> float:
+    """Degrees round the drum's axis from the front, on either half."""
+    return math.degrees(math.atan2(abs(p.x), DRUM_AXIS_Y - p.y))
+
+
+def _on_drum_side(pts: list[Vector]) -> bool:
+    return all(abs(math.hypot(p.x, p.y - DRUM_AXIS_Y) - DRUM_SIDE_R) < DRUM_ON for p in pts)
+
+
+def _frame_moved(p: Vector, within) -> Vector:
+    """p moved with each frame line it is within of: up or down with a row, round the axis with an upright. within
+    takes how far inside the frame p is from a line (negative outside it)."""
+    z, deg = p.z, _drum_angle(p)
+    for (old, new), inward in zip(DRUM_ROWS, (-1.0, 1.0)):
+        if within((p.z - old) * inward):
+            z += new - old
+    for (old, new), inward in zip(DRUM_UPRIGHTS, (1.0, -1.0)):
+        if within(math.radians(deg - old) * DRUM_SIDE_R * inward):
+            deg += new - old
+    r, a = math.hypot(p.x, p.y - DRUM_AXIS_Y), math.radians(deg)
+    return Vector((math.copysign(r * math.sin(a), p.x), DRUM_AXIS_Y - r * math.cos(a), z))
+
+
+def _inside_frame(p: Vector) -> bool:
+    (top, _), (bottom, _) = DRUM_ROWS
+    (front, _), (rear, _) = DRUM_UPRIGHTS
+    return bottom < p.z < top and front < _drum_angle(p) < rear
+
+
+def _widen_drum_frame(objs, world) -> None:
+    """The drum's frame lines moved out to DRUM_ROWS and DRUM_UPRIGHTS, each corner on a line with it, and the bolt
+    heads within DRUM_BOLT_IN inside a line moved whole with it."""
+    for n, is_line in (("Decals_DrumSeams", True), ("Decals_DrumPanelsAndBolts", False)):
+        mw, inv = world[n], world[n].inverted()
+        bm = bmesh.new()
+        bm.from_mesh(objs[n].data)
+        for f in bm.faces:
+            pts = [mw @ v.co for v in f.verts]
+            if not _on_drum_side(pts):
+                continue
+            if is_line:
+                for v, p in zip(f.verts, pts):
+                    v.co = inv @ _frame_moved(p, lambda d: abs(d) <= DRUM_LINE)
+                continue
+            centre = sum(pts, Vector()) / len(pts)
+            if _inside_frame(centre):
+                shift = _frame_moved(centre, lambda d: 0.0 < d <= DRUM_BOLT_IN) - centre
+                turn = Matrix.Rotation(math.radians(_drum_angle(centre + shift) - _drum_angle(centre)) *
+                                       math.copysign(1.0, centre.x), 3, 'Z')    # the left half turns anticlockwise
+                for v, p in zip(f.verts, pts):                                  # seen from above as its angle grows
+                    v.co = inv @ (centre + shift + turn @ (p - centre))
+        bm.to_mesh(objs[n].data)
+        bm.free()
+
+
 def _chamfer_seams(objs, world) -> None:
     """The Artemis panel lines' sharp corners cut off with CORNER_CUT, as on the Apollo's own lines."""
     for n in SEAM_DECALS:
@@ -549,6 +615,7 @@ def import_gun(col, base_root, az_root, el_root):
     _keep_faces(objs["Receiver_ArmorTrim"], lambda c: not _in_saddle(c))
     for n in DECALS:
         _keep_faces(objs[n], lambda c: c.z > PEDESTAL_Z and not _in_saddle(c))
+    _widen_drum_frame(objs, world)
     _chamfer_seams(objs, world)
     _square_texels(objs)
     _relay_vents(objs)

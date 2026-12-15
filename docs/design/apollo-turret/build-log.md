@@ -1188,3 +1188,23 @@ The owner, of the h53 top clamps: "make those top clamps worn metal too, and the
 - Decal fit: clamps 148 faces, cone 387, pit 71 and radome 554, none off; footplate 677 faces, 267 off, as in h52.
 
 Renders: `renders/h54_top_clamps_round13b.png` (the 2 cm square step), `renders/h54_top_clamps_round13c.png` (as built).
+
+## 2026-12-14: Rear clamps by the gun pit, every line 5 cm from its edge
+
+The owner: "we should put the same clamps on the back side next to the gun pit too", then "the lower foot clamp needs to be aligned with the top clamp above it", "do a vertical seam line at that new clamp location too", "I dont like those two extra warning hazard stripes inside the gun pit", "fix the warning stripe around the cone foot, its broken up, it needs to be continuous", "I want those seam lines on the cone and on the gun to have the same distance from edges and features (except where a line needs to visually appear to pass under something like the radome mount)" (5 cm, as the cone), and of breaks round the clamp steps: "fix the broken missing seams on the drum too you caused" (their markup circled the cone). Round h55.
+
+**Change:**
+- `cone_clamps.py`: a U clamp and a box clamp on one seam each side of the breech pit (about 144 degrees), the box clamp's side a step's width off the pit line where it is nearest, so its step opens onto that line; an upright seam from step to step. A corner bolt that would crowd the pit-side panel bolt is left out.
+- The foot band's stripe was cut wherever a clamp's step lay a clamp's width across: the step's test used the frame's radial distance, not the true radius. Measured by the true radius, it then also matched the cone's far side, so each step cut the lines and bolts opposite it (beside the front clamps, opposite the rear ones, and the reverse): the test now takes only the step's own side.
+- 5 cm everywhere: the steps round the foot clamps stand 5 cm off the panels' 2 cm gap, the steps' heights 5 cm along the slope; the pit lines 4.5 cm out from the pit walls (5 cm along the face, 4.8 at the foot; `PIT_FRAME`); the cone's front seams at 28 degrees (from 30), under the drum's; the side vents stay on their facets.
+- `import_gun.py`: the drum halves' frame lines move from the Artemis's 8.5 cm to 5 cm from the drum's edges (top and bottom 3.5 cm, uprights to 28 and 152 degrees, 5.04 cm from the canyon's corners) before the corner chamfers, the bolts within 10 cm inside a line with it. The canyon walls' lines stay on their material border; the right top line still passes under the radome mount.
+- `build_azimuth.py`: the pit's two hazard bands removed; its CAUTION MOVING PARTS sign kept.
+
+**Checks** on the saved h55 build:
+- Triangles: base 7,024, azimuth 31,778, elevation 17,612.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: 27 angles clear from -20 to +45 degrees on 8 headings.
+- Decal fit: clamps 183 faces, cone 373, pit 65 and radome 554, none off; footplate 677 faces, 267 off, as in h52.
+- Line spacing, measured from the nearest sharp edge: the drum's frame 11.2 m of line at 5.0 cm (8.5 before), the clamp steps 5.0 cm, the pit lines 4.5 to 5.5 cm. The cone's lines are mirror-symmetric face for face.
+
+Renders: `renders/h55_rear_clamps_round1.png`, `renders/h55_rear_clamps_round2.png`, `renders/h55_seams_5cm_round1.png` (as built).
