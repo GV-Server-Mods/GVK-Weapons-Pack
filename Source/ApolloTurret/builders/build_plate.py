@@ -24,8 +24,8 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize, offset_poly_var
-from decals import (BOLT, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, LONG_RECESS, PILL_SLOT, SIGNS,
-                    Decals, Hole, faceted)
+from decals import (BOLT, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, DL, LONG_RECESS, PILL_SLOT,
+                    SEAMS, SIGNS, Decals, Hole, faceted, line_width)
 
 UP = Vector((0, 0, 1))
 DOWN = Vector((0, 0, -1))
@@ -164,11 +164,18 @@ PANEL_CODE = 0.028          # a white stencil code's height on a dark side panel
 FOLD = 0.045                # a bolt on a skirt face keeps this far from a fold
 FOOT_RISES = [FOLD + BOLT_INSET + 0.03 * k for k in range(6)]   # a bolt near the slope's foot: the first of these
                             # heights up the face from the band's top where its head lies flat
-UNDER_TURN = 0.05           # a line to the floor is draped this far in under the plate, round the bottom edge
 UNDERSIDE = -0.3            # a surface normal this far down (z) faces the floor (the bottom edge's chamfer, the
                             # underside): no decal there, or it would hang below the block
 EDGE_GAP = 0.014            # a decal against the bottom edge starts where that edge's round ends, 12 mm up the band
 SAME_FACE = 0.9995          # two surface normals this alike (dot) are one flat face
+ON_FOLD = 1e-5              # a point of a line this near a fold of an edge's round lies on it
+END_REACH = 0.06            # a line's points this near a seam straight across the plate that it ends on keep their
+                            # place along the plate when wrapped onto a side, so its end meets that seam as on the top
+ROUND_REACH = 0.04          # a round is measured across from this far each side of its sharp edge, clear of it
+FLOOR_RUN = 0.06            # a line's run to the floor is laid flat from this far up the skirt from the bottom edge
+FLOOR_END = PLATE_BEVEL / 2  # and ends this far above the floor, on the built floor bevel's first facet: ended at the
+                            # floor, its last piece's middle lay on the next fold and the drape left it flat (h67)
+FLAT_MARGIN = 0.005         # and only where the surface is flat this far past each side of the line
 # Dark trapezoid recesses (Atlas3 #36 in the darker metal), each with its wide edge against a seam or along the
 # plate's bottom edge. The owner circled where h8 had a seam drawn round a trapezoid or a long oval vent instead:
 # "all of these circled decals are supposed to be the dark metal trapezoid recess decal, butted up against the
@@ -647,6 +654,107 @@ def fold_crossing(tree: BVHTree, a: Vector, b: Vector, nrm_a: Vector) -> tuple[V
     return (near[0] + far[0]) / 2, far[1]
 
 
+def meet3(a: HalfSpace, b: HalfSpace, c: HalfSpace) -> Vector:
+    """The point on all three planes."""
+    return Matrix([a.n, b.n, c.n]).inverted() @ Vector((a.d, b.d, c.d))
+
+
+@dataclass(frozen=True)
+class Round:
+    """The round where a top meets a side (any two faces at an edge): the sharp edge it replaces, the directions
+    square to that edge in the top's and the side's planes, the folds between the top, the facets and the side (on a
+    cross-section through edge), and their normals."""
+    edge: Vector
+    axis: Vector
+    out: Vector
+    down: Vector
+    folds: tuple[Vector, ...]
+    normals: tuple[Vector, ...]
+
+    @classmethod
+    def of(cls, top: HalfSpace, side: HalfSpace) -> "Round":
+        """As a solid cuts it with HalfSpace.rounded (the shrouds)."""
+        planes = [top] + top.rounded(side, PLATE_BEVEL) + [side]
+        axis = top.n.cross(side.n).normalized()
+        edge = meet3(top, side, HalfSpace(axis, 0.0))
+        across = HalfSpace(axis, 0.0)
+        folds = tuple(meet3(a, b, across) for a, b in zip(planes, planes[1:]))
+        out, down = cls.square(axis, top, side)
+        return cls(edge, axis, out, down, folds, tuple(p.n for p in planes))
+
+    @classmethod
+    def measured(cls, tree: BVHTree, on_top: Vector, on_side: Vector, near: Vector) -> "Round":
+        """As the mesh has it, by its Bevel modifier (the plate's own edges, whose facets do not turn by equal
+        angles): the faces under on_top and on_side, measured across the edge at near."""
+        top, side = (HalfSpace(n, n.dot(p)) for p, n, _, _ in (tree.find_nearest(on_top), tree.find_nearest(on_side)))
+        axis = top.n.cross(side.n).normalized()
+        edge = meet3(top, side, HalfSpace(axis, axis.dot(near)))
+        out, down = cls.square(axis, top, side)
+        ends = (tree.find_nearest(edge - out * ROUND_REACH)[0], tree.find_nearest(edge + down * ROUND_REACH)[0])
+        stretches = draped(tree, list(ends), step=0.001)
+        folds = tuple(s.points[-1] - axis * (s.points[-1] - edge).dot(axis) for s in stretches[:-1])
+        return cls(edge, axis, out, down, folds, tuple(s.nrm for s in stretches))
+
+    @staticmethod
+    def square(axis: Vector, top: HalfSpace, side: HalfSpace) -> tuple[Vector, Vector]:
+        """Square to the edge: out in the top's plane toward the side, down in the side's plane away from the top."""
+        out, down = axis.cross(top.n), axis.cross(side.n)
+        return out if out.dot(side.n) > 0 else -out, down if down.dot(top.n) < 0 else -down
+
+    def flat(self, p: Vector) -> Vector:
+        """A point on the side's plane, unfolded about the edge into the top's plane."""
+        rel = p - self.edge
+        return self.edge + self.axis * rel.dot(self.axis) + self.out * rel.dot(self.down)
+
+    def offsets(self) -> list[float]:
+        """Where each fold lies on a line laid flat across the edge, from the edge outward: the round's length spread
+        evenly over the stretch of the flat line it takes the place of. A sharp edge (the plain surface's floor edge,
+        which only the built plate rounds) folds on itself."""
+        if len(self.folds) == 1:
+            return [0.0]
+        before, after = (self.folds[0] - self.edge).length, (self.folds[-1] - self.edge).length
+        runs = [(b - a).length for a, b in zip(self.folds, self.folds[1:])]
+        done = [sum(runs[:k]) for k in range(len(runs) + 1)]
+        return [-before + (before + after) * d / done[-1] for d in done]
+
+    def at(self, w: float, lift: float) -> Vector:
+        """The point w out from the edge on a flat line, carried onto the round and lift off it, mitred on a fold."""
+        ws = self.offsets()
+        for k, wk in enumerate(ws):
+            if abs(w - wk) < ON_FOLD:
+                m = (self.normals[k] + self.normals[k + 1]).normalized()
+                return self.folds[k] + m * (lift / m.dot(self.normals[k]))
+        if w < ws[0]:
+            return self.edge + self.out * w + self.normals[0] * lift
+        if w > ws[-1]:
+            return self.edge + self.down * w + self.normals[-1] * lift
+        k = next(k for k in range(len(ws) - 1) if w < ws[k + 1])
+        return self.folds[k].lerp(self.folds[k + 1], (w - ws[k]) / (ws[k + 1] - ws[k])) + self.normals[k + 1] * lift
+
+    def wrap(self, bm: bmesh.types.BMesh, faces: list[bmesh.types.BMFace],
+             ends_at: tuple[float, ...]) -> list[bmesh.types.BMFace]:
+        """The faces, lying DL over the top's plane, cut on each fold's offset and carried onto the round and the
+        side, each piece flat on one facet; returns the faces after the cuts. Points near a y in ends_at slide along
+        the edge back to their own y: square to the edge, a line's end leans off a seam straight across the plate by
+        the side's slope (h66: by 3 mm at the band's edge)."""
+        ws = self.offsets()
+        for w in ws:
+            geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
+            cut = bmesh.ops.bisect_plane(bm, geom=geom, dist=ON_FOLD / 10, plane_co=self.edge + self.out * w,
+                                         plane_no=self.out)
+            faces = [g for g in cut["geom"] if isinstance(g, bmesh.types.BMFace)]
+        for v in {v for f in faces for v in f.verts}:
+            rel = v.co - self.edge
+            w = rel.dot(self.out)
+            if w <= ws[0] - ON_FOLD:
+                continue
+            p = self.at(w, DL) + self.axis * rel.dot(self.axis)
+            if any(abs(v.co.y - y) < END_REACH for y in ends_at):
+                p += self.axis * ((v.co.y - p.y) / self.axis.y)
+            v.co = p
+        return faces
+
+
 @dataclass
 class Surface:
     """The plate's surface before its dark faces are sunk or raised (lines are laid out on it) and as built, with
@@ -721,8 +829,16 @@ class Side:
                    end_cuts: tuple[Vector | None, Vector | None] = (None, None)) -> None:
         """A line that crosses folds, laid on the bevelled mesh; tip: its end stops on another line, start_tip:
         its start does; end_cuts: the directions its start and its end are cut along, for an end at a fold it does
-        not cross (the fold's direction). Whatever of it lies under the plate is dropped."""
-        stretches = [s for s in draped(self.tree, [self.m(p) for p in pts]) if s.nrm.z > UNDERSIDE]
+        not cross (the fold's direction). Whatever of it lies under the plate is dropped. A run to the floor at either
+        end (to_floor) is laid by floor_run."""
+        pts = [self.m(p) for p in pts]
+        if is_floor_run(pts[1::-1]):
+            start = self.floor_run(pts[2::-1], upward=True)
+            pts = [start] + pts[2:] if start else pts
+        if is_floor_run(pts[-2:]):
+            start = self.floor_run(pts[-3:], upward=False)
+            pts = pts[:-2] + [start] if start else pts
+        stretches = [s for s in draped(self.tree, pts) if s.nrm.z > UNDERSIDE]
         if not stretches:
             return
         for s, end, cut in ((stretches[0], 0, end_cuts[0]), (stretches[-1], 1, end_cuts[1])):
@@ -731,6 +847,35 @@ class Side:
         for i, s in enumerate(stretches):
             tips = (start_tip and i == 0, tip and i == len(stretches) - 1)
             self.dec.seam(s.points, s.nrm, tips=tips, cuts=s.folds)
+
+    def floor_run(self, run: list[Vector], upward: bool) -> Vector | None:
+        """A line's run [on up the skirt, foot, floor] down a skirt, over its bottom edge and down the band
+        to the floor, laid flat in the skirt's plane and wrapped round the edge (Round.wrap), so its pieces on the
+        edge's facets meet at every fold; upward: the line runs up from the floor. Laid on the mesh piece by piece
+        (draped) it bent at each fold, its corners missed by up to 4 mm and the band narrowed (h67, 19 joints). It
+        ends square FLOOR_END above the floor, as the plain surface's floor edge is sharp; the drape lays its end on
+        the built plate's bevel. Returns where the rest of the line starts: FLOOR_RUN up the skirt from the edge; None, laying
+        nothing, for a run down a corner of the skirt and the band (the nose's and the tail's corner seams), which
+        cannot be laid flat: draped, it bends round the corner."""
+        up_skirt, foot, floor = run
+        floor = floor + Vector((0.0, 0.0, FLOOR_END))
+        start = foot + (up_skirt - foot).normalized() * min(FLOOR_RUN, (up_skirt - foot).length / 2)
+        band = foot.lerp(floor, 0.5)
+        skirt_band = Round.measured(self.tree, start, band, foot)
+        on_faces = ((start, skirt_band.normals[0]), (band, skirt_band.normals[-1]))
+        if not all(self.flat_beside(p, n, skirt_band.axis) for p, n in on_faces):
+            return None
+        flat = [start] + [skirt_band.flat(p) for p in (foot, floor)]
+        with self.dec.uncut():
+            faces = self.dec.seam(flat[::-1] if upward else flat, skirt_band.normals[0])
+        bm, _ = self.dec.meshes[SEAMS]
+        self.dec.cut_holes(SEAMS, skirt_band.wrap(bm, faces, ()))
+        return start
+
+    def flat_beside(self, p: Vector, nrm: Vector, across: Vector) -> bool:
+        """Is the plain surface flat a line's width each side of p (no corner under the line)?"""
+        reach = line_width(SEAMS) / 2 + FLAT_MARGIN
+        return all(self.tree.find_nearest(p + across * s * reach)[1].dot(nrm) > SAME_FACE for s in (-1, 1))
 
 
 @dataclass
@@ -774,11 +919,14 @@ class Skirt:
         return Fall(self, u, -turn_down / turn_along)
 
 
-def to_floor(foot: Vector, inward: Vector) -> list[Vector]:
-    """From a point on a skirt's bottom edge, straight down the band and in under the plate, so a line draped along
-    it runs to the plate's bottom edge."""
-    base = floor_below(foot)
-    return [foot, base, base + inward * UNDER_TURN]
+def is_floor_run(run: list[Vector]) -> bool:
+    """Is run (foot, floor) a run to the floor as to_floor lays it?"""
+    return len(run) == 2 and abs(run[1].z - Z_BOTTOM) < 1e-6 and run[0].z > Z_BOTTOM + 1e-3
+
+
+def to_floor(foot: Vector) -> list[Vector]:
+    """From a point on a skirt's bottom edge straight down the band to the floor (Side.floor_run lays it)."""
+    return [foot, floor_below(foot)]
 
 
 @dataclass
@@ -806,7 +954,7 @@ class Fall:
         return Fall(self.skirt, self.u + gap, self.lean)
 
     def to_floor(self) -> list[Vector]:
-        return to_floor(self.at(self.depth()), self.skirt.inward())
+        return to_floor(self.at(self.depth()))
 
 
 def skirt_of(plate: Plate, edge: int) -> Skirt:

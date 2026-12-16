@@ -5,6 +5,7 @@ Every piece is a flat face 1.5 mm off its surface with UVs on a vanilla decal ma
 """
 import math
 import random
+from contextlib import contextmanager
 from dataclasses import dataclass
 import bpy
 import bmesh
@@ -327,6 +328,29 @@ class Decals:
                 loop[uv].uv = st
             made.append(f)
         return made
+
+    @contextmanager
+    def uncut(self):
+        """Faces made inside are not cut at the holes: they are moved after (a line laid flat, then wrapped round an
+        edge), and cut where they lie (cut_holes). Cut while flat, the band's part of a run to the floor lay under
+        the skirt's side of a bracket's pad and lost a slanting strip (h67)."""
+        holes, self.holes = self.holes, ()
+        try:
+            yield
+        finally:
+            self.holes = holes
+
+    def cut_holes(self, material, faces: list[bmesh.types.BMFace]) -> None:
+        """Faces moved after they were made (uncut) cut at the holes where they lie, as face() cuts a new one."""
+        bm, uv = self._mesh(material)
+        for f in faces:
+            f.normal_update()
+            corners = [(loop.vert.co - f.normal * DL, tuple(loop[uv].uv)) for loop in f.loops]
+            if all(hole.outside(corners) == [corners] for hole in self.holes):
+                continue
+            nrm = f.normal.copy()
+            bmesh.ops.delete(bm, geom=[f], context='FACES')
+            self.face(material, [p for p, _ in corners], [st for _, st in corners], nrm)
 
     def seam(self, pts, nrm, closed=False, width=None, material=SEAMS, tips=(False, False), cuts=(None, None)):
         """A panel line along pts with mitred corners, width wide (default: its material's). tips: does the (start,

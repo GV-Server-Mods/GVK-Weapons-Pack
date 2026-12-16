@@ -28,12 +28,12 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 import bmesh
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 from build_plate import (AXIS_MARK, BLOCK_SIDE, BOLT_INSET, BORDER_INSET, FOLD, NECK_SEAM, NOSE_CORNER,
                          PLATE_BEVEL, SKIRT, SOLID_TOLERANCE, STENCIL, SUNK_REACH, TAIL_CORNER, Borders, Corners,
-                         DarkFace, Fall, HalfSpace, Plate, Side, Surface, across_fall, add_convex, both_halves,
-                         bracket_panel, cut_corners, cut_from_plate, deck_normal, deck_point, flipped, meet,
+                         DarkFace, Fall, HalfSpace, Plate, Round, Side, Surface, across_fall, add_convex, both_halves,
+                         bracket_panel, cut_corners, cut_from_plate, deck_normal, deck_point, flipped, meet, meet3,
                          nose_corner_seams, prow_corner, rear_corner, seam_recess, skirt_bolts, skirt_of, skirt_seam,
                          tail_corner_seams)
 from common import add_prism, offset_poly_var
@@ -56,9 +56,6 @@ INNER_START = 0.29          # the panel they bound round the hatch starts this f
                             # their mitre line across the corner between the line across and the turn out, h64, and
                             # "this panel seam edge needs to be on the edge of the shroud bend", h65)
 FOLD_END = 0.004            # a line along a side stops this far short of where the vent face's round begins
-ON_FOLD = 1e-5              # a point of a line this near a fold of an edge's round lies on it
-END_REACH = 0.06            # a line's points this near a seam straight across the plate that it ends on keep their
-                            # place along the plate when wrapped onto a side, so its end meets that seam as on the top
 TAIL_FACE = 0.176           # the tail's vent face, as tall as it stood before the tail's edge came down (h61): the top
                             # runs from its top edge, steeper, down to that edge, and widens toward it
 REAR_SEAM = 0.28            # the tail's seam, behind the deck's fold where the block's side begins: the owner's red
@@ -107,85 +104,11 @@ def over_edges(dec: Decals, shroud: "Shroud", pts: list[Vector], tips: tuple[boo
         faces = Round.of(shroud.top, side).wrap(bm, faces, ends_at)
 
 
-@dataclass(frozen=True)
-class Round:
-    """The round where the top meets a side, as the shroud's solid cuts it (HalfSpace.rounded): the sharp edge it
-    replaces, the directions square to that edge in the top's and the side's planes, the folds between the top, the
-    facets and the side (on the cross-section through edge), and their normals."""
-    edge: Vector
-    axis: Vector
-    out: Vector
-    down: Vector
-    folds: tuple[Vector, ...]
-    normals: tuple[Vector, ...]
-
-    @classmethod
-    def of(cls, top: HalfSpace, side: HalfSpace) -> "Round":
-        planes = [top] + top.rounded(side, PLATE_BEVEL) + [side]
-        axis = top.n.cross(side.n).normalized()
-        edge = meet3(top, side, HalfSpace(axis, 0.0))
-        across = HalfSpace(axis, 0.0)
-        folds = tuple(meet3(a, b, across) for a, b in zip(planes, planes[1:]))
-        out = axis.cross(top.n)
-        down = axis.cross(side.n)
-        return cls(edge, axis, out if out.dot(side.n) > 0 else -out, down if down.dot(top.n) < 0 else -down, folds,
-                   tuple(p.n for p in planes))
-
-    def offsets(self) -> list[float]:
-        """Where each fold lies on a line laid flat across the edge, from the edge outward: the round's length spread
-        evenly over the stretch of the flat line it takes the place of."""
-        before, after = (self.folds[0] - self.edge).length, (self.folds[-1] - self.edge).length
-        runs = [(b - a).length for a, b in zip(self.folds, self.folds[1:])]
-        done = [sum(runs[:k]) for k in range(len(runs) + 1)]
-        return [-before + (before + after) * d / done[-1] for d in done]
-
-    def at(self, w: float, lift: float) -> Vector:
-        """The point w out from the edge on a flat line, carried onto the round and lift off it, mitred on a fold."""
-        ws = self.offsets()
-        for k, wk in enumerate(ws):
-            if abs(w - wk) < ON_FOLD:
-                m = (self.normals[k] + self.normals[k + 1]).normalized()
-                return self.folds[k] + m * (lift / m.dot(self.normals[k]))
-        if w < ws[0]:
-            return self.edge + self.out * w + self.normals[0] * lift
-        if w > ws[-1]:
-            return self.edge + self.down * w + self.normals[-1] * lift
-        k = next(k for k in range(len(ws) - 1) if w < ws[k + 1])
-        return self.folds[k].lerp(self.folds[k + 1], (w - ws[k]) / (ws[k + 1] - ws[k])) + self.normals[k + 1] * lift
-
-    def wrap(self, bm: bmesh.types.BMesh, faces: list[bmesh.types.BMFace],
-             ends_at: tuple[float, ...]) -> list[bmesh.types.BMFace]:
-        """The faces, lying DL over the top's plane, cut on each fold's offset and carried onto the round and the
-        side, each piece flat on one facet; returns the faces after the cuts. Points near a y in ends_at slide along
-        the edge back to their own y: square to the edge, a line's end leans off a seam straight across the plate by
-        the side's slope (h66: by 3 mm at the band's edge)."""
-        ws = self.offsets()
-        for w in ws:
-            geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
-            cut = bmesh.ops.bisect_plane(bm, geom=geom, dist=ON_FOLD / 10, plane_co=self.edge + self.out * w,
-                                         plane_no=self.out)
-            faces = [g for g in cut["geom"] if isinstance(g, bmesh.types.BMFace)]
-        for v in {v for f in faces for v in f.verts}:
-            rel = v.co - self.edge
-            w = rel.dot(self.out)
-            if w <= ws[0] - ON_FOLD:
-                continue
-            p = self.at(w, DL) + self.axis * rel.dot(self.axis)
-            if any(abs(v.co.y - y) < END_REACH for y in ends_at):
-                p += self.axis * ((v.co.y - p.y) / self.axis.y)
-            v.co = p
-        return faces
-
-
 def skirt_face(plate: Plate, edge: int) -> HalfSpace:
     """Under the plane of the skirt face over an outline edge (45 degrees)."""
     n = -plate.skirt_plane(edge, SKIRT)[0].normalized()
     return HalfSpace(n, n.dot(plate.foot[edge]))
 
-
-def meet3(a: HalfSpace, b: HalfSpace, c: HalfSpace) -> Vector:
-    """The point on all three planes."""
-    return Matrix([a.n, b.n, c.n]).inverted() @ Vector((a.d, b.d, c.d))
 
 
 def at_y(a: Vector, b: Vector, y: float) -> Vector:

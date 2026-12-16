@@ -1415,3 +1415,25 @@ The owner, of h65: "this panel seam edge needs to be on the edge of the shroud b
 - Corner scan (scratch): the same as h65. Decals facing into their surface: none but two folded slivers at the tail slab's border corners, there since h63.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h66_*.png`.
+
+## 2026-12-15: Lines down to the floor laid flat over the skirt's foot
+
+The owner asked to clear the checks' older faults. Sorted on the h66 build: the 258 decal faces "off the surface" are all corners touching a wall square to them (0 of 1,959 faces lie off their own face, measured back along each face's normal), and 19 of the 26 broken mitres were real: every line running down the footplate's skirt to the floor, beside the brackets and the slabs, bent where it crossed the round at the skirt's foot, its pieces' corners missing each other by up to 4 mm and the line narrowing there. Round h67.
+
+**Change:**
+- A line's run to the floor (`build_plate.to_floor`) is laid by `Side.floor_run`: from 6 cm up the skirt it is laid flat in the skirt's plane, the band unfolded into it, then cut on each of the round's folds and carried onto its facets and down the band, a piece flat on each (`build_plate.Round.wrap`). The round is measured on the mesh (`Round.measured`), as its Bevel modifier turns its facets by unequal angles (10, 13, 13 and 10 degrees). The run ends square 6 mm over the floor (`FLOOR_END`), on the floor round's first facet, where the drape lays it: ended at the floor, the last piece's middle lay on the round's next fold and the drape left it flat, a corner 3 mm into the plate.
+- Where the surface is not flat a line's width each side (the nose's and the tail's corner seams run down a corner of the skirt and the band), the run is draped as before (`Side.flat_beside`).
+- `Round` and `meet3` moved from `shroud.py` to `build_plate.py`, which both use; a sharp edge (one fold) has one offset.
+- The flat run is made uncut (`Decals.uncut`) and cut at the holes once wrapped, where it lies (`Decals.cut_holes`). Cut where it was made, it lay full width over the brackets' pads on the band; cut while flat as well, the skirt's side of a pad took a slanting strip off its run down the band.
+
+**Checks** on the h67 build:
+- Triangles: base 8,418 (8,351 in h66), azimuth 32,030, elevation 17,806.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit, measured back along each face's normal to its own face (scratch): footplate 861 faces, none off.
+- Groove direction: 2,159 faces, none mirrored, no joint running apart.
+- Mitres: 1,512 joints, 7 broken (26 in h66; none on the footplate) and 16 sharp, as before.
+- Overlaps of 1 mm2 or more: 176 pairs (174), 42 of them on the footplate, as before.
+- Decals facing into their surface: two or three folded slivers at the tail slab's border corners, as since h63 (the count moves between builds).
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h67_*.png`.
