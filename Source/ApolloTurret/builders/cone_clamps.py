@@ -36,7 +36,7 @@ from mathutils import Matrix, Vector
 from build_azimuth import (BELT_IN, BOLT_IN, CONE_SEAMS, CONE_SEGS, CONE_TOP, PULL_LENGTH, ROTOR_R, RING_H, RING_MAT,
                            cone_face, cone_radius, foot_belt, panel_bolts, pit_frame_deg)
 from common import AXIS_Y, CONE_BOTTOM, ROTOR_TOP, SUBTYPE_ID, apply_box_uv, finalize
-from decals import KEYED_BORE, LONG_RECESS, STEEL_DETAILS, Decals
+from decals import DETAILS, KEYED_BORE, LONG_RECESS, STEEL_DETAILS, Decals
 from panels import CORNER
 from revolved import ConePatch, Waypoint
 
@@ -485,12 +485,13 @@ def cone_panels(dec: Decals, columns: list[float]) -> None:
 
 
 def rear_pulls(dec: Decals) -> None:
-    """A #36 pull on each rear panel's front side, midway up, reaching into the panel."""
+    """A #36 pull on each rear panel's front side, midway up, reaching into the panel, painted as the seam under it
+    (the owner found the dark ones on Keen's seam "misplaced", 2026-12-15)."""
     mid = (foot_belt(CONE) + 1 - BELT_IN / CONE.slant) / 2
     half = PULL_LENGTH / 2 / CONE.slant
     for hand in (1, -1):
         edge = panel_side(hand * CONE_SEAMS[-1], hand, U_CLAMP).knee[0]
-        CONE.recess(dec, edge, mid - half, mid + half, edge + hand * 10.0, LONG_RECESS)
+        CONE.recess(dec, edge, mid - half, mid + half, edge + hand * 10.0, LONG_RECESS, DETAILS)
 
 
 def build_cone_clamps(col, parent) -> None:

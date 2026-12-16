@@ -473,11 +473,12 @@ def fold_recess(side: Side, shroud: Shroud, fold: tuple[Vector, Vector], y: floa
 
 
 def axis_arrow(dec: Decals, shroud: Shroud, centre: Vector) -> None:
-    """The white triangle centred at centre on the top's centre line, pointing at the turning axis, as each one stood
-    beside the dark ring."""
+    """The white triangle centred at centre on the top's centre line, pointing to the gun's front (-Y) on both
+    shrouds (the owner: "I want the little white arrows pointing to the front of the gun too", 2026-12-15; until
+    h71 each pointed at the turning axis, as it stood beside the dark ring)."""
     base = AXIS_MARK[0]
     depth = base * (ARROW[2] - ARROW[0]) / (ARROW[3] - ARROW[1])      # Atlas2 is square: box ratio = pixel ratio
-    dec.quad(SIGNS, centre, shroud.top.n, shroud.away(), depth, base, ARROW)
+    dec.quad(SIGNS, centre, shroud.top.n, Vector((0.0, 1.0, 0.0)), depth, base, ARROW)     # the piece points to -U
 
 
 def hatch(dec: Decals, at, nrm: Vector, up: Vector) -> None:
@@ -559,7 +560,7 @@ def prow_decals(dec: Decals, surface: Surface, prow: Shroud, corners: Corners) -
     near, far = ((prow.on_top(0.0, y) - start).length for y in (inner_y, panel_end))
     first = start + away * ((near + far - ACCESS_HATCH[1]) / 2)
     hatch(dec, lambda a, left: first + away * a + ACROSS * left, prow.top.n, -away)
-    seam_recess(whole, prow.on_top(0.0, cut_front.y), ACROSS, -away, PROW_RECESS, prow.top.n)
+    seam_recess(whole, prow.on_top(0.0, cut_front.y), ACROSS, -away, PROW_RECESS, prow.top.n, DETAILS)
     vent_decals(dec, prow)
 
 
@@ -596,7 +597,7 @@ def tail_decals(dec: Decals, surface: Surface, tail: Shroud, corners: Corners) -
     terminal, away = tail_terminal(tail), tail.away()
     recess_edge = (tail.on_top(0.0, cut_rear.y) - terminal.centre).dot(away) - LONG_RECESS.depth(TAIL_RECESS)
     axis_arrow(dec, tail, terminal.centre + away * ((terminal.reach() + recess_edge) / 2))
-    seam_recess(whole, tail.on_top(0.0, cut_rear.y), ACROSS, -away, TAIL_RECESS, tail.top.n)
+    seam_recess(whole, tail.on_top(0.0, cut_rear.y), ACROSS, -away, TAIL_RECESS, tail.top.n, DETAILS)
     vent_decals(dec, tail)
 
 

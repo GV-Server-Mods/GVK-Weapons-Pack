@@ -1515,3 +1515,21 @@ The owner: "I want to redraw the seam lines on the cone pedestal to be more like
 - Decals facing into their surface: none.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h71_*.png`.
+
+## 2026-12-15: Painted recesses on the seams, larger hinges, arrows to the front
+
+The owner: "these #36 decals feel misplaced now if they are on a keen seam, is there a paintable version you can swap them with in those locations?. Also I want the hinge decals on the access panels 50% larger", then "I want the little white arrows pointing to the front of the gun too".
+
+**Change:** the #36 recesses over Keen's classic seam use the piece's paintable variant, `Atlas3_Colorable` (`DETAILS`), in place of `Atlas3_Darker`: the prow's nose recess and the tail's (`build_plate.seam_recess` and `Side.recess` take a material) and the cone's two rear pulls (`cone_clamps.rear_pulls`). Those on gap lines (the hatches' recesses, the prow's fold recesses) and on the dark pads and band stay dark; the radome's stay brushed steel. `decals.HINGE` grows 50%: 7.5 x 17 cm, from 5 x 11.3 cm, on both hatches. `shroud.axis_arrow` points both shrouds' triangles to the gun's front (-Y); until now each pointed at the turning axis, so the prow's pointed back.
+
+**Checks** on the h72 build:
+- Triangles: base 8,369, azimuth 31,871, elevation 17,835.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit (`check_decal_fit.py`): cone and clamps none off; the plate's own fit 829 faces, none off.
+- Groove direction: 1,565 faces, none mirrored, reversed, on scratches or split.
+- Mitres: 1,410 joints, 7 broken (the check's own, as h71), 6 sharp.
+- Overlaps of 1 mm2 or more: 32 pairs, as h71.
+- Decals facing into their surface: none.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h72_*.png`.

@@ -152,9 +152,10 @@ HATCH_SLOT = (0.0925, 0.09, 0.0423)  # a pill slot pointing into each cut corner
 HATCH_RECESS = 0.48         # a #36 recess against the top: the owner's blue mark on the footplate's h24 straight-down
                             # view, 0.48 m long ("add a 36 decal at the blue marks", 2026-12-12,
                             # refs/footplate-markup-8-2026-12-12.png)
-HINGE = (0.25, 0.05, 0.113)     # two hinges, #27 pockets laid over the bottom seam across it: this far each side of
+HINGE = (0.25, 0.075, 0.1695)  # two hinges, #27 pockets laid over the bottom seam across it: this far each side of
                             # the middle, across, along the hatch (the owner: "put them centered on the bottom of both
-                            # of those panels, over the seam decal. My hope is it looks like a hinge", 2026-12-13)
+                            # of those panels, over the seam decal. My hope is it looks like a hinge", 2026-12-13;
+                            # "I want the hinge decals on the access panels 50% larger", 2026-12-15, from 5 x 11.3 cm)
 
 GLYPH_CAP_PX = 123.0
 GLYPHS = {   # TextAtlas: character -> (u0, v0, u1, v1, width px)

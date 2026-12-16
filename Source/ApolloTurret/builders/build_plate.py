@@ -158,8 +158,8 @@ SEAT_REACH = 0.06           # a bolt is seated on the plate as built from this f
 STENCIL = 0.03              # stencil height (Keen: 20 to 35 mm)
 # Markings (the owner, 2026-12-13, shown a sheet of candidates, renders/h34_decal_candidates.png: "idk. definitely
 # not 4, 14, 17, or 18"). Keen's sizes: skill se-dev-blender keen-style/signs.md
-AXIS_MARK = (0.10, 0.13)    # a white triangle each side of the ring on the centre line, pointing at the turning
-                            # axis: its base across, and its centre out from the ring's line
+AXIS_MARK = (0.10, 0.13)    # a white triangle each side of the ring on the centre line, pointing to the gun's
+                            # front (shroud.axis_arrow): its base across, and its centre out from the ring's line
 PANEL_CODE = 0.028          # a white stencil code's height on a dark side panel, just under its top line
 FOLD = 0.045                # a bolt on a skirt face keeps this far from a fold
 FOOT_RISES = [FOLD + BOLT_INSET + 0.03 * k for k in range(6)]   # a bolt near the slope's foot: the first of these
@@ -824,8 +824,8 @@ class Side:
         raised = (at - loc).dot(nrm) > RAISE / 2
         return Seat(at, at_nrm, DARK_DETAILS if raised else DETAILS)
 
-    def recess(self, a, b, inward, nrm) -> None:
-        self.dec.recess(self.m(a), self.m(b), self.m(inward), self.m(nrm), LONG_RECESS)
+    def recess(self, a, b, inward, nrm, material: str = DARK_DETAILS) -> None:
+        self.dec.recess(self.m(a), self.m(b), self.m(inward), self.m(nrm), LONG_RECESS, material)
 
     def slot(self, p, along, length, width=None) -> None:
         loc, nrm = self.on_surface(p)
@@ -1197,12 +1197,15 @@ def panel_recess_length(panels: list[Panel]) -> float:
     return min(RECESS_LENGTH, narrowest - 2 * RECESS_MARGIN)
 
 
-def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, length: float, nrm: Vector) -> None:
-    """A long dark recess on the inner side of a seam, centred on on_line, with its wide edge on the seam's centre
+def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, length: float, nrm: Vector,
+                material: str = DARK_DETAILS) -> None:
+    """A long recess on the inner side of a seam, centred on on_line, with its wide edge on the seam's centre
     line, over the seam's inner half: the owner wanted them "even closer to the seam lines so they are on top,
-    and the edge of the decal is at the center of the seam, not at the edge of the seam" (2026-12-12)."""
+    and the edge of the decal is at the center of the seam, not at the edge of the seam" (2026-12-12). Dark by
+    default; on Keen's classic seam it is painted (material DETAILS: the owner found the dark ones there
+    "misplaced", 2026-12-15)."""
     half = along.normalized() * (length / 2)
-    side.recess(on_line - half, on_line + half, inward, nrm)
+    side.recess(on_line - half, on_line + half, inward, nrm, material)
 
 
 def band_recess(side: Side, skirt: Skirt, start: Vector, end: Vector, raised: float = 0.0) -> None:
