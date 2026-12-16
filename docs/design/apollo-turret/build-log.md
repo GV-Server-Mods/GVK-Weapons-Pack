@@ -1391,3 +1391,27 @@ The owner, of h64: "center the hatch in the new panel. Also you have an inconsis
 - Corner scan (scratch): no stepped corner left on any line; the only sharp corners of 44 degrees or more are joins and halves of chamfers that cross a fold. Decals facing into their surface: none but four folded slivers of 2 to 3 mm2 at the tail slab's border corners, there since h63.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h65_*.png`.
+
+## 2026-12-15: The neck-end line on the round of the top's edge
+
+The owner, of h65: "this panel seam edge needs to be on the edge of the shroud bend, move it outward" (a crop of h65_prow_neck_end: one red line on the run 3.5 cm in from the top's edge, one on the round between the prow shroud's top and its side). Round h66.
+
+**Change:**
+- Each side's run from the 45 degree turn out to the neck's seam lies on the round of the top's edge, its middle on the sharp edge the round replaces (`shroud.prow_decals`).
+- How it is laid (`shroud.over_edges`, `shroud.Round`): flat in the top's plane, as if the sides were folded up into it. What lies past the round's first fold is cut on each fold and carried onto its facet (three, the 12 mm bevel) and down the side, a piece flat on each, mitred on the folds, with the round's width unrolled so the band keeps its width. The drape could not do it: it folds a face only on the surface folds it finds under it, and the point split across them stood over the neck's seam. Moved to the nearest point of the round, as a line crossing an edge is, the band would bunch up on the round.
+- Near the neck's seam the run's points keep their place along the plate (`shroud.END_REACH`), so its end lies straight across like the seam it ends on. Square to the edge, it leaned off that seam by the side's slope and ran 3 mm past its near edge on the side.
+- A point split across folds is still one point: `joins.tip_faces` gathers every piece of a point (pieces beside it that share corners and UVs and reach no farther back), and the seam under it is cut under all of them. Before, only the apex's own piece counted, and the neck's seam showed through the rest (8 overlaps of 48 to 77 mm2 on the first try).
+- A cut that leaves a strip narrower than 0.3 mm drops it (`joins.THIN`). The neck's seam folds 0.1 mm off the run's fold, and the point's side cut a 0.1 by 30 mm strip off it. The rule also took six such strips (0.06 to 0.26 mm wide) beside points on the cone's clamps, among them the joint on the cone the groove check had reported running apart.
+- `decals.seam` returns the faces it makes.
+
+**Checks** on the h66 build:
+- Triangles: base 8,351 (8,281 in h65), azimuth 32,030 (32,038: the cone's strips), elevation 17,806.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: footplate 842 faces, 258 off (813 and 258 in h65).
+- Groove direction: 2,136 faces, none mirrored, no joint running apart (one in h65).
+- Mitres: 1,563 joints, 26 broken and 16 sharp, the same joints as h65. The mitre check (scratch) had paired the two ends of a piece shorter than its 3 mm grid as a joint, four in h65 and two wedges of the neck's seam beside the new points; it skips them now, which brings h65 to 26 as well.
+- Overlaps of 1 mm2 or more: 174 pairs (179 in h65), none at the neck.
+- Corner scan (scratch): the same as h65. Decals facing into their surface: none but two folded slivers at the tail slab's border corners, there since h63.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h66_*.png`.

@@ -21,6 +21,8 @@ UV_TOL = 0.0005
 FLAT = 0.99                 # faces this close to parallel, and within ON_TOP of each other's plane, lie together
 ON_TOP = 0.003
 SMALLEST = 1e-6             # overlaps and cut pieces under 1 mm² are left out: a sliver that small folds (skill)
+THIN = 0.0003               # m: a cut piece narrower than this goes too: where a line folds a fraction of a mm off the
+                            # tip's fold, the tip's side cuts off a strip of it (h66: 0.1 mm wide, 30 mm long)
 CELL = 0.05
 TIP_SIZE = 0.045            # a tip spans no more than its line's width (37 mm at most): a long half-width line's
                             # mitred end narrows to the band's middle too
@@ -51,6 +53,12 @@ class Line:
         middle = sum(self.band) / 2
         ends = ([st.y for st in sts if abs(st.x - end) < UV_TOL] for end in (lo, hi))
         return hi - lo > 2 * UV_TOL and any(all(abs(v - middle) < UV_TOL for v in end) for end in ends)
+
+    def apex_high(self) -> bool:
+        """Does a point face narrow to its apex at its high U (a line's end) rather than its low U (its start)?"""
+        sts = [loop[self.uv].uv for loop in self.face.loops]
+        hi, middle = max(st.x for st in sts), sum(self.band) / 2
+        return all(abs(st.y - middle) < UV_TOL for st in sts if abs(st.x - hi) < UV_TOL)
 
 
 @dataclass
@@ -131,17 +139,52 @@ def cells(line: Line) -> list[tuple[int, int, int]]:
     return [(x, y, z) for x in range(lo[0], hi[0] + 1) for y in range(lo[1], hi[1] + 1) for z in range(lo[2], hi[2] + 1)]
 
 
-def tips_over(lines: list[Line]) -> dict[int, list[Line]]:
-    """For each line face (by index) the tips lying over it."""
+def tip_faces(lines: list[Line]) -> set[int]:
+    """Every face of a line's end point (by index): the face narrowing to it, and the faces cut from the same point,
+    as a drape over a fold or a round cuts it in pieces along the line and only the one at the apex narrows to it.
+    Those meet it at corners carrying one uv and reach no farther back along the line than those corners: the line's
+    own last face, which meets the point across its base, reaches back past it."""
+    index = {line.face: i for i, line in enumerate(lines)}
+    out: set[int] = set()
+    for i in (i for i, line in enumerate(lines) if line.is_point()):
+        back = -1.0 if lines[i].apex_high() else 1.0
+        out.add(i)
+        queue = [i]
+        while queue:
+            fresh = [j for j in _pieces_beside(lines, index, queue.pop(), back) if j not in out]
+            out.update(fresh)
+            queue += fresh
+    return out
+
+
+def _pieces_beside(lines: list[Line], index: dict, k: int, back: float) -> list[int]:
+    """The line faces meeting face k at corners with k's uv there and reaching no farther in U the back way (-1:
+    down) than those corners."""
+    shared: dict[int, list[float]] = defaultdict(list)
+    for loop in lines[k].face.loops:
+        st = loop[lines[k].uv].uv
+        for other in loop.vert.link_loops:
+            j = index.get(other.face)
+            if j is not None and j != k and (other[lines[j].uv].uv - st).length <= UV_TOL:
+                shared[j].append(back * st.x)
+    out = []
+    for j, us in shared.items():
+        reach = max(back * near[lines[j].uv].uv.x for near in lines[j].face.loops)
+        if reach <= max(us) + UV_TOL:
+            out.append(j)
+    return out
+
+
+def tips_over(lines: list[Line], tips: set[int]) -> dict[int, list[Line]]:
+    """For each line face (by index) the tip faces lying over it."""
     grid: dict[tuple[int, int, int], set[int]] = defaultdict(set)
     for i, line in enumerate(lines):
         for c in cells(line):
             grid[c].add(i)
     over: dict[int, list[Line]] = defaultdict(list)
-    for tip in (line for line in lines if line.is_point()):
+    for tip in (lines[t] for t in tips):
         near = set().union(*(grid[c] for c in cells(tip)))
-        under = [i for i in near
-                 if lines[i] is not tip and not lines[i].is_point() and overlap(tip, lines[i]) > SMALLEST]
+        under = [i for i in near if i not in tips and overlap(tip, lines[i]) > SMALLEST]
         for i in under:
             over[i].append(tip)
     return over
@@ -163,11 +206,13 @@ def cut_under(bm: bmesh.types.BMesh, line: Line, tip: Line, pieces: list) -> lis
     plane = Plane2D.of(corners, normal)
     outline = plane.flat(corners)
     turn = 1.0 if signed_area(outline) > 0 else -1.0
+    scale = line.world.median_scale
     under, rest = [], []
     for f in pieces:
         centre = plane.flat([line.world @ f.calc_center_median()])
         inside = all(clip(centre, a, b, turn) for a, b in zip(outline, outline[1:] + outline[:1]))
-        (under if inside or f.calc_area() * line.world.median_scale ** 2 < SMALLEST else rest).append(f)
+        sliver = f.calc_area() * scale ** 2 < SMALLEST or 2 * f.calc_area() / f.calc_perimeter() * scale < THIN
+        (under if inside or sliver else rest).append(f)
     bmesh.ops.delete(bm, geom=under, context='FACES')
     return rest
 
@@ -183,7 +228,8 @@ def clip_under_tips(objects) -> dict[str, int]:
         meshes[ob] = bm
         lines += lines_of(ob, bm)
     points = sum(1 for line in lines if line.is_point())
-    over = tips_over(lines)
+    tip_ids = tip_faces(lines)
+    over = tips_over(lines, tip_ids)
     for i, tips in over.items():
         pieces = [lines[i].face]
         for tip in tips:
@@ -191,5 +237,5 @@ def clip_under_tips(objects) -> dict[str, int]:
     for ob, bm in meshes.items():
         bm.to_mesh(ob.data)
         bm.free()
-    return {"tips": points, "lines cut": len(over),
+    return {"tips": points, "tip faces": len(tip_ids), "lines cut": len(over),
             "cuts": sum(len(t) for t in over.values())}

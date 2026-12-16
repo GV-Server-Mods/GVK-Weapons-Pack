@@ -305,10 +305,11 @@ class Decals:
             self.meshes[material] = (bm, bm.loops.layers.uv.verify())
         return self.meshes[material]
 
-    def face(self, material, pts, uvs, nrm, lift=DL):
+    def face(self, material, pts, uvs, nrm, lift=DL) -> list[bmesh.types.BMFace]:
         """One decal face on a surface with normal nrm; pts lie on the surface. What of it lies over a hole is
-        cut off."""
+        cut off. Returns the faces made."""
         bm, uv = self._mesh(material)
+        made = []
         nrm = Vector(nrm).normalized()
         pieces = [list(zip((Vector(p) for p in pts), uvs))]
         for hole in self.holes:
@@ -324,12 +325,14 @@ class Decals:
             f = bm.faces.new([bm.verts.new(p) for p in pts])
             for loop, st in zip(f.loops, uvs):
                 loop[uv].uv = st
+            made.append(f)
+        return made
 
     def seam(self, pts, nrm, closed=False, width=None, material=SEAMS, tips=(False, False), cuts=(None, None)):
         """A panel line along pts with mitred corners, width wide (default: its material's). tips: does the (start,
         end) stop on another line's centre? Such an end closes in a point there instead of a square cut. cuts: the
         direction the (start, end) is cut along instead of square across, for a line that goes on over a fold: the
-        fold's direction, so the line does not hang over the fold where it crosses at a slant."""
+        fold's direction, so the line does not hang over the fold where it crosses at a slant. Returns its faces."""
         width = width or line_width(material)
         ends = [Vector(p) for p in pts]
         nrm = Vector(nrm).normalized()
@@ -354,17 +357,19 @@ class Decals:
             sides.append(bisector * (width / 2 / max(bisector.dot(s_in), 0.3)))
         u0, v0, _, v1 = line_piece(material)
         u = u0
+        made = []
         for i in range(n if closed else n - 1):
             j = (i + 1) % n
             u_next = u + (pts[j] - pts[i]).length * SEAM_U_PER_M
-            self.face(material, [pts[i] - sides[i], pts[j] - sides[j], pts[j] + sides[j], pts[i] + sides[i]],
-                      [(u, v0), (u_next, v0), (u_next, v1), (u, v1)], nrm)
+            made += self.face(material, [pts[i] - sides[i], pts[j] - sides[j], pts[j] + sides[j], pts[i] + sides[i]],
+                              [(u, v0), (u_next, v0), (u_next, v1), (u, v1)], nrm)
             u = u_next
         reach = width / 2 * SEAM_U_PER_M
         for wanted, i, u_base, u_tip in ((tips[0], 0, u0, u0 - reach), (tips[1], n - 1, u, u + reach)):
             if wanted:
-                self.face(material, [pts[i] - sides[i], pts[i] + sides[i], ends[i]],
-                          [(u_base, v0), (u_base, v1), (u_tip, (v0 + v1) / 2)], nrm)
+                made += self.face(material, [pts[i] - sides[i], pts[i] + sides[i], ends[i]],
+                                  [(u_base, v0), (u_base, v1), (u_tip, (v0 + v1) / 2)], nrm)
+        return made
 
     def quad(self, material, centre, nrm, u_dir, width, height, box, turn_deg=0.0, lift=DL):
         """An atlas piece width (along u_dir) by height, turned turn_deg about the normal."""
