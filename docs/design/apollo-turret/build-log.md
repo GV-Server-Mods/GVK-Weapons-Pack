@@ -1533,3 +1533,21 @@ The owner: "these #36 decals feel misplaced now if they are on a keen seam, is t
 - Decals facing into their surface: none.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h72_*.png`.
+
+## 2026-12-16: True 45 degree cuts on the cone, the last slivers cut
+
+The owner picked "Fix last faults": the four sharp cone panel corners by the 90 degree clamps and the sliver overlaps at line joins.
+
+**Change:** `ConePatch.loop` cuts each corner in true metres there (`decals.faceted(stretch=)`): the patch measures its width at the cone's mid height (1.47 m radius), so a 45 degree cut came out 49.5 and 40.5 degrees at the top (1.26 m) and 41 and 49 at the foot (1.67 m), on every panel and the cone hatch; the check saw the four where no fold split the joint. `joins` cut the slivers: `overlap` takes two faces as lying together when either's corners are within 3 mm of the other's plane (the gun's 1.4 m box line faces stood off the short piece beside them at their far end); `cut_under` moves a corner reaching under a cover by less than 0.3 mm out to the side it lies inside (`snap_to_sides`), and cuts across a line, or under a piece of the same line, down to 0.01 mm (`thin_for`), where it skipped anything under 0.3 mm; cuts along a line under another line keep the 0.3 mm floor (h68).
+
+**Checks** on the h73 build:
+- Triangles: base 8,351, azimuth 31,876, elevation 17,853 (the gun's wedge cuts).
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: cone and clamps none off; the plate's own fit 828 faces, none off.
+- Groove direction: 1,562 faces, none mirrored, reversed, on scratches or split.
+- Mitres: 1,405 joints, 7 broken and 2 sharp, all the check's own (the gun's slanted fold cuts, the radome's line ends); the 4 sharp cone corners are gone.
+- Overlaps of 1 mm2 or more: 21 pairs, all details laid over seams on purpose (recesses, hinges, pulls); the 11 slivers of 1 to 3 mm2 (gun 6, cone 3, skirt 2) are gone.
+- Decals facing into their surface: none.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h73_*.png`.

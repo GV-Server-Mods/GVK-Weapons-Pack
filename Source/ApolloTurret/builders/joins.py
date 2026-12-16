@@ -68,13 +68,15 @@ class Line:
 
 @dataclass(frozen=True)
 class Patch:
-    """A line face's outline before any cut: what another line's face is cut away under."""
+    """A line face's outline before any cut: what another line's face is cut away under; same_line: a piece of the
+    cut face's own line."""
     points: tuple[Vector, ...]
     nrm: Vector
+    same_line: bool = False
 
     @classmethod
-    def of(cls, line: Line) -> "Patch":
-        return cls(tuple(line.corners()), line.normal())
+    def of(cls, line: Line, same_line: bool = False) -> "Patch":
+        return cls(tuple(line.corners()), line.normal(), same_line)
 
 
 @dataclass
@@ -143,14 +145,16 @@ def signed_area(poly: list[tuple[float, float]]) -> float:
 
 
 def overlap(tip: Line, other: Line) -> float:
-    """The area of other lying on tip, 0 unless the two lie together there: measured at the tip's corners, as a long
-    line face a fraction of a degree off the tip's plane stands farther off it at its far end (the gun's 1.87 m box
-    lines, 3.5 mm; their points went uncut, h68)."""
+    """The area of other lying on tip, 0 unless the two lie together there: either's corners within ON_TOP of the
+    other's plane, as a long line face a fraction of a degree off the tip's plane stands farther off it at its far
+    end (the gun's 1.87 m box lines, 3.5 mm; their points went uncut, h68), and one 1.4 m long went uncut over the
+    short piece beside it (h73)."""
     normal = tip.normal()
     if normal.dot(other.normal()) < FLAT:
         return 0.0
     corners, theirs = tip.corners(), other.corners()
-    if max(abs(other.normal().dot(p - theirs[0])) for p in corners) > ON_TOP:
+    if (max(abs(other.normal().dot(p - theirs[0])) for p in corners) > ON_TOP
+            and max(abs(normal.dot(p - corners[0])) for p in theirs) > ON_TOP):
         return 0.0
     plane = Plane2D.of(corners, normal)
     mine = plane.flat(corners)
@@ -234,24 +238,22 @@ def crossings(lines: list[Line], tips: set[int], grid: Grid) -> dict[int, list[P
     their points, and two 1 mm pieces of points lay on each other at the shrouds' slab seams). Ranked by whole line,
     not by face: draped over a fold, each line's faces there are pieces of all sizes, and ranked by face each line
     went over the other on a different facet of the radome's crossings."""
-    rank = line_ranks(lines, tips)
+    wholes = whole_lines(lines)
+    rank = line_ranks(lines, tips, wholes)
     over: dict[int, list[Patch]] = defaultdict(list)
     for i, line in enumerate(lines):
         near = set().union(*(grid[c] for c in cells(line)))
         for j in near:
             if (j in tips) == (i in tips) and rank[j] > rank[i] and overlap(lines[j], line) > SMALLEST:
-                over[i].append(Patch.of(lines[j]))
+                over[i].append(Patch.of(lines[j], wholes[i] == wholes[j]))
     return over
 
 
 Rank = tuple[bool, float, str, float, int]
 
 
-def line_ranks(lines: list[Line], tips: set[int]) -> list[Rank]:
-    """Each line face's rank: first the faces meeting a point at a corner, then by its whole line's area (the faces
-    joined to it through shared corners), then by its own area, so pieces of one line rank by face. A stem's band
-    runs on into the line its point ends on, and stays over it as its point does: ranked by line, the drum's stems
-    were cut back under their ring, apart from their points (h68)."""
+def whole_lines(lines: list[Line]) -> list[int]:
+    """Each line face's whole line, as one of its faces: the faces joined to it through shared corners."""
     parent = list(range(len(lines)))
 
     def root(i: int) -> int:
@@ -260,18 +262,26 @@ def line_ranks(lines: list[Line], tips: set[int]) -> list[Rank]:
             i = parent[i]
         return i
 
-    spots = [corner_spots(line) for line in lines]
     first: dict[tuple, int] = {}
     for i, line in enumerate(lines):
-        for spot in spots[i]:
+        for spot in corner_spots(line):
             j = first.setdefault(spot, i)
             parent[root(i)] = root(j)
+    return [root(i) for i in range(len(lines))]
+
+
+def line_ranks(lines: list[Line], tips: set[int], wholes: list[int]) -> list[Rank]:
+    """Each line face's rank: first the faces meeting a point at a corner, then by its whole line's area, then by its
+    own area, so pieces of one line rank by face. A stem's band runs on into the line its point ends on, and stays
+    over it as its point does: ranked by line, the drum's stems were cut back under their ring, apart from their
+    points (h68)."""
+    spots = [corner_spots(line) for line in lines]
     areas = [line.face.calc_area() * line.world.median_scale ** 2 for line in lines]
     whole: dict[int, float] = defaultdict(float)
     for i, a in enumerate(areas):
-        whole[root(i)] += a
+        whole[wholes[i]] += a
     at_tip = set().union(*(spots[t] for t in tips))
-    return [(i not in tips and not spots[i].isdisjoint(at_tip), round(whole[root(i)], 9), line.ob.name, areas[i], i)
+    return [(i not in tips and not spots[i].isdisjoint(at_tip), round(whole[wholes[i]], 9), line.ob.name, areas[i], i)
             for i, line in enumerate(lines)]
 
 
@@ -287,11 +297,13 @@ def cut_under(bm: bmesh.types.BMesh, line: Line, cover: Patch, pieces: list) -> 
     local, rot = line.world.inverted(), line.world.to_3x3()
     corners, normal = list(cover.points), cover.nrm
     scale = line.world.median_scale
+    snap_to_sides(line, cover, pieces)
     for a, b in zip(corners, corners[1:] + corners[:1]):
         if (b - a).length < 1e-6:
             continue
         side = (rot.transposed() @ (b - a).cross(normal)).normalized()
-        split = [f for f in pieces if splits(f, local @ a, side, THIN / scale)]
+        run = (rot.transposed() @ (b - a)).normalized()
+        split = [f for f in pieces if splits(f, local @ a, side, thin_for(f, line.uv, run, cover.same_line) / scale)]
         if not split:
             continue
         edges = {e for f in split for e in f.edges}
@@ -313,6 +325,56 @@ def cut_under(bm: bmesh.types.BMesh, line: Line, cover: Patch, pieces: list) -> 
     corners_of_rest = list({v for f in rest if f.is_valid for v in f.verts})
     bmesh.ops.remove_doubles(bm, verts=corners_of_rest, dist=SAME_POINT / scale)
     return [f for f in rest if f.is_valid]
+
+
+def snap_to_sides(line: Line, cover: Patch, pieces: list) -> None:
+    """Move each corner of a piece reaching under cover, no farther than THIN past one of its sides, out onto that
+    side. A cut there would only shave a strip under THIN (splits), and skipped it left the strip lying under the
+    cover (round h73: hairlines 0.07 to 0.3 mm wide along mitres on the cone and over the skirt's round at its foot)."""
+    plane = Plane2D.of(list(cover.points), cover.nrm)
+    outline = plane.flat(list(cover.points))
+    turn = 1.0 if signed_area(outline) > 0 else -1.0
+    sides = list(zip(outline, outline[1:] + outline[:1]))
+    local = line.world.inverted()
+    for f in pieces:
+        world = [line.world @ v.co for v in f.verts]
+        flat = plane.flat(world)
+        inside = [within(p, outline, turn, SAME_POINT) for p in flat]
+        if all(inside) or not any(inside):
+            continue
+        for v, p, w in ((v, p, w) for v, p, w, under in zip(f.verts, flat, world, inside) if under):
+            # the nearest side it lies inside of, not one it lies on (a wedge's corner on the cover's corner, h73)
+            depth, (a, b) = min(((_depth(p, a, b, turn), (a, b)) for a, b in sides
+                                 if _depth(p, a, b, turn) > SAME_POINT), default=(math.inf, (None, None)))
+            if depth >= THIN:
+                continue
+            run = math.hypot(b[0] - a[0], b[1] - a[1])
+            out_x, out_y = turn * (b[1] - a[1]) / run, -turn * (b[0] - a[0]) / run
+            v.co = local @ (w + (plane.x * out_x + plane.y * out_y) * depth)
+
+
+def _depth(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float], turn: float) -> float:
+    """How far p lies inside the side a->b of an outline wound turn."""
+    run = math.hypot(b[0] - a[0], b[1] - a[1])
+    return turn * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / run if run > 1e-9 else math.inf
+
+
+def thin_for(face: bmesh.types.BMFace, uv: bmesh.types.BMLayerItem, run: Vector, same_line: bool) -> float:
+    """The narrowest piece a cut along run may leave of face: THIN where the cut runs along the line under another
+    line, SAME_POINT where it runs across it, a mitre's edge, or under a piece of the face's own line: two pieces
+    meeting at a corner over a fold left wedges 0.05 to 0.11 mm wide and 28 mm long under each other there, and the
+    gun's slanted fold cuts one 0.9 by 7 mm (h73)."""
+    return SAME_POINT if same_line or abs(run.dot(u_direction(face, uv))) <= 0.5 else THIN
+
+
+def u_direction(face: bmesh.types.BMFace, uv: bmesh.types.BMLayerItem) -> Vector:
+    """The way U grows across face, in its mesh's space: along the line."""
+    (p0, t0), (p1, t1), (p2, t2) = ((loop.vert.co, loop[uv].uv) for loop in list(face.loops)[:3])
+    e1, e2, d1, d2 = p1 - p0, p2 - p0, t1 - t0, t2 - t0
+    det = d1.x * d2.y - d2.x * d1.y
+    if abs(det) < 1e-12:
+        return e1.normalized()
+    return ((e1 * d2.y - e2 * d1.y) / det).normalized()
 
 
 def splits(face: bmesh.types.BMFace, co: Vector, no: Vector, thin: float) -> bool:

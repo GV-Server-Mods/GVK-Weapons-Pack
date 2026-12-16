@@ -5,6 +5,7 @@ Every piece is a flat face 1.5 mm off its surface with UVs on a vanilla decal ma
 """
 import math
 import random
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass
 import bpy
@@ -207,13 +208,14 @@ def corner_cut(width: float) -> float:
     return CORNER_CUT if width > (THIN_W + SEAM_W) / 2 else THIN_CORNER_CUT
 
 
-def faceted(pts, start, closed=True, small=CORNER_CUT):
+def faceted(pts, start, closed=True, small=CORNER_CUT, stretch: Callable[[Vector], float] | None = None):
     """The polyline with each corner cut off by one straight piece, from start before the corner to start after
     it: a hard 45 degree cut on a square corner (the owner found turns in 22.5 degree steps too soft,
     2026-12-12). A corner that turns less than SHARP_TURN stays a plain kink, and so do an open line's two ends,
     where it joins an edge or another line. A cut longer than small leaves corners of its own that turn 45
     degrees, and each of those gets a small chamfer of that size too (the owner: "I want that 7.5mm chamfer on
-    those 45 degree angles too", 2026-12-13)."""
+    those 45 degree angles too", 2026-12-13). stretch, for points in a frame whose x is not true metres
+    everywhere (a cone panel's), gives the true metres per unit of x at a point; each corner is cut in those."""
     pts = [Vector(p) for p in pts]
     n = len(pts)
     out = []
@@ -221,15 +223,23 @@ def faceted(pts, start, closed=True, small=CORNER_CUT):
         if not closed and i in (0, n - 1):
             out.append(p)
             continue
-        to_prev, to_next = pts[i - 1] - p, pts[(i + 1) % n] - p
+        k = stretch(p) if stretch else 1.0
+        to_prev, to_next = (_stretched(q - p, k) for q in (pts[i - 1], pts[(i + 1) % n]))
         a, b = to_prev.normalized(), to_next.normalized()
         turn = math.pi - a.angle(b)
         reach = min(start, 0.45 * to_prev.length, 0.45 * to_next.length)
         if turn < math.radians(SHARP_TURN) or reach < 1e-4:
             out.append(p)
             continue
-        out += [p + a * reach, p + b * reach]
-    return out if start <= small else faceted(out, small, closed, small)
+        out += [p + _stretched(d * reach, 1 / k) for d in (a, b)]
+    return out if start <= small else faceted(out, small, closed, small, stretch)
+
+
+def _stretched(v: Vector, k: float) -> Vector:
+    """v with its x times k."""
+    v = v.copy()
+    v.x *= k
+    return v
 
 
 Corner = tuple[Vector, tuple[float, float]]     # a decal face's corner: its point on the surface and its uv

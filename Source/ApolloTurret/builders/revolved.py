@@ -405,8 +405,13 @@ class ConePatch:
         if inset:
             pts = offset_poly(pts, inset)
         if cut:
-            pts = faceted(pts, cut, small=small)
+            pts = faceted(pts, cut, small=small, stretch=self._stretch)
         self.surface.path(dec, self._from_metres(pts), closed=True, width=width)
+
+    def _stretch(self, p: Vector) -> float:
+        """True metres across the cone per metre of the patch's width at p: the patch measures its width at mid
+        height, so a cut made in it came out 49.5 degrees by the cone's top (round h73)."""
+        return self.surface.radius(p.y / self.height) / self.surface.radius(0.5)
 
     def seam(self, dec: Decals, st, width: float | None = None) -> None:
         self.surface.path(dec, [self._waypoint(s, t) for s, t in st], width=width)
