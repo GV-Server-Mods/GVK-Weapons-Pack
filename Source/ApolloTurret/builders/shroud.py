@@ -38,7 +38,7 @@ from build_plate import (AXIS_MARK, BLOCK_SIDE, BOLT_INSET, BORDER_INSET, FOLD, 
                          tail_corner_seams)
 from common import add_prism, offset_poly_var
 from decals import (ACCESS_HATCH, ARROW, BOLT, DETAILS, DL, HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS,
-                    HATCH_SLOT, HINGE, LONG_RECESS, OVER_SEAM, SEAMS, SIGNS, Decals)
+                    HATCH_SLOT, HINGE, LONG_RECESS, OVER_SEAM, SEAM_W, SEAMS, SIGNS, Decals)
 from terminal import Terminal
 
 ACROSS = Vector((1.0, 0.0, 0.0))
@@ -436,7 +436,8 @@ def fold_line(side: Side, shroud: Shroud, edge: tuple[Vector, Vector], stops: li
     "seam lines where the top of the plate used to be located running along the sides longways on the shroud",
     2026-12-15): along edge (that fold's deck corners, gun's left, the vent's end second) from stops[0], on the dark
     slab's outline, through each seam crossing it (stops[1:]) to the vent's face, where it stops short of the face's
-    round, cut along its edge. It ends in a point on each seam, so it is one piece between each two."""
+    round, cut along its edge. It ends in a point on each seam, so it is one piece between each two. It parts the
+    shroud from the footplate: a gap (Decals.gaps)."""
     face, nrm = shroud.face, shroud.side.n
     along = nrm.cross(face.n).normalized()
     square = nrm.cross(along)
@@ -445,9 +446,11 @@ def fold_line(side: Side, shroud: Shroud, edge: tuple[Vector, Vector], stops: li
     start, run = edge[0], edge[1] - edge[0]
     level = face.d + (PLATE_BEVEL + FOLD_END) * face.n.dot(square)
     pts = stops + [start + run * ((level - face.n.dot(start)) / face.n.dot(run))]
-    for k in range(len(pts) - 1):
-        last = k == len(pts) - 2
-        side.seam(pts[k:k + 2], nrm, tips=(True, not last), cuts=(None, side.m(along) if last else None))
+    with side.dec.gaps():
+        for k in range(len(pts) - 1):
+            last = k == len(pts) - 2
+            side.seam(pts[k:k + 2], nrm, tips=(True, not last), cuts=(None, side.m(along) if last else None),
+                      onto=SEAM_W)
 
 
 def rear_seam_y(plate: Plate) -> float:
@@ -479,11 +482,13 @@ def axis_arrow(dec: Decals, shroud: Shroud, centre: Vector) -> None:
 
 def hatch(dec: Decals, at, nrm: Vector, up: Vector) -> None:
     """The prow's hatch, as it was on the deck, at(a, left) a point a metres down the top from its start: a slot
-    into each cut corner, a recess against its side nearest the cone, ACCESS 01, and two hinges over its front side."""
+    into each cut corner, a recess against its side nearest the cone, ACCESS 01, and two hinges over its front side.
+    Its outline is a gap (Decals.gaps)."""
     across, along = ACCESS_HATCH
     side = across / 2
-    dec.loop([at(0.0, side), at(along, side), at(along, -side), at(0.0, -side)], nrm, cut=HATCH_CUT,
-             small=HATCH_CHAMFER)
+    with dec.gaps():
+        dec.loop([at(0.0, side), at(along, side), at(along, -side), at(0.0, -side)], nrm, cut=HATCH_CUT,
+                 small=HATCH_CHAMFER)
     inset, length, width = HATCH_SLOT
     for a, da in ((0.0, 1), (along, -1)):
         for left, dl in ((side, -1), (-side, 1)):

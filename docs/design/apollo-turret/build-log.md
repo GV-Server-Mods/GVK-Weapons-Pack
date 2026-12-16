@@ -1479,3 +1479,21 @@ Rendering h68's check spots showed a light wedge across the tail's rear seam whe
 - Decals facing into their surface: none.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h69_*.png`.
+
+## 2026-12-15: Gaps between plates on the hatches and the shroud splits
+
+The owner found Keen's classic seam reads as a bead roll pressed into one sheet, not as a gap between two plates, and wanted a different line in a few spots. A sheet of the prow, the tail and the cone with every painted line as the classic seam, Atlas4 #3 at 16 mm and `Decals_Atlas_A_01` #49 at 29 mm (`h70_seam_pick_now_3_49.png`) led to: "I want the access hatches to be 49. I want the horizontal lines that split the raised shrouds from the footplate to be 49 too." The cone's lines are to be redrawn next, as square panels between the clamps, kept as classic seams.
+
+**Change:** `Decals.gaps()` makes the lines drawn inside it on `PanelingColorable` #49 (a groove with near-symmetric walls, 2048 x 27 px, even along U and transparent round its box, read from the atlas's alpha mask and colour map) at 29 mm, the classic seam's texel size. Both access hatches' outlines (`shroud.hatch`, `build_azimuth.front_hatch`) and the lines along the shrouds' sides where the deck's fold ran (`shroud.fold_line`) are drawn inside it. `Decals.seam(onto=)` starts a point at the edge of the line it ends on: the fold lines' points on the 37 mm seams crossing them start 18.5 mm from that seam's middle, so no bare strip shows beside them. `joins` and `drape` know #49's band as a line's.
+
+**Checks** on the h70 build:
+- Triangles: base 8,363, azimuth 32,180, elevation 17,835.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO; no decal within 0.3 mm of its surface.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit to its own face (scratch): footplate 829 faces, cone 342, none off.
+- Groove direction: 1,673 faces (the #49 lines are left out: their groove reads the same both ways), none mirrored, reversed, on scratches or split.
+- Mitres (scratch, now reading #49 too): 1,441 joints, 7 broken, 12 sharp, the same as h69.
+- Overlaps of 1 mm2 or more: 32 pairs, as h69.
+- Decals facing into their surface: none.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h70_*.png`.

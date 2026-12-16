@@ -14,9 +14,9 @@ from dataclasses import dataclass
 import bmesh
 from mathutils import Matrix, Vector
 
-from decals import CLASSIC_SEAM, PANEL_LINE
+from decals import CLASSIC_SEAM, GAP_SEAM, PANEL_LINE
 
-BANDS = ((CLASSIC_SEAM[1], CLASSIC_SEAM[3]), (PANEL_LINE[1], PANEL_LINE[3]))
+BANDS = tuple((box[1], box[3]) for box in (CLASSIC_SEAM, PANEL_LINE, GAP_SEAM))
 LINE_MATERIALS = ("PanelingColorable", "PanelingDarker", "Decals", "Atlas4_Colorable", "Atlas4_Darker")
 UV_TOL = 0.0005
 FLAT = 0.99                 # faces this close to parallel, and within ON_TOP of each other's plane, lie together

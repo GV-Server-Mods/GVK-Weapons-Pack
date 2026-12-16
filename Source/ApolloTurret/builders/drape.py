@@ -14,7 +14,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-from decals import DL, LINE_PIECES, PANEL_LINE, Corner, area, cut
+from decals import DL, GAP_SEAM, LINE_PIECES, PANEL_LINE, SEAMS, Corner, area, cut
 
 FOLD = 1.0          # degrees: faces turned more than this from each other are two planes (as keen_check's regions)
 STEEP = 30.0        # degrees: a face turned more than this from the decal is a wall it stops at, not one it lies on
@@ -297,4 +297,5 @@ def _is_line(f, uv, materials: list[str]) -> bool:
     """Is the face a piece of a panel line (the line piece its material draws seams with)?"""
     name = materials[f.material_index] if f.material_index < len(materials) else ""
     box = LINE_PIECES.get(name) or (PANEL_LINE if name.startswith("Atlas4") else None)
-    return box is not None and all(box[1] - 1e-3 <= loop[uv].uv.y <= box[3] + 1e-3 for loop in f.loops)
+    boxes = [box] + [GAP_SEAM] * (name == SEAMS) if box else []
+    return any(all(b[1] - 1e-3 <= loop[uv].uv.y <= b[3] + 1e-3 for loop in f.loops) for b in boxes)

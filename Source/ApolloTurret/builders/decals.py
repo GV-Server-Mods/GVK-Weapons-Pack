@@ -70,6 +70,13 @@ CLASSIC_SEAM = (0.0, 0.0073, 1.0, 0.0239)
 CLASSIC_CLEAN_U = (0.15, 0.74)
 LINE_PIECES = {LIGHT_BANDS: CLASSIC_SEAM, SEAMS: CLASSIC_SEAM}  # each material's line piece; else PANEL_LINE
 LINE_WIDTHS = {LIGHT_BANDS: THIN_W, DARK_BANDS: THIN_W}         # each material's line width; else SEAM_W
+# A gap between two plates, where Keen's classic seam reads as a bead roll pressed into one sheet: Decals_Atlas_A_01
+# #49, a groove with near-symmetric walls (2048 x 27 px, transparent round its box, even along U), on SEAMS at the
+# classic seam's texel size, 29 mm. On the access hatches and the lines splitting the shrouds from the footplate (the
+# owner, from the h70 sheet: "I want the access hatches to be 49", "the horizontal lines that split the raised
+# shrouds from the footplate to be 49 too", 2026-12-15). Drawn inside Decals.gaps().
+GAP_SEAM = (0.0, 0.2954, 1.0, 0.3086)
+GAP_W = 0.029
 # Its bolts, on the same material and atlas: bolt head #1, a round head with two opposed notches (Decals_Atlas_A_01,
 # 50 x 53 px), light bare metal (the owner: "make the bolts lighter to match the seams", then "number 1" from the
 # sheet of the eleven heads, 2026-12-13)
@@ -299,6 +306,7 @@ class Decals:
         self.meshes = {}
         self.random = random.Random(seed)
         self.holes = holes
+        self.gap = False
 
     def _mesh(self, material):
         if material not in self.meshes:
@@ -340,6 +348,15 @@ class Decals:
         finally:
             self.holes = holes
 
+    @contextmanager
+    def gaps(self):
+        """Lines on SEAMS made inside are gaps between plates (GAP_SEAM, GAP_W) instead of Keen's classic seam."""
+        self.gap = True
+        try:
+            yield
+        finally:
+            self.gap = False
+
     def cut_holes(self, material, faces: list[bmesh.types.BMFace]) -> None:
         """Faces moved after they were made (uncut) cut at the holes where they lie, as face() cuts a new one."""
         bm, uv = self._mesh(material)
@@ -352,20 +369,24 @@ class Decals:
             bmesh.ops.delete(bm, geom=[f], context='FACES')
             self.face(material, [p for p, _ in corners], [st for _, st in corners], nrm)
 
-    def seam(self, pts, nrm, closed=False, width=None, material=SEAMS, tips=(False, False), cuts=(None, None)):
+    def seam(self, pts, nrm, closed=False, width=None, material=SEAMS, tips=(False, False), cuts=(None, None),
+             onto=None):
         """A panel line along pts with mitred corners, width wide (default: its material's). tips: does the (start,
-        end) stop on another line's centre? Such an end closes in a point there instead of a square cut. cuts: the
-        direction the (start, end) is cut along instead of square across, for a line that goes on over a fold: the
-        fold's direction, so the line does not hang over the fold where it crosses at a slant. Returns its faces."""
-        width = width or line_width(material)
+        end) stop on another line's centre? Such an end closes in a point there instead of a square cut, from that
+        line's edge: onto is its width (default this line's). cuts: the direction the (start, end) is cut along
+        instead of square across, for a line that goes on over a fold: the fold's direction, so the line does not hang
+        over the fold where it crosses at a slant. Returns its faces."""
+        gap = self.gap and material == SEAMS
+        width = width or (GAP_W if gap else line_width(material))
+        point = (onto or width) / 2
         ends = [Vector(p) for p in pts]
         nrm = Vector(nrm).normalized()
         n = len(ends)
         pts = list(ends)
         if tips[0]:
-            pts[0] = ends[0] + (ends[1] - ends[0]).normalized() * (width / 2)
+            pts[0] = ends[0] + (ends[1] - ends[0]).normalized() * point
         if tips[1]:
-            pts[-1] = ends[-1] + (ends[-2] - ends[-1]).normalized() * (width / 2)
+            pts[-1] = ends[-1] + (ends[-2] - ends[-1]).normalized() * point
         sides = []
         for i, p in enumerate(pts):
             before = pts[i - 1] if (closed or i > 0) else None
@@ -379,7 +400,7 @@ class Decals:
                 along_fold = Vector(cut) - nrm * nrm.dot(cut)
                 bisector = along_fold.normalized() * (1.0 if along_fold.dot(s_in) > 0 else -1.0)
             sides.append(bisector * (width / 2 / max(bisector.dot(s_in), 0.3)))
-        u0, v0, _, v1 = line_piece(material)
+        u0, v0, _, v1 = GAP_SEAM if gap else line_piece(material)
         u = u0
         made = []
         for i in range(n if closed else n - 1):
@@ -388,7 +409,7 @@ class Decals:
             made += self.face(material, [pts[i] - sides[i], pts[j] - sides[j], pts[j] + sides[j], pts[i] + sides[i]],
                               [(u, v0), (u_next, v0), (u_next, v1), (u, v1)], nrm)
             u = u_next
-        reach = width / 2 * SEAM_U_PER_M
+        reach = point * SEAM_U_PER_M
         for wanted, i, u_base, u_tip in ((tips[0], 0, u0, u0 - reach), (tips[1], n - 1, u, u + reach)):
             if wanted:
                 made += self.face(material, [pts[i] - sides[i], pts[i] + sides[i], ends[i]],

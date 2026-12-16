@@ -351,12 +351,15 @@ def cone_decals(dec: Decals) -> None:
 
 def front_hatch(cone: Revolved, dec: Decals, foot: float) -> None:
     """The front panel's access hatch, laid out as the footplate's: its outline with the corners cut, a slot into
-    each corner, its stencil in the middle, a recess against its top and two hinges over its foot."""
+    each corner, its stencil in the middle, a recess against its top and two hinges over its foot. Its outline is a
+    gap (Decals.gaps)."""
     across, along = ACCESS_HATCH
     t0 = foot + FRONT_HATCH / cone.slant
     t1 = t0 + along / cone.slant
     half = math.degrees(across / 2 / cone.radius((t0 + t1) / 2))
-    ConePatch(cone, -half, half).loop(dec, [(0, t0), (1, t0), (1, t1), (0, t1)], cut=HATCH_CUT, small=HATCH_CHAMFER)
+    with dec.gaps():
+        ConePatch(cone, -half, half).loop(dec, [(0, t0), (1, t0), (1, t1), (0, t1)], cut=HATCH_CUT,
+                                          small=HATCH_CHAMFER)
     inset, length, width = HATCH_SLOT
     for t, rise in ((t0, 1), (t1, -1)):
         t_slot = t + rise * inset / cone.slant
