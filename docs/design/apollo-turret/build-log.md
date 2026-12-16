@@ -1329,3 +1329,22 @@ The owner, of h61: "Something about the back verydark foot looks off. It's too t
 - Groove direction: one joint running apart, on the cone, as before. Mitres: 1,560 joints, broken 30 and sharp 16, as in h61.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h62pre_*.png`, `h62fold_*.png`, `h62pick_tail_side.png`.
+
+## 2026-12-15: The slabs' borders laid from the shrouds' tops
+
+The owner, of h62, marking the tail slab's front corner: "this upper corner on the rear tail cover piece needs to evenly cover the corner better". Round h63.
+
+**Cause:** each dark slab's border was laid on the deck (`prow_corner`, `rear_corner`: BORDER_INSET in from the deck's edge at the slab's seam, then parallel to the corner bevel) and carried straight up onto the shroud. The shrouds' sides carry the 45 degree skirts on up, so a top's edges stand in from the deck's by its height over the deck: at the tail slab's seam (6.8 cm up) the slab's top was 1.4 cm wide, at the nose slab's (3.8 cm up) 4.7 cm, widening to 13 cm round the corner. The nose had the same fault, smaller.
+
+**Change:**
+- `shroud.top_border`: each slab's border corners laid from its top's own edges, as the deck's were: BORDER_INSET in from the top's side edge at the seam, then parallel to the top's corner edge to the end's border line. Both slabs' tops now keep 8.5 cm at the seam and 12.8 cm (tail) and 13.4 cm (nose) along the corner, even. The seam at each slab's end moves 2 to 3 mm; the corner bolts follow the border.
+- `build_plate.Borders` carries the four corners; `dark_patches`, `plate_decals`, the corner seams and the shrouds' decals take them in place of laying their own from the deck (`shroud.slab_borders`, `footplate.py`).
+
+**Checks** on the h63 build:
+- Triangles: base 8,249 (8,265 in h62), azimuth 32,016, elevation 17,806.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: clamps, rotor, pit and radome none off; footplate 794 faces, 266 off (263 in h62), none floating, the same kinds (lines against the slabs' walls).
+- Decal faces lying over others, 1 mm2 or more: 178 pairs, as in h62. Groove direction: one joint running apart, on the cone, as before. Mitres: 1,560 joints, broken 30 and sharp 16, the same joints as h62.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h63_*.png`.

@@ -7,7 +7,8 @@ face's does.
 from build_plate import (Footprint, Plate, Surface, build_channel, build_pads, build_plate_mesh, build_recesses,
                          dark_patches, plate_decals, recess_holes, ring_face, surface_tree)
 from decals import Decals
-from shroud import build_shroud, build_vent, capped, prow_shroud, shroud_decals, tail_shroud, tail_terminal
+from shroud import (build_shroud, build_vent, capped, prow_shroud, shroud_decals, slab_borders, tail_shroud,
+                    tail_terminal)
 from terminal import build_terminal
 
 
@@ -24,12 +25,13 @@ def build_footplate(col, parent, foot: Footprint) -> Plate:
         build_vent(plate_ob, shroud)
     terminal = tail_terminal(tail)
     build_terminal(plate_ob, terminal, col, parent, after=tail.name + "Shroud")
-    ring, patches = ring_face(plate), capped(dark_patches(plate), [prow, tail])
+    borders = slab_borders(prow, tail)
+    ring, patches = ring_face(plate), capped(dark_patches(plate, borders), [prow, tail])
     build_recesses(plate_ob, [ring])
     build_pads(plate_ob, patches)
     dec = Decals(holes=recess_holes([ring] + [face for patch in patches for face in patch]) + (terminal.hole(),))
     surface = Surface(plain, surface_tree(plate_ob))
-    plate_decals(plate, surface, dec, foot)
-    shroud_decals(dec, surface, prow, tail)
+    plate_decals(plate, surface, dec, foot, borders)
+    shroud_decals(dec, surface, prow, tail, borders)
     dec.finish("Plate_", col, parent)
     return plate

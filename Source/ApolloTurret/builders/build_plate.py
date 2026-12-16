@@ -488,7 +488,7 @@ def ring_face(plate: Plate) -> DarkFace:
     return DarkFace(ring, [True] * len(ring))
 
 
-def dark_patches(plate: Plate) -> list[list[DarkFace]]:
+def dark_patches(plate: Plate, borders: "Borders") -> list[list[DarkFace]]:
     """The plate's raised dark faces, in the groups that stand as one pad: each of the six panels and the two
     brackets with its piece of the band (no wall along the slope's foot between them, or along the plate's bottom
     edge), each corner's faces together, and the nose's and the tail's face between their corners."""
@@ -498,7 +498,7 @@ def dark_patches(plate: Plate) -> list[list[DarkFace]]:
         left = [DarkFace(outline, [False] + [True] * (len(outline) - 1)),
                 DarkFace(panel.band(), [False, True, False, True])]
         patches += [left, [face.mirrored() for face in left]]
-    nose, tail = dark_corners(plate)
+    nose, tail = dark_corners(plate, borders)
     for left_corner in (nose, tail):
         patches += [corner_faces(plate, left_corner), corner_faces(plate, left_corner.mirrored(plate))]
     patches += [between_seams(nose.before.mirrored(), nose.before), between_seams(tail.after, tail.after.mirrored())]
@@ -901,18 +901,30 @@ def lengthwise_fall(skirt: Skirt, x: float) -> Fall:
     return skirt.fall_heading((x - skirt.origin.x) / skirt.along.x, Vector((0, 1, 0)))
 
 
-def nose_corner_seams(plate: Plate) -> tuple[Fall, Fall]:
+Corners = tuple[Vector, Vector]
+
+
+@dataclass(frozen=True)
+class Borders:
+    """The border line's two corners at each dark corner (gun's left), as deck points: the prow's (where the long
+    side's seam ends, where the nose's does) and the tail's (the block side's, the tail's). prow_corner and
+    rear_corner lay them on the deck; the shrouds over it move them (shroud.slab_borders)."""
+    prow: Corners
+    tail: Corners
+
+
+def nose_corner_seams(plate: Plate, corners: Corners) -> tuple[Fall, Fall]:
     """The seams down the skirt each side of the nose's corner bevel (gun's left), in the outline's order: the
-    nose's, then the long side's. Each ends on its corner of the border (prow_corner)."""
-    cut_rear, cut_front = prow_corner(plate)
+    nose's, then the long side's. Each ends on its corner of the border."""
+    cut_rear, cut_front = corners
     return lengthwise_fall(skirt_of(plate, plate.n - 1), cut_front.x), across_fall(skirt_of(plate, 1), cut_rear.y)
 
 
-def tail_corner_seams(plate: Plate) -> tuple[Fall, Fall]:
+def tail_corner_seams(plate: Plate, corners: Corners) -> tuple[Fall, Fall]:
     """The seams down the skirt each side of the tail's corner bevel (gun's left), in the outline's order: the
-    block's side's, then the tail's. Each ends on its corner of the border (rear_corner)."""
+    block's side's, then the tail's. Each ends on its corner of the border."""
     half = plate.n // 2
-    cut_front, cut_rear = rear_corner(plate)
+    cut_front, cut_rear = corners
     return across_fall(skirt_of(plate, half - 3), cut_front.y), lengthwise_fall(skirt_of(plate, half - 1), cut_rear.x)
 
 
@@ -953,11 +965,11 @@ class DarkCorner:
         return DarkCorner(plate.mirror_edge(self.bevel), self.after.mirrored(), self.before.mirrored())
 
 
-def dark_corners(plate: Plate) -> list[DarkCorner]:
+def dark_corners(plate: Plate, borders: Borders) -> list[DarkCorner]:
     """The two dark corners on the gun's left; the other two are their mirror images."""
-    (long_side_cut, nose_cut), (block_cut, tail_cut) = prow_corner(plate), rear_corner(plate)
-    nose_seam, long_side_seam = nose_corner_seams(plate)
-    block_seam, tail_seam = tail_corner_seams(plate)
+    (long_side_cut, nose_cut), (block_cut, tail_cut) = borders.prow, borders.tail
+    nose_seam, long_side_seam = nose_corner_seams(plate, borders.prow)
+    block_seam, tail_seam = tail_corner_seams(plate, borders.tail)
     return [DarkCorner(NOSE_CORNER, SeamEnd.of(nose_seam, nose_cut), SeamEnd.of(long_side_seam, long_side_cut)),
             DarkCorner(TAIL_CORNER, SeamEnd.of(block_seam, block_cut), SeamEnd.of(tail_seam, tail_cut))]
 
@@ -1135,7 +1147,7 @@ def both_halves(left: list[Vector]) -> list[Vector]:
     return left[:-1] + [Vector((-p.x, p.y, p.z)) for p in reversed(left[:-1])]
 
 
-def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot) -> None:
+def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot, borders: Borders) -> None:
     """The footplate's lines, recesses, bolts, slots and vents after the owner's drawings (2026-12-12), laid out on
     the plain surface (before its dark faces are sunk or raised: a line round a dark face runs along the foot of
     that pad's wall or the top of that recess's wall, and dec cuts off the half that would lie under the pad or over
@@ -1160,6 +1172,6 @@ def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot) -> None:
         dec.seam([Vector((foot.floor_line * math.cos(a), AXIS_Y + foot.floor_line * math.sin(a), BASE_TOP - SUNK))
                   for a in turns], UP, closed=True)
     whole = Side(dec, surface, 1)
-    nose_x, tail_x = prow_corner(plate)[1].x, rear_corner(plate)[1].x
+    nose_x, tail_x = borders.prow[1].x, borders.tail[1].x
     for skirt, seam_x in ((skirt_of(plate, plate.n - 1), nose_x), (skirt_of(plate, plate.n // 2 - 1), tail_x)):
         foot_recess(whole, skirt, min(RECESS_LENGTH, 2 * (seam_x - RECESS_MARGIN)), RAISE)

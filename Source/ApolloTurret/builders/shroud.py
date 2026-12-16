@@ -30,11 +30,12 @@ from dataclasses import dataclass
 import bmesh
 from mathutils import Matrix, Vector
 
-from build_plate import (AXIS_MARK, BLOCK_SIDE, BOLT_INSET, EDGE_GAP, FOLD, NECK_SEAM, NOSE_CORNER, PLATE_BEVEL,
-                         SKIRT, SOLID_TOLERANCE, STENCIL, SUNK_REACH, TAIL_CORNER, DarkFace, Fall, HalfSpace, Plate,
-                         Side, Surface, across_fall, add_convex, both_halves, bracket_panel, cut_corners,
-                         cut_from_plate, deck_normal, deck_point, flipped, nose_corner_seams, prow_corner, rear_corner,
-                         seam_recess, skirt_bolts, skirt_of, skirt_seam, tail_corner_seams)
+from build_plate import (AXIS_MARK, BLOCK_SIDE, BOLT_INSET, BORDER_INSET, EDGE_GAP, FOLD, NECK_SEAM, NOSE_CORNER,
+                         PLATE_BEVEL, SKIRT, SOLID_TOLERANCE, STENCIL, SUNK_REACH, TAIL_CORNER, Borders, Corners,
+                         DarkFace, Fall, HalfSpace, Plate, Side, Surface, across_fall, add_convex, both_halves,
+                         bracket_panel, cut_corners, cut_from_plate, deck_normal, deck_point, flipped, meet,
+                         nose_corner_seams, prow_corner, rear_corner, seam_recess, skirt_bolts, skirt_of, skirt_seam,
+                         tail_corner_seams)
 from common import add_prism, offset_poly_var
 from decals import (ACCESS_HATCH, ARROW, BOLT, DETAILS, DL, HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS,
                     HATCH_SLOT, HINGE, LONG_RECESS, OVER_SEAM, SIGNS, Decals)
@@ -247,6 +248,29 @@ def build_shroud(plate_ob, shroud: Shroud) -> None:
     cut_from_plate(plate_ob, bm, "Helper_" + shroud.name + "Shroud", shroud.name + "Shroud", 'UNION', material=0)
 
 
+def top_border(shroud: Shroud, deck: Corners) -> Corners:
+    """A dark slab's border corners on the shroud's top (gun's left), laid as the deck's (deck) were on the deck:
+    BORDER_INSET in from the top's side edge where the slab's seam crosses it, then parallel to the top's corner edge
+    to the end's border line. The deck's carried straight up left the slab's top a sliver at its seam, as the top's
+    edges stand in from the deck's (the owner: "this upper corner on the rear tail cover piece needs to evenly cover
+    the corner better", 2026-12-15)."""
+    seam, end = deck
+    start, run = shroud.edge(seam.y), shroud.edge(shroud.face_y) - shroud.edge(seam.y)
+    inward = Vector((-run.y, run.x, 0.0)).normalized()
+    if inward.x > 0:
+        inward = -inward
+    line = start + inward * BORDER_INSET
+    on_seam = line + run * ((seam.y - line.y) / run.y)
+    corner_edge = meet3(shroud.end, shroud.corner, shroud.top) - meet3(shroud.side, shroud.corner, shroud.top)
+    plate = shroud.plate
+    return deck_point(plate, on_seam.x, seam.y), deck_point(plate, *meet(on_seam, corner_edge, end, ACROSS))
+
+
+def slab_borders(prow: Shroud, tail: Shroud) -> Borders:
+    plate = prow.plate
+    return Borders(top_border(prow, prow_corner(plate)), top_border(tail, rear_corner(plate)))
+
+
 def lift_onto(p: Vector, shrouds: list[Shroud]) -> Vector:
     for shroud in shrouds:
         if shroud.holds(p.y) and abs(p.z - shroud.plate.deck_z(p.y)) < SOLID_TOLERANCE:
@@ -441,7 +465,7 @@ def vent_decals(dec: Decals, shroud: Shroud) -> None:
             dec.bolt(frame.at(u, v, STRAP_H), frame.out, BOLT, DETAILS, square_to=ACROSS)
 
 
-def prow_decals(dec: Decals, surface: Surface, prow: Shroud) -> None:
+def prow_decals(dec: Decals, surface: Surface, prow: Shroud, corners: Corners) -> None:
     """The prow, its deck's and its long sides' lines carried onto the shroud: the nose slab's outline (the long
     side's seam behind the corner bevel, over the top's edge and round the border line); the seam straight ahead
     down the nose's skirt to the border's corner; the neck's seam from floor to floor; on each side the strip
@@ -455,8 +479,8 @@ def prow_decals(dec: Decals, surface: Surface, prow: Shroud) -> None:
     plate = prow.plate
     whole = Side(dec, surface, 1)
     flank = skirt_of(plate, LONG_SIDE)
-    cut_rear, cut_front = prow_corner(plate)
-    nose_seam, long_seam = nose_corner_seams(plate)
+    cut_rear, cut_front = corners
+    nose_seam, long_seam = nose_corner_seams(plate, corners)
     neck_y = plate.y_neck - NECK_SEAM
     strip_y = neck_y - STRIP_LEN
     neck = across_fall(flank, neck_y)
@@ -488,7 +512,7 @@ def prow_decals(dec: Decals, surface: Surface, prow: Shroud) -> None:
     vent_decals(dec, prow)
 
 
-def tail_decals(dec: Decals, surface: Surface, tail: Shroud) -> None:
+def tail_decals(dec: Decals, surface: Surface, tail: Shroud, corners: Corners) -> None:
     """The tail, its deck's and its block sides' lines carried onto the shroud: the tail slab's outline (the
     block's seam ahead of the corner bevel, over the top's edge and round the border line); the seam straight back
     down the tail's skirt to the border's corner; the rear seam from floor to floor, stopping at the terminal's
@@ -500,8 +524,8 @@ def tail_decals(dec: Decals, surface: Surface, tail: Shroud) -> None:
     plate = tail.plate
     whole = Side(dec, surface, 1)
     block = skirt_of(plate, BLOCK_SIDE)
-    cut_front, cut_rear = rear_corner(plate)
-    block_seam, tail_seam = tail_corner_seams(plate)
+    cut_front, cut_rear = corners
+    block_seam, tail_seam = tail_corner_seams(plate, corners)
     rear_y = rear_seam_y(plate)
     rear = across_fall(block, rear_y)
     whole.over_folds(slab_outline(tail, block_seam, [cut_front, cut_rear]))
@@ -525,6 +549,6 @@ def tail_decals(dec: Decals, surface: Surface, tail: Shroud) -> None:
     vent_decals(dec, tail)
 
 
-def shroud_decals(dec: Decals, surface: Surface, prow: Shroud, tail: Shroud) -> None:
-    prow_decals(dec, surface, prow)
-    tail_decals(dec, surface, tail)
+def shroud_decals(dec: Decals, surface: Surface, prow: Shroud, tail: Shroud, borders: Borders) -> None:
+    prow_decals(dec, surface, prow, borders.prow)
+    tail_decals(dec, surface, tail, borders.tail)
