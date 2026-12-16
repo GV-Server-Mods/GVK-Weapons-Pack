@@ -19,63 +19,108 @@ BAND = (CLASSIC_SEAM[1], CLASSIC_SEAM[3])
 TOUCH = 0.0025              # corners this close meet
 SQUARE = 0.2                # faces whose U meet nearer square than this are left as they are
 FOLDED_BACK = -0.2          # faces meeting at a sharper fold than this are not one run
+SAME_UV = 1e-5              # two pieces' corners carrying uvs this close are one corner of one laid face
+SAME_MAP = 0.01             # and pieces whose dP/du differ by less than this share map U alike
 
 
 @dataclass
 class _Strip:
-    """One face of the strip: its bmesh face and uv layer, and the object's world matrix."""
-    face: bmesh.types.BMFace
+    """One face of the strip as it was laid, in its pieces: a join cuts a face where another line's tip lies over it,
+    and the pieces share the cut's corners. The pieces turn and move as one, else each piece's U moves its own way and
+    the cut shows as a joint at the wrong angle (the owner: "this miter has an incorrect angle", 2026-12-15)."""
+    faces: list[bmesh.types.BMFace]
     uv: bmesh.types.BMLayerItem
     world: Matrix
 
+    def loops(self) -> list[bmesh.types.BMLoop]:
+        return [loop for f in self.faces for loop in f.loops]
+
     def corners(self) -> list[Vector]:
-        return [self.world @ v.co for v in self.face.verts]
+        return [self.world @ v.co for f in self.faces for v in f.verts]
 
     def normal(self) -> Vector:
-        return (self.world.to_3x3() @ self.face.normal).normalized()
+        return (self.world.to_3x3() @ self.faces[0].normal).normalized()
 
     def axes(self) -> tuple[Vector, Vector] | None:
         """dP/du and dP/dv in world space, from the corner triple that maps best."""
-        loops, best = list(self.face.loops), None
-        for i in range(len(loops)):
-            a, b, c = loops[i], loops[(i + 1) % len(loops)], loops[(i + 2) % len(loops)]
-            s0, s1, s2 = a[self.uv].uv, b[self.uv].uv, c[self.uv].uv
-            det = (s1.x - s0.x) * (s2.y - s0.y) - (s2.x - s0.x) * (s1.y - s0.y)
-            if best is None or abs(det) > abs(best[0]):
-                best = (det, a, b, c)
-        det, a, b, c = best
-        if abs(det) < 1e-10:
-            return None
-        s0, s1, s2 = a[self.uv].uv, b[self.uv].uv, c[self.uv].uv
-        e1, e2 = self.world @ b.vert.co - self.world @ a.vert.co, self.world @ c.vert.co - self.world @ a.vert.co
-        du1, dv1, du2, dv2 = s1.x - s0.x, s1.y - s0.y, s2.x - s0.x, s2.y - s0.y
-        return (e1 * dv2 - e2 * dv1) / det, (e2 * du1 - e1 * du2) / det
+        return _axes([loop for f in self.faces for loop in f.loops], self.uv, self.world)
 
     def us(self) -> list[float]:
-        return [loop[self.uv].uv.x for loop in self.face.loops]
+        return [loop[self.uv].uv.x for loop in self.loops()]
 
     def flip_u(self) -> None:
         lo, hi = min(self.us()), max(self.us())
-        for loop in self.face.loops:
+        for loop in self.loops():
             loop[self.uv].uv.x = lo + hi - loop[self.uv].uv.x
 
     def turn(self) -> None:
         """Half a turn in the strip: the same piece, run the other way."""
         self.flip_u()
-        for loop in self.face.loops:
+        for loop in self.loops():
             loop[self.uv].uv.y = BAND[0] + BAND[1] - loop[self.uv].uv.y
+
+
+def _axes(loops: list[bmesh.types.BMLoop], uv, world: Matrix) -> tuple[Vector, Vector] | None:
+    """dP/du and dP/dv in world space, from the triple of consecutive corners of one face that maps best."""
+    best = None
+    for i, a in enumerate(loops):
+        b, c = a.link_loop_next, a.link_loop_next.link_loop_next
+        s0, s1, s2 = a[uv].uv, b[uv].uv, c[uv].uv
+        det = (s1.x - s0.x) * (s2.y - s0.y) - (s2.x - s0.x) * (s1.y - s0.y)
+        if best is None or abs(det) > abs(best[0]):
+            best = (det, a, b, c)
+    det, a, b, c = best
+    if abs(det) < 1e-10:
+        return None
+    s0, s1, s2 = a[uv].uv, b[uv].uv, c[uv].uv
+    e1, e2 = world @ b.vert.co - world @ a.vert.co, world @ c.vert.co - world @ a.vert.co
+    du1, dv1, du2, dv2 = s1.x - s0.x, s1.y - s0.y, s2.x - s0.x, s2.y - s0.y
+    return (e1 * dv2 - e2 * dv1) / det, (e2 * du1 - e1 * du2) / det
 
 
 def _strips(bm, world: Matrix, materials: list[str]) -> list[_Strip]:
     uv = bm.loops.layers.uv.active
-    out = []
+    faces = []
     for f in bm.faces:
         name = materials[f.material_index] if f.material_index < len(materials) else ""
         if name.split(".")[0] not in STRIP_MATERIALS:
             continue
         if all(BAND[0] - 0.002 < loop[uv].uv.y < BAND[1] + 0.002 for loop in f.loops):
-            out.append(_Strip(f, uv, world))
-    return out
+            faces.append(f)
+    return [_Strip(pieces, uv, world) for pieces in _laid_faces(faces, uv, world)]
+
+
+def _laid_faces(faces: list[bmesh.types.BMFace], uv, world: Matrix) -> list[list[bmesh.types.BMFace]]:
+    """The faces gathered into the faces they were laid as: pieces of one share corners that carry one uv and map
+    U the same way (runs that meet at a mitre may share corners too, but turn there)."""
+    index = {f: i for i, f in enumerate(faces)}
+    parent = list(range(len(faces)))
+    u_dirs = []
+    for f in faces:
+        axes = _axes(list(f.loops), uv, world)
+        u_dirs.append(axes[0] if axes is not None else None)
+
+    def one_map(i: int, j: int) -> bool:
+        a, b = u_dirs[i], u_dirs[j]
+        return a is not None and b is not None and (a - b).length < SAME_MAP * a.length
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for v in {v for f in faces for v in f.verts}:
+        mine = [loop for loop in v.link_loops if loop.face in index]
+        for k, a in enumerate(mine):
+            for b in mine[k + 1:]:
+                i, j = index[a.face], index[b.face]
+                if (a[uv].uv - b[uv].uv).length < SAME_UV and one_map(i, j):
+                    parent[root(i)] = root(j)
+    laid: dict[int, list[bmesh.types.BMFace]] = defaultdict(list)
+    for f, i in index.items():
+        laid[root(i)].append(f)
+    return list(laid.values())
 
 
 def _right_handed(strip: _Strip) -> bool:
@@ -159,11 +204,11 @@ def _off_scratches(strip: _Strip) -> bool:
     if lo <= u0 + shift and u1 + shift <= hi:
         if shift == 0:
             return False
-        for loop in strip.face.loops:
+        for loop in strip.loops():
             loop[strip.uv].uv.x += shift
         return True
     scale = min(1.0, (hi - lo) / max(u1 - u0, 1e-9))
-    for loop in strip.face.loops:
+    for loop in strip.loops():
         loop[strip.uv].uv.x = lo + (loop[strip.uv].uv.x - u0) * scale
     return True
 

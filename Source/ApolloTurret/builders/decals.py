@@ -182,9 +182,10 @@ def chamfered(pts, cut):
     return out
 
 
-SHARP_TURN = 44.5           # degrees: a line's corner that turns this much or more is cut off by a chamfer. The
+SHARP_TURN = 44.0           # degrees: a line's corner that turns this much or more is cut off by a chamfer. The
                             # owner: "I want every decal seam that is 45 degrees or sharper that isn't an a join to
-                            # have a small clean chamfer" (2026-12-12); the half degree is room for rounding
+                            # have a small clean chamfer" (2026-12-12); the degree is room for rounding and for a 45
+                            # degree corner laid on a sloping face (the prow's top turns its panel's 44.4, h65)
 THIN_CORNER_CUT = 0.0075    # that chamfer starts this far before the corner, about half a line width. At 0.03 the
                             # owner found it "too large, I want it even smaller", and at 0.015 "halve them again"
                             # (2026-12-12), on a 16 mm line

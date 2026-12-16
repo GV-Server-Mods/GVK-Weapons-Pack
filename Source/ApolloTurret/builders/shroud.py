@@ -46,13 +46,14 @@ LONG_SIDE = 1               # the prow's long side, on the gun's left (outline e
 LEAN = 0.27 / 0.58          # the vent's face leans back off the cone this far per metre up, as drawn
 SINK = 0.03                 # the solid reaches this far under the deck; the union keeps what stands above it
 DETAIL_PANEL = 1.84         # the strip panel as it ran until h63, from the neck's seam to this far ahead of it (where its
-                            # line left the border on the deck): the hatch stays centred on it, the side recesses at its
-                            # middle (the owner's blue marks, h64)
+                            # line left the border on the deck): the side recesses sit at its middle (the owner's blue
+                            # marks, h64)
 STRIP_X = 0.55              # the strip lines run on the top this far from the centre line, as on the deck,
 STRIP_RUN = 0.035           # and at each end turn out at 45 degrees to this far in from the top's edge
-INNER_START = 0.29          # the panel they bound round the hatch starts this far ahead of the neck's seam, a line across
-                            # closing it; from there they run on beside the edge to the neck's seam (the owner's markup,
-                            # 2026-12-15)
+INNER_START = 0.29          # the panel they bound round the hatch starts this far ahead of the neck's seam: one line
+                            # runs across it there, out at 45 degrees each way and on beside the edge to the neck's seam,
+                            # and the strip lines end in its corners (the owner's markup, 2026-12-15, and their mitre
+                            # line across the corner between the line across and the turn out, h64)
 FOLD_END = 0.004            # a line along a side stops this far short of where the vent face's round begins
 TAIL_FACE = 0.176           # the tail's vent face, as tall as it stood before the tail's edge came down (h61): the top
                             # runs from its top edge, steeper, down to that edge, and widens toward it
@@ -472,12 +473,12 @@ def prow_decals(dec: Decals, surface: Surface, prow: Shroud, corners: Corners) -
     side's seam behind the corner bevel, over the top's edge and round the border line); the seam straight ahead
     down the nose's skirt to the border's corner; the neck's seam from floor to floor; on each side the strip line,
     from the floor midway between the bracket's end and the slab's seam, up the side, over the top's edge, in at 45
-    degrees and back along the top to INNER_START ahead of the neck's seam, out at 45 degrees and on beside the edge
-    to the neck's seam, and a line across the top between the strip lines' corners there (the owner: "I want more
-    interesting seam lines on the front like we used to have", then their markup of h63, 2026-12-15); the line along
-    the old fold (fold_line), a recess against it on each side; bolts beside the seams that run up the sides, near
-    the foot and under the top's edge, and on the top beside the slab's outline; on the top the triangle just ahead
-    of the neck's seam, the hatch where it stood in the strip panel of h63 (DETAIL_PANEL), and the nose's recess
+    degrees and back along the top to INNER_START ahead of the neck's seam; there one line across the top, out at 45
+    degrees each way and on beside the edge to the neck's seam, the strip lines ending in its corners (the owner: "I
+    want more interesting seam lines on the front like we used to have", then their markup of h63, 2026-12-15); the
+    line along the old fold (fold_line), a recess against it on each side; bolts beside the seams that run up the
+    sides, near the foot and under the top's edge, and on the top beside the slab's outline; on the top the triangle
+    just ahead of the neck's seam, the hatch centred in the panel the strip lines bound, and the nose's recess
     against the slab's border line; and the vent."""
     plate = prow.plate
     whole = Side(dec, surface, 1)
@@ -493,12 +494,13 @@ def prow_decals(dec: Decals, surface: Surface, prow: Shroud, corners: Corners) -
     inner_y = neck_y - INNER_START
     half = prow.half()
     turn = half - STRIP_RUN
-    to_inner = cut_corners([prow.edge(strip_y), prow.on_top(turn, strip_y),
-                            prow.on_top(STRIP_X, strip_y + turn - STRIP_X), prow.on_top(STRIP_X, inner_y)])
-    to_neck = cut_corners([prow.on_top(STRIP_X, inner_y), prow.on_top(turn, inner_y + turn - STRIP_X),
-                           prow.on_top(turn, neck_y)])
-    strip = across_fall(flank, strip_y).to_floor()[::-1] + to_inner + to_neck[1:]
-    whole.over_folds([prow.on_top(-STRIP_X, inner_y), prow.on_top(STRIP_X, inner_y)], tip=True, start_tip=True)
+    panel_end = strip_y + turn - STRIP_X
+    to_inner = cut_corners([prow.edge(strip_y), prow.on_top(turn, strip_y), prow.on_top(STRIP_X, panel_end),
+                            prow.on_top(STRIP_X, inner_y)])
+    strip = across_fall(flank, strip_y).to_floor()[::-1] + to_inner
+    out = [cut_corners([prow.on_top(s * STRIP_X, inner_y), prow.on_top(s * turn, inner_y + turn - STRIP_X),
+                        prow.on_top(s * turn, neck_y)]) for s in (-1, 1)]
+    whole.over_folds(out[0][::-1] + out[1], tip=True, start_tip=True)
     fold = (plate.top[LONG_SIDE], plate.top[LONG_SIDE + 1])
     for sign in (1, -1):
         side = Side(dec, surface, sign)
@@ -511,8 +513,8 @@ def prow_decals(dec: Decals, surface: Surface, prow: Shroud, corners: Corners) -
         side.bolt(prow.on_top(half - TOP_BOLT, cut_rear.y + BOLT_INSET))
     start, away = prow.on_top(0.0, neck_y), prow.away()
     axis_arrow(dec, prow, start + away * AXIS_MARK[1])
-    panel = (prow.on_top(0.0, detail_y) - start).length
-    first = start + away * ((panel - ACCESS_HATCH[1]) / 2)
+    near, far = ((prow.on_top(0.0, y) - start).length for y in (inner_y, panel_end))
+    first = start + away * ((near + far - ACCESS_HATCH[1]) / 2)
     hatch(dec, lambda a, left: first + away * a + ACROSS * left, prow.top.n, -away)
     seam_recess(whole, prow.on_top(0.0, cut_front.y), ACROSS, -away, PROW_RECESS, prow.top.n)
     vent_decals(dec, prow)

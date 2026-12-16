@@ -43,6 +43,11 @@ BOLT_DECALS = ["Decals_DrumPanelsAndBolts"]
 # that turns SHARP_TURN or more gets the small chamfer the Apollo's own lines have (the owner: "Can you add the small
 # chamfers on those seams on the gun body too? those 90 degree corners", 2026-12-13).
 SEAM_DECALS = ["Decals_BoxPanelLines", "Decals_DrumSeams"]
+# A chamfer reaches at most this share of either run it joins, so a short run between two cut corners keeps a
+# straight middle twice as long as their chamfers. At 0.45 the Artemis's small 45 degree cuts on the drum frame's lower
+# corners (64 mm) became four like steps and read as round beside its large cuts above (the owner: "you have an
+# inconsistent mix of faceted seam corners and non-faceted. Make it consistent", 2026-12-15).
+CHAMFER_SHARE = 0.175
 SEAM_V = (0.4834, 0.5166)   # the Atlas4 line piece's v, across a line
 # The Artemis's painted lines are that piece 17 mm across on Atlas4_Colorable. In the Apollo's copy they are the Apollo's
 # own: Keen's classic seam on SEAMS, SEAM_W across about the same centre line (the owner: "Keen seam, 37 mm",
@@ -499,7 +504,8 @@ def _cut_corner(a: _Line, ea: int, b: _Line, eb: int) -> list[Corner] | None:
     back, on = a.centre(1 - ea) - p, b.centre(1 - eb) - p
     if math.degrees(math.pi - back.angle(on)) < SHARP_TURN or a.nrm.dot(b.nrm) < 0.99:
         return None
-    reach = min(corner_cut(a.width(ea, back.normalized())), 0.45 * back.length, 0.45 * on.length)
+    reach = min(corner_cut(a.width(ea, back.normalized())), CHAMFER_SHARE * back.length,
+                CHAMFER_SHARE * on.length)
     pa, pb = p + back.normalized() * reach, p + on.normalized() * reach
     d_in, d_cut, d_out = -back.normalized(), (pb - pa).normalized(), on.normalized()
     side_a = _mitre(a.nrm, d_in, d_cut, a.width(ea, d_in))

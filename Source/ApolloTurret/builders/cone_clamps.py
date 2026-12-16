@@ -568,16 +568,17 @@ def stem_tip(bm: bmesh.types.BMesh, world: Matrix, notch: Notch) -> None:
 
 def add_tip(bm: bmesh.types.BMesh, uv, edge: bmesh.types.BMEdge, tip: bmesh.types.BMVert) -> None:
     """One triangle from a cut edge to the tip: the edge keeps its UVs, the tip sits mid strip, its U on past the
-    edge's by its reach (with one U for all three corners the groove renders flipped)."""
+    edge's by its reach (with one U for all three corners the groove renders flipped). It runs the edge against the
+    stem's way, so it faces as the stem does: a new face's normal is not worked out until it is asked for, and four of
+    the steps' tips were laid inside out, by testing it."""
     stem = edge.link_faces[0]
     st = {loop.vert: loop[uv].uv.copy() for loop in stem.loops}
     end_u = sum(st[v].x for v in edge.verts) / 2
     centre_u = sum(loop[uv].uv.x for loop in stem.loops) / len(stem.loops)
     reach = math.copysign(SEAM_W / 2 * SEAM_U_PER_M, end_u - centre_u)
-    face = bm.faces.new([edge.verts[0], edge.verts[1], tip])
+    along = next(loop for loop in edge.link_loops if loop.face is stem)
+    face = bm.faces.new([along.link_loop_next.vert, along.vert, tip])
     face.material_index = stem.material_index
-    if face.normal.dot(stem.normal) < 0:
-        face.normal_flip()
     for loop in face.loops:
         loop[uv].uv = st[loop.vert] if loop.vert in st else (end_u + reach, (CLASSIC_SEAM[1] + CLASSIC_SEAM[3]) / 2)
 

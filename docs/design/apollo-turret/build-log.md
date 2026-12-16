@@ -1367,3 +1367,27 @@ The owner, of a top-down shot of h63 marked in red and blue: "redraw seams with 
 - Decal faces lying over others, 1 mm2 or more: 181 pairs (178 in h63): the two recesses over the fold line, as the nose's and tail's lie over theirs, and line-over-line slivers of 8 to 15 mm2 where the strip lines meet the fold and cross lines. Groove direction: one joint running apart, on the cone, as before. Mitres: 1,564 joints, broken 30 and sharp 16, the same joints as h63.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h64_*.png`.
+
+## 2026-12-15: The hatch centred, one line across the neck's end, every corner alike
+
+The owner, of h64: "center the hatch in the new panel. Also you have an inconsistent mix of faceted seam corners and non-faceted. Make it consistent. Lastly, this miter has an incorrect angle on this seam intersection" (a crop of the prow's left neck-end corner, a red line through the corner between the line across and the 45 degree turn out). Round h65.
+
+**Change:**
+- ACCESS 01 is centred in the panel the strip lines bound, between the line across and the panel's front corners (`shroud.prow_decals`).
+- The line across the neck's end and its two 45 degree turns out are one line now, and the strip lines end in its corners, so the mitre between the line across and the turn out lies on their bisector, as the owner drew it. In h64 the strip line ran on into the turn out and the line across ended on it.
+- The wrong angle itself: a line ending on another cuts that line's face under its point, and `grooves.tidy_classic_seams` moved each piece's U on its own (0.15 against 0.74), so the groove jumped along the cut and read as a joint at a slant. The pieces of one laid face now turn and move as one (`grooves._laid_faces`: faces that share corners carrying the same UV and the same U direction).
+- Corners: every line corner of 45 degrees or more that is no join is chamfered now. Two kinds were not:
+  - The gun drum frame's lower corners (the Artemis's lines, 64 mm 45 degree cuts): both ends' chamfers took 45% of the short cut, leaving four short steps that read as round beside the large cuts above. A chamfer now reaches at most 17.5% of either run (`import_gun.CHAMFER_SHARE`).
+  - The prow panel's two front corners: a 45 degree corner on the sloping top turns 44.4 degrees, under the 44.5 the chamfer started at; it starts at 44 now (`decals.SHARP_TURN`). No other corner lies between.
+  - The two corners where a line ends (the strip lines in the line across) stay sharp, as every join does.
+- The cone's upright seams' points on the top clamps' steps (at 28 and 90 degrees each side): four faced into the cone, so they would not show in game. `cone_clamps.add_tip` tested the new triangle's normal before Blender had worked it out; it now winds each from its stem's edge. Found by the groove check once the pieces were grouped.
+
+**Checks** on the h65 build:
+- Triangles: base 8,281 (8,295 in h64), azimuth 32,038, elevation 17,806.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: footplate 813 faces, 258 off (260 in h64).
+- Groove direction: 2,113 faces, none mirrored; one joint running apart, on the cone, as before. Mitres: 1,564 joints, broken 30 and sharp 16, as h64. Overlaps of 1 mm2 or more: 179 pairs (181).
+- Corner scan (scratch): no stepped corner left on any line; the only sharp corners of 44 degrees or more are joins and halves of chamfers that cross a fold. Decals facing into their surface: none but four folded slivers of 2 to 3 mm2 at the tail slab's border corners, there since h63.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h65_*.png`.
