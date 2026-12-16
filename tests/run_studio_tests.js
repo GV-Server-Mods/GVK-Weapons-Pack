@@ -26,7 +26,7 @@ const suites = [
   ['Flight profile', 'tests/test_flight_profile.js'],
   ['Catalog', 'tests/test_catalog.js'],
   ['Glossary wording', 'tests/test_glossary.js'],
-  ['Kharak Arsenal parity', 'tests/test_arsenal_parity.js'],
+  ['Kharak Arsenal source', 'tests/test_arsenal_source.js'],
   ['CI data gate', 'tools/validate_studio_data.mjs'],
 ];
 
