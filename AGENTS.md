@@ -33,7 +33,11 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## Kharak Arsenal
 
-Player weapons move one at a time to Kharak Arsenal (GV-Server-Mods/Kharak-Arsenal, public weapons mod, hub GVK-Settings#864); the Sentinel is there now as `KharakArsenal_SentinelTurret` (every Kharak Arsenal gun is `KharakArsenal_<Name>`, hub GVK-Settings#869). Here it keeps a hidden legacy block on the old id `SentinelTurret`, mounted on the NPC copy's WeaponCore definition (so one weapon setup serves both ids), and goes at a season wipe; a moved gun leaves the same kind of block. Its `_NPC` copy, the ammo overrides, assembler tabs and G-menu groups stay here. A CoreParts helper or ammo, sound, particle or material both mods define stays identical: `tests/test_arsenal_parity.js` checks it. The Weapon Studio reads Kharak Arsenal and Kharak's ModAdjuster patch on it (GVK_Settings) through `tools/mod_sources.js`; from a workspace, point `KHARAK_ARSENAL_DIR` and `GVK_SETTINGS_DIR` at the matching branches.
+This repo is the only source of Kharak Arsenal guns (GV-Server-Mods/Kharak-Arsenal, the public weapons mod, hub GVK-Settings#871). Kharak Arsenal is generated from here by its `tools/Export-FromServerPack.ps1`, which copies the guns on its export list and applies its one public-changes file (vanilla parts, public names, vanilla G-menu tabs). Kharak never loads Kharak Arsenal: the same ids twice would clash.
+
+- **Fix a gun here**, with Kharak's values (Prototech parts, `*Gatling*` style names, variant groups), then run the export in Kharak-Arsenal and commit both. Its `-Check` mode fails while the two disagree.
+- **Ids:** every Arsenal gun is `KharakArsenal_<Name>` with a Public `_NPC` copy (hub GVK-Settings#869). The Sentinel is `KharakArsenal_SentinelTurret`. One WeaponCore definition mounts the player block, the NPC copy and any hidden legacy block (the Sentinel's old `SentinelTurret`, "*Gatling* Legacy Turret", goes at a season wipe); the export keeps only the player mount.
+- **Adding a gun:** rename its block to `KharakArsenal_<Name>` here (keeping a hidden legacy block on the old id), then add it to Kharak-Arsenal's export list and public-changes file. `tests/test_arsenal_source.js` checks the Sentinel's copies here.
 
 ## Design and reference files
 

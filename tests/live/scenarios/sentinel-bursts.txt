@@ -2,7 +2,7 @@
 # Ballistics_Gatlings_Sentinel_Loading: 120 shots, a 192-tick (3.2 s) pause, a 4-tick reload, 4 boxes a load.
 # With a 30-round box WeaponCore uses shot-delay mode (capacity 30 < 120 shots): the count runs across reloads,
 # and a reload that starts on the 120th shot waits out the pause (WeaponReload.cs:399-404 in WeaponCore 6e01748).
-# The NPC Sentinel here has the same loading block as the player one in Kharak Arsenal.
+# The NPC Sentinel shares its WeaponCore definition, and so its loading block, with the player one.
 # 10 boxes: loads of 4, 4 and 2, 300 rounds. Expect a pause every 120 shots: runs 120,120,60.
 set player rep:SPRT=-1000
 build gun LargeBlockBatteryBlock LargeMissileTurret/KharakArsenal_SentinelTurret_NPC at=here

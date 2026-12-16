@@ -8,12 +8,12 @@ import SP from '../studio/source_pipeline.js';
 import MS from './mod_sources.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-// GVK_Weapons, Kharak Arsenal and Kharak's ModAdjuster patch on it (tools/mod_sources.js)
-const { cs: csSources, sbc, extraMods } = MS.load();
+// GVK_Weapons' CoreParts and SBC (tools/mod_sources.js)
+const { cs: csSources, sbc } = MS.load();
 const curationSrc = fs.readFileSync(path.join(root, 'studio', 'data', 'curation.js'), 'utf8');
 const curation = JSON.parse(curationSrc.slice(curationSrc.indexOf('=') + 1).trim().replace(/;\s*$/, ''));
 
-const built = SP.buildStudioData(csSources, sbc, curation, extraMods);
+const built = SP.buildStudioData(csSources, sbc, curation);
 
 let fail = 0;
 const die = (msg) => { console.error('GATE FAIL: ' + msg); fail++; };
