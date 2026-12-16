@@ -7,6 +7,7 @@ under every point, and no line lies over another.
 
 Run on the finished decal objects, after the drape.
 """
+import math
 from collections import defaultdict
 from dataclasses import dataclass
 
@@ -23,6 +24,10 @@ ON_TOP = 0.003
 SMALLEST = 1e-6             # overlaps and cut pieces under 1 mm² are left out: a sliver that small folds (skill)
 THIN = 0.0003               # m: a cut piece narrower than this goes too: where a line folds a fraction of a mm off the
                             # tip's fold, the tip's side cuts off a strip of it (h66: 0.1 mm wide, 30 mm long)
+SAME_POINT = 1e-5           # m: a cut's new corner this near another is that corner (a cut through a corner made
+                            # a second one a hair off it, and a face with an edge of no length, h68)
+ON_CUT = 1e-4               # m: a corner this near a cut's plane lies on it (a drum stem's side passed 0.035 mm
+                            # from the ring's corner, and the ring kept a second corner there, h68)
 CELL = 0.05
 TIP_SIZE = 0.045            # a tip spans no more than its line's width (37 mm at most): a long half-width line's
                             # mitred end narrows to the band's middle too
@@ -59,6 +64,17 @@ class Line:
         sts = [loop[self.uv].uv for loop in self.face.loops]
         hi, middle = max(st.x for st in sts), sum(self.band) / 2
         return all(abs(st.y - middle) < UV_TOL for st in sts if abs(st.x - hi) < UV_TOL)
+
+
+@dataclass(frozen=True)
+class Patch:
+    """A line face's outline before any cut: what another line's face is cut away under."""
+    points: tuple[Vector, ...]
+    nrm: Vector
+
+    @classmethod
+    def of(cls, line: Line) -> "Patch":
+        return cls(tuple(line.corners()), line.normal())
 
 
 @dataclass
@@ -111,17 +127,30 @@ def clip(poly: list[tuple[float, float]], a: tuple[float, float], b: tuple[float
     return out
 
 
+def within(p: tuple[float, float], outline: list[tuple[float, float]], turn: float, margin: float) -> bool:
+    """Is p inside the convex outline (wound turn), or no farther than margin outside it? Only slivers this near a
+    cover go with it: one far from it is a piece of the line the cuts left (h68: slits along the radome's
+    meridians)."""
+    for a, b in zip(outline, outline[1:] + outline[:1]):
+        run = math.hypot(b[0] - a[0], b[1] - a[1])
+        if run > 1e-9 and turn * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / run < -margin:
+            return False
+    return True
+
+
 def signed_area(poly: list[tuple[float, float]]) -> float:
     return sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(poly, poly[1:] + poly[:1])) / 2
 
 
 def overlap(tip: Line, other: Line) -> float:
-    """The area of other lying on tip, 0 unless the two lie together."""
+    """The area of other lying on tip, 0 unless the two lie together there: measured at the tip's corners, as a long
+    line face a fraction of a degree off the tip's plane stands farther off it at its far end (the gun's 1.87 m box
+    lines, 3.5 mm; their points went uncut, h68)."""
     normal = tip.normal()
     if normal.dot(other.normal()) < FLAT:
         return 0.0
     corners, theirs = tip.corners(), other.corners()
-    if max(abs(normal.dot(p - corners[0])) for p in theirs) > ON_TOP:
+    if max(abs(other.normal().dot(p - theirs[0])) for p in corners) > ON_TOP:
         return 0.0
     plane = Plane2D.of(corners, normal)
     mine = plane.flat(corners)
@@ -175,67 +204,160 @@ def _pieces_beside(lines: list[Line], index: dict, k: int, back: float) -> list[
     return out
 
 
-def tips_over(lines: list[Line], tips: set[int]) -> dict[int, list[Line]]:
-    """For each line face (by index) the tip faces lying over it."""
-    grid: dict[tuple[int, int, int], set[int]] = defaultdict(set)
+Grid = dict[tuple[int, int, int], set[int]]
+
+
+def grid_of(lines: list[Line]) -> Grid:
+    grid: Grid = defaultdict(set)
     for i, line in enumerate(lines):
         for c in cells(line):
             grid[c].add(i)
-    over: dict[int, list[Line]] = defaultdict(list)
+    return grid
+
+
+def tips_over(lines: list[Line], tips: set[int], grid: Grid) -> dict[int, list[Patch]]:
+    """For each line face (by index) the tip faces lying over it."""
+    over: dict[int, list[Patch]] = defaultdict(list)
     for tip in (lines[t] for t in tips):
         near = set().union(*(grid[c] for c in cells(tip)))
         under = [i for i in near if i not in tips and overlap(tip, lines[i]) > SMALLEST]
         for i in under:
-            over[i].append(tip)
+            over[i].append(Patch.of(tip))
     return over
 
 
-def cut_under(bm: bmesh.types.BMesh, line: Line, tip: Line, pieces: list) -> list:
-    """Cut pieces (faces of line's mesh) along each side of tip and delete what lies under it; returns the rest."""
+def crossings(lines: list[Line], tips: set[int], grid: Grid) -> dict[int, list[Patch]]:
+    """For each line face (by index) the faces of larger lines lying over it, a point's faces only under a point's:
+    where two lines cross, a line's end lies on another's with no point, or two points end on one spot, the smaller
+    line is cut away under the larger as under a point (h68: the radome's crossings kept the cut line's piece under
+    the other, the drum's seams and the pit plates' sharp corners overlapped, the gun's box lines kept slivers beside
+    their points, and two 1 mm pieces of points lay on each other at the shrouds' slab seams). Ranked by whole line,
+    not by face: draped over a fold, each line's faces there are pieces of all sizes, and ranked by face each line
+    went over the other on a different facet of the radome's crossings."""
+    rank = line_ranks(lines, tips)
+    over: dict[int, list[Patch]] = defaultdict(list)
+    for i, line in enumerate(lines):
+        near = set().union(*(grid[c] for c in cells(line)))
+        for j in near:
+            if (j in tips) == (i in tips) and rank[j] > rank[i] and overlap(lines[j], line) > SMALLEST:
+                over[i].append(Patch.of(lines[j]))
+    return over
+
+
+Rank = tuple[bool, float, str, float, int]
+
+
+def line_ranks(lines: list[Line], tips: set[int]) -> list[Rank]:
+    """Each line face's rank: first the faces meeting a point at a corner, then by its whole line's area (the faces
+    joined to it through shared corners), then by its own area, so pieces of one line rank by face. A stem's band
+    runs on into the line its point ends on, and stays over it as its point does: ranked by line, the drum's stems
+    were cut back under their ring, apart from their points (h68)."""
+    parent = list(range(len(lines)))
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    spots = [corner_spots(line) for line in lines]
+    first: dict[tuple, int] = {}
+    for i, line in enumerate(lines):
+        for spot in spots[i]:
+            j = first.setdefault(spot, i)
+            parent[root(i)] = root(j)
+    areas = [line.face.calc_area() * line.world.median_scale ** 2 for line in lines]
+    whole: dict[int, float] = defaultdict(float)
+    for i, a in enumerate(areas):
+        whole[root(i)] += a
+    at_tip = set().union(*(spots[t] for t in tips))
+    return [(i not in tips and not spots[i].isdisjoint(at_tip), round(whole[root(i)], 9), line.ob.name, areas[i], i)
+            for i, line in enumerate(lines)]
+
+
+def corner_spots(line: Line) -> set[tuple]:
+    """The face's corners as keys equal for corners at one spot: a drape lays a line's pieces, and a stem's point,
+    as faces of their own, each with its own corners."""
+    return {(line.ob.name, *(round(c / SAME_POINT) for c in p)) for p in line.corners()}
+
+
+def cut_under(bm: bmesh.types.BMesh, line: Line, cover: Patch, pieces: list) -> list:
+    """Cut pieces (faces of line's mesh) along each side of cover and delete what lies under it; returns the rest.
+    A corner within ON_CUT of a side counts as on it, so the cut runs through it rather than a hair beside it."""
     local, rot = line.world.inverted(), line.world.to_3x3()
-    corners, normal = tip.corners(), tip.normal()
+    corners, normal = list(cover.points), cover.nrm
+    scale = line.world.median_scale
     for a, b in zip(corners, corners[1:] + corners[:1]):
         if (b - a).length < 1e-6:
             continue
-        edges = {e for f in pieces for e in f.edges}
-        verts = {v for f in pieces for v in f.verts}
         side = (rot.transposed() @ (b - a).cross(normal)).normalized()
-        out = bmesh.ops.bisect_plane(bm, geom=pieces + list(edges) + list(verts), dist=1e-7, plane_co=local @ a,
+        split = [f for f in pieces if splits(f, local @ a, side, THIN / scale)]
+        if not split:
+            continue
+        edges = {e for f in split for e in f.edges}
+        verts = {v for f in split for v in f.verts}
+        out = bmesh.ops.bisect_plane(bm, geom=split + list(edges) + list(verts), dist=ON_CUT / scale, plane_co=local @ a,
                                      plane_no=side)
-        pieces = [g for g in out["geom"] if isinstance(g, bmesh.types.BMFace)]
+        pieces = [f for f in pieces if f not in split and f.is_valid]
+        pieces += [g for g in out["geom"] if isinstance(g, bmesh.types.BMFace)]
     plane = Plane2D.of(corners, normal)
     outline = plane.flat(corners)
     turn = 1.0 if signed_area(outline) > 0 else -1.0
-    scale = line.world.median_scale
     under, rest = [], []
     for f in pieces:
-        centre = plane.flat([line.world @ f.calc_center_median()])
-        inside = all(clip(centre, a, b, turn) for a, b in zip(outline, outline[1:] + outline[:1]))
+        centre = plane.flat([line.world @ f.calc_center_median()])[0]
+        inside = within(centre, outline, turn, 0.0)
         sliver = f.calc_area() * scale ** 2 < SMALLEST or 2 * f.calc_area() / f.calc_perimeter() * scale < THIN
-        (under if inside or sliver else rest).append(f)
+        (under if inside or (sliver and within(centre, outline, turn, THIN)) else rest).append(f)
     bmesh.ops.delete(bm, geom=under, context='FACES')
-    return rest
+    corners_of_rest = list({v for f in rest if f.is_valid for v in f.verts})
+    bmesh.ops.remove_doubles(bm, verts=corners_of_rest, dist=SAME_POINT / scale)
+    return [f for f in rest if f.is_valid]
+
+
+def splits(face: bmesh.types.BMFace, co: Vector, no: Vector, thin: float) -> bool:
+    """Does the plane (co, no) cut face in two pieces each wider than thin? A cover's side lying along the line a
+    hair inside its edge cut off a strip along the line's whole length (h68: the radome's meridians, 0.3 mm)."""
+    sides = [(v.co - co).dot(no) for v in face.verts]
+    return min(sides) < -thin and max(sides) > thin
+
+
+def cut_all(meshes: dict, lines: list[Line], over: dict[int, list[Patch]]) -> None:
+    for i, covers in over.items():
+        pieces = [lines[i].face]
+        for cover in covers:
+            pieces = cut_under(meshes[lines[i].ob], lines[i], cover, pieces)
+
+
+def lines_in(meshes: dict) -> list[Line]:
+    return [line for ob, bm in meshes.items() for line in lines_of(ob, bm)]
 
 
 def clip_under_tips(objects) -> dict[str, int]:
-    """Every line face lying under another line's end tip cut away under it."""
-    meshes, lines = {}, []
+    """Every line face lying under another line's end tip cut away under it, then every one still lying under a
+    larger line face (crossings), on the lines as the first cuts left them, so a face is not cut twice over one spot.
+    Not cut again under the points the first cuts leave: where four points meet on the gun's drum, the ring line cut
+    under their shoulders broke into slivers (h68). The crossings know the points by their outlines from before the
+    cuts: a line's notch under a point leaves a small piece narrowing to its middle, read as a point of its own."""
+    meshes = {}
     for ob in objects:
         if not any(m and m.name.split(".")[0] in LINE_MATERIALS for m in ob.data.materials):
             continue
         bm = bmesh.new()
         bm.from_mesh(ob.data)
         meshes[ob] = bm
-        lines += lines_of(ob, bm)
+    lines = lines_in(meshes)
     points = sum(1 for line in lines if line.is_point())
     tip_ids = tip_faces(lines)
-    over = tips_over(lines, tip_ids)
-    for i, tips in over.items():
-        pieces = [lines[i].face]
-        for tip in tips:
-            pieces = cut_under(meshes[lines[i].ob], lines[i], tip, pieces)
+    tip_outlines = {frozenset(corner_spots(lines[t])) for t in tip_ids}
+    over = tips_over(lines, tip_ids, grid_of(lines))
+    cut_all(meshes, lines, over)
+    lines = lines_in(meshes)
+    tips_left = {i for i, line in enumerate(lines) if frozenset(corner_spots(line)) in tip_outlines}
+    crossed = crossings(lines, tips_left, grid_of(lines))
+    cut_all(meshes, lines, crossed)
     for ob, bm in meshes.items():
         bm.to_mesh(ob.data)
         bm.free()
     return {"tips": points, "tip faces": len(tip_ids), "lines cut": len(over),
-            "cuts": sum(len(t) for t in over.values())}
+            "cuts": sum(len(t) for t in over.values()), "crossed faces": len(crossed)}

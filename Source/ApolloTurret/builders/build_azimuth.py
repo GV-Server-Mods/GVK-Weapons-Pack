@@ -12,13 +12,14 @@ from mathutils import Matrix, Vector
 from mathutils.geometry import intersect_line_line
 from dataclasses import dataclass
 from breech_pit import LINER, Profile, carve_pit, cut_pit, measure_pit, pit_outline
+from build_plate import HalfSpace, Round
 from common import (AXIS_Y, CONE_BOTTOM, CONE_BOTTOM_R, ROTOR_BOTTOM, ROTOR_TOP, TURNING_PLATE_H, VERSION, Z_BORE,
                     finalize, add_box, add_cyl, add_prism, loft_loops, offset_poly)
 from decals import (ACCESS_HATCH, ACCESS_PANEL, BOLT, CAUTION_MOVING, DARK_BANDS, DARK_DETAILS, DETAILS, DL,
                     HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HAZARD, HAZARD_PAIRS, HINGE, KEYED_BORE,
                     LONG_RECESS, OVER_SEAM, VENT_COVER, faceted,
                     LIGHT_BANDS, LIGHT_DETAILS, PILL_SLOT, RECT_VENT, SEAM_U_PER_M, SEAM_W, SEAMS, SIGNS,
-                    STEEL_DETAILS, THIN_CORNER_CUT, THIN_W, BOLT_CLEAR, Decals, line_piece)
+                    STEEL_DETAILS, THIN_CORNER_CUT, THIN_W, BOLT_CLEAR, Decals, line_piece, line_width)
 from panels import CORNER
 from revolved import ConePatch, Revolved, Waypoint, wrap_uv
 
@@ -130,6 +131,8 @@ RADOME_REAR_BELT = 0.10                     # the drum's belt seam, metres ahead
                                             # (the owner, of cone seams that stopped at the edge and drum seams behind
                                             # a belt: "they STILL don't connect with the barrel portion")
 RADOME_BEVEL = 0.006                        # the shell's bevel: a seam crosses the cone's edge onto the drum on it
+KNEE = 0.002                                # the radome seams' runs turn down to the bevel this far before their
+                                            # points' bases (over_edge)
 CONE_BELT = 0.14                            # the cone's belt, metres up the slope from its front edge, where its
                                             # seams start
 DRUM_FRONT = 0.015                          # the drum's front edge with its bevel: the hatch's pulls are centred
@@ -557,7 +560,7 @@ def pit_decals(col, parent, outline: Profile) -> None:
     stops = [joint] + [p for p in folds(floor) if joint.s < p.s < tip.s] + [tip]
     plates = [(a, b) for a, b in zip(stops, stops[1:]) if b.s - a.s >= PIT_MIN_PLATE]
     floor_seam(dec, top, CHANNEL_HALF_W - PIT_EDGE_BEVEL)  # the floor's bevel rounds its corners with the walls
-    floor_seam(dec, joint, PIT_HALF_W - DL)
+    joint_seam(dec, joint)
     band_bolts(dec, floor, top, joint)
     for a, b in plates:
         across = Vector((PIT_HALF_W, 0.0, 0.0))
@@ -574,6 +577,22 @@ def floor_seam(dec: Decals, p: FloorPoint, half: float) -> None:
     """A seam across the floor at p, wall to wall."""
     across = Vector((half, 0.0, 0.0))
     dec.seam([p.centre - across, p.centre + across], p.normal, material=DARK_BANDS)
+
+
+def joint_seam(dec: Decals, joint: FloorPoint) -> None:
+    """The seam across the floor at the turning plate's foot and up each wall to the rim, one line: laid flat in the
+    floor's plane, each wall unfolded into it, mitred there and folded up onto the walls (Round.wrap). Laid as three
+    lines each cut on its fold, the floor's end met each wall's (crossing the fold at 46 degrees) with their edges
+    3.3 mm apart (h68)."""
+    floor = HalfSpace(joint.normal, joint.normal.dot(joint.centre))
+    corners = {side: Round.sharp(floor, HalfSpace(Vector((-side, 0.0, 0.0)), -PIT_HALF_W), joint.centre, valley=True)
+               for side in (-1, 1)}
+    rim = wall_point(1, wall_y(CONE_TOP) - PIT_EDGE_BEVEL, CONE_TOP)
+    ends = {side: corners[side].flat(Vector((side * rim.x, rim.y, rim.z))) for side in (-1, 1)}
+    faces = dec.seam([ends[-1], corners[-1].edge, corners[1].edge, ends[1]], joint.normal, material=DARK_BANDS)
+    bm, _ = dec.meshes[DARK_BANDS]
+    for side in (-1, 1):
+        faces = corners[side].wrap(bm, faces, ())
 
 
 def band_bolts(dec: Decals, floor: list[FloorPoint], top: FloorPoint, joint: FloorPoint) -> None:
@@ -612,14 +631,11 @@ def drain_grate(dec: Decals, a: FloorPoint, b: FloorPoint) -> None:
 
 def wall_plate(dec: Decals, side: int, joint: FloorPoint, tip: FloorPoint,
                lower: tuple[FloorPoint, FloorPoint]) -> None:
-    """A wall below the turning plate: the joint's seam along it to the rim, then one plate between that seam, the
-    cone's face and the floor, bolted at its three corners, with an access panel in its wide top. The plate's tip
-    is where the cone's face and the floor's lower plate meet, below the lip, so its outline runs clear of that."""
+    """A wall below the turning plate: one plate between the joint's seam (joint_seam), the cone's face and the
+    floor, bolted at its three corners, with an access panel in its wide top. The plate's tip is where the cone's
+    face and the floor's lower plate meet, below the lip, so its outline runs clear of that."""
     nrm = Vector((-side, 0.0, 0.0))
     rim = wall_y(CONE_TOP)
-    slope = Vector((0.0, joint.normal.z, -joint.normal.y))
-    dec.seam([wall_point(side, joint.y + DL / joint.normal.y, joint.z),
-              wall_point(side, rim - PIT_EDGE_BEVEL, CONE_TOP)], nrm, material=DARK_BANDS, cuts=(slope, None))
     fold, low = lower
     corner = wall_point(side, rim, CONE_TOP)
     face_end = wall_point(side, tip.y, tip.z)
@@ -736,13 +752,21 @@ def radome_decals(dec: Decals) -> None:
 
 
 def over_edge(cone: Revolved, drum: Revolved, dec: Decals, deg: float, start: float, end: float) -> None:
-    """One seam from start up the cone, over the bevel of its edge onto the drum and along it to end: a run on each
-    face, meeting where the bevel meets the cone and the drum."""
+    """One seam from start up the cone to the edge belt and on from it along the drum to end, each run closing in a
+    point on the belt's centre line, the bevel's middle (the drape folds the points over the bevel). Laid through it,
+    the seam crossed the belt with the two over each other, and cut there, the one cut stopped short of the other's
+    groove, as the other's band is wider than its groove (h68). Each run lies on its face up to KNEE short of the
+    point's base and only then turns down to the bevel: run straight to the bevel it sank 1 mm into its face along its
+    length. Its point lies on the bevel's slope, not on the face's plane: laid on the drum's plane, the point cut the
+    belt's edge strip there, and the point's clear edge showed as a light slit beside the seam."""
     on_cone, on_drum = 1 - RADOME_BEVEL / cone.slant, RADOME_BEVEL / drum.slant
-    cone.path(dec, [(deg, start), (deg, on_cone)], material=LIGHT_BANDS)
-    bevel = cone.facet_normal(cone.facet(deg)) + drum.facet_normal(drum.facet(deg))
-    dec.seam([cone.point(deg, on_cone), drum.point(deg, on_drum)], bevel.normalized(), material=LIGHT_BANDS)
-    drum.path(dec, [(deg, on_drum), (deg, end)], material=LIGHT_BANDS)
+    middle = (cone.point(deg, on_cone) + drum.point(deg, on_drum)) / 2
+    for face, t, tips in ((cone, start, (False, True)), (drum, end, (True, False))):
+        far, nrm = face.point(deg, t), face.facet_normal(face.facet(deg))
+        over = middle + nrm * nrm.dot(far - middle)
+        knee = over + (far - over).normalized() * (line_width(LIGHT_BANDS) / 2 + KNEE)
+        pts = [far, knee, middle]
+        dec.seam(pts if tips[1] else pts[::-1], nrm, material=LIGHT_BANDS, tips=tips)
 
 
 def edge_belt(cone: Revolved, drum: Revolved, dec: Decals) -> None:

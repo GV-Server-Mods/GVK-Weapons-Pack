@@ -695,11 +695,21 @@ class Round:
         folds = tuple(s.points[-1] - axis * (s.points[-1] - edge).dot(axis) for s in stretches[:-1])
         return cls(edge, axis, out, down, folds, tuple(s.nrm for s in stretches))
 
+    @classmethod
+    def sharp(cls, top: HalfSpace, side: HalfSpace, near: Vector, valley: bool = False) -> "Round":
+        """A sharp edge (one fold) through the cross-section at near; valley: the faces meet in an inside corner (the
+        breech pit's floor and its walls)."""
+        axis = top.n.cross(side.n).normalized()
+        edge = meet3(top, side, HalfSpace(axis, axis.dot(near)))
+        out, down = cls.square(axis, top, side, valley)
+        return cls(edge, axis, out, down, (edge,), (top.n, side.n))
+
     @staticmethod
-    def square(axis: Vector, top: HalfSpace, side: HalfSpace) -> tuple[Vector, Vector]:
+    def square(axis: Vector, top: HalfSpace, side: HalfSpace, valley: bool = False) -> tuple[Vector, Vector]:
         """Square to the edge: out in the top's plane toward the side, down in the side's plane away from the top."""
         out, down = axis.cross(top.n), axis.cross(side.n)
-        return out if out.dot(side.n) > 0 else -out, down if down.dot(top.n) < 0 else -down
+        sign = -1.0 if valley else 1.0
+        return out if sign * out.dot(side.n) > 0 else -out, down if sign * down.dot(top.n) < 0 else -down
 
     def flat(self, p: Vector) -> Vector:
         """A point on the side's plane, unfolded about the edge into the top's plane."""
@@ -854,9 +864,9 @@ class Side:
         edge's facets meet at every fold; upward: the line runs up from the floor. Laid on the mesh piece by piece
         (draped) it bent at each fold, its corners missed by up to 4 mm and the band narrowed (h67, 19 joints). It
         ends square FLOOR_END above the floor, as the plain surface's floor edge is sharp; the drape lays its end on
-        the built plate's bevel. Returns where the rest of the line starts: FLOOR_RUN up the skirt from the edge; None, laying
-        nothing, for a run down a corner of the skirt and the band (the nose's and the tail's corner seams), which
-        cannot be laid flat: draped, it bends round the corner."""
+        the built plate's bevel. Returns where the rest of the line starts: FLOOR_RUN up the skirt from the edge;
+        None, laying nothing, for a run down a corner of the skirt and the band (the nose's and the tail's corner
+        seams), which cannot be laid flat: draped, it bends round the corner."""
         up_skirt, foot, floor = run
         floor = floor + Vector((0.0, 0.0, FLOOR_END))
         start = foot + (up_skirt - foot).normalized() * min(FLOOR_RUN, (up_skirt - foot).length / 2)

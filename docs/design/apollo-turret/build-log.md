@@ -1437,3 +1437,27 @@ The owner asked to clear the checks' older faults. Sorted on the h66 build: the 
 - Decals facing into their surface: two or three folded slivers at the tail slab's border corners, as since h63 (the count moves between builds).
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h67_*.png`.
+
+## 2026-12-15: Crossing lines cut, the pit's joint seam one line, folded slivers dropped
+
+The owner picked "Fix the rest": the gun's jogs, the pit's corners and the tail's slivers, then the crossing lines on the gun, the drum and the radome cut so none lies over another. Sorted on the h67 build: the gun's 5 broken mitres are the check's own (a fold crosses a box line at a slant and cuts it into two short pieces with slanted ends; the check skips faces with more than two U values and pairs the pieces beside them, 4.5 mm apart, though the faces share corners); the pit's 2 were real (the floor seam square across, the wall seams at 46 degrees, 3.3 mm apart); the tail's slivers were parts of the slab border's corner that the mitre folded over, facing into their surface; 63 of the overlaps were the gun's points, uncut, as the overlap test measured a 1.87 m box line's tilt at its far end (3.5 mm off).
+
+**Change:**
+- `joins.overlap` tests that two faces lie together at the point's corners, not at the other line's.
+- After the cuts under points, `joins.crossings` cuts the smaller whole line away under the larger wherever two still overlap (an end with no point, two points on one spot, a sharp corner). A line is its faces joined through shared corner positions (`line_ranks`); a line's last face before its point ranks over the line the point ends on, so a stem stays whole (ranked by line alone, the drum's stems were cut back under their ring, apart from their points). The points are the ones the lines were built with, known by their outlines (a line's notch under a point leaves a small piece narrowing to its middle, read as a point). A cut that would only shave a strip under 0.3 mm off a face is skipped (`splits`; a belt's end lay 0.2 mm inside a radome seam's edge and cut 0.3 mm strips off it along its length), a corner within 0.1 mm of a cut lies on it (`ON_CUT`; a stem's side passed 0.035 mm from the ring's corner), and only slivers beside the cover go with it.
+- The radome's four seams close in a point on the edge belt's centre line from each side, as the drum's seams meet, each run lying on its face up to 2 mm short of its point (`build_azimuth.over_edge`). Cut under the belt, a seam stopped at the belt's band edge, short of its groove, and showed a light slit.
+- The pit's joint seam, across the floor at the turning plate's foot and up both walls to the rim, is one line laid flat in the floor's plane and folded up the walls (`build_azimuth.joint_seam`, `build_plate.Round.sharp` with an inside corner).
+- A draped part that its mitre folds over, so it faces into its surface, is dropped (`drape._folded`).
+
+**Checks** on the h68 build:
+- Triangles: base 8,375, azimuth 32,184, elevation 17,835.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before; no decal within 0.3 mm of its surface.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit to its own face (scratch): footplate 846, pit 77, radome 528, gun box lines 1,563, drum seams 691 faces, none off.
+- Groove direction (the skill's `seam_grooves.py` as of today): 1,773 faces, none mirrored, reversed, on scratches or split.
+- Mitres: 1,447 joints, 7 broken (5 the gun's check noise above; 2 on the radome, pairs with a 0.3 mm strip of the edge belt that the drape cuts at the bevel, there in h67; rendered clean) and 12 sharp, as before.
+- Overlaps of 1 mm2 or more: 33 pairs (176 in h67): 19 the owner's (recesses, hinges and plates over lines on the rotor and the footplate), 2 the radome mount's chrome over its belt (the line passes under the mount), 6 the gun's box lines end to end at 0.1 degrees (3 mm2), 6 strips under 0.3 mm wide (1 to 2.6 mm2) on the footplate and the cone clamps.
+- Decals facing into their surface: none.
+- Left: the tail slab's border corner, where it turns over the round of the tail top's corner, still shows a light wedge across the line, as in h67.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h68_*.png`.

@@ -169,7 +169,17 @@ def drape_face(corners: list[Corner], nrm: Vector, surface: Surface) -> list[Lai
     laid: list[list[tuple[Vector, Corner]]] = []
     for part, plane in zip(parts, planes):
         laid.append([(_lay(p, nrm, lift, plane), (p, st)) for p, st in part])
-    return [part for part in _mitre(laid, planes, lift) if area([(q, st) for q, (_, st) in part]) >= SLIVER]
+    laid = _mitre(laid, planes, lift)
+    return [part for part, plane in zip(laid, planes)
+            if area([(q, st) for q, (_, st) in part]) >= SLIVER and not _folded(part, plane.nrm if plane else nrm)]
+
+
+def _folded(part: Laid, nrm: Vector) -> bool:
+    """Has the mitre carried the part's corners past each other, so it faces into its surface? Where three folds
+    meet (a round's end at another round, the tail top's corners) a narrow part folds over (h68: 4.5 mm2)."""
+    pts = [q for q, _ in part]
+    newell = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector())
+    return newell.dot(nrm) < 0
 
 
 def _lay(p: Vector, nrm: Vector, lift: float, plane: Plane | None) -> Vector:
