@@ -1348,3 +1348,22 @@ The owner, of h62, marking the tail slab's front corner: "this upper corner on t
 - Decal faces lying over others, 1 mm2 or more: 178 pairs, as in h62. Groove direction: one joint running apart, on the cone, as before. Mitres: 1,560 joints, broken 30 and sharp 16, the same joints as h62.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h63_*.png`.
+
+## 2026-12-15: The prow's seams to the owner's markup
+
+The owner, of a top-down shot of h63 marked in red and blue: "redraw seams with the attached reference in red, and move the two #36 vents to the blue marks (markups not exact)". Round h64.
+
+**Change** (`shroud.prow_decals`):
+- The strip line on each side now comes up from the floor midway between the prow bracket's end and the nose slab's seam (0.16 m behind that seam, 0.41 m nearer the nose than the old line), over the top's edge, in at 45 degrees to 0.55 m from the centre line (STRIP_X), back along the top to 0.29 m ahead of the neck's seam (INNER_START), then out at 45 degrees and on beside the top's edge to the neck's seam. A line across the top joins the two strip lines' corners there, closing a panel round the hatch. The run beside the edge keeps 3.5 cm in from the top's edge (STRIP_RUN): a line can't lie on the round.
+- The two #36 recesses moved from under the top's edges to against the fold line on each side, at their old place along the length (the middle of the strip panel of h63, DETAIL_PANEL), the recess's wide edge on the line as the nose's and tail's sit on theirs (`fold_recess`).
+- ACCESS 01 stays where it stood (DETAIL_PANEL), 0.31 m toward the neck from the new panel's middle.
+- The bolt under the top's edge ahead of the old strip line went: the new line ran into the slab's bolt there.
+
+**Checks** on the h64 build:
+- Triangles: base 8,295 (8,249 in h63), azimuth 32,016, elevation 17,806.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as before.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: footplate 813 faces, 260 off (266 in h63), none floating, max gap 2.0 mm.
+- Decal faces lying over others, 1 mm2 or more: 181 pairs (178 in h63): the two recesses over the fold line, as the nose's and tail's lie over theirs, and line-over-line slivers of 8 to 15 mm2 where the strip lines meet the fold and cross lines. Groove direction: one joint running apart, on the cone, as before. Mitres: 1,564 joints, broken 30 and sharp 16, the same joints as h63.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h64_*.png`.

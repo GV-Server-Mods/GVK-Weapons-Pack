@@ -30,7 +30,7 @@ from dataclasses import dataclass
 import bmesh
 from mathutils import Matrix, Vector
 
-from build_plate import (AXIS_MARK, BLOCK_SIDE, BOLT_INSET, BORDER_INSET, EDGE_GAP, FOLD, NECK_SEAM, NOSE_CORNER,
+from build_plate import (AXIS_MARK, BLOCK_SIDE, BOLT_INSET, BORDER_INSET, FOLD, NECK_SEAM, NOSE_CORNER,
                          PLATE_BEVEL, SKIRT, SOLID_TOLERANCE, STENCIL, SUNK_REACH, TAIL_CORNER, Borders, Corners,
                          DarkFace, Fall, HalfSpace, Plate, Side, Surface, across_fall, add_convex, both_halves,
                          bracket_panel, cut_corners, cut_from_plate, deck_normal, deck_point, flipped, meet,
@@ -45,10 +45,14 @@ ACROSS = Vector((1.0, 0.0, 0.0))
 LONG_SIDE = 1               # the prow's long side, on the gun's left (outline edge)
 LEAN = 0.27 / 0.58          # the vent's face leans back off the cone this far per metre up, as drawn
 SINK = 0.03                 # the solid reaches this far under the deck; the union keeps what stands above it
-STRIP_LEN = 1.84            # the prow's strip lines, this far ahead of the neck's seam: where the strip panel's line
-                            # left the border on the deck. Down the side each ends on the bracket's line.
-STRIP_X = 0.55              # on the top they turn in at 45 degrees to this far from the centre line, as on the deck,
-STRIP_RUN = 0.035           # this far in from the top's edge, and run straight back to the neck's seam
+DETAIL_PANEL = 1.84         # the strip panel as it ran until h63, from the neck's seam to this far ahead of it (where its
+                            # line left the border on the deck): the hatch stays centred on it, the side recesses at its
+                            # middle (the owner's blue marks, h64)
+STRIP_X = 0.55              # the strip lines run on the top this far from the centre line, as on the deck,
+STRIP_RUN = 0.035           # and at each end turn out at 45 degrees to this far in from the top's edge
+INNER_START = 0.29          # the panel they bound round the hatch starts this far ahead of the neck's seam, a line across
+                            # closing it; from there they run on beside the edge to the neck's seam (the owner's markup,
+                            # 2026-12-15)
 FOLD_END = 0.004            # a line along a side stops this far short of where the vent face's round begins
 TAIL_FACE = 0.176           # the tail's vent face, as tall as it stood before the tail's edge came down (h61): the top
                             # runs from its top edge, steeper, down to that edge, and widens toward it
@@ -417,16 +421,14 @@ def tail_terminal(tail: Shroud) -> Terminal:
     return Terminal(tail.on_top(0.0, rear_seam_y(tail.plate)), tail.top.n, -tail.away())
 
 
-def flank_recess(side: Side, shroud: Shroud, y: float) -> None:
-    """A recess hanging from the top's side edge (gun's left), centred at y, its wide edge where the edge's round
-    ends: the deck's recess against the border line, carried up."""
-    run = (shroud.edge(y + 1.0) - shroud.edge(y)).normalized()
-    down = shroud.side.n.cross(run)
-    if down.z > 0:
-        down = -down
-    centre = shroud.edge(y) + down * EDGE_GAP
-    half = run * (PROW_RECESS / 2)
-    side.recess(centre - half, centre + half, down, shroud.side.n)
+def fold_recess(side: Side, shroud: Shroud, fold: tuple[Vector, Vector], y: float) -> None:
+    """A recess against the line along the old fold (fold_line, gun's left), centred at y, on the side above it (the
+    owner moved them there from under the top's edge, 2026-12-15)."""
+    along = (fold[1] - fold[0]).normalized()
+    up = shroud.side.n.cross(along)
+    if up.z < 0:
+        up = -up
+    seam_recess(side, at_y(*fold, y), along, up, PROW_RECESS, shroud.side.n)
 
 
 def axis_arrow(dec: Decals, shroud: Shroud, centre: Vector) -> None:
@@ -468,44 +470,48 @@ def vent_decals(dec: Decals, shroud: Shroud) -> None:
 def prow_decals(dec: Decals, surface: Surface, prow: Shroud, corners: Corners) -> None:
     """The prow, its deck's and its long sides' lines carried onto the shroud: the nose slab's outline (the long
     side's seam behind the corner bevel, over the top's edge and round the border line); the seam straight ahead
-    down the nose's skirt to the border's corner; the neck's seam from floor to floor; on each side the strip
-    panel's line up from the bracket's line, over the top's edge, in at 45 degrees and straight back to the neck's
-    seam, as it ran on the deck (the owner: "I want more interesting seam lines on the front like we used to have",
-    2026-12-15); the line along the old fold (fold_line); bolts beside the seams that run up the sides, near the foot
-    and under the top's edge, and on the top beside the slab's outline and ahead of each strip line; a recess hanging
-    from each side's top edge, between the two seams; on the top the triangle just ahead of the neck's seam, the
-    hatch in the middle of the panel between the seams (on the deck it started just ahead of the triangle, which
-    crowded it there), and the nose's recess against the slab's border line; and the vent."""
+    down the nose's skirt to the border's corner; the neck's seam from floor to floor; on each side the strip line,
+    from the floor midway between the bracket's end and the slab's seam, up the side, over the top's edge, in at 45
+    degrees and back along the top to INNER_START ahead of the neck's seam, out at 45 degrees and on beside the edge
+    to the neck's seam, and a line across the top between the strip lines' corners there (the owner: "I want more
+    interesting seam lines on the front like we used to have", then their markup of h63, 2026-12-15); the line along
+    the old fold (fold_line), a recess against it on each side; bolts beside the seams that run up the sides, near
+    the foot and under the top's edge, and on the top beside the slab's outline; on the top the triangle just ahead
+    of the neck's seam, the hatch where it stood in the strip panel of h63 (DETAIL_PANEL), and the nose's recess
+    against the slab's border line; and the vent."""
     plate = prow.plate
     whole = Side(dec, surface, 1)
     flank = skirt_of(plate, LONG_SIDE)
     cut_rear, cut_front = corners
     nose_seam, long_seam = nose_corner_seams(plate, corners)
     neck_y = plate.y_neck - NECK_SEAM
-    strip_y = neck_y - STRIP_LEN
+    detail_y = neck_y - DETAIL_PANEL
     neck = across_fall(flank, neck_y)
     whole.over_folds(slab_outline(prow, long_seam, [cut_rear, cut_front]))
     whole.over_folds(over_top(prow, neck))
-    bracket = bracket_panel(plate).line()
+    strip_y = (min(p.y for p in bracket_panel(plate).line()) + cut_rear.y) / 2
+    inner_y = neck_y - INNER_START
     half = prow.half()
     turn = half - STRIP_RUN
-    strip = [at_y(bracket[1], bracket[2], strip_y)] + cut_corners([
-        prow.edge(strip_y), prow.on_top(turn, strip_y), prow.on_top(STRIP_X, strip_y + turn - STRIP_X),
-        prow.on_top(STRIP_X, neck_y)])
+    to_inner = cut_corners([prow.edge(strip_y), prow.on_top(turn, strip_y),
+                            prow.on_top(STRIP_X, strip_y + turn - STRIP_X), prow.on_top(STRIP_X, inner_y)])
+    to_neck = cut_corners([prow.on_top(STRIP_X, inner_y), prow.on_top(turn, inner_y + turn - STRIP_X),
+                           prow.on_top(turn, neck_y)])
+    strip = across_fall(flank, strip_y).to_floor()[::-1] + to_inner + to_neck[1:]
+    whole.over_folds([prow.on_top(-STRIP_X, inner_y), prow.on_top(STRIP_X, inner_y)], tip=True, start_tip=True)
     fold = (plate.top[LONG_SIDE], plate.top[LONG_SIDE + 1])
     for sign in (1, -1):
         side = Side(dec, surface, sign)
-        side.over_folds(strip, tip=True, start_tip=True)
+        side.over_folds(strip, tip=True)
         fold_line(side, prow, fold, [long_seam.at(0.0), at_y(*fold, strip_y), neck.at(0.0)])
+        fold_recess(side, prow, fold, (neck_y + detail_y) / 2)
         skirt_seam(side, nose_seam, [prow.lifted(cut_front)], tip=True)
         for fall in (neck, long_seam):
             seam_bolts(side, prow, [fall.beside(-BOLT_INSET), fall.beside(BOLT_INSET)])
-        flank_recess(side, prow, (neck_y + strip_y) / 2)
-        side.bolt(prow.on_top(half - TOP_BOLT, strip_y - BOLT_INSET))
         side.bolt(prow.on_top(half - TOP_BOLT, cut_rear.y + BOLT_INSET))
     start, away = prow.on_top(0.0, neck_y), prow.away()
     axis_arrow(dec, prow, start + away * AXIS_MARK[1])
-    panel = (prow.on_top(0.0, strip_y) - start).length
+    panel = (prow.on_top(0.0, detail_y) - start).length
     first = start + away * ((panel - ACCESS_HATCH[1]) / 2)
     hatch(dec, lambda a, left: first + away * a + ACROSS * left, prow.top.n, -away)
     seam_recess(whole, prow.on_top(0.0, cut_front.y), ACROSS, -away, PROW_RECESS, prow.top.n)
