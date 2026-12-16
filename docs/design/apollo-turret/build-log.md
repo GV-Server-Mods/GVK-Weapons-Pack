@@ -1461,3 +1461,21 @@ The owner picked "Fix the rest": the gun's jogs, the pit's corners and the tail'
 - Left: the tail slab's border corner, where it turns over the round of the tail top's corner, still shows a light wedge across the line, as in h67.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h68_*.png`.
+
+## 2026-12-15: Lines over the shrouds' top edges wrapped, not draped
+
+Rendering h68's check spots showed a light wedge across the tail's rear seam where it turns from the shroud's side onto its top, there since the tail shroud was built. Every line that runs up a shroud's side and over its top's edge was draped piece by piece over the edge's round; where the top slopes, a line straight across the plate crosses that round at a slant, so its pieces on the round's facets skewed. Five lines do it, each on both sides: the nose slab's and the tail slab's outlines, the neck's and the rear seams, and the prow's strip lines. The prow's showed light slashes across the band too.
+
+**Change:** `shroud.up_and_over` lays such a line from the floor up the side to 6 cm below the top's edge as before (`Side.over_folds`, with its run to the floor), and from there on over the edge and along the top flat in the top's plane, the side unfolded into it, then wraps it over the round (`over_edges`, as the prow's neck-end line), so the band keeps its width over the round. `over_top` and `slab_outline` now return the gun's left half.
+
+**Checks** on the h69 build:
+- Triangles: base 8,387, azimuth 32,184, elevation 17,835.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO; no decal within 0.3 mm of its surface.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit to its own face (scratch): footplate 848 faces, none off.
+- Groove direction: 1,774 faces, none mirrored, reversed, on scratches or split.
+- Mitres: 1,441 joints, 7 broken, 12 sharp, the same as h68 (the gun's 5 and the radome's 2 are the check's own).
+- Overlaps of 1 mm2 or more: 32 pairs (33): the owner's 19, the radome mount's 2, the gun's 6 end-to-end joints, 5 strips under 0.3 mm wide.
+- Decals facing into their surface: none.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h69_*.png`.

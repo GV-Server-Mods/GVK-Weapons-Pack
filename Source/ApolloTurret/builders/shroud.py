@@ -56,6 +56,8 @@ INNER_START = 0.29          # the panel they bound round the hatch starts this f
                             # their mitre line across the corner between the line across and the turn out, h64, and
                             # "this panel seam edge needs to be on the edge of the shroud bend", h65)
 FOLD_END = 0.004            # a line along a side stops this far short of where the vent face's round begins
+EDGE_RUN = 0.06             # a line up a side and over the top's edge is laid flat with the top from this far down
+                            # the side (up_and_over)
 TAIL_FACE = 0.176           # the tail's vent face, as tall as it stood before the tail's edge came down (h61): the top
                             # runs from its top edge, steeper, down to that edge, and widens toward it
 REAR_SEAM = 0.28            # the tail's seam, behind the deck's fold where the block's side begins: the owner's red
@@ -381,17 +383,42 @@ def build_vent(plate_ob, shroud: Shroud) -> None:
 
 def over_top(shroud: Shroud, fall: Fall) -> list[Vector]:
     """A seam from the floor up a skirt face along fall (straight across the plate), on up the side and over the
-    top, and down the other side to the floor."""
+    top to the centre line (gun's left; up_and_over carries it down the other side to the floor)."""
     y = fall.at(0.0).y
-    return both_halves(fall.to_floor()[::-1] + [shroud.edge(y), shroud.on_top(0.0, y)])
+    return fall.to_floor()[::-1] + [shroud.edge(y), shroud.on_top(0.0, y)]
 
 
 def slab_outline(shroud: Shroud, fall: Fall, corners: list[Vector]) -> list[Vector]:
     """A dark slab's outline: from the floor up the skirt along its seam's fall, on up the side and over the top's
-    edge to the border line, round the border's corners (deck points, gun's left) and across, and back down the
-    other side to the floor, as one line."""
+    edge to the border line, round the border's corners (deck points) and across to the centre line (gun's left;
+    up_and_over carries it down the other side to the floor), as one line."""
     left = fall.to_floor()[::-1] + [shroud.edge(corners[0].y)] + [shroud.lifted(p) for p in corners]
-    return both_halves(left + [shroud.on_top(0.0, corners[-1].y)])
+    return left + [shroud.on_top(0.0, corners[-1].y)]
+
+
+def up_and_over(dec: Decals, surface: Surface, shroud: Shroud, left: list[Vector], tip: bool = False,
+                across: bool = True) -> None:
+    """A line from the floor up a side to the top's edge (left[2], gun's left) and on over the top: up the side to
+    EDGE_RUN below the edge laid on the mesh (Side.over_folds), each side's; from there over the edge and on along
+    the top laid flat with the top, the side unfolded into it, and wrapped over the edge's round (over_edges), so its
+    band keeps its width over the round. Draped over the round, which a line straight across the plate crosses at a
+    slant where the top slopes, its pieces on the facets showed a light wedge across it (h69, the tail's rear
+    seam). across: the line runs on across the centre line and down the other side (both_halves); else each side's
+    is its own line, ending in a point if tip says so."""
+    corner = left[2]
+    back = left[1] - corner
+    below = corner + back.normalized() * min(EDGE_RUN, back.length / 2)
+    for sign in (1, -1):
+        Side(dec, surface, sign).over_folds(left[:2] + [below])
+    top = [Round.of(shroud.top, shroud.side).flat(below)]
+    for p in left[2:]:
+        if (p - top[-1]).length > 1e-6:
+            top.append(p)
+    if across:
+        over_edges(dec, shroud, both_halves(top), (False, False), ())
+        return
+    for sign in (1, -1):
+        over_edges(dec, shroud, [flipped(p, sign) for p in top], (False, tip), ())
 
 
 def seam_bolts(side: Side, shroud: Shroud, falls: list[Fall]) -> None:
@@ -499,8 +526,8 @@ def prow_decals(dec: Decals, surface: Surface, prow: Shroud, corners: Corners) -
     neck_y = plate.y_neck - NECK_SEAM
     detail_y = neck_y - DETAIL_PANEL
     neck = across_fall(flank, neck_y)
-    whole.over_folds(slab_outline(prow, long_seam, [cut_rear, cut_front]))
-    whole.over_folds(over_top(prow, neck))
+    up_and_over(dec, surface, prow, slab_outline(prow, long_seam, [cut_rear, cut_front]))
+    up_and_over(dec, surface, prow, over_top(prow, neck))
     strip_y = (min(p.y for p in bracket_panel(plate).line()) + cut_rear.y) / 2
     inner_y = neck_y - INNER_START
     half = prow.half()
@@ -512,10 +539,10 @@ def prow_decals(dec: Decals, surface: Surface, prow: Shroud, corners: Corners) -
     out = [cut_corners([prow.on_top(s * STRIP_X, inner_y), prow.on_top(s * half, inner_y + half - STRIP_X),
                         prow.on_top(s * half, neck_y)]) for s in (-1, 1)]
     over_edges(dec, prow, out[0][::-1] + out[1], (True, True), (neck_y,))
+    up_and_over(dec, surface, prow, strip, tip=True, across=False)
     fold = (plate.top[LONG_SIDE], plate.top[LONG_SIDE + 1])
     for sign in (1, -1):
         side = Side(dec, surface, sign)
-        side.over_folds(strip, tip=True)
         fold_line(side, prow, fold, [long_seam.at(0.0), at_y(*fold, strip_y), neck.at(0.0)])
         fold_recess(side, prow, fold, (neck_y + detail_y) / 2)
         skirt_seam(side, nose_seam, [prow.lifted(cut_front)], tip=True)
@@ -547,8 +574,8 @@ def tail_decals(dec: Decals, surface: Surface, tail: Shroud, corners: Corners) -
     block_seam, tail_seam = tail_corner_seams(plate, corners)
     rear_y = rear_seam_y(plate)
     rear = across_fall(block, rear_y)
-    whole.over_folds(slab_outline(tail, block_seam, [cut_front, cut_rear]))
-    whole.over_folds(over_top(tail, rear))
+    up_and_over(dec, surface, tail, slab_outline(tail, block_seam, [cut_front, cut_rear]))
+    up_and_over(dec, surface, tail, over_top(tail, rear))
     between = Fall(block, (rear.u + block_seam.u) / 2, (rear.lean + block_seam.lean) / 2)
     fold = (plate.top[TAIL_CORNER], plate.top[BLOCK_SIDE])
     for sign in (1, -1):
