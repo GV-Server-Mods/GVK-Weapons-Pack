@@ -18,11 +18,14 @@ plate, held by the large bolt in its pocket (the owner: "it should be a similar 
 the little thin feet on the sides of the foot clamp. I think it should just look like part of the stripe plate and is
 bolted using the large bolt inside"). At the top, a box clamp of the same metal holds the turning plate to the cone:
 a block leaning with the cone over the plate's edge, its top ramped back, its underside sloping out of a tab as wide
-bolted into the cone, its ends square to its faces. The panel lines step
-round each clamp on its own outline, as the concept's do, and the panels' corner bolts move to the steps' corners.
-One of each kind also stands on a seam each side of the breech pit at the rear (the owner: "we should put the same
-clamps on the back side next to the gun pit too"), the top clamp's side a step's width off the line framing the pit
-where it is nearest, so its step opens onto that line.
+bolted into the cone, its ends square to its faces.
+One of each kind also stands each side of the breech pit at the rear (the owner: "we should put the same clamps on the
+back side next to the gun pit too"), the top clamp's side NOTCH off the line framing the pit where it is nearest.
+The clamps stand on plain paint, the cone's panels between them: one between each two clamp columns, its sides NOTCH
+off the foot clamps' sloping legs and, past them, straight up the cone (the owner: "redraw the seam lines on the cone
+pedestal to be more like square panels between the clamps rather than closely following the edges of the clamps",
+then of a rough preview, "make the bottom of the panel follow the slope of the bottom clamp until it is passed the
+clamp, then it goes up the cone", 2026-12-15; until h70 the panel lines stepped round each clamp on its outline).
 The clamps turn with the cone; the decals they cover are cut away.
 """
 import math
@@ -30,20 +33,18 @@ from dataclasses import dataclass, field
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
-from build_azimuth import (BELT_IN, BOLT_IN, CONE_SEAMS, CONE_SEGS, CONE_TOP, PIT_FRAME, PIT_HALF_W, ROTOR_R, RING_H,
-                           RING_MAT, cone_face, cone_radius, foot_belt, pit_frame_deg)
+from build_azimuth import (BELT_IN, BOLT_IN, CONE_SEAMS, CONE_SEGS, CONE_TOP, PULL_LENGTH, ROTOR_R, RING_H, RING_MAT,
+                           cone_face, cone_radius, foot_belt, panel_bolts, pit_frame_deg)
 from common import AXIS_Y, CONE_BOTTOM, ROTOR_TOP, SUBTYPE_ID, apply_box_uv, finalize
-from decals import BOLT, CLASSIC_SEAM, DL, KEYED_BORE, SEAM_U_PER_M, SEAM_W, SEAMS, STEEL_DETAILS, Decals
+from decals import KEYED_BORE, LONG_RECESS, STEEL_DETAILS, Decals
 from panels import CORNER
+from revolved import ConePatch, Waypoint
 
 Outline = list[tuple[float, float]]     # (across the seam, height), counter-clockwise seen from outside
 Plane = tuple[Vector, Vector]           # a point on it and its normal, in world space
 
 CONE = cone_face()
 SLOPE = (cone_radius(CONE_TOP) - cone_radius(CONE_BOTTOM)) / (CONE_TOP - CONE_BOTTOM)   # radius per metre up
-# The decals stand DL off the cone's sloping face, so a line's edge at height z on the face is this much higher on
-# them: the level cuts are made there, else a cut line and the line meeting it overlapped or parted by 0.6 mm
-CUT_LIFT = DL * Vector((1.0, -SLOPE)).normalized().y
 OUT = Vector((1.0, -SLOPE)).normalized()        # the cone's outward normal in (radius, height)
 RING_TOP = CONE_BOTTOM + RING_H
 SEAT = 0.005                # a flat back this far inside the round face it stands on, where it is furthest out
@@ -56,14 +57,9 @@ RECESS_MAT = "PaintedMetal_Darker"      # mid grey, as the concept's recesses (t
 CLAMP_FOLD = 15.0           # bevel and harden every fold past this
 CLAMP_BEVEL = 0.008         # the clamps' chamfers (the owner, of 12 mm rolled ones: "too soft and marshmallow", and on
                             # the top clamps "too curved on the outer front face")
-NOTCH = 0.05                # the panel line round a clamp, this far off it (off a U clamp's gap) along the face, as
+NOTCH = 0.05                # a panel's side this far off a clamp (off a U clamp's gap) along the face, as
                             # every line keeps from the edge beside it (the owner: "the same distance from edges and
                             # features", 5 cm, 2026-12-14)
-RUN_IN = 0.03               # a step's line takes over the belt from the first fold at least this far out from where it
-                            # turns off it, so that turn is cut as any other corner is (square, it left a bite out of
-                            # the corner's outside: the owner's "broken miters and missing 45 degree chamfers",
-                            # 2026-12-14), and meets the belt where the belt's own pieces meet
-PIT_NEAR = PIT_FRAME / 2    # a decal this close to the line framing the breech pit is on it
 REACH = 0.05                # a decal face this close to a clamp is cut along its sides,
 CUT_OFF = 0.001             # this far off them: a cut end stands over the face it lies on, not against the wall
 MIN_CUT = 0.02              # an outline's edges shorter than this (a rounded corner's facets) cut nothing
@@ -284,65 +280,10 @@ class Prism:
                 and self.back.at(z) - REACH < out < self.front.at(z) + REACH)
 
 
-def pit_line_u(frame: SeamFrame, z: float) -> float:
-    """Across the frame, the line framing the breech pit on its side, at height z."""
-    x = math.copysign(PIT_HALF_W + PIT_FRAME, frame.deg)
-    return Vector((x, math.sqrt(cone_radius(z) ** 2 - x * x), 0.0)).dot(frame.tangent)
-
-
-@dataclass(frozen=True)
-class Notch:
-    """The panel lines' step round a clamp, its line through path (across, height) from belt to belt, taking over the
-    belt from a fold out beyond each corner. Inside, the belt is taken away to those folds, the upright seam down (or
-    up) to z_edge and other decals to edge across. A step by the breech pit opens onto the line framing it on side pit
-    (1 across, -1 back, 0 none): it runs from the belt to that line and takes it over to z_pit, where both are cut
-    level."""
-    frame: SeamFrame
-    path: Outline
-    half: float             # its upright lines' middles, across
-    edge: float
-    z_edge: float
-    foot: bool
-    pit: int = 0
-    z_pit: float = 0.0
-
-    def below(self, z: float, bound: float, reach: float) -> bool:
-        """Inside the step's end of the cone by height: under bound at the foot, over it at the top."""
-        return z < bound + reach if self.foot else z > bound - reach
-
-    def near_cone(self, p: Vector, reach: float = 0.0, lines: bool = False) -> bool:
-        """On the cone's face above the foot band (whose stripe ran within 2 cm of where the cone's face would be, a
-        clamp's width across), on the step's side of the turning axis (the far side's lines went too) and inside the
-        step: for lines, out to the path's ends on the belt, whose own pieces end on the same folds."""
-        s, z, u = self.frame.local(p)
-        if s <= 0 or abs(math.hypot(s, u) - cone_radius(z)) >= 0.02 or not RING_TOP < z <= CONE_TOP + 0.001:
-            return False
-        lo, hi = (self.path[0][0], self.path[-1][0]) if lines else (-self.edge, self.edge)
-        lift = CUT_LIFT if lines else 0.0
-        if not self.pit:
-            return lo - reach < u < hi + reach and self.below(z, self.z_edge + lift, reach)
-        line = pit_line_u(self.frame, z)
-        if abs(u - line) < PIT_NEAR + reach:
-            return self.below(z, self.z_pit + lift, reach)
-        outer = abs(self.path[0][0]) if lines else self.edge
-        return -outer - reach < u * self.pit < abs(line) and self.below(z, self.z_edge + lift, reach)
-
-    def planes(self) -> list[tuple[Vector, Vector]]:
-        """Level cuts across the upright seam and the pit line; the belt needs none, its pieces ending on folds."""
-        heights = [self.z_edge] + ([self.z_pit] if self.pit else [])
-        return [(Vector((0.0, 0.0, z + CUT_LIFT)), Vector((0.0, 0.0, 1.0))) for z in heights]
-
-    @property
-    def z_line(self) -> float:
-        """The height of the middle of the step's line across the upright seam."""
-        w = SEAM_W / 2 / CONE.slant
-        return z_of(t_of(self.z_edge) + (-w if self.foot else w))
-
-
 @dataclass
 class Clamps:
-    """The clamps' meshes, the cutters of the gaps and pockets round them, their decals, the solids decals are cut
-    away under and the steps round them."""
+    """The clamps' meshes, the cutters of the gaps and pockets round them, their decals and the solids decals are
+    cut away under."""
     foot: bmesh.types.BMesh = field(default_factory=bmesh.new)
     top: bmesh.types.BMesh = field(default_factory=bmesh.new)
     recess: bmesh.types.BMesh = field(default_factory=bmesh.new)
@@ -351,7 +292,6 @@ class Clamps:
     pockets: bmesh.types.BMesh = field(default_factory=bmesh.new)
     dec: Decals = field(default_factory=Decals)
     solids: list = field(default_factory=list)
-    notches: list[Notch] = field(default_factory=list)
 
     def prism(self, bm: bmesh.types.BMesh, prism: Prism, faces: list[list[int]] | None = None) -> None:
         """faces: the front's flat pieces, by outline index, where it folds; one face by default."""
@@ -412,62 +352,6 @@ def gap_outline(spec: UClamp, z0: float, z1: float) -> Outline:
             (-spec.side(top) - off, top)]
 
 
-def cut_corners(points: Outline) -> Outline:
-    """A path through points, each corner cut CORNER along both its sides, as the panels' outlines are."""
-    path = points[:1]
-    for a, p, b in zip(points, points[1:], points[2:]):
-        to_a, to_b = (Vector(a) - Vector(p)).normalized(), (Vector(b) - Vector(p)).normalized()
-        path += [tuple(Vector(p) + to_a * CORNER), tuple(Vector(p) + to_b * CORNER)]
-    return path + points[-1:]
-
-
-def on_belt(frame: SeamFrame, point: tuple[float, float]) -> tuple[float, float]:
-    """The first fold out along the belt at least RUN_IN beyond a step's end on it."""
-    u, z = point
-    radius = CONE.radius(t_of(z))
-    deg = frame.deg + math.degrees(math.asin((u + math.copysign(RUN_IN, u)) / radius))
-    fold = CONE.edge(CONE.facet(deg) + (1 if u > 0 else 0))
-    return radius * math.sin(math.radians(fold - frame.deg)), z
-
-
-def step_path(frame: SeamFrame, points: Outline, pit: int, across: float) -> tuple[Outline, float]:
-    """A step's path through points from the belt, run in along the belt and its corners cut, and the height it ends
-    at: at a step by the breech pit, its line across at height across turned onto the line framing the pit and run
-    on along it RUN_IN past that corner's cut, as along the belt (ended on the corner's cut, square to it, it met the
-    pit line's level cut askew: the owner's "not correctly mitered", 2026-12-14)."""
-    if not pit:
-        return cut_corners([on_belt(frame, points[0])] + points + [on_belt(frame, points[-1])]), 0.0
-    outer = [(-pit * abs(u), z) for u, z in points[:2]]
-    outer = [on_belt(frame, outer[0])] + outer
-    z_end = across + math.copysign(CORNER + RUN_IN, across - points[0][1])
-    on_line = [(pit_line_u(frame, z), z) for z in (across, z_end)]
-    return cut_corners(outer + on_line), z_end
-
-
-def foot_step(frame: SeamFrame, spec: UClamp, z1: float) -> Notch:
-    """The step up from the foot belt round the U clamp, NOTCH off the panels' gap round its sloping sides and its
-    top, its corners cut as the panels' are (the owner, of rounded ones: "dont' do the big wide radius bends around the
-    clamps, it looks out of theme")."""
-    w = SEAM_W / 2 / CONE.slant
-    belt = foot_belt(CONE)
-    low, top = z_of(belt), z_of(t_of(z1 + GAP) + NOTCH / CONE.slant)
-    off = (GAP + NOTCH) * math.hypot(1.0, spec.lean)
-    foot, head = spec.side(low) + off, spec.side(top) + off
-    points = [(-foot, low), (-head, top), (head, top), (foot, low)]
-    path = cut_corners([on_belt(frame, points[0])] + points + [on_belt(frame, points[-1])])
-    bolts = spec.side(z_of(belt + BOLT_IN[1] / CONE.slant)) + off
-    return Notch(frame, path, bolts, foot, z_of(t_of(top) + w), foot=True)
-
-
-def top_step(frame: SeamFrame, half: float, bottom: float, pit: int) -> Notch:
-    """The step down from the top belt round an outline half across, NOTCH off its sides and its foot at bottom, its
-    corners cut as the panels' are."""
-    w = SEAM_W / 2 / CONE.slant
-    belt, h, low = z_of(1 - BELT_IN / CONE.slant), half + NOTCH, z_of(t_of(bottom) - NOTCH / CONE.slant)
-    path, z_pit = step_path(frame, [(-h, belt), (-h, low), (h, low), (h, belt)], pit, low)
-    return Notch(frame, path, h, h, z_of(t_of(low) - w), False, pit, z_pit)
-
-
 def beside_pit(across: float, z: float) -> float:
     """The seam, on the gun's left, putting a point across from it on the line framing the breech pit at height z."""
     t = t_of(z)
@@ -485,10 +369,9 @@ def u_clamp(clamps: Clamps, frame: SeamFrame, spec: UClamp) -> None:
     cut_back, cut_front = upright(back - POCKET_BACK), flat(POCKET_OUT)
     clamps.prism(clamps.gaps, Prism(frame, gap_outline(spec, z0 - 2 * SINK, z1), cut_back, cut_front))
     clamps.prism(clamps.pockets, Prism(frame, opening(spec, z0 - 2 * SINK, z1, POCKET_GROW), cut_back, cut_front))
-    clamps.notches.append(foot_step(frame, spec, z1))
 
 
-def box_clamp(clamps: Clamps, frame: SeamFrame, spec: BoxClamp, pit: int = 0) -> None:
+def box_clamp(clamps: Clamps, frame: SeamFrame, spec: BoxClamp) -> None:
     """One solid run out square to the cone, so its foot and its sides stand square to its faces (the owner, of a
     level foot: "it looks like it slopes level with the ground (bad)")."""
     t0, z0, z1 = CONE_TOP - spec.tab_down, CONE_TOP - spec.below, ROTOR_TOP - BOX_UNDER
@@ -505,7 +388,6 @@ def box_clamp(clamps: Clamps, frame: SeamFrame, spec: BoxClamp, pit: int = 0) ->
     z = (t0 + ledge) / 2
     for hand in (1, -1):
         clamps.dec.bolt(clamp.point(hand * spec.bolt_across, z, spec.tab_thick), frame.normal(), material=STEEL_DETAILS)
-    clamps.notches.append(top_step(frame, spec.width / 2, t0, pit))
 
 
 def bisect(bm: bmesh.types.BMesh, faces: list, co: Vector, no: Vector) -> None:
@@ -517,70 +399,6 @@ def bisect(bm: bmesh.types.BMesh, faces: list, co: Vector, no: Vector) -> None:
 def turning_decals(parent, material: str = "") -> list:
     return [ob for ob in bpy.data.objects if ob.type == 'MESH' and ob.parent == parent
             and ob.name.startswith("Decals_") and ob.name.endswith(material)]
-
-
-def cut_lines(notches: list[Notch], parent) -> None:
-    """The cone's panel lines inside each step cut away along its edges, so the belts and upright seams end on the
-    step's line, and the panels' corner bolts inside it deleted whole: the step's corners carry their own (a top
-    clamp narrower than their spacing left them peeking out beside it)."""
-    for ob in turning_decals(parent):
-        lines = ob.name.endswith(SEAMS)
-        world, rot = ob.matrix_world, ob.matrix_world.to_3x3()
-        local = world.inverted()
-        bm = bmesh.new()
-        bm.from_mesh(ob.data)
-        for notch in notches:
-            for co, no in (notch.planes() if lines else []):
-                near = [f for f in bm.faces if any(notch.near_cone(world @ v.co, 0.4, lines) for v in f.verts)]
-                bisect(bm, near, local @ co, (rot.transposed() @ no).normalized())
-            gone = [f for f in bm.faces if notch.near_cone(world @ f.calc_center_median(), lines=lines)]
-            bmesh.ops.delete(bm, geom=gone, context='FACES')
-            if lines:
-                stem_tip(bm, world, notch)
-        bm.to_mesh(ob.data)
-        bm.free()
-
-
-def stem_tip(bm: bmesh.types.BMesh, world: Matrix, notch: Notch) -> None:
-    """The upright seam cut square at the step's line closed in a point on that line's middle, as every line ending on
-    another (se-dev-blender, atlas-regions/seams.md, "Joins and ends": a square end reads as pasted on)."""
-    def on_cut(v: bmesh.types.BMVert) -> bool:
-        p = world @ v.co
-        s, z, u = notch.frame.local(p)
-        return s > 0 and abs(z - notch.z_edge - CUT_LIFT) < 1e-4 and abs(u) < SEAM_W
-
-    bm.normal_update()
-    edges = [e for e in bm.edges if e.is_boundary and all(on_cut(v) for v in e.verts)]
-    if not edges:
-        return
-    verts = list({v for e in edges for v in e.verts})
-    a, b = max(((p, q) for p in verts for q in verts), key=lambda pq: (pq[0].co - pq[1].co).length)
-    stem = edges[0].link_faces[0]
-    mid = (a.co + b.co) / 2
-    out = stem.normal.cross(b.co - a.co).normalized()
-    if out.dot(stem.calc_center_median() - mid) > 0:
-        out = -out
-    tip = bm.verts.new(mid + out * (SEAM_W / 2) / world.to_scale().x)
-    uv = bm.loops.layers.uv.active
-    for e in edges:
-        add_tip(bm, uv, e, tip)
-
-
-def add_tip(bm: bmesh.types.BMesh, uv, edge: bmesh.types.BMEdge, tip: bmesh.types.BMVert) -> None:
-    """One triangle from a cut edge to the tip: the edge keeps its UVs, the tip sits mid strip, its U on past the
-    edge's by its reach (with one U for all three corners the groove renders flipped). It runs the edge against the
-    stem's way, so it faces as the stem does: a new face's normal is not worked out until it is asked for, and four of
-    the steps' tips were laid inside out, by testing it."""
-    stem = edge.link_faces[0]
-    st = {loop.vert: loop[uv].uv.copy() for loop in stem.loops}
-    end_u = sum(st[v].x for v in edge.verts) / 2
-    centre_u = sum(loop[uv].uv.x for loop in stem.loops) / len(stem.loops)
-    reach = math.copysign(SEAM_W / 2 * SEAM_U_PER_M, end_u - centre_u)
-    along = next(loop for loop in edge.link_loops if loop.face is stem)
-    face = bm.faces.new([along.link_loop_next.vert, along.vert, tip])
-    face.material_index = stem.material_index
-    for loop in face.loops:
-        loop[uv].uv = st[loop.vert] if loop.vert in st else (end_u + reach, (CLASSIC_SEAM[1] + CLASSIC_SEAM[3]) / 2)
 
 
 def under(solids: list, p: Vector) -> bool:
@@ -608,35 +426,6 @@ def trim_covered_decals(solids: list, parent) -> None:
         bm.free()
 
 
-def corner_bolts(dec: Decals, notch: Notch) -> None:
-    """The two panels' corner bolts by the step, BOLT_IN off its line and the belt as at every other corner, slid
-    off any fold they would hang over."""
-    row = BOLT_IN[1] / CONE.slant
-    t = foot_belt(CONE) + row if notch.foot else 1 - BELT_IN / CONE.slant - row
-    for hand in (1, -1):
-        deg = notch.frame.deg + hand * math.degrees(math.asin((notch.half + BOLT_IN[0]) / CONE.radius(t)))
-        if hand != notch.pit and not crowds_pit_bolt(deg, t):
-            facet_bolt(dec, deg, t)
-    if notch.pit:       # the rear panel's corner where the step meets the line framing the pit
-        t = t_of(notch.path[-2][1]) + (row if notch.foot else -row)
-        facet_bolt(dec, notch.pit * (pit_frame_deg(CONE, t) - math.degrees(BOLT_IN[0] / CONE.radius(t))), t)
-
-
-def crowds_pit_bolt(deg: float, t: float) -> bool:
-    """Whether a bolt at (deg, t) stands within two bolts of the one in the corner of the panel by the breech pit (the
-    rear foot clamps' steps leave a strip of panel too narrow for both)."""
-    radius = CONE.radius(t)
-    pit = math.copysign(pit_frame_deg(CONE, t) - math.degrees(BOLT_IN[0] / radius), deg)
-    return math.radians(abs(deg - pit)) * radius < 2 * BOLT
-
-
-def facet_bolt(dec: Decals, deg: float, t: float) -> None:
-    """A panel bolt at (deg, t), slid off any fold it would hang over."""
-    clear = math.degrees(BOLT / 2 / CONE.radius(t))
-    lo = CONE.edge(CONE.facet(deg))
-    CONE.bolt(dec, min(max(deg, lo + clear), lo + CONE.step - clear), t, BOLT)
-
-
 def cut(bm: bmesh.types.BMesh, name: str, part_name: str, parent) -> None:
     """Cut a part by a hidden cutter turning with it, as the breech pit is."""
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -659,26 +448,61 @@ def cut(bm: bmesh.types.BMesh, name: str, part_name: str, parent) -> None:
     part.modifiers.move(len(part.modifiers) - 1, min(1, len(part.modifiers) - 1))
 
 
+@dataclass(frozen=True)
+class PanelSide:
+    """A cone panel's side by a clamp column: from the foot belt up beside the foot clamp's sloping leg, NOTCH off the
+    panels' gap round it, to NOTCH over the gap's top (the knee), then straight up the cone to the top belt."""
+    foot: Waypoint
+    knee: Waypoint
+    head: Waypoint
+    bolt: float             # its angle at the foot row of panel bolts
+
+
+def panel_side(deg: float, hand: int, spec: UClamp) -> PanelSide:
+    """The side of the panel on the hand side (1: toward larger angles) of the clamp column at deg."""
+    frame = SeamFrame(deg)
+    foot_t, top_t = foot_belt(CONE), 1 - BELT_IN / CONE.slant
+    off = (GAP + NOTCH) * math.hypot(1.0, spec.lean)
+    low, row = z_of(foot_t), z_of(foot_t + BOLT_IN[1] / CONE.slant)
+    knee = z_of(t_of(RING_TOP + spec.top + GAP) + NOTCH / CONE.slant)
+    turn = frame.waypoint(hand * (spec.side(knee) + off), knee)
+    return PanelSide(frame.waypoint(hand * (spec.side(low) + off), low), turn, (turn[0], top_t),
+                     frame.waypoint(hand * (spec.side(row) + off), row)[0])
+
+
+def cone_panels(dec: Decals, columns: list[float]) -> None:
+    """One panel between each two clamp columns, in angle order (the breech pit lies between the last and the first),
+    from the foot belt to the top belt, its corners cut as every panel's, with a bolt BOLT_IN in from each corner."""
+    foot_t, top_t = foot_belt(CONE), 1 - BELT_IN / CONE.slant
+    rows = (foot_t + BOLT_IN[1] / CONE.slant, top_t - BOLT_IN[1] / CONE.slant)
+    for a, b in zip(columns, columns[1:]):
+        left, right = panel_side(a, 1, U_CLAMP), panel_side(b, -1, U_CLAMP)
+        outline = [left.foot, right.foot, right.knee, right.head, left.head, left.knee]
+        lo, hi = left.foot[0], right.foot[0]
+        ConePatch(CONE, lo, hi).loop(dec, [((d - lo) / (hi - lo), t) for d, t in outline], cut=CORNER)
+        panel_bolts(CONE, dec, left.bolt, right.bolt, rows[0])
+        panel_bolts(CONE, dec, left.knee[0], right.knee[0], rows[1])
+
+
+def rear_pulls(dec: Decals) -> None:
+    """A #36 pull on each rear panel's front side, midway up, reaching into the panel."""
+    mid = (foot_belt(CONE) + 1 - BELT_IN / CONE.slant) / 2
+    half = PULL_LENGTH / 2 / CONE.slant
+    for hand in (1, -1):
+        edge = panel_side(hand * CONE_SEAMS[-1], hand, U_CLAMP).knee[0]
+        CONE.recess(dec, edge, mid - half, mid + half, edge + hand * 10.0, LONG_RECESS)
+
+
 def build_cone_clamps(col, parent) -> None:
     clamps = Clamps()
-    rear = beside_pit(BOX_CLAMP.width / 2 + NOTCH, CONE_TOP)   # the top clamp's step on the line where it is nearest
-    rear_steps = []
-    for hand in (1, -1):
-        for deg in CONE_SEAMS:
-            frame = SeamFrame(hand * deg)
-            u_clamp(clamps, frame, U_CLAMP)
-            box_clamp(clamps, frame, BOX_CLAMP)
-        u_clamp(clamps, SeamFrame(hand * rear), U_CLAMP)    # under it (the owner: "the lower foot clamp needs to be
-        box_clamp(clamps, SeamFrame(hand * rear), BOX_CLAMP, hand)  # aligned with the top clamp above it")
-        rear_steps.append(clamps.notches[-2:])
-    cut_lines(clamps.notches, parent)
+    rear = beside_pit(BOX_CLAMP.width / 2 + NOTCH, CONE_TOP)
+    columns = sorted(hand * deg for hand in (1, -1) for deg in CONE_SEAMS + (rear,))
+    for deg in columns:
+        u_clamp(clamps, SeamFrame(deg), U_CLAMP)
+        box_clamp(clamps, SeamFrame(deg), BOX_CLAMP)
     trim_covered_decals(clamps.solids, parent)
-    for notch in clamps.notches:
-        CONE.path(clamps.dec, [notch.frame.waypoint(u, z) for u, z in notch.path], level=(False, bool(notch.pit)))
-        corner_bolts(clamps.dec, notch)
-    for foot, top in rear_steps:    # an upright seam on the rear clamps' own, from step to step (the owner: "do a
-        CONE.path(clamps.dec, [(n.frame.deg, t_of(n.z_line)) for n in (foot, top)], tips=(True, True))  # vertical
-        # seam line ... too"), ending in points on the steps' lines
+    cone_panels(clamps.dec, columns)
+    rear_pulls(clamps.dec)
     for bm, name in ((clamps.foot, "Az_ConeFootClamps"), (clamps.top, "Az_ConeTopClamps")):
         finalize(bm, name, col, CLAMP_MAT, parent, bevel=CLAMP_BEVEL, smooth_deg=CLAMP_FOLD, bevel_angle=CLAMP_FOLD)
     finalize(clamps.recess, "Az_ConeClampRecesses", col, RECESS_MAT, parent, bevel=0.006, smooth_deg=CLAMP_FOLD,

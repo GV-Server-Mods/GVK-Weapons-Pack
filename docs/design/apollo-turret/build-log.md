@@ -1497,3 +1497,21 @@ The owner found Keen's classic seam reads as a bead roll pressed into one sheet,
 - Decals facing into their surface: none.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h70_*.png`.
+
+## 2026-12-15: The cone's panels between the clamps
+
+The owner: "I want to redraw the seam lines on the cone pedestal to be more like square panels between the clamps rather than closely following the edges of the clamps, and those should stay as keen seams." A rough preview (`h70_cone_panels_preview.png`: one panel per bay, sides straight up the cone 24 cm from the clamp columns, tops and feet at the old belts) led to: "I like the previewed, but lets make the bottom of the panel follow the slope of the bottom clamp until it is passed the clamp, then it goes up the cone."
+
+**Change:** `cone_clamps.cone_panels` draws one panel between each two clamp columns (28, 90 and the rear clamps beside the breech pit, each way), from the old foot belt to the old top belt, Keen's classic seam with its corners cut as every panel's. Each side (`panel_side`) runs from the foot belt 5 cm off the panels' 2 cm gap round the U clamp's sloping leg, as the old step did, to 5 cm over the gap's top, then straight up the cone to the top. A bolt sits BOLT_IN in from each corner; the #36 pulls move from the 90 degree seams onto the rear panels' front sides (`rear_pulls`). `build_azimuth.cone_decals` keeps the lines beside the breech pit, now from the panels' foot to their top, and no longer draws the belts, the upright seams, the corner bolts or the pulls. The steps round the clamps, their cuts and points, the rear clamps' upright seam and the steps' corner bolts are gone (`Notch`, `cut_lines`, `stem_tip`, `corner_bolts`).
+
+**Checks** on the h71 build:
+- Triangles: base 8,353, azimuth 31,871, elevation 17,835.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO; no decal within 0.3 mm of its surface.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit (`check_decal_fit.py`): cone 224 faces and clamps' decals 221, none off.
+- Groove direction: 1,562 faces, none mirrored, reversed, on scratches or split.
+- Mitres: 1,410 joints, 7 broken (the check's own, as h70), 6 sharp (12: the 6 on the cone's steps are gone).
+- Overlaps of 1 mm2 or more: 32 pairs, as h70.
+- Decals facing into their surface: none.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h71_*.png`.

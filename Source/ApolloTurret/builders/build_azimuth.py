@@ -20,8 +20,7 @@ from decals import (ACCESS_HATCH, ACCESS_PANEL, BOLT, CAUTION_MOVING, DARK_BANDS
                     LONG_RECESS, OVER_SEAM, VENT_COVER, faceted,
                     LIGHT_BANDS, LIGHT_DETAILS, PILL_SLOT, RECT_VENT, SEAM_U_PER_M, SEAM_W, SEAMS, SIGNS,
                     STEEL_DETAILS, THIN_CORNER_CUT, THIN_W, BOLT_CLEAR, Decals, line_piece, line_width)
-from panels import CORNER
-from revolved import ConePatch, Revolved, Waypoint, wrap_uv
+from revolved import ConePatch, Revolved, wrap_uv
 
 ROTOR_R = 1.235             # inside the gear's tooth roots, so the teeth show from above
 PIT_TOP = Z_BORE - 0.57     # what the gun sweeps below this height is cut away as the breech pit
@@ -38,21 +37,22 @@ COLLAR_SEAMS = (32.5, 92.5, 147.5)          # upright seams, degrees each way fr
 # moves the Artemis's lines to 5 cm from the drum's edges, as the cone's).
 CONE_TOP = ROTOR_TOP - TURNING_PLATE_H
 CONE_SEGS = 90                              # 4 degree facets: every bolt below is on a facet's middle
-CONE_SEAMS = (28.0, 90.0)                   # upright seams each way from the front: under the drum's (on a fold: its
-                                            # line lies on the facet behind, 0.6 mm off the one in front), and about
-                                            # halfway to the pit's (the owner: "too repetitive")
-PIT_FRAME = 0.045                           # the belts' frame closes at the rear in lines up beside the breech pit,
+CONE_SEAMS = (28.0, 90.0)                   # the clamp columns each way from the front (the upright seams until h70):
+                                            # under the drum's seams, and about halfway to the pit's (the owner: "too
+                                            # repetitive")
+PIT_FRAME = 0.045                           # the lines up beside the breech pit, from the foot belt to the top belt,
                                             # parallel to its walls and this far outside them, 5 cm along the face
                                             # (4.8 at the foot) as every line from its edge, 1.4 cm short of the
                                             # drum's 152 degree seams at the top (the owner: "needs to work around the
                                             # gun pit better")
-BELT_IN = 0.05                              # the belts, metres along the slope from the cone's top edge and from
-                                            # the ring (the owner: "reach closer to the top and bottom edges of the
-                                            # cone (and be evenly spaced from top to bottom too)")
-BOLT_IN = (0.08, BOLT / 2 + SEAM_W / 2 + BOLT_CLEAR)   # a bolt in each panel corner: metres from the upright
-                                            # seam (the drum's 3.7 degrees) and from the belt (0.045 by the 16 mm line)
+BELT_IN = 0.05                              # the panels' tops and feet (the belts until h70), metres along the
+                                            # slope from the cone's top edge and from the ring (the owner: "reach
+                                            # closer to the top and bottom edges of the cone (and be evenly spaced
+                                            # from top to bottom too)")
+BOLT_IN = (0.08, BOLT / 2 + SEAM_W / 2 + BOLT_CLEAR)   # a bolt in each panel corner: metres from its side
+                                            # (the drum's 3.7 degrees) and from its top or foot
 # Each pair of panels carries its own detail: the front an access hatch, those beside it the drum's vent slots, the
-# rear ones two steel ports and a #36 pull on their front seam.
+# rear ones two steel ports and a #36 pull on their front side.
 FRONT_HATCH = 0.113                         # the hatch's foot, metres above the foot belt: it stood midway between
                                             # that belt and the drive's stencil, and stayed when the belt came back
                                             # 3.7 cm higher, as the vents and ports did
@@ -318,31 +318,23 @@ def build_foot_ring(col, parent):
 
 
 def cone_decals(dec: Decals) -> None:
-    """Version B's cone: belt seams round the top and the foot, closed at the rear by lines beside the breech pit,
-    upright seams between them and a bolt in each panel corner; an
-    access hatch on the front panel under the drive's stencil, the drum's vent slots on the panels beside it, two
-    steel ports and a #36 pull on the rear panels, and a hazard stripe all round the foot ring."""
+    """Version B's cone, but for its panels, laid between the clamps (cone_clamps.cone_panels): the lines framing
+    the breech pit, from the foot belt to the top belt; an access hatch on the front panel under the drive's stencil,
+    the drum's vent slots on the panels beside it, two steel ports on the rear panels, and a hazard stripe all round
+    the foot ring."""
     cone = cone_face()
     top, foot = 1 - BELT_IN / cone.slant, foot_belt(cone)
-    cone.path(dec, frame_loop(cone, foot, top), closed=True)
-    for deg in CONE_SEAMS:
-        for hand in (1, -1):
-            cone.path(dec, [(hand * deg, foot), (hand * deg, top)])
-    for row in (foot + BOLT_IN[1] / cone.slant, top - BOLT_IN[1] / cone.slant):
-        pit = pit_frame_deg(cone, row)
-        edges = [-pit] + [-d for d in reversed(CONE_SEAMS)] + list(CONE_SEAMS) + [pit]
-        for d0, d1 in zip(edges, edges[1:]):
-            panel_bolts(cone, dec, d0, d1, row)
+    rows = 6
+    for hand in (1, -1):
+        cone.path(dec, [(hand * pit_frame_deg(cone, t), t) for t in (foot + (top - foot) * i / rows
+                                                                     for i in range(rows + 1))])
     front_hatch(cone, dec, foot)
-    mid, half = (foot + top) / 2, PULL_LENGTH / 2 / cone.slant
     port_deg, heights, size = PORTS
     for hand in (1, -1):
         fold = cone.edge(round((sum(CONE_SEAMS) / 2 - cone.phase) / cone.step))   # the panel's middle's nearest:
         side_vent(cone, dec, hand * fold, foot + VENT[4] / cone.slant, hand)        # each slot on a facet's middle
         for h in heights:
             cone.wrapped(dec, STEEL_DETAILS, hand * port_deg, foot + h / cone.slant, (size, size), KEYED_BORE)
-        seam = CONE_SEAMS[-1]
-        cone.recess(dec, hand * seam, mid - half, mid + half, hand * (seam + 10.0), LONG_RECESS)
     cone.text(dec, 0.0, top - (BOLT_IN[1] + 0.07) / cone.slant, "AZIMUTH DRIVE", 0.05)
     ring = ring_face()
     t0, t1 = 0.5 - STRIPE_H / ring.slant / 2, 0.5 + STRIPE_H / ring.slant / 2
@@ -380,17 +372,6 @@ def pit_frame_deg(cone: Revolved, t: float) -> float:
     return 180.0 - math.degrees(math.asin((PIT_HALF_W + PIT_FRAME) / cone.radius(t)))
 
 
-def frame_loop(cone: Revolved, foot: float, top: float, rows: int = 6) -> list[Waypoint]:
-    """The belts round the front and the lines up the rear beside the breech pit, one closed loop with its four
-    corners cut: up the gun's left, then down its right."""
-    cut_t = CORNER / cone.slant
-    left = [(pit_frame_deg(cone, t), t) for t in (foot + (top - foot) * i / rows for i in range(rows + 1))]
-    left[0] = (pit_frame_deg(cone, foot + cut_t), foot + cut_t)
-    left[-1] = (pit_frame_deg(cone, top - cut_t), top - cut_t)
-    belt_cut = [math.degrees(CORNER / cone.radius(t)) for t in (foot, top)]
-    left = ([(pit_frame_deg(cone, foot) - belt_cut[0], foot)] + left
-            + [(pit_frame_deg(cone, top) - belt_cut[1], top)])
-    return left + [(-deg, t) for deg, t in reversed(left)]
 
 
 def panel_bolts(cone: Revolved, dec: Decals, d0: float, d1: float, t: float) -> None:
