@@ -5,17 +5,20 @@ clean but interesting for the rare times players see underneath it" (2026-12-16)
 wings", then had its sunk bays drawn as seams instead: "I don't think they need to be 3D mesh features, I think you
 can just use keen seam decals for those shapes instead" (h79). The field inside a thin rim lies FIELD_DEPTH up, so
 its decals stay inside the block: nothing may stand past a mounting face (se-dev-blender, modeling-rules.md, "Scale
-and bounding box").
+and bounding box"). Of a sheet of more details the owner had built bolts in the panels' corners, a plate round the
+conveyor port, a #36 pair on the tail's front seam and four jack points on the ribs (h80).
 """
 import math
 from dataclasses import dataclass
 
 import bmesh
+import bpy
 from mathutils import Vector
+from mathutils.geometry import convex_hull_2d
 
-from build_plate import DOWN, NECK, PANEL_CODE, Plate, cut_from_plate
+from build_plate import BOLT_INSET, DOWN, NECK, PANEL_CODE, PORT, Plate, cut_from_plate
 from common import AXIS_Y, Z_BOTTOM, loft_loops, offset_poly
-from decals import CODE_MXS, CORNER_CUT, DETAILS, LONG_RECESS, SIGNS, Decals, faceted
+from decals import CODE_MXS, CORNER_CUT, DETAILS, KEYED_BORE, LONG_RECESS, SHARP_TURN, SIGNS, Decals, faceted
 from shroud import PROW_RECESS, axis_arrow
 
 PANEL_IN = 0.20             # the panels' seams, their centre lines this far in from the band's face
@@ -31,6 +34,10 @@ FIELD = Z_BOTTOM + FIELD_DEPTH
 ARROW_IN = 0.36             # the nose's arrow, back from its panel's front seam
 CODE_BEHIND = 0.30          # the code, behind that arrow
 SIDE_RECESS = PROW_RECESS   # every #36 here is the prow's length
+BOLT_MERGE = 0.25           # a panel's corner bolts nearer each other than this, along a short side, are one bolt
+PORT_PLATE = 0.10           # the plate round the conveyor port: its seam's centre line this far out from the frame
+JACK = 0.10                 # each jack point (Atlas3 #10, a bore with keyways), across
+JACK_X = 1.10               # on each rib, this far each side of the centre line
 
 
 @dataclass
@@ -39,6 +46,7 @@ class Panels:
     nose: list[Vector]
     tail: list[Vector]
     wings: tuple[list[Vector], list[Vector]]       # +X, then -X
+    ribs: tuple[float, float]                       # each rib's centre line (y), the front's first
 
     def all(self) -> list[list[Vector]]:
         return [self.nose, self.tail, *self.wings]
@@ -80,7 +88,8 @@ def under_panels(plate: Plate) -> Panels:
     middle = _clip(_clip(field, ahead, -(front_rib + RIB / 2)), -ahead, rear_rib - RIB / 2)
     return Panels(nose=_panel(_clip(field, -ahead, front_rib - RIB / 2)),
                   tail=_panel(_clip(field, ahead, -(rear_rib + RIB / 2))),
-                  wings=(_panel(_clip(middle, -across, -KEEL)), _panel(_clip(middle, across, -KEEL))))
+                  wings=(_panel(_clip(middle, -across, -KEEL)), _panel(_clip(middle, across, -KEEL))),
+                  ribs=(front_rib, rear_rib))
 
 
 def build_field(plate_ob, plate: Plate) -> None:
@@ -102,30 +111,86 @@ def _seam_recess(dec: Decals, mid: Vector, along: Vector, inward: Vector) -> Non
     dec.recess(mid - half, mid + half, inward, DOWN, LONG_RECESS, DETAILS)
 
 
+def _seam_pair(dec: Decals, panel: list[Vector], end: float, inward: Vector) -> None:
+    """A #36 in the middle of each half of a panel's straight front or rear seam (at y end), reaching inward."""
+    half = max(p.x for p in panel if abs(p.y - end) < 1e-6)
+    for sx in (-1, 1):
+        _seam_recess(dec, _on_field(sx * half / 2, end), Vector((1.0, 0.0, 0.0)), inward)
+
+
+def _merged(spots: list[Vector]) -> list[Vector]:
+    """Each run of spots nearer the next than BOLT_MERGE as one bolt, midway between the run's ends."""
+    n = len(spots)
+    near = [(spots[(i + 1) % n] - spots[i]).length < BOLT_MERGE for i in range(n)]
+    start = near.index(False) + 1
+    bolts, run = [], []
+    for k in range(n):
+        i = (start + k) % n
+        run.append(spots[i])
+        if not near[i]:
+            bolts.append((run[0] + run[-1]) / 2)
+            run = []
+    return bolts
+
+
+def _corner_bolts(panel: list[Vector]) -> list[Vector]:
+    """A bolt in each corner of a panel, BOLT_INSET from its seams' centre lines and clear of the seam's chamfer
+    there, as the deck's bolts are; a short side (a cut corner, the nose's and a wing's ends) has one in its
+    middle."""
+    spots = []
+    for i, p in enumerate(panel):
+        before, after = (panel[i - 1] - p).normalized(), (panel[(i + 1) % len(panel)] - p).normalized()
+        half = before.angle(after) / 2
+        chamfer = CORNER_CUT * math.cos(half) if math.pi - 2 * half >= math.radians(SHARP_TURN) else 0.0
+        spots.append(p + (before + after).normalized() * max(BOLT_INSET / math.sin(half), chamfer + BOLT_INSET))
+    return _merged(spots)
+
+
+def _port_plate() -> list[Vector]:
+    """The plate round the conveyor port: its frame's outline seen from below, PORT_PLATE out."""
+    port = bpy.data.objects[PORT]
+    flat = [(port.matrix_world @ v.co).to_2d() for v in port.data.vertices]
+    hull = [flat[i] for i in convex_hull_2d(flat)]
+    hull = [p for i, p in enumerate(hull) if (p - hull[i - 1]).length > 0.001]
+    corners = [p for i, p in enumerate(hull)
+               if abs((p - hull[i - 1]).normalized().cross((hull[(i + 1) % len(hull)] - p).normalized())) > 1e-3]
+    if sum(a.x * b.y - b.x * a.y for a, b in zip(corners, corners[1:] + corners[:1])) < 0:
+        corners.reverse()
+    return [Vector(p) for p in offset_poly(corners, -PORT_PLATE)]
+
+
 def _nose_decals(dec: Decals, nose: list[Vector]) -> None:
-    """An arrow to the front and the code behind it near the front seam, and a pair of #36 on the rear seam, one in
-    the middle of each half of it, reaching forward."""
+    """An arrow to the front and the code behind it near the front seam, and a #36 pair on the rear seam."""
     front = min(p.y for p in nose)
     axis_arrow(dec, _on_field(0.0, front + ARROW_IN), DOWN)
     length = PANEL_CODE * (CODE_MXS[2] - CODE_MXS[0]) / (CODE_MXS[3] - CODE_MXS[1])
     # along +X it reads the right way round from below, with the front at its top
     dec.quad(SIGNS, _on_field(0.0, front + ARROW_IN + CODE_BEHIND), DOWN, Vector((1.0, 0.0, 0.0)), length,
              PANEL_CODE, CODE_MXS)
-    rear = max(p.y for p in nose)
-    half = max(p.x for p in nose if rear - p.y < 1e-6)
-    for sx in (-1, 1):
-        _seam_recess(dec, _on_field(sx * half / 2, rear), Vector((1.0, 0.0, 0.0)), Vector((0.0, -1.0, 0.0)))
+    _seam_pair(dec, nose, max(p.y for p in nose), Vector((0.0, -1.0, 0.0)))
+
+
+def _tail_decals(dec: Decals, tail: list[Vector]) -> None:
+    """An arrow to the front in the tail's middle, and a #36 pair on its front seam, mirroring the nose's."""
+    front, rear = min(p.y for p in tail), max(p.y for p in tail)
+    axis_arrow(dec, _on_field(0.0, (front + rear) / 2), DOWN)
+    _seam_pair(dec, tail, front, Vector((0.0, 1.0, 0.0)))
 
 
 def underside_decals(dec: Decals, panels: Panels) -> None:
-    """The panels' seams; a #36 on each wing's outer seam, on the turning axis, reaching in; the nose's decals; an
-    arrow to the front in the tail's middle."""
+    """The panels' seams with a bolt in each corner; the port's plate; a #36 on each wing's outer seam, on the
+    turning axis, reaching in; the nose's and the tail's decals; a jack point on each rib each side."""
     for outline in panels.all():
         dec.seam(faceted([_on_field(p.x, p.y) for p in outline], CORNER_CUT), DOWN, closed=True)
+        for p in _corner_bolts(outline):
+            dec.bolt(_on_field(p.x, p.y), DOWN)
+    dec.seam(faceted([_on_field(p.x, p.y) for p in _port_plate()], CORNER_CUT), DOWN, closed=True)
     for wing in panels.wings:
         outer = max(wing, key=lambda p: abs(p.x))
         side = math.copysign(1.0, outer.x)
         _seam_recess(dec, _on_field(outer.x, AXIS_Y), Vector((0.0, 1.0, 0.0)), Vector((-side, 0.0, 0.0)))
     _nose_decals(dec, panels.nose)
-    tail = panels.tail
-    axis_arrow(dec, _on_field(0.0, (min(p.y for p in tail) + max(p.y for p in tail)) / 2), DOWN)
+    _tail_decals(dec, panels.tail)
+    for y in panels.ribs:
+        for sx in (-1, 1):
+            dec.quad(DETAILS, _on_field(sx * JACK_X, y), DOWN, Vector((1.0, 0.0, 0.0)), JACK, JACK, KEYED_BORE)

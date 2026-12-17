@@ -1640,3 +1640,18 @@ The owner, of h78: "those X panel decals look misplaced". Of a sheet of the wing
 - Decal fit: cone, clamps, pit, radome and rotor none off; the plate's own fit 886 faces, none off. Groove direction: 1,615 faces, none mirrored, reversed, on scratches or split. Mitres: 1,458 joints, 7 broken and 2 sharp, as before. Overlaps: 25 pairs, the 4 new #36 over their seams on purpose. Decals facing into their surface: none.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h79_wing_options.png`, `h79_underside_mid.png`, `h79_underside_wing.png`, `h79_underside_nose.png`, `h79_underside_low.png`.
+
+## 2026-12-16: More underside details
+
+The owner: "add some more details to the bottom, continue to keep it clean". Of a labelled sheet of five candidates on the h79 underside (`h80_more_details.png`), they picked #14 (a bolt in each panel corner), #36 (a pair on the tail panel's front seam, mirroring the nose's), #58 (a Keen seam plate round the conveyor port) and #10 (four jack points on the ribs), and left out #31 (two hinged lids on the nose panel).
+
+**Change:** `underside.py`: `_corner_bolts` sets a bolt BOLT_INSET (60.5 mm) from both seams' centre lines at each panel corner, clear of the seam's chamfer there; a run of corners nearer each other than 25 cm shares one bolt midway (`_merged`): 16 bolts. `_port_plate` takes the port's frame outline seen from below (as `build_port_pocket` does), drops its collinear points and draws a closed seam 10 cm outside it. `_tail_decals` adds the tail's #36 pair (`_seam_pair`, shared with the nose). The jack points are Atlas3 #10, 10 cm, on each rib's centre line 1.10 m each side.
+
+**Checks** on the h80 build:
+- Triangles: base 8,459 (76 more), azimuth 26,653, elevation 15,747. Lowest point of every mesh -2.500 m, the decals -2.498 m.
+- `zfight_scan.py`: no same or flush pairs. Packed: the same 12 decals on their surfaces, none on the underside. `check_buried.py`: 0.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 7 WARN, 4 INFO, as h79; decals rounding onto their surface in the game's packing still 132.
+- `check_winding.py`: 4 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: cone, clamps, pit, radome and rotor none off; the plate's own fit 924 faces, none off. Groove direction: 1,631 faces, none mirrored, reversed, on scratches or split. Mitres: 1,474 joints, 7 broken and 2 sharp, as before. Overlaps: 27 pairs, the tail's two #36 over their seam on purpose. Decals facing into their surface: none.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h80_more_details.png`, `h80_underside_mid.png`, `h80_underside_nose.png`, `h80_underside_keel.png`, `h80_underside_tail.png`.
