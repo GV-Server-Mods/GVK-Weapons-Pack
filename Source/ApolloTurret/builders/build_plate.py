@@ -160,7 +160,7 @@ BOLT_INSET = 0.0605         # a bolt's centre from the lines beside it: 19.5 mm 
 SEAT_REACH = 0.06           # a bolt is seated on the plate as built from this far above the plain surface (past a
                             # pad's top)
 STENCIL = 0.03              # stencil height (Keen: 20 to 35 mm)
-# Markings (the owner, 2026-12-13, shown a sheet of candidates, renders/h34_decal_candidates.png: "idk. definitely
+# Markings (the owner, 2026-12-13, shown a sheet of candidates, h34_decal_candidates.png: "idk. definitely
 # not 4, 14, 17, or 18"). Keen's sizes: skill se-dev-blender keen-style/signs.md
 AXIS_MARK = (0.10, 0.13)    # a white triangle each side of the ring on the centre line, pointing to the gun's
                             # front (shroud.axis_arrow): its base across, and its centre out from the ring's line
@@ -339,8 +339,8 @@ def add_convex(bm: bmesh.types.BMesh, bounds: list[HalfSpace]) -> None:
     bmesh.ops.delete(bm, geom=spare, context='VERTS')
     faces = [g for g in hull["geom"] if isinstance(g, bmesh.types.BMFace) and g.is_valid]
     edges = unique(e for f in faces for e in f.edges)
-    merged = bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.1), verts=unique(v for e in edges for v in e.verts),
-                                      edges=edges)
+    edge_verts = unique(v for e in edges for v in e.verts)
+    merged = bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.1), verts=edge_verts, edges=edges)
     bmesh.ops.recalc_face_normals(bm, faces=merged["region"])
 
 

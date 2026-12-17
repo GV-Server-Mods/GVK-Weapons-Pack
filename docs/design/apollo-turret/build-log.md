@@ -2,6 +2,8 @@
 
 Each round: rebuild with `python Source/ApolloTurret/tools/run_round.py rNN`, renders in `renders/rNN_*` (`_sheet` = top, side and front laid out like the concept sheet; `_persp`; `_radome` = the radome side). Critics are fresh subagents given only the three reference images, the round's renders and the owner's words.
 
+The renders this log names under `renders/`, and the gun contact sheets under `contact/`, moved out of the repo on 2026-12-16 with the same names: `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\` (the contact sheets in its `contact\` folder).
+
 ## 2026-12-11: Round 0, first complete build
 
 - Appended the Artemis pre-freeze gun 1:1 and split it: barrel, rails and the whole breech pitch on the Artemis trunnion axles (`Y 2.50`, bore height); the drum halves, booms, bearing housings and top sensor turn. Dropped the Artemis pedestal, the breech saddle post, the keypad and the inventory detector.
@@ -1711,3 +1713,12 @@ Left as found:
 - Decal fit: cone, clamps, pit, radome and rotor none off; the plate's own fit 925 faces, none off. Groove direction: 1,565 faces, none mirrored, reversed, on scratches or split. Mitres: 1,475 joints, 7 broken and 2 sharp, the check's own as before. Overlaps: 27 pairs. Decals facing into their surface: none.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h83_foot_seam_before.png`, `h83_foot_seam_rear.png`, `h83_foot_seam_front.png`.
+
+## 2026-12-16: Stage 1 wrap-up
+
+The owner picked the wrap-up after the defect sweep.
+
+- `stage1-report.md` rewritten for the h83 model, with the decisions left for stage 2.
+- Hero shots on the blue backdrop of h72, build h83: `hero_front.png`, `hero_rear.png` and `hero_top.png` in this folder.
+- The 747 work renders, the 11 contact sheets and `h37_foot_options.png` (about 1.2 GB) moved to the reference folder outside git (the note at the top of this log). `tools/run_round.py` writes there now (`APOLLO_RENDERS` changes it).
+- `design.md`: its status, the version B pedestal and ring rows of the measured table, and where the renders live.

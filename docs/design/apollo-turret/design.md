@@ -1,6 +1,6 @@
 # Apollo Railgun Turret (`GVK_ApolloTurret`): Design Document
 
-Status: **Stage 1, model and critic rounds (not frozen).** Hub issue: GV-Server-Mods/GVK-Settings#866.
+Status: **Stage 1 model done (h83, 2026-12-16); the owner decides whether to lock it. Not frozen.** Hub issue: GV-Server-Mods/GVK-Settings#866.
 
 ## Brief (owner's words)
 
@@ -17,7 +17,7 @@ Status: **Stage 1, model and critic rounds (not frozen).** Hub issue: GV-Server-
 - `refs/footplate-markup-15-2026-12-14.png`, `refs/footplate-markup-16-2026-12-14.png`: the owner's outline of the nose shroud over the h57 side and front views; `refs/shroud-concept-2026-12-14.png`: an AI concept of it. None to scale.
 - The Artemis gun: `docs/design/artemis-railgun/` and `Source/ArtemisRailgun/`. The Apollo appends the Artemis pre-freeze objects (`ArtemisRailgun_before_freeze.blend`) rather than remodelling them, so the gun stays the Artemis 1:1.
 
-## Footprint: 3 Ã— 2 Ã— 5 large cells (7.50 W Ã— 5.00 H Ã— 12.50 L m)
+## Footprint: 3 × 2 × 5 large cells (7.50 W × 5.00 H × 12.50 L m)
 
 Origin at the block centre; Blender `-Y` is the front (muzzle), `-X` the gun's right.
 
@@ -40,8 +40,8 @@ Scale: the Artemis gun is 12.45 m long and 1,832 px long on the sheet's top and 
 | Plate outline, half-width at station | nose 0.44; 0.92 at +4.67; 1.40 at +2.05; 2.255 from +0.88 to -0.90; 1.60 at -1.83; 1.39 at the rear edge | same |
 | Plate thickness | 0.47 m at the pedestal, thinning to about 0.30 m at the nose; 45 degree edge chamfer | 0.48 m to 0.36 m: a 12.5 cm upright band all round the foot (the #36 recesses at the foot sit on it, the prow bracket's two hang from its long side on the slope; the dark pads stand 4 cm proud on it too), a 45 degree slope from its top to the deck; the rear block's deck slopes down 9.3 degrees from where its sides begin, so the tail's edge stands as high as the nose's (h62) |
 | Dark pads | one on each side flat, one on each front and rear diagonal (side and front views; the top view shows only the side flats) | six pads round the cone; the whole front and rear edges (the four corners, and the nose's and the tail's faces between them, each its own pad with a seam groove between); the prow's two skirt brackets (h51, the owner's red marks; the deck strips that drawing marked too were built and turned down, h52); the nose's and the tail's slabs follow the shrouds' tops, 4 cm proud (h60), their borders laid from the tops' own edges so the slabs' tops keep an even band round each corner (h63) |
-| Pedestal | octagonal frustum 0.95 to 1.05 m tall, 3.47 m across at the foot and 2.63 m at the top (side view; the front view draws the foot 3.04 m) | 1.02 m, 3.51 m, 2.48 m (flanks 27°, re-measured in round 5), with a dark channel and a painted kerb round the foot |
-| Gear ring and turning plate | 2.49 m (side view) to 2.67 m (top view) diameter, 0.37 to 0.41 m tall together, bolts on the turning plate | 2.62 m gear with 100 teeth showing from above, 0.19 m gear + 0.03 m race + 0.13 m plate (2.47 m), 16 bolts on the plate's top |
+| Pedestal | octagonal frustum 0.95 to 1.05 m tall, 3.47 m across at the foot and 2.63 m at the top (side view; the front view draws the foot 3.04 m) | version B: a round cone that turns with the gun, 1.06 m tall, 3.34 m across at the foot (3.50 m over its `Metal_Dull` foot band) and 2.48 m at the top, with clamps round its top and foot |
+| Gear ring and turning plate | 2.49 m (side view) to 2.67 m (top view) diameter, 0.37 to 0.41 m tall together, bolts on the turning plate | a fixed toothed ring 3.32 m across and 0.10 m tall under the cone's foot, sunk in the deck's dark eight-sided panel; a 0.13 m dark turning plate 2.48 m across under the drum |
 | Drum bottom above the mount face | 1.88 m | 1.87 m |
 | Gun bore above the mount face | (follows from the Artemis drum) | 2.93 m (`Z +0.43`) |
 
@@ -54,7 +54,7 @@ Built in one scene as parent chains under marker empties; stage 2 turns them int
 | Part | Empty | Holds |
 |---|---|---|
 | Fixed base (`GVK_ApolloTurret`) | root | Base plate, pads and seams, pedestal, bull gear, bearing race, the shrouds on the prow and the tail, the terminal panel (`TerminalScreen_section_1`, `detector_terminal_1`), the Artemis's slimmed bottom conveyor port (`detector_conveyor_1`), centred under the axis |
-| Azimuth (turns) | `subpart_ApolloAzimuth` at `(0, 2.50, -0.79)` | Turning plate, both drum halves (the gunhouse), the rear fan/capacitor booms, trunnion bearing housings, the top sensor, the radome |
+| Azimuth (turns) | `subpart_ApolloAzimuth` at `(0, 2.50, -0.79)` | The cone and its clamps, turning plate, both drum halves (the gunhouse), the rear fan/capacitor booms, trunnion bearing housings, the top sensor, the radome |
 | Elevation (pitches) | `subpart_ApolloElevation` at the trunnion axis `(0, 2.50, 0.43)` | Three-blade barrel, `Emissive3` rails, the whole coaxial breech and its trunnion axles; `muzzle_projectile_1` at `(0, -5.95, 0.43)` |
 
 - **Why the drum does not pitch:** the drum is a vertical cylinder centred on the azimuth axis, so it reads the same at every azimuth, and its two halves are the natural supports for the gun. The Artemis already hangs its breech on trunnion axles in the drum walls (`Breech_TrunnionAxles` in `Breech_TrunnionHousings`, axis `Y 2.50`, bore height); the Apollo pitches the gun on exactly those. Pitching the drum would swing its lower rim into the turntable.
@@ -100,4 +100,4 @@ No two faces lie within 1.5 mm of each other facing the same way (`tools/zfight_
 - Builders: `Source/ApolloTurret/builders/` (`build_all.py` rebuilds everything headless in about 5 s).
 - Tools: `Source/ApolloTurret/tools/run_round.py` (rebuild, render, compose the critic sheet), `render_views.py`, `compose_sheet.py`, `sweep_check.py` (elevation clearance), `check_winding.py` (no inside-out parts; after the cull only the closed ones), `zfight_scan.py` (faces level with others, `--packed` as the game rounds them), `check_buried.py` (faces the cull would cut: 0 after a build).
 - `.blend` (outside git): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\ApolloTurret.blend`.
-- Renders: `docs/design/apollo-turret/renders/`; round log: `build-log.md`.
+- Hero shots (h83): `hero_front.png`, `hero_rear.png`, `hero_top.png`. Work renders, every round's (moved out of the repo on 2026-12-16; `tools/run_round.py` writes there): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\`. Round log: `build-log.md`; stage 1 report: `stage1-report.md`.

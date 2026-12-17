@@ -1,4 +1,5 @@
-"""Rebuild the Apollo, render the critic views and write them to docs/design/apollo-turret/renders/.
+"""Rebuild the Apollo, render the critic views and write them to the work renders folder outside git
+(C:/Users/blayl/source/reference/GVK_Weapons/apollo-turret/renders; set APOLLO_RENDERS to change it).
 
     python Source/ApolloTurret/tools/run_round.py <round-tag> [--no-build] [--elev DEG] [--base] [--final]
 
@@ -14,9 +15,9 @@ import tempfile
 
 BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-BLEND = os.environ.get("APOLLO_BLEND", r"C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\ApolloTurret.blend")
-OUT = os.path.join(REPO, "docs", "design", "apollo-turret", "renders")
+REFERENCE = r"C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret"
+BLEND = os.environ.get("APOLLO_BLEND", os.path.join(REFERENCE, "ApolloTurret.blend"))
+OUT = os.environ.get("APOLLO_RENDERS", os.path.join(REFERENCE, "renders"))
 
 tag = sys.argv[1]
 args = sys.argv[2:]
