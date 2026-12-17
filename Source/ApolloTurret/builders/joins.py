@@ -14,6 +14,7 @@ from dataclasses import dataclass
 import bmesh
 from mathutils import Matrix, Vector
 
+from common import unique
 from decals import CLASSIC_SEAM, GAP_SEAM, PANEL_LINE
 
 BANDS = tuple((box[1], box[3]) for box in (CLASSIC_SEAM, PANEL_LINE, GAP_SEAM))
@@ -306,9 +307,9 @@ def cut_under(bm: bmesh.types.BMesh, line: Line, cover: Patch, pieces: list) -> 
         split = [f for f in pieces if splits(f, local @ a, side, thin_for(f, line.uv, run, cover.same_line) / scale)]
         if not split:
             continue
-        edges = {e for f in split for e in f.edges}
-        verts = {v for f in split for v in f.verts}
-        out = bmesh.ops.bisect_plane(bm, geom=split + list(edges) + list(verts), dist=ON_CUT / scale, plane_co=local @ a,
+        edges = unique(e for f in split for e in f.edges)
+        verts = unique(v for f in split for v in f.verts)
+        out = bmesh.ops.bisect_plane(bm, geom=split + edges + verts, dist=ON_CUT / scale, plane_co=local @ a,
                                      plane_no=side)
         pieces = [f for f in pieces if f not in split and f.is_valid]
         pieces += [g for g in out["geom"] if isinstance(g, bmesh.types.BMFace)]
@@ -322,7 +323,7 @@ def cut_under(bm: bmesh.types.BMesh, line: Line, cover: Patch, pieces: list) -> 
         sliver = f.calc_area() * scale ** 2 < SMALLEST or 2 * f.calc_area() / f.calc_perimeter() * scale < THIN
         (under if inside or (sliver and within(centre, outline, turn, THIN)) else rest).append(f)
     bmesh.ops.delete(bm, geom=under, context='FACES')
-    corners_of_rest = list({v for f in rest if f.is_valid for v in f.verts})
+    corners_of_rest = unique(v for f in rest if f.is_valid for v in f.verts)
     bmesh.ops.remove_doubles(bm, verts=corners_of_rest, dist=SAME_POINT / scale)
     return [f for f in rest if f.is_valid]
 

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import bmesh
 import bpy
 from mathutils import Vector
-from common import AXIS_Y, MAX_ELEVATION, SUBTYPE_ID, apply_box_uv
+from common import AXIS_Y, MAX_ELEVATION, SUBTYPE_ID, apply_box_uv, unique
 
 PIT_MARGIN = 0.05           # clearance under and behind the swept gun
 EDGE_SAMPLE = 0.04          # spacing of the points taken along each gun edge
@@ -126,8 +126,8 @@ def carve_pit(ob, pit: Pit, outline: Profile) -> None:
                    for k in range(3))
     for co, no in planes:
         faces = [f for f in bm.faces if near(f)]
-        geom = set(faces) | {e for f in faces for e in f.edges} | {v for f in faces for v in f.verts}
-        bmesh.ops.bisect_plane(bm, geom=list(geom), dist=1e-5, plane_co=co, plane_no=no)
+        geom = faces + unique(e for f in faces for e in f.edges) + unique(v for f in faces for v in f.verts)
+        bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=co, plane_no=no)
     inside = [f for f in bm.faces if all(no.dot(f.calc_center_median() - co) > 0 for co, no in planes)]
     bmesh.ops.delete(bm, geom=inside, context='FACES')
     bm.transform(ob.matrix_world.inverted())

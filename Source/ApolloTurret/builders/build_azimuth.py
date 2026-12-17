@@ -14,12 +14,13 @@ from dataclasses import dataclass
 from breech_pit import LINER, Profile, carve_pit, cut_pit, measure_pit, pit_outline
 from build_plate import HalfSpace, Round
 from common import (AXIS_Y, CONE_BOTTOM, CONE_BOTTOM_R, ROTOR_BOTTOM, ROTOR_TOP, TURNING_PLATE_H, VERSION, Z_BORE,
-                    finalize, add_box, add_cyl, add_prism, loft_loops, offset_poly)
+                    finalize, add_box, add_cyl, add_prism, loft_loops, offset_poly, unique)
 from decals import (ACCESS_HATCH, ACCESS_PANEL, BOLT, CAUTION_MOVING, DARK_BANDS, DARK_DETAILS, DETAILS, DL,
                     HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HAZARD, HAZARD_PAIRS, HINGE, KEYED_BORE,
                     LONG_RECESS, OVER_SEAM, VENT_COVER, faceted,
                     LIGHT_BANDS, LIGHT_DETAILS, PILL_SLOT, RECT_VENT, SEAM_U_PER_M, SEAM_W, SEAMS, SIGNS,
                     STEEL_DETAILS, THIN_CORNER_CUT, THIN_W, BOLT_CLEAR, Decals, line_piece, line_width)
+from import_gun import SEAM_DECALS
 from revolved import ConePatch, Revolved, wrap_uv
 
 ROTOR_R = 1.235             # inside the gear's tooth roots, so the teeth show from above
@@ -845,19 +846,42 @@ def rounded_outline(outline: list[Vector]) -> list[Vector]:
     return out
 
 
+def _under_foot(p: Vector, margin: float = 0.0) -> bool:
+    """Is a point, in the foot's frame, on the drum under the foot plate (or within margin of it)?"""
+    return (abs(p.x - DRUM_R) < 0.08 and abs(p.y) < FOOT_LEN / 2 + margin
+            and FOOT_Z[0] - margin < p.z - MOUNT_Z < FOOT_Z[1] + margin)
+
+
+def _cut_at_foot(bm: bmesh.types.BMesh, to_foot: Matrix) -> None:
+    """Cut a line decal's faces near the foot plate along the plate's four sides; to_foot takes the mesh's
+    coordinates to the foot's frame."""
+    to_local = to_foot.inverted()
+    normals_to_local = to_foot.to_3x3().transposed()
+    for axis, value in ((1, -FOOT_LEN / 2), (1, FOOT_LEN / 2), (2, MOUNT_Z + FOOT_Z[0]), (2, MOUNT_Z + FOOT_Z[1])):
+        near = [f for f in bm.faces if _under_foot(to_foot @ f.calc_center_median(), margin=0.1)]
+        if not near:
+            return
+        co, no = Vector((0.0, 0.0, 0.0)), Vector((0.0, 0.0, 0.0))
+        co[axis], no[axis] = value, 1.0
+        geom = unique(v for f in near for v in f.verts) + unique(e for f in near for e in f.edges) + near
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=to_local @ co, plane_no=(normals_to_local @ no).normalized())
+
+
 def clear_decals_under(frame: Matrix) -> None:
-    """Delete the Artemis decal faces the mount's foot plate covers (the long side vent and two panel bolts)."""
+    """Delete the Artemis decal faces the mount's foot plate covers (the long side vent and two panel bolts). A line
+    running under the plate is cut at its sides first, so it ends at the plate's edge as if it ran on beneath it:
+    deleting its pieces whole by their middles left the drum's top seam 9 and 11 mm short of the plate (h83, the
+    owner: lines appear "to pass under something like the radome mount")."""
     to_foot = frame.inverted()
     for ob in bpy.data.objects:
         if ob.type != 'MESH' or not ob.name.startswith("Decals_"):
             continue
         bm = bmesh.new()
         bm.from_mesh(ob.data)
-        covered = []
-        for face in bm.faces:
-            p = to_foot @ (ob.matrix_world @ face.calc_center_median())
-            if abs(p.x - DRUM_R) < 0.08 and abs(p.y) < FOOT_LEN / 2 and FOOT_Z[0] < p.z - MOUNT_Z < FOOT_Z[1]:
-                covered.append(face)
+        if ob.name.startswith(tuple(SEAM_DECALS)):
+            _cut_at_foot(bm, to_foot @ ob.matrix_world)
+        covered = [face for face in bm.faces
+                   if _under_foot(to_foot @ (ob.matrix_world @ face.calc_center_median()))]
         if covered:
             bmesh.ops.delete(bm, geom=covered, context='FACES')
             bm.to_mesh(ob.data)

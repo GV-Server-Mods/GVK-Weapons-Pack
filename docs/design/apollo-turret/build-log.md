@@ -1685,3 +1685,29 @@ The owner, of h81: "those verydark panels should use the dark metal seam instead
 - Decal fit: cone, clamps, pit, radome and rotor none off; the plate's own fit 925 faces, none off. Groove direction: 1,564 faces, none mirrored, reversed, on scratches or split. Mitres: 1,474 joints, 7 broken and 2 sharp, as before. Overlaps: 27 pairs. Decals facing into their surface: none.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h82_underside_mid.png`, `h82_underside_wing.png`, `h82_underside_tail.png`, `h82_wing36.png`, `h82_tail36.png`.
+
+## 2026-12-16: Defect sweep before the wrap-up
+
+The owner picked "Defect sweep first": look over every part up close with the skill's rules and fix what turns up, then wrap stage 1 up.
+
+**Looked at** (h82 build, 40 close renders): the prow, the side decks and their dark pads, the tail shroud and keypad, the plate's band, the four sides of the cone, the gun pit with the gun hidden, the turning plate and hazard ring, the drum halves, the radome front and back with its arm, the gun's barrel rails, breech, prongs and sensor, and the underside's nose, port and rim. All checks were clean, and so was the style check apart from the owner's accepted warnings.
+
+**A line-end scan** (a scratch script): every open end of a panel line, and how far it stops from the nearest other part. 30 ends stop 4 to 50 mm from a part. One group was a fault; the rest were not:
+- The drum's top seam stopped 9 mm short of the radome arm's foot plate behind it and 11 mm short in front. `build_azimuth.clear_decals_under` deleted whole line pieces whose middles lay under the plate, so the line stopped where a piece ended. The owner had asked that lines "visually appear to pass under something like the radome mount". The line decals are now cut along the plate's four sides first (`_cut_at_foot`), and the line meets the plate at both ends (the front end's 5 mm is the flat plate's corner standing off the round drum, behind the line's end).
+- The keypad's seam (31 mm from its screen) and the cone's line by the breech pit (28 mm) end at the keypad's bezel and at the panels' foot edge.
+- The gun's lines by the yoke (4 to 8 mm, under its edge), the port on the drum (17 mm, at its rim), and the drum seams 8 to 20 mm from the prongs' dark slabs. The slabs pitch with the gun, so that gap moves through about 13 cm and cannot be closed.
+
+**The build was not repeatable**: two builds of the same code made the plate 4,692 and 4,688 triangles (the conveyor port entry, h77, had seen counts "move by one or two from build to build"). Sets of BMesh elements iterate in memory order, and `dissolve_limit` (the plate's hull and the underside's cap) and `remove_doubles` (the line joins) merge differently in a different order. `common.unique` gives each such set a fixed order, in `breech_pit`, `build_plate`, `cone_clamps`, `grooves`, `import_gun`, `joins`, `underside` and `build_azimuth`. Two builds now match object for object.
+
+Left as found:
+- The barrel's glowing rails show dim patches in the render. Measured, the rails stand 2.3 to 6.4 mm in front of the blades' chrome with nothing in front of them, so the patches are the texture.
+- The drums' rusty inner walls remain an open stage 2 decision.
+
+**Checks** on the h83 build:
+- Triangles: base 8,591, azimuth 26,655, elevation 15,747.
+- `zfight_scan.py`: no same or flush pairs; packed, the same 12 as h82. `check_buried.py`: 0.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 7 WARN, 4 INFO, as h82.
+- `check_winding.py`: 4 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: cone, clamps, pit, radome and rotor none off; the plate's own fit 925 faces, none off. Groove direction: 1,565 faces, none mirrored, reversed, on scratches or split. Mitres: 1,475 joints, 7 broken and 2 sharp, the check's own as before. Overlaps: 27 pairs. Decals facing into their surface: none.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h83_foot_seam_before.png`, `h83_foot_seam_rear.png`, `h83_foot_seam_front.png`.

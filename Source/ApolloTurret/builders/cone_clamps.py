@@ -35,7 +35,7 @@ import bpy
 from mathutils import Matrix, Vector
 from build_azimuth import (BELT_IN, BOLT_IN, CONE_SEAMS, CONE_SEGS, CONE_TOP, PULL_LENGTH, ROTOR_R, RING_H, RING_MAT,
                            cone_face, cone_radius, foot_belt, panel_bolts, pit_frame_deg)
-from common import AXIS_Y, CONE_BOTTOM, ROTOR_TOP, SUBTYPE_ID, apply_box_uv, finalize
+from common import AXIS_Y, CONE_BOTTOM, ROTOR_TOP, SUBTYPE_ID, apply_box_uv, finalize, unique
 from decals import DETAILS, KEYED_BORE, LONG_RECESS, STEEL_DETAILS, Decals
 from panels import CORNER
 from revolved import ConePatch, Waypoint
@@ -391,9 +391,9 @@ def box_clamp(clamps: Clamps, frame: SeamFrame, spec: BoxClamp) -> None:
 
 
 def bisect(bm: bmesh.types.BMesh, faces: list, co: Vector, no: Vector) -> None:
-    edges = {e for f in faces for e in f.edges}
-    verts = {v for f in faces for v in f.verts}
-    bmesh.ops.bisect_plane(bm, geom=list(faces) + list(edges) + list(verts), dist=1e-7, plane_co=co, plane_no=no)
+    edges = unique(e for f in faces for e in f.edges)
+    verts = unique(v for f in faces for v in f.verts)
+    bmesh.ops.bisect_plane(bm, geom=list(faces) + edges + verts, dist=1e-7, plane_co=co, plane_no=no)
 
 
 def turning_decals(parent, material: str = "") -> list:

@@ -182,6 +182,12 @@ def _signed_volume(faces):
     return total
 
 
+def unique(items) -> list:
+    """Each item once, in first-seen order. A set of BMesh elements iterates in memory order, which changes from run
+    to run, and bmesh ops given one (dissolve_limit, remove_doubles) then build a different mesh each run."""
+    return list(dict.fromkeys(items))
+
+
 def offset_poly(pts, d):
     """Miter-offset a counter-clockwise 2D polygon inward by d (negative d = outward)."""
     n = len(pts)

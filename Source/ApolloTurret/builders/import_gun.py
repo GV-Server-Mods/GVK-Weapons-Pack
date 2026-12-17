@@ -17,7 +17,7 @@ import bpy
 import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-from common import ARTEMIS_BLEND, KEEN_SMOOTH, Z_BORE, Z_BOTTOM, add_smooth_by_angle
+from common import ARTEMIS_BLEND, KEEN_SMOOTH, Z_BORE, Z_BOTTOM, add_smooth_by_angle, unique
 from decals import BOLT, BOLT_CLEAR, CLASSIC_SEAM, SEAM_W, SEAMS, SHARP_TURN, SUNKEN_BOLT, corner_cut
 
 ELEV = ["Barrel_EmissiveRails", "Barrel_ThreeBlades", "Breech_Coupler", "Breech_DorsalCore",
@@ -585,7 +585,7 @@ def _split(bm: bmesh.types.BMesh, f: bmesh.types.BMFace, co: Vector, no: Vector)
     cut = [e for e in out["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
     for e in cut:
         e.smooth = True
-    return list({g for e in cut for g in e.link_faces})
+    return unique(g for e in cut for g in e.link_faces)
 
 
 def _sink_drum_under_booms(objs, world) -> None:
@@ -608,7 +608,7 @@ def _sink_drum_under_booms(objs, world) -> None:
         rim = bmesh.ops.inset_individual(bm, faces=[f], thickness=DRUM_SINK_RIM, depth=-DRUM_SINK,
                                          use_even_offset=True)["faces"]
         inner = {f, *rim}
-        for e in {e for g in rim for e in g.edges}:
+        for e in unique(e for g in rim for e in g.edges):
             e.smooth = all(g in inner for g in e.link_faces)
             if weight:
                 e[weight] = 0.0
@@ -684,7 +684,7 @@ def _keen_lines(objs) -> None:
         bm.from_mesh(me)
         uv = bm.loops.layers.uv.active
         faces = [f for f in bm.faces if f.material_index == source and _on_band(f, uv, SEAM_V)]
-        bmesh.ops.split_edges(bm, edges=list({e for f in faces for e in f.edges}))
+        bmesh.ops.split_edges(bm, edges=unique(e for f in faces for e in f.edges))
         widened = sum(_widen(f, uv, SEAM_W / ARTEMIS_SEAM_W) for f in faces)
         for f in faces:
             for loop in f.loops:

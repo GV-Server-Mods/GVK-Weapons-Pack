@@ -24,7 +24,8 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import convex_hull_2d
-from common import AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize, offset_poly_var
+from common import (AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize, offset_poly_var,
+                    unique)
 from decals import (BOLT, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, DL, LONG_RECESS, PILL_SLOT,
                     SEAMS, SIGNS, Decals, Hole, faceted, line_width)
 
@@ -334,11 +335,11 @@ def add_convex(bm: bmesh.types.BMesh, bounds: list[HalfSpace]) -> None:
     verts = [bm.verts.new(p) for p in points]
     bmesh.ops.remove_doubles(bm, verts=verts, dist=SOLID_TOLERANCE)
     hull = bmesh.ops.convex_hull(bm, input=[v for v in verts if v.is_valid])
-    spare = {g for g in hull["geom_interior"] + hull["geom_unused"] if isinstance(g, bmesh.types.BMVert)}
-    bmesh.ops.delete(bm, geom=list(spare), context='VERTS')
+    spare = unique(g for g in hull["geom_interior"] + hull["geom_unused"] if isinstance(g, bmesh.types.BMVert))
+    bmesh.ops.delete(bm, geom=spare, context='VERTS')
     faces = [g for g in hull["geom"] if isinstance(g, bmesh.types.BMFace) and g.is_valid]
-    edges = list({e for f in faces for e in f.edges})
-    merged = bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.1), verts=list({v for e in edges for v in e.verts}),
+    edges = unique(e for f in faces for e in f.edges)
+    merged = bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.1), verts=unique(v for e in edges for v in e.verts),
                                       edges=edges)
     bmesh.ops.recalc_face_normals(bm, faces=merged["region"])
 
@@ -768,11 +769,11 @@ class Round:
         the side's slope (h66: by 3 mm at the band's edge)."""
         ws = self.offsets()
         for w in ws:
-            geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
+            geom = unique(v for f in faces for v in f.verts) + unique(e for f in faces for e in f.edges) + faces
             cut = bmesh.ops.bisect_plane(bm, geom=geom, dist=ON_FOLD / 10, plane_co=self.edge + self.out * w,
                                          plane_no=self.out)
             faces = [g for g in cut["geom"] if isinstance(g, bmesh.types.BMFace)]
-        for v in {v for f in faces for v in f.verts}:
+        for v in unique(v for f in faces for v in f.verts):
             rel = v.co - self.edge
             w = rel.dot(self.out)
             if w <= ws[0] - ON_FOLD:

@@ -22,7 +22,7 @@ from mathutils import Vector
 from mathutils.geometry import convex_hull_2d, tessellate_polygon
 
 from build_plate import DOWN, NECK, PANEL_CODE, PORT, Plate, cut_from_plate
-from common import AXIS_Y, Z_BOTTOM, loft_loops, offset_poly
+from common import AXIS_Y, Z_BOTTOM, loft_loops, offset_poly, unique
 from decals import (BOLT, BOLT_CLEAR, CODE_MXS, DARK_BANDS, DARK_DETAILS, DETAILS, KEYED_BORE, LONG_RECESS,
                     SHARP_TURN, SIGNS, THIN_CORNER_CUT, THIN_W, Decals, faceted)
 from shroud import PROW_RECESS, axis_arrow
@@ -138,7 +138,7 @@ def _cap(bm: bmesh.types.BMesh, outer: list[bmesh.types.BMVert], holes: list[lis
     for hole in holes:
         bm.faces.new(hole).material_index = DARK
     within = set(paint)
-    inner = [e for e in {e for f in paint for e in f.edges} if all(f in within for f in e.link_faces)]
+    inner = [e for e in unique(e for f in paint for e in f.edges) if all(f in within for f in e.link_faces)]
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.1), verts=[], edges=inner)
 
 

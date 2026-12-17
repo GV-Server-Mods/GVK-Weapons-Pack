@@ -12,6 +12,7 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
+from common import unique
 from decals import CLASSIC_CLEAN_U, CLASSIC_SEAM, LIGHT_BANDS, SEAMS
 
 STRIP_MATERIALS = (SEAMS, LIGHT_BANDS)
@@ -110,7 +111,7 @@ def _laid_faces(faces: list[bmesh.types.BMFace], uv, world: Matrix) -> list[list
             i = parent[i]
         return i
 
-    for v in {v for f in faces for v in f.verts}:
+    for v in unique(v for f in faces for v in f.verts):
         mine = [loop for loop in v.link_loops if loop.face in index]
         for k, a in enumerate(mine):
             for b in mine[k + 1:]:
