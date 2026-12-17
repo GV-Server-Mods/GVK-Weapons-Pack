@@ -77,13 +77,12 @@ Panel lines, bolts, recesses, vents, lettering and signs are vanilla decals 1.5 
 
 ## Underside
 
-Seen only on a turret hung from a ceiling or a wall (h78, the owner: "the entire bottom of the turret needs some panels and details ... simple and clean but interesting for the rare times players see underneath it"). Of a critic's designs, previewed rough and lit from below, the owner picked "keel and wings" with the nose bay filled (`builders/underside.py`):
+Seen only where no block lies under the turret (the owner: "the entire bottom of the turret needs some panels and details ... simple and clean but interesting for the rare times players see underneath it", 2026-12-16). Of a critic's designs the owner picked "keel and wings", first built as four sunk bays (h78), then as panels drawn in Keen's classic seam on the flat bottom (h79: "I don't think they need to be 3D mesh features, I think you can just use keen seam decals for those shapes instead"; `builders/underside.py`):
 
-- A flat rim 0.20 m wide inside the band, a rib 0.20 m wide across the plate at each waist (where the wide middle leaves the prow and the rear block, y 0.57 and 4.43) and a keel 1.90 m wide from rib to rib under the conveyor port stay level with the bottom face, the block's mounting face, and plain.
-- Between them four bays are sunk 35 mm: the nose, the tail and a wing each side. Their walls slope 45 degrees, both folds have the plate's 12 mm 3-facet round, and they take the plate's paint; corners of 90 degrees or less are cut off 10 cm along each side.
-- Decals lie on the bays' floors only. Each wing has an X (Atlas3 #42 four times, as on the Avenger) 0.80 m square on the turning axis, with a 45 mm bolt in each corner. The nose has an arrow to the front, the MXS code behind it, and a pair of painted #36 recesses (`Atlas3_Colorable`, 0.56 m, the prow's length) against its rear wall, reaching forward. The tail has an arrow to the front.
-
-Nothing stands below the bottom face.
+- Four panels, the nose, the tail and a wing each side, their seams' centre lines 0.20 m in from the band. A rib 0.20 m wide across the plate at each waist (where the wide middle leaves the prow and the rear block, y 0.57 and 4.43) and a keel 1.90 m wide from rib to rib, under the conveyor port, part them. Panel corners of 90 degrees or less are cut off 10 cm along each side; every turn of 44 degrees or more has the lines' 17.5 mm chamfer.
+- The field inside a 5 cm rim (the bottom's 12 mm round and 38 mm flat) lies 4 mm up behind a 45 degree step, so the decals on it, 1.5 to 2 mm off, stay inside the block: nothing may stand past a mounting face (se-dev-blender, modeling-rules.md).
+- Decals: a painted #36 (`Atlas3_Colorable`, 0.56 m, the prow's length) on each wing's outer seam on the turning axis, reaching in, and a pair on the nose panel's rear seam, reaching forward; in the nose an arrow to the front and the MXS code behind it; in the tail an arrow to the front. The rim, ribs and keel stay plain.
+- h78's X panels (Atlas3 #42, 0.80 m) in the wings were dropped: the owner found them "misplaced", floating in the middle of long narrow panels; of a sheet of the wings plain, with a #36, with #33 hatches or with a #22 grille, they picked the #36.
 
 ## Hidden faces and z-fighting
 

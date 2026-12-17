@@ -50,14 +50,6 @@ HEX_TAB = (0.0864, 0.6924, 0.1631, 0.8076)          # #16, tab with a hex socket
 SCREW_CAP = (0.2554, 0.6929, 0.3706, 0.8076)        # #17, cross-head screw cap
 GEAR_BAND = (0.0, 0.0322, 1.0, 0.0869)              # Atlas4 #6, eight raised square blocks per repeat, without its rails
 BOLT_BAND = (0.0, 0.5693, 1.0, 0.6689)              # Atlas4 #2, band with eight recessed bolt holes, 1024 x 102 px
-# Atlas3 #42, the X panel's top triangle (recessed): its outline's UV points in order. The X is this triangle turned
-# to each side of a square, as on the Avenger's front armour (the owner prefers it to Atlas1's pill X, which they
-# found "cartoonish"). The outline's rounded corners lie inside X_TRI_IDEAL's (base left, base right, apex).
-X_TRI_TOP = ((0.0858, 0.6706), (0.0873, 0.6654), (0.0909, 0.6603), (0.175, 0.5762), (0.1841, 0.5711), (0.1909, 0.5711),
-             (0.2, 0.5762), (0.2841, 0.6603), (0.2877, 0.6655), (0.2887, 0.6701), (0.2887, 0.6749), (0.2855, 0.6792),
-             (0.2803, 0.6817), (0.2743, 0.6828), (0.1007, 0.6828), (0.0947, 0.6817), (0.0895, 0.6792), (0.0864, 0.6749))
-X_TRI_IDEAL = ((0.0684, 0.6828), (0.3066, 0.6828), (0.1875, 0.5637))
-X_GAP = 0.04                # between the X's triangles, and from its square's edges (the Avenger's)
 
 ARROW = (0.8794, 0.897, 0.9312, 0.9766)             # Atlas2 #7, white triangle pointing to -U, 106 x 163 px
 CAUTION_MOVING = (0.4131, 0.6899, 0.5869, 0.813)     # Atlas2 #17, CAUTION MOVING PARTS, black on yellow, 356 x 252 px
@@ -105,27 +97,6 @@ def line_piece(material: str) -> tuple[float, float, float, float]:
 
 def line_width(material: str) -> float:
     return LINE_WIDTHS.get(material, SEAM_W)
-
-
-def _meet(n1: Vector, c1: float, n2: Vector, c2: float) -> Vector:
-    """The point x with x . n1 = c1 and x . n2 = c2."""
-    det = n1.x * n2.y - n1.y * n2.x
-    return Vector(((c1 * n2.y - c2 * n1.y) / det, (n1.x * c2 - n2.x * c1) / det))
-
-
-def _toward(p: Vector, q: Vector) -> Vector:
-    """The unit normal of the line through the origin and p, on q's side."""
-    n = Vector((-p.y, p.x)).normalized()
-    return n if n.dot(q) > 0 else -n
-
-
-def _x_triangle(p1: Vector, p2: Vector, gap: float) -> tuple[Vector, Vector, Vector]:
-    """The X's triangle on the side from p1 to p2 of a square centred on the origin: its base corners (p1's end,
-    p2's end) and its apex, gap in from the side and gap / 2 off each diagonal."""
-    side = -(p1 + p2).normalized()
-    c = side.dot(p1) + gap
-    n1, n2 = _toward(p1, p2), _toward(p2, p1)
-    return _meet(side, c, n1, gap / 2), _meet(side, c, n2, gap / 2), _meet(n1, gap / 2, n2, gap / 2)
 
 
 @dataclass(frozen=True)
@@ -539,26 +510,6 @@ class Decals:
             a, run = b, -run        # the piece reads the same from both ends; unmirrored, its relief stays a recess
         self.face(material, [a, a + run, a + run + reach, a + reach],
                   [piece.uv(0, 0), piece.uv(1, 0), piece.uv(1, 1), piece.uv(0, 1)], nrm, lift=DL + OVER_SEAM)
-
-    def x_panel(self, centre, nrm, u_dir, half, gap=X_GAP):
-        """The split X on a square 2 half across, its sides along u_dir and across it: four X_TRI_TOP
-        triangles, each gap in from its side and gap / 2 off the diagonals."""
-        nrm = Vector(nrm).normalized()
-        u = (Vector(u_dir) - nrm * Vector(u_dir).dot(nrm)).normalized()
-        v = nrm.cross(u)
-        (bu, bv), (ru, rv), (au, av) = X_TRI_IDEAL
-        e1, e2 = Vector((ru - bu, rv - bv)), Vector((au - bu, av - bv))
-        det = e1.x * e2.y - e1.y * e2.x
-        corners = [Vector((sx * half, sy * half)) for sx, sy in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
-        for p1, p2 in zip(corners, corners[1:] + corners[:1]):
-            left, right, apex = _x_triangle(p1, p2, gap)
-            pts = []
-            for pu, pv in X_TRI_TOP:        # where the point lies in the art's ideal triangle, then in this one
-                q = Vector((pu - bu, pv - bv))
-                s, t = (q.x * e2.y - q.y * e2.x) / det, (e1.x * q.y - e1.y * q.x) / det
-                p = left + (right - left) * s + (apex - left) * t
-                pts.append(Vector(centre) + u * p.x + v * p.y)
-            self.face(DETAILS, pts, list(X_TRI_TOP), nrm)
 
     @staticmethod
     def _letters(string, height):
