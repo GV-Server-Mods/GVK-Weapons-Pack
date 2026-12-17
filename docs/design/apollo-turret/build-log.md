@@ -1670,3 +1670,18 @@ The owner: "how about adding some verydark metal panels under there too to match
 - Decal fit: cone, clamps, pit, radome and rotor none off; the plate's own fit 924 faces, none off. Groove direction: 1,632 faces, none mirrored, reversed, on scratches or split. Mitres: 1,474 joints, 7 broken and 2 sharp, as before. Overlaps: 27 pairs. Decals facing into their surface: none.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h81_dark_options.png`, `h81_underside_mid.png`, `h81_underside_low.png`, `h81_underside_wing.png`, `h81_underside_tail.png`.
+
+## 2026-12-16: Dark lines round the dark panels
+
+The owner, of h81: "those verydark panels should use the dark metal seam instead too, plus the #36 decals should be on the dark metal side of the seam rather than the painted". The #36s did lie on the dark side of the join (read from the mesh: the wing's from x 1.925 to 1.977, the join at 1.977), but Keen's classic seam, paintable and centred on the join, painted a light strip 18.5 mm onto the dark metal, and the #36s covered that half, so they read as on the paint.
+
+**Change** (`underside.py`): the line round each panel and the port's plate is the dark metal's own seam (`Atlas4_Darker`, Atlas4 #3, 16 mm, 7.5 mm chamfers), as on the pit's plates, wholly on the dark metal: its centre line 8 mm inside the panel's outline (`_dark_line`), and the dark metal's edge follows its outer edge, chamfers included (`_join`). Each #36's wide edge lies on that centre line, over the line's inner half. The corner bolts sit 45 mm from the line's centre line (`DARK_BOLT_IN`, as `build_azimuth.PIT_BOLT_IN`), 7.5 mm nearer the edge than before.
+
+**Checks** on the h82 build:
+- Triangles: base 8,593 (44 more, the joins' chamfers), azimuth 26,653, elevation 15,747. The field: 13.19 m2 dark, 8.51 m2 paint, as h81. Lowest point of every mesh -2.500 m, the decals -2.498 m.
+- `zfight_scan.py`: no same or flush pairs; packed, the same 12 as h81, none on the underside. `check_buried.py`: 0.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 7 WARN, 4 INFO. Lines whose variant matches the paint under them 81% to 97% (PASS); decal variants matching 87% to 89%; Darker against paint decal density 1.28x to 1.49x; median line width 20.1 to 18.5 mm (all PASS). Colorable share still 30% (WARN).
+- `check_winding.py`: 4 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: cone, clamps, pit, radome and rotor none off; the plate's own fit 925 faces, none off. Groove direction: 1,564 faces, none mirrored, reversed, on scratches or split. Mitres: 1,474 joints, 7 broken and 2 sharp, as before. Overlaps: 27 pairs. Decals facing into their surface: none.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h82_underside_mid.png`, `h82_underside_wing.png`, `h82_underside_tail.png`, `h82_wing36.png`, `h82_tail36.png`.
