@@ -1,0 +1,17 @@
+# Hub GVK-Settings#869 follow-up: WeaponCore keeps a custom turret controller's own settings through save and
+# reload. It saves them in the block's mod storage (ControlData.cs); the range slider sits in the same record but
+# stays 0 until the controller runs a turret with weapons, so the target switches stand for it. A new controller's
+# record starts empty, so WeaponCore logs "Invalid PartState Loaded, Re-init" once when it is built (2026-12-14:
+# the reload logged nothing), which tests/check_wc_log.js allows.
+build rig LargeBlockBatteryBlock LargeTurretControlBlock at=here
+until rig/TurretControlBlock working=true within=5
+until rig/TurretControlBlock controls~WC_Neutrals within=10
+expect rig/TurretControlBlock WC_Neutrals=false WC_Meteors=true WC_Grids=true WC_SmallGrid=true WC_FocusFire=false
+set rig/TurretControlBlock WC_Neutrals=true WC_Meteors=false WC_SmallGrid=false WC_FocusFire=true
+expect rig/TurretControlBlock WC_Neutrals=true WC_Meteors=false WC_SmallGrid=false WC_FocusFire=true within=3
+save
+set rig/TurretControlBlock WC_Neutrals=false WC_Meteors=true WC_SmallGrid=true WC_FocusFire=false
+expect rig/TurretControlBlock WC_Neutrals=false WC_Meteors=true WC_SmallGrid=true WC_FocusFire=false within=3
+reload
+until rig/TurretControlBlock controls~WC_Neutrals within=10
+expect rig/TurretControlBlock WC_Neutrals=true WC_Meteors=false WC_SmallGrid=false WC_FocusFire=true within=5

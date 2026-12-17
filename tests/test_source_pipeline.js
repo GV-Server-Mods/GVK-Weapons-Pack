@@ -111,7 +111,7 @@ check('built Odin NPC entry exists', !!bOdinNpc, !!bOdinNpc);
 const fragAmmo = built.ammos['NATO_25x184mm_Dual_Fragment'];
 check('NATO_25x184mm_Dual_Fragment hardPointUsable is false', fragAmmo && fragAmmo.hardPointUsable === false, fragAmmo && fragAmmo.hardPointUsable);
 
-const bAvenger = built.weapons.find((w) => w.subtypeId === 'GVK_AvengerGatlingTurret');
+const bAvenger = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
 check('Avenger resolves to NATO_25x184mm',
   bAvenger && JSON.stringify(bAvenger.assignedAmmos) === '["NATO_25x184mm"]',
   bAvenger && JSON.stringify(bAvenger.assignedAmmos));

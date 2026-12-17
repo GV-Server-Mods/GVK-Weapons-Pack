@@ -70,7 +70,7 @@ const r = studio.run(`(() => {
   out.flakSg = at(15, () => m('SmallBlockMediumCalibreTurret', 'Ballistics_Flak').sustainedDps);
   out.srbm = [15, 30, 0].map((s) => at(s, () => m('ARYXMissileBattery', 'Missiles_Siege').sustainedDps));
   out.srbmMag = at(15, () => m('ARYXMissileBattery', 'Missiles_Siege').magazineDamage);
-  out.avenger = [15, 30, 3].map((s) => at(s, () => m('GVK_AvengerGatlingTurret').sustainedDps));
+  out.avenger = [15, 30, 3].map((s) => at(s, () => m('KharakArsenal_AvengerTurret').sustainedDps));
   // UI
   selectWeapon(Wp('ARYX_Small_Sidekick_Hangar').id);
   out.uiDrone = { mag: document.getElementById('outMagDamage').innerHTML, heavySub: document.getElementById('tmHeavySub').textContent, breakdown: document.getElementById('outDpsBreakdown').textContent };

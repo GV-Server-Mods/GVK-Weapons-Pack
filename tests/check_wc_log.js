@@ -10,10 +10,16 @@ const path = require('path');
 // - "has the vanilla subtype" / "was overriden": a GVK definition replaces a vanilla weapon
 //   (SessionModHandlers.cs:156, SessionInit.cs:359).
 // - Proximity Flak's 10 m collision size: its burst is meant to be that wide (runbook G10).
+// - "creating new storage": the first time a handheld (the Griffin launcher) is equipped, WeaponCore starts
+//   tracking its loaded ammo (WeaponHand.cs:131).
+// - "Invalid PartState Loaded, Re-init": a newly built custom turret controller's settings record starts empty
+//   (ControlData.cs:38); saved settings survive a reload (scenario wc-turret-controller-reload).
 const NORMAL = new RegExp(' - (Logging Started|WC Version: \\d+'
   + "|WeaponDef '[^']+' has the vanilla subtype \\S+ with: a different part name"
   + "|WeaponDef '[^']+' was overriden for \\S+! prev prio: -2147483648 --> new prio: 0, old mod: \\S+, new mod: GVK_Weapons"
-  + '|Proximity Flak has large largeCollisionSize: 10 meters)');
+  + '|Proximity Flak has large largeCollisionSize: 10 meters'
+  + '|creating new storage for: loading:True - isMe:True - \\d+\\[\\d+\\] - AdvancedHandHeldLauncherItem'
+  + '|Invalid PartState Loaded, Re-init)');
 
 function newestLog() {
   const kit = process.env.SETK_HOME;

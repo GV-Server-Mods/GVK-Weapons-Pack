@@ -10,7 +10,7 @@ const r = studio.run(`(() => {
   const r = {};
   const bind = (id) => WC_BINDINGS.find((b) => b.id === id);
   const el = (id) => document.getElementById(id);
-  const av = weaponsDb.find((w) => w.subtypeId === 'GVK_AvengerGatlingTurret');
+  const av = weaponsDb.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
   selectWeapon(av.id);
 
   // 1. wcDefaultDom = the C# struct default for every curated binding

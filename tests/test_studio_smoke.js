@@ -421,7 +421,7 @@ studio.run(`
       if (!back || !same(back.value, BUNDLED_WC_DEFS.weapons[w.defName].tree)) lost.push(w.defName);
     }
     const bind = (id) => WC_BINDINGS.find((b) => b.id === id);
-    const av = weaponsDb.find((w) => w.subtypeId === 'GVK_AvengerGatlingTurret');
+    const av = weaponsDb.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
     selectWeapon(av.id);
     const rof = document.getElementById('wRateOfFire');
     rof.value = '1500';
@@ -486,7 +486,7 @@ studio.run(`
     const shortCount = amTrackedMags().reduce((n, m) => n + amCompute(m).weapons.filter((w) => w.short).length, 0);
 
     // Workbench: Avenger (MagsToLoad 14, InventorySize 0.9) is below 2.2 x 14 x 30 L = 924 L
-    const av = weaponsDb.find((w) => w.subtypeId === 'GVK_AvengerGatlingTurret');
+    const av = weaponsDb.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
     selectWeapon(av.id);
     selectAmmo('NATO_25x184mm');
     const warnings = [];
