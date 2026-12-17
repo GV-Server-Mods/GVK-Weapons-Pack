@@ -773,7 +773,7 @@ function magazineEntries(magSbc, blueprints, curation) {
 
 // Hidden legacy blocks Kharak keeps for grids placed before a block id changed (hub GVK-Settings#869). Each is mounted
 // on the same WeaponCore definition as its renamed block, so the Studio lists the weapon once, under the new id.
-const LEGACY_BLOCKS = new Set(['SentinelTurret', 'GVK_AvengerGatlingTurret', 'GVK_AvengerGatlingTurret_NPC']);
+const LEGACY_BLOCKS = new Set(['SentinelTurret', 'GVK_AvengerGatlingTurret']);
 
 // Build the full Studio datasets. csSources: {file: text}; sbc: {magazines, blueprints, cubeBlocks:{file: text}};
 // curation (studio/data/curation.js): {weapons:{[subtypeId]:{id,name,icon}}, magazines:{[subtypeId]:{category,localIcon,...}}}.

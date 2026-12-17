@@ -5,7 +5,7 @@ const SHIPCORE_GROUPS = {
   "source": {
     "repo": "GV-Server-Mods/GVK-ShipCoreFramework",
     "file": "Content/Data/ShipCoreConfig_Groups.xml",
-    "commit": "3987060e1233ffe94a1088f2b341c5dbd70a37ef"
+    "commit": "8fc6af0eebe490890368f2a8f90bcf113a23cbfe"
   },
   "upWeapons": {
     "ConveyorSorter/GVK_AvengerGatlingTurret": 6,

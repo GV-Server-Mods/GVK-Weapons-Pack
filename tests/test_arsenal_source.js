@@ -74,18 +74,19 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
   check('no G-menu tab lists a Sentinel on its own (it sits inside its Gatlings group)', !/SentinelTurret/.test(categories));
 }
 
-// The Avenger (hub GVK-Settings#868): KharakArsenal_AvengerTurret and its NPC copy, with hidden legacy blocks on both old ids.
+// The Avenger (hub GVK-Settings#868): KharakArsenal_AvengerTurret and its NPC copy, and a hidden legacy block on the old player id.
+// The old NPC id has none: NPC content moves to the new ids with no backwards compatibility (owner, 2026-12-13).
 {
-  const OLD = ['GVK_AvengerGatlingTurret', 'GVK_AvengerGatlingTurret_NPC'];
+  const OLD = ['GVK_AvengerGatlingTurret'];
   const player = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
   const npc = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret_NPC');
-  check('the Studio lists the player and the NPC Avenger, and neither legacy Avenger',
+  check('the Studio lists the player and the NPC Avenger, and not the legacy Avenger',
     !!player && !!npc && !built.weapons.some((w) => OLD.includes(w.subtypeId)));
 
-  // Four WeaponCore definitions (sight, pod drive, left and right gun) each mount all four ids once, so they fight the same
+  // Four WeaponCore definitions (sight, pod drive, left and right gun) each mount all three ids once, so they fight the same
   const defs = SP.parseAll(src.cs).weapons.filter((w) => w.subtypeIds.some((s) => /Avenger/.test(s)));
-  const want = ['GVK_AvengerGatlingTurret', 'GVK_AvengerGatlingTurret_NPC', 'KharakArsenal_AvengerTurret', 'KharakArsenal_AvengerTurret_NPC'].join();
-  check('the Avenger\'s four WeaponCore definitions each mount the player, NPC and both legacy ids once',
+  const want = ['GVK_AvengerGatlingTurret', 'KharakArsenal_AvengerTurret', 'KharakArsenal_AvengerTurret_NPC'].join();
+  check('the Avenger\'s four WeaponCore definitions each mount the player, NPC and legacy ids once',
     defs.length === 4 && defs.every((w) => w.subtypeIds.slice().sort().join() === want), defs.map((w) => [w.name, w.subtypeIds]));
 
   const pb = blocks.KharakArsenal_AvengerTurret;
@@ -101,6 +102,7 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
         /<GuiVisible>false<\/GuiVisible>/.test(text) && /<Public>false<\/Public>/.test(text),
       b && [b.displayName, proto(b), b.buildTimeSeconds]);
   }
+  check('no block keeps the old NPC id GVK_AvengerGatlingTurret_NPC', !blocks.GVK_AvengerGatlingTurret_NPC);
   check('the assembler\'s Large Blocks tab queues the player Avenger and not the old id',
     /Class="LargeBlocks" BlueprintSubtypeId="ConveyorSorter\/KharakArsenal_AvengerTurret"/.test(blueprintClasses) &&
       !/GVK_AvengerGatlingTurret/.test(blueprintClasses));

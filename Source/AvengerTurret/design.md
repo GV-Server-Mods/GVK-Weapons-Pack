@@ -8,8 +8,9 @@ straight-walled radome and an armoured plinth, on vanilla materials and built to
 go in a public repo. How to change the frozen model: `HANDOFF.md`.
 
 A Kharak Arsenal gun since 2026-12-16 (hub GVK-Settings#868): this repo is its source, and Kharak-Arsenal's export
-copies the player block with vanilla parts and a public name. The ids before the move, `GVK_AvengerGatlingTurret` and
-`_NPC`, stay as hidden, non-Public "Legacy PD Turret" blocks on the same WeaponCore definitions until a season wipe.
+copies the player block with vanilla parts and a public name. The player id before the move, `GVK_AvengerGatlingTurret`,
+stays as a hidden, non-Public "*Gatling* Legacy PD Turret" on the same WeaponCore definitions until a season wipe; the
+old NPC id has no legacy block (owner, 2026-12-13: NPC content moves with no backwards compatibility).
 The model, the weapon and ammo definitions and every firing value stayed the same.
 
 ## Block

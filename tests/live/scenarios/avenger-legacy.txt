@@ -1,10 +1,7 @@
-# Hub GVK-Settings#868: the hidden legacy Avengers, on the ids Kharak grids carried before the rename to
-# KharakArsenal_AvengerTurret, are not Public and still run under WeaponCore: the Avenger's four definitions mount them.
+# Hub GVK-Settings#868: the hidden legacy Avenger, on the id Kharak grids carried before the rename to
+# KharakArsenal_AvengerTurret, is not Public and still runs under WeaponCore: the Avenger's four definitions mount it.
 # (Whether the guns fire needs the game: in the engine the Avenger's sight never takes a target, see cleanup-avenger.)
 expect def:ConveyorSorter/GVK_AvengerGatlingTurret DisplayName="*Gatling* Legacy PD Turret" Public=false
-expect def:ConveyorSorter/GVK_AvengerGatlingTurret_NPC DisplayName="*NPC-Gatling* Legacy PD Turret" Public=false
 build p LargeBlockBatteryBlock ConveyorSorter/GVK_AvengerGatlingTurret at=here
-build n LargeBlockBatteryBlock ConveyorSorter/GVK_AvengerGatlingTurret_NPC at=here+0,0,40
 until p/Battery working=true within=5
 until p/GVK_AvengerGatlingTurret WC_Grids=true within=10
-until n/GVK_AvengerGatlingTurret_NPC WC_Grids=true within=10

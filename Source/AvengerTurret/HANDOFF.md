@@ -1,7 +1,7 @@
 # Avenger PD Turret — Handoff for Claude
 
 **Repo:** `GVK_Weapons` (branch `main`). **Skill:** load `se-dev-seut` before editing the model.
-**What it is:** the model and WeaponCore setup behind `KharakArsenal_AvengerTurret` and `KharakArsenal_AvengerTurret_NPC` (hidden legacy blocks keep the old `GVK_AvengerGatlingTurret` ids, hub GVK-Settings#868), a `3×3×3` large-grid dual-gatling point-defence turret on vanilla materials, built to the Sentinel's standard. Every step, measurement and owner quote: `build-log.md`. The design and its decisions: `design.md`.
+**What it is:** the model and WeaponCore setup behind `KharakArsenal_AvengerTurret` and `KharakArsenal_AvengerTurret_NPC` (a hidden legacy block keeps the old player id `GVK_AvengerGatlingTurret`, hub GVK-Settings#868), a `3×3×3` large-grid dual-gatling point-defence turret on vanilla materials, built to the Sentinel's standard. Every step, measurement and owner quote: `build-log.md`. The design and its decisions: `design.md`.
 
 ---
 
