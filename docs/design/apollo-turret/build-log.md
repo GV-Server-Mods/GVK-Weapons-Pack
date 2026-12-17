@@ -1551,3 +1551,21 @@ The owner picked "Fix last faults": the four sharp cone panel corners by the 90 
 - Decals facing into their surface: none.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h73_*.png`.
+
+## 2026-12-16: More gaps from the seam picks
+
+The owner asked for one sheet of the remaining spots where a #49 gap could replace Keen's classic seam (`h73_seam_picks.png`: each spot as it is and as a gap, swapped in a copy of the h73 build) and picked five: the prow's side brackets, the six dark panels round the cone, the ring round the cone's foot, the outer edge of the dark ring, and the gun drum's frames. The prow's and the tail's top panels, the breech's rings in the channel, the radome's seams and its arm rings stay Keen's. The lines by the toe slabs were left off the sheet: they lie almost wholly under the slabs (a swap changed 252 pixels of a close view), so they wait for the buried-faces pass.
+
+**Change:** `build_plate.panel_line` draws inside `Decals.gaps`, so the outlines of the six skirt panels and the two brackets are gaps; so are the dark ring's outline (`ring_line`) and the circle on its floor. `import_gun._keen_lines` redraws the drum's painted lines outside the channel (the `_Az` half: both round sides' frames, the channel walls' outlines and the short uprights by the side ports) as the gap at 29 mm instead of the classic seam at 37 mm; the breech's lines in the channel stay Keen's. `_lines` reads the gap's band, so the chamfers on the drum's frame corners stay.
+
+**Checks** on the h74 build:
+- Triangles: base 8,348, azimuth 31,872, elevation 17,853.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO.
+- `check_winding.py`: 65 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: cone and clamps none off; the plate's own fit 827 faces, none off.
+- Groove direction: 1,041 classic seam faces (the gaps have no one-sided groove), none mirrored, reversed, on scratches or split.
+- Mitres: 1,406 joints, 7 broken and 2 sharp, the same as h73, all the check's own.
+- Overlaps of 1 mm2 or more: 21 pairs, the same as h73, all details laid over seams on purpose.
+- Decals facing into their surface: none.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h73_seam_picks.png`, `h74_*.png`.

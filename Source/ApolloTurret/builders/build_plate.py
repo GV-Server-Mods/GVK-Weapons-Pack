@@ -1246,9 +1246,11 @@ def skirt_bolts(side: Side, falls: list[Fall]) -> None:
 
 def panel_line(side: Side, panel: Panel) -> None:
     """A panel's line: up one leg from the floor (straight up the band, then the slope), along the top side and
-    down the other leg, with a small chamfer across each top corner."""
+    down the other leg, with a small chamfer across each top corner. A gap (Decals.gaps), as round a separate plate:
+    the owner picked #49 for the six panels round the cone and the prow's brackets (h73 seam picks, 2026-12-16)."""
     first, last = panel.legs
-    side.over_folds(first.to_floor()[::-1] + panel.line() + last.to_floor())
+    with side.dec.gaps():
+        side.over_folds(first.to_floor()[::-1] + panel.line() + last.to_floor())
 
 
 def panel_decals(side: Side, panel: Panel) -> None:
@@ -1313,7 +1315,7 @@ def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot, borders: Bor
     the plain surface (before its dark faces are sunk or raised: a line round a dark face runs along the foot of
     that pad's wall or the top of that recess's wall, and dec cuts off the half that would lie under the pad or over
     the recess), the bolts seated on the plate as built (Side.seat): the line round the dark ring and the circle on
-    its sunk floor; a bracket on each of the prow's long skirt faces and a recess at the foot of the nose's and the
+    its sunk floor (both gaps); a bracket on each of the prow's long skirt faces and a recess at the foot of the nose's and the
     tail's (each fits between its two seams, RECESS_MARGIN clear of each: the owner's blue mark on the nose's is that
     size); the line round each of the six dark panels round the cone, the recess at each one's foot and its two
     vents. The prow's and the rear block's seams, border lines and what lay on their decks are the shrouds'
@@ -1327,11 +1329,12 @@ def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot, borders: Bor
             panel_decals(side, panel)
             foot_recess(side, panel.skirt, panel_recess_length(panels), RAISE)
     marking_decals(dec, plate, panels)
-    dec.seam(ring_line(plate), UP, closed=True)
-    if foot.floor_line:
-        turns = [2 * math.pi * k / FLOOR_LINE_SEGS for k in range(FLOOR_LINE_SEGS)]
-        dec.seam([Vector((foot.floor_line * math.cos(a), AXIS_Y + foot.floor_line * math.sin(a), BASE_TOP - SUNK))
-                  for a in turns], UP, closed=True)
+    with dec.gaps():    # both edges of the dark ring: the owner's h73 seam picks, 2026-12-16
+        dec.seam(ring_line(plate), UP, closed=True)
+        if foot.floor_line:
+            turns = [2 * math.pi * k / FLOOR_LINE_SEGS for k in range(FLOOR_LINE_SEGS)]
+            dec.seam([Vector((foot.floor_line * math.cos(a), AXIS_Y + foot.floor_line * math.sin(a),
+                              BASE_TOP - SUNK)) for a in turns], UP, closed=True)
     whole = Side(dec, surface, 1)
     nose_x, tail_x = borders.prow[1].x, borders.tail[1].x
     for skirt, seam_x in ((skirt_of(plate, plate.n - 1), nose_x), (skirt_of(plate, plate.n // 2 - 1), tail_x)):
