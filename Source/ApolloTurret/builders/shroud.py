@@ -472,13 +472,14 @@ def fold_recess(side: Side, shroud: Shroud, fold: tuple[Vector, Vector], y: floa
     seam_recess(side, at_y(*fold, y), along, up, PROW_RECESS, shroud.side.n)
 
 
-def axis_arrow(dec: Decals, shroud: Shroud, centre: Vector) -> None:
-    """The white triangle centred at centre on the top's centre line, pointing to the gun's front (-Y) on both
-    shrouds (the owner: "I want the little white arrows pointing to the front of the gun too", 2026-12-15; until
-    h71 each pointed at the turning axis, as it stood beside the dark ring)."""
+def axis_arrow(dec: Decals, centre: Vector, nrm: Vector) -> None:
+    """The white triangle centred at centre on the centre line of a face with normal nrm, pointing to the gun's
+    front (-Y): on both shrouds' tops and under the plate (the owner: "I want the little white arrows pointing to
+    the front of the gun too", 2026-12-15; until h71 each pointed at the turning axis, as it stood beside the dark
+    ring)."""
     base = AXIS_MARK[0]
     depth = base * (ARROW[2] - ARROW[0]) / (ARROW[3] - ARROW[1])      # Atlas2 is square: box ratio = pixel ratio
-    dec.quad(SIGNS, centre, shroud.top.n, Vector((0.0, 1.0, 0.0)), depth, base, ARROW)     # the piece points to -U
+    dec.quad(SIGNS, centre, nrm, Vector((0.0, 1.0, 0.0)), depth, base, ARROW)     # the piece points to -U
 
 
 def hatch(dec: Decals, at, nrm: Vector, up: Vector) -> None:
@@ -556,7 +557,7 @@ def prow_decals(dec: Decals, surface: Surface, prow: Shroud, corners: Corners) -
             seam_bolts(side, prow, [fall.beside(-BOLT_INSET), fall.beside(BOLT_INSET)])
         side.bolt(prow.on_top(half - TOP_BOLT, cut_rear.y + BOLT_INSET))
     start, away = prow.on_top(0.0, neck_y), prow.away()
-    axis_arrow(dec, prow, start + away * AXIS_MARK[1])
+    axis_arrow(dec, start + away * AXIS_MARK[1], prow.top.n)
     near, far = ((prow.on_top(0.0, y) - start).length for y in (inner_y, panel_end))
     first = start + away * ((near + far - ACCESS_HATCH[1]) / 2)
     hatch(dec, lambda a, left: first + away * a + ACROSS * left, prow.top.n, -away)
@@ -596,7 +597,7 @@ def tail_decals(dec: Decals, surface: Surface, tail: Shroud, corners: Corners) -
                   tips=(True, True))
     terminal, away = tail_terminal(tail), tail.away()
     recess_edge = (tail.on_top(0.0, cut_rear.y) - terminal.centre).dot(away) - LONG_RECESS.depth(TAIL_RECESS)
-    axis_arrow(dec, tail, terminal.centre + away * ((terminal.reach() + recess_edge) / 2))
+    axis_arrow(dec, terminal.centre + away * ((terminal.reach() + recess_edge) / 2), tail.top.n)
     seam_recess(whole, tail.on_top(0.0, cut_rear.y), ACROSS, -away, TAIL_RECESS, tail.top.n, DETAILS)
     vent_decals(dec, tail)
 

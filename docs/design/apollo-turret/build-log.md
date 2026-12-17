@@ -1610,3 +1610,18 @@ Of a rough preview (`h76_port_now_vs_open.png`: the plate as it was, and with a 
 - Decal fit: cone and clamps none off; the plate's own fit 825 faces, none off. Groove direction: 1,561 faces, none mirrored, reversed, on scratches or split. Mitres: 1,404 joints, 7 broken and 2 sharp. Overlaps: 21 pairs. Decals facing into their surface: none. (The line tips and the plate's decal counts move by one or two from build to build with no change to their code.)
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h76_port_now_vs_open.png`, `h77_port_pocket.png`.
+
+## 2026-12-16: The underside
+
+The owner: "the entire bottom of the turret needs some panels and details. Use a critic to come up with something simple and clean but interesting for the rare times players see underneath it". A critic proposed "keel and wings": four bays sunk inside a flat rim, two ribs and a keel. Of a rough preview lit from below (`h78_underside_preview.png`), the owner picked "Build, fill the nose bay": the same, plus a mirrored pair of paintable #36 recesses along the nose bay's rear wall, the largest bay and nearly empty.
+
+**Change:** new `builders/underside.py`, called from `footplate.py` after the port's pocket. The bays come from the plate's own outline, not the critic's hand points: inset 0.20 m, clipped by the ribs centred on the waists' corners (y 0.57 and 4.43, 0.20 m wide) and by the keel (x within 0.95), each corner of 90 degrees or less cut 10 cm along each side. One boolean cuts all four in the paint's material; the cutter's section carries the mouth round's first facet 2 mm below the bottom face, so it crosses the face rather than touching it. The decals go into the plate's decal meshes last, so no earlier bolt's random turn moves. `Decals.x_panel` lays the Avenger's split X (Atlas3 #42), right-handed; `shroud.axis_arrow` now takes the face's normal, for the arrows under the plate.
+
+**Checks** on the h78 build:
+- Triangles: base 8,921 (588 more), azimuth 26,653, elevation 15,747.
+- `zfight_scan.py`: no same or flush pairs. Packed: the same 12 decals on their surfaces as h77. `check_buried.py`: 0.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 7 WARN, 4 INFO, as h77.
+- `check_winding.py`: 4 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: cone, clamps, pit, radome and rotor none off; the plate's own fit 847 faces, none off. Groove direction: 1,563 faces, none mirrored, reversed, on scratches or split. Mitres: 1,405 joints, 7 broken and 2 sharp. Overlaps: 21 pairs. Decals facing into their surface: none.
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h78_underside_preview.png`, `h78_underside_below.png`, `h78_underside_low.png`, `h78_underside_wing.png`, `h78_underside_nose.png`.

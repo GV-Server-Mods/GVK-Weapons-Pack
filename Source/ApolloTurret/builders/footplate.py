@@ -2,7 +2,8 @@
 in the order the booleans and the decals need. The shrouds are joined before the plain surface is taken, so lines
 drape over them; their vents are cut after, as the dark faces are sunk and raised, the dark slabs carried up onto
 them. The terminal's recess is cut into the tail's top after the vents, and its mouth cuts the lines off as a dark
-face's does.
+face's does. The underside's bays (underside) are cut beside the conveyor port's pocket; their
+decals go on last.
 """
 from build_plate import (Footprint, Plate, Surface, build_channel, build_pads, build_plate_mesh, build_port_pocket,
                          build_recesses, dark_patches, plate_decals, recess_holes, ring_face, surface_tree)
@@ -10,6 +11,7 @@ from decals import Decals
 from shroud import (build_shroud, build_vent, capped, prow_shroud, shroud_decals, slab_borders, tail_shroud,
                     tail_terminal)
 from terminal import build_terminal
+from underside import build_bays, under_bays, underside_decals
 
 
 def build_footplate(col, parent, foot: Footprint) -> Plate:
@@ -18,6 +20,8 @@ def build_footplate(col, parent, foot: Footprint) -> Plate:
     if foot.channel:
         build_channel(plate_ob, foot, col, parent)
     build_port_pocket(plate_ob)
+    bays = under_bays(plate)
+    build_bays(plate_ob, bays)
     prow, tail = prow_shroud(plate), tail_shroud(plate)
     for shroud in (prow, tail):
         build_shroud(plate_ob, shroud)
@@ -34,5 +38,6 @@ def build_footplate(col, parent, foot: Footprint) -> Plate:
     surface = Surface(plain, surface_tree(plate_ob))
     plate_decals(plate, surface, dec, foot, borders)
     shroud_decals(dec, surface, prow, tail, borders)
+    underside_decals(dec, bays)
     dec.finish("Plate_", col, parent)
     return plate
