@@ -1,0 +1,12 @@
+# Hub GVK-Settings#871: GVK_Weapons is the source of the player Sentinel, KharakArsenal_SentinelTurret, with Kharak's name,
+# Prototech parts and 81 s weld (Kharak Arsenal is generated from it and never loads on Kharak). It sits in the Gatlings
+# variant group, so it is hidden from the vanilla tabs; the game leaves GuiVisible out of a definition when it is true.
+expect world def.errors=none
+expect def:LargeMissileTurret/KharakArsenal_SentinelTurret DisplayName="*Gatling* Sentinel Turret" GuiVisible=false
+expect def:LargeMissileTurret/KharakArsenal_SentinelTurret Components="SteelPlatex78, PrototechMachineryx3, Constructionx470, SmallTubex93, Motorx130, Computerx160, MetalGridx240, SteelPlatex240"
+# BuildTimeSeconds 81: the game welds MaxIntegrity / 81 per second (setk prints it rounded)
+expect def:LargeMissileTurret/KharakArsenal_SentinelTurret MaxIntegrity=59858 IntegrityPointsPerSec=739
+build p LargeBlockBatteryBlock LargeMissileTurret/KharakArsenal_SentinelTurret at=here
+until p/Battery working=true within=5
+# WeaponCore runs the turret: its WC_ controls exist only then
+until p/KharakArsenal_SentinelTurret WC_Grids=true within=10

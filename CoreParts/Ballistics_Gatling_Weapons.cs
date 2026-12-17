@@ -124,7 +124,7 @@ namespace Scripts
 			DropTargetUntilLoaded = false,
 		};
 		// Sentinel only (hub GVK-Settings#864): 120 shots, a 3.2 s pause and a near-instant reload, so a 30-round
-		// Kharak box and a 140-round vanilla box fire the same rhythm. Kharak Arsenal has an identical copy.
+		// Kharak box and a 140-round vanilla box fire the same rhythm.
 		private LoadingDef Ballistics_Gatlings_Sentinel_Loading = new LoadingDef
 		{
 			RateOfFire = 1500,
@@ -154,7 +154,7 @@ namespace Scripts
 		};
 		// Sentinel only (hub GVK-Settings#864): FireSoundNoBurst = false stops the firing loop in the 3.2 s burst pause.
 		// WeaponCore reads it only when a box holds a full burst (vanilla 140); Kharak's 30-round box makes the pause a reload,
-		// which stops the loop anyway. Kharak Arsenal has an identical copy.
+		// which stops the loop anyway.
 		private HardPointAudioDef Ballistics_Gatlings_Sentinel_Audio = new HardPointAudioDef
 		{
 			PreFiringSound = "",
@@ -229,15 +229,26 @@ namespace Scripts
 		};
 
 
-		// The player Sentinel is KharakArsenal_SentinelTurret in Kharak Arsenal (hub GVK-Settings#864, #869), with this same
-		// PartName and values; change both together. This copy keeps the NPC block and the hidden legacy SentinelTurret that
-		// Kharak grids placed before the rename (one weapon setup on both ids). LargeGatlingTurret below starts from it.
+		// The Sentinel, a Kharak Arsenal gun (hub GVK-Settings#871): this is its source. Kharak Arsenal's
+		// tools/Export-FromServerPack.ps1 copies it, with the helpers and ammo it uses, and keeps only the player mount.
+		// One weapon setup on the player block, the NPC block and the hidden legacy SentinelTurret that Kharak grids placed
+		// before the rename (hub GVK-Settings#869). LargeGatlingTurret below starts from it.
 		WeaponDefinition SentinelTurret => new WeaponDefinition
 		{
             Assignments = new ModelAssignmentsDef
             {
                 MountPoints = new[]
                 {
+                    new MountPointDef
+                    {
+                        SubtypeId = "KharakArsenal_SentinelTurret",
+                        SpinPartId = "SentinelBarrel",
+                        MuzzlePartId = "MissileTurretBarrels",
+                        AzimuthPartId = "MissileTurretBase1",
+                        ElevationPartId = "MissileTurretBarrels",
+                        DurabilityMod = 0.5f,
+                        IconName = "None",
+                    },
                     new MountPointDef
                     {
                         SubtypeId = "KharakArsenal_SentinelTurret_NPC",
