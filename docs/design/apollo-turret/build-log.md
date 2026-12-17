@@ -1594,4 +1594,19 @@ The owner picked "Hidden faces first": the buried-face cull and the whole-model 
 - Mitres: 1,405 joints, 7 broken and 2 sharp, as h73. Overlaps: 21 pairs, as h73. Decals facing into their surface: none.
 - 24 views rendered before and after: only the terminal screen (2 mm higher) and the side conduits' caps (4 mm shorter) differ.
 
-**Left:** the plate's bottom covers the slimmed conveyor port, and two 11 mm strips of its frame lie level with the bottom and flicker yellow through it. The owner decides whether the plate opens under the port.
+**Left:** the plate's bottom covers the slimmed conveyor port, and two 11 mm strips of its frame lie level with the bottom and flicker yellow through it (opened in h77).
+
+## 2026-12-16: The conveyor port opened from below
+
+Of a rough preview (`h76_port_now_vs_open.png`: the plate as it was, and with a box cut under the port), the owner picked "Open the plate": the base's bottom conveyor port shows from below as a vanilla port and the Artemis's do.
+
+**Change:** `build_plate.build_port_pocket` cuts a pocket of the port's outline (the convex hull of its corners seen from below, the eight-sided frame) from 5 cm under the plate's bottom up to the port's top, 23 cm up, before the shrouds and the decals (`footplate.py`). Its walls and roof lie on the port's sides and top, facing them, so nothing flickers; the strip of wall under the frame, 13 to 23 mm, is dark metal, as the plate's other cuts are.
+
+**Checks** on the h77 build:
+- Triangles: base 8,333, azimuth 26,653, elevation 15,747.
+- `zfight_scan.py`: no same or flush pairs; the port and the pocket touch back to back. Packed: only the 12 decals on their surfaces that the export's decal snap moves. `check_buried.py`: 0.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 7 WARN, 4 INFO: paintable white is 39% of the visible surface, 1 point under the band, as the port's yellow and dark hatch take part of the bottom; yellow with no decals moved from INFO to PASS.
+- `check_winding.py`: 4 closed parts, 0 inside out. `sweep_check.py`: clear at every angle.
+- Decal fit: cone and clamps none off; the plate's own fit 825 faces, none off. Groove direction: 1,561 faces, none mirrored, reversed, on scratches or split. Mitres: 1,404 joints, 7 broken and 2 sharp. Overlaps: 21 pairs. Decals facing into their surface: none. (The line tips and the plate's decal counts move by one or two from build to build with no change to their code.)
+
+Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h76_port_now_vs_open.png`, `h77_port_pocket.png`.
