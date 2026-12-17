@@ -1,0 +1,18 @@
+# Hub GVK-Settings#876: the hidden legacy ARYXHurricaneCannon, on the id Kharak grids carried before the Hurricane became
+# KharakArsenal_ThorTurret, is not Public and fires like the Thor: it is mounted on the same WeaponCore definition
+# (PartName "Thor Turret"). The old NPC id ARYXHurricaneCannon_NPC is gone (owner, 2026-12-13).
+expect def:LargeMissileTurret/ARYXHurricaneCannon DisplayName="*H.Cannon* Legacy Turret" Public=false
+set player rep:SPRT=-1000
+build gun LargeBlockBatteryBlock LargeMissileTurret/ARYXHurricaneCannon at=here
+until gun/ARYXHurricaneCannon WC_Grids=true within=10
+set gun owner=player:None
+set gun/ARYXHurricaneCannon OnOff=false
+set gun/ARYXHurricaneCannon item:AmmoMagazine/Ballistics_HeavyCannon=2
+expect gun/ARYXHurricaneCannon item:AmmoMagazine/Ballistics_HeavyCannon=2
+build tgt LargeBlockArmorBlock@-1,0,0 LargeBlockArmorBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockBatteryBlock@0,0,-1 LargeDecoy@1,0,-1 at=gun/ARYXHurricaneCannon+0,8,-600 noplate
+# A tiny damage modifier keeps the target standing (WeaponCore never targets an indestructible grid, AiDatabase.cs:390).
+set tgt owner=pirate dmgmod=0.01
+set gun/ARYXHurricaneCannon OnOff=true
+wait 1
+set gun/ARYXHurricaneCannon shots=0
+until gun/ARYXHurricaneCannon shots>=2 within=60

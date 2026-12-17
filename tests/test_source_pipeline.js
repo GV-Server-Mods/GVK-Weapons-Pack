@@ -36,16 +36,16 @@ if (base && base.Trajectory) {
   check('base magazine intact', base.AmmoMagazine === 'Ballistics_HeavyCannon', base.AmmoMagazine);
 }
 
-const hurricane = r.weapons.find((w) => w.subtypeIds.includes('ARYXHurricaneCannon'));
+const thor = r.weapons.find((w) => w.subtypeIds.includes('KharakArsenal_ThorTurret'));
 const odinW = r.weapons.find((w) => w.subtypeIds.includes('odin'));
-check('Hurricane weapon def found', !!hurricane);
+check('Thor weapon def found', !!thor);
 check('Odin weapon def found', !!odinW);
-if (hurricane) {
-  check('Hurricane assignedAmmos = [Ballistics_HeavyCannon]',
-    JSON.stringify(hurricane.assignedAmmos) === '["Ballistics_HeavyCannon"]',
-    JSON.stringify(hurricane.assignedAmmos));
-  check('Hurricane NPC subtype present', hurricane.subtypeIds.includes('ARYXHurricaneCannon_NPC'));
-  check('Hurricane PartName', /hurricane/i.test(hurricane.name), hurricane.name);
+if (thor) {
+  check('Thor assignedAmmos = [Ballistics_HeavyCannon]',
+    JSON.stringify(thor.assignedAmmos) === '["Ballistics_HeavyCannon"]',
+    JSON.stringify(thor.assignedAmmos));
+  check('Thor NPC subtype present', thor.subtypeIds.includes('KharakArsenal_ThorTurret_NPC'));
+  check('Thor PartName', /thor/i.test(thor.name), thor.name);
 }
 if (odinW) {
   check('Odin assignedAmmos = [Ballistics_HeavyCannon_Odin]',
@@ -93,15 +93,15 @@ console.log('built: weapons', built.weapons.length, '| ammos', Object.keys(built
 check('M2 build: zero errors (incl. phantom-magazine scan)', built.errors.length === 0,
   built.errors.slice(0, 4).join(' | '));
 
-const bHur = built.weapons.find((w) => w.subtypeId === 'ARYXHurricaneCannon');
+const bThor = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_ThorTurret');
 const bOdin = built.weapons.find((w) => w.subtypeId === 'odin');
 const bOdinNpc = built.weapons.find((w) => w.subtypeId === 'odin_NPC');
-check('built Hurricane keeps curated id', bHur && bHur.id === 'L__Heavy_Cannon_Hurricane_Turret', bHur && bHur.id);
-check('built Hurricane displayName from SBC', bHur && bHur.displayName === '*H.Cannon* Hurricane Turret',
-  bHur && bHur.displayName);
-check('built Hurricane magazineSize 1 (480mm)', bHur && bHur.magazineSize === 1, bHur && bHur.magazineSize);
-check('built Hurricane ammo = 480mm round', bHur && bHur.ammoName === 'Ballistics_HeavyCannon', bHur && bHur.ammoName);
-check('built Hurricane components from SBC', bHur && bHur.components.length > 5, bHur && bHur.components.length);
+check('built Thor keeps curated id', bThor && bThor.id === 'L__Heavy_Cannon_Thor_Turret', bThor && bThor.id);
+check('built Thor displayName from SBC', bThor && bThor.displayName === '*H.Cannon* Thor Turret',
+  bThor && bThor.displayName);
+check('built Thor magazineSize 1 (480mm)', bThor && bThor.magazineSize === 1, bThor && bThor.magazineSize);
+check('built Thor ammo = 480mm round', bThor && bThor.ammoName === 'Ballistics_HeavyCannon', bThor && bThor.ammoName);
+check('built Thor components from SBC', bThor && bThor.components.length > 5, bThor && bThor.components.length);
 check('built Odin exists', !!bOdin);
 check('built Odin ammo = Odin round', bOdin && bOdin.ammoName === 'Ballistics_HeavyCannon_Odin', bOdin && bOdin.ammoName);
 check('built Odin maxTrajectory 4300 (from clone)', bOdin && bOdin.maxTrajectory === 4300, bOdin && bOdin.maxTrajectory);

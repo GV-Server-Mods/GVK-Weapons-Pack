@@ -30,10 +30,10 @@ gate('zero parse errors (incl. unresolved-magazine scan)', built.errors.length &
 gate('zero unresolved weapon -> ammo references', built.warnings.length && built.warnings.join('\nGATE FAIL: '));
 
 // Spot checks on the pair that started all this — cheap insurance against parser regressions.
-const hurricane = built.weapons.find((w) => w.subtypeId === 'ARYXHurricaneCannon');
+const thor = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_ThorTurret');
 const odin = built.weapons.find((w) => w.subtypeId === 'odin');
-gate('Hurricane resolves to the 480mm round', !hurricane ? 'Hurricane entry missing'
-  : hurricane.ammoName !== 'Ballistics_HeavyCannon' && `Hurricane ammo = ${hurricane.ammoName}`);
+gate('Thor resolves to the 480mm round', !thor ? 'Thor entry missing'
+  : thor.ammoName !== 'Ballistics_HeavyCannon' && `Thor ammo = ${thor.ammoName}`);
 gate('Odin resolves to its clone round (MaxTrajectory 4300)', !odin ? 'Odin entry missing'
   : odin.ammoName !== 'Ballistics_HeavyCannon_Odin' ? `Odin ammo = ${odin.ammoName}`
   : odin.maxTrajectory !== 4300 && `Odin maxTrajectory = ${odin.maxTrajectory}`);

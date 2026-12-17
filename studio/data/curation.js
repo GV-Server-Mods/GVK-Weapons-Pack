@@ -306,15 +306,15 @@ const STUDIO_CURATION = {
       "name": "(L) Gatling Avenger Turret [NPC]",
       "icon": "icons/L__Gatling_Avenger_Turret_NPC.png"
     },
-    "ARYXHurricaneCannon": {
-      "id": "L__Heavy_Cannon_Hurricane_Turret",
-      "name": "(L) Heavy Cannon Hurricane Turret",
-      "icon": "icons/L__Heavy_Cannon_Hurricane_Turret.png"
+    "KharakArsenal_ThorTurret": {
+      "id": "L__Heavy_Cannon_Thor_Turret",
+      "name": "(L) Heavy Cannon Thor Turret",
+      "icon": "icons/L__Heavy_Cannon_Thor_Turret.png"
     },
-    "ARYXHurricaneCannon_NPC": {
-      "id": "L__Heavy_Cannon_Hurricane_Turret_NPC",
-      "name": "(L) Heavy Cannon Hurricane Turret [NPC]",
-      "icon": "icons/L__Heavy_Cannon_Hurricane_Turret_NPC.png"
+    "KharakArsenal_ThorTurret_NPC": {
+      "id": "L__Heavy_Cannon_Thor_Turret_NPC",
+      "name": "(L) Heavy Cannon Thor Turret [NPC]",
+      "icon": "icons/L__Heavy_Cannon_Thor_Turret_NPC.png"
     },
     "odin": {
       "id": "L__Heavy_Cannon_Odin_Turret",

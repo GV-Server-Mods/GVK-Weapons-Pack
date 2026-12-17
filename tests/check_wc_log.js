@@ -14,12 +14,15 @@ const path = require('path');
 //   tracking its loaded ammo (WeaponHand.cs:131).
 // - "Invalid PartState Loaded, Re-init": a newly built custom turret controller's settings record starts empty
 //   (ControlData.cs:38); saved settings survive a reload (scenario wc-turret-controller-reload).
+// - The Thor's barrels recoil as custom child parts of a vanilla turret subpart, so WeaponCore updates the world
+//   matrix of all its subparts every tick (PlatformInit.cs:257, a known CPU cost of the model, hub GVK-Settings#876).
 const NORMAL = new RegExp(' - (Logging Started|WC Version: \\d+'
   + "|WeaponDef '[^']+' has the vanilla subtype \\S+ with: a different part name"
   + "|WeaponDef '[^']+' was overriden for \\S+! prev prio: -2147483648 --> new prio: 0, old mod: \\S+, new mod: GVK_Weapons"
   + '|Proximity Flak has large largeCollisionSize: 10 meters'
   + '|creating new storage for: loading:True - isMe:True - \\d+\\[\\d+\\] - AdvancedHandHeldLauncherItem'
-  + '|Invalid PartState Loaded, Re-init)');
+  + '|Invalid PartState Loaded, Re-init'
+  + '|\\[(KharakArsenal_ThorTurret(_NPC)?|ARYXHurricaneCannon)\\] - type:Animation - part\\[salvo_barrel_[12]\\] is forcing NeedsWorld on all subparts)');
 
 function newestLog() {
   const kit = process.env.SETK_HOME;
