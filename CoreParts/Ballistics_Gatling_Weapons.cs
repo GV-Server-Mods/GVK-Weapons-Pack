@@ -701,6 +701,10 @@ namespace Scripts
             ProhibitSubsystemChanges = false,
         };
 
+        // The Avenger, a Kharak Arsenal gun (hub GVK-Settings#868, #871): these four definitions are its source. Kharak
+        // Arsenal's tools/Export-FromServerPack.ps1 copies them and keeps only the player mount. Each mounts the player
+        // block, the NPC block and the hidden legacy GVK_AvengerGatlingTurret and _NPC that Kharak grids placed before the
+        // rename, so all four ids fight the same.
         // The sight (radome drum) is the non-firing aim weapon the guns are slaved to (owner, 2026-11-29).
         WeaponDefinition GVK_AvengerGatlingTurret_Aim => new WeaponDefinition
         {
@@ -708,6 +712,24 @@ namespace Scripts
             {
                 MountPoints = new[]
                 {
+                    new MountPointDef
+                    {
+                        SubtypeId = "KharakArsenal_AvengerTurret",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerSight",
+                        AzimuthPartId = "AvengerAzimuth",
+                        ElevationPartId = "AvengerSight",
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef
+                    {
+                        SubtypeId = "KharakArsenal_AvengerTurret_NPC",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerSight",
+                        AzimuthPartId = "AvengerAzimuth",
+                        ElevationPartId = "AvengerSight",
+                        DurabilityMod = 0.5f,
+                    },
                     new MountPointDef
                     {
                         SubtypeId = "GVK_AvengerGatlingTurret",
@@ -800,6 +822,24 @@ namespace Scripts
             {
                 MountPoints = new[]
                 {
+                    new MountPointDef
+                    {
+                        SubtypeId = "KharakArsenal_AvengerTurret",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerElevCenter",
+                        AzimuthPartId = "AvengerAzimuth",
+                        ElevationPartId = "AvengerElevCenter",
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef
+                    {
+                        SubtypeId = "KharakArsenal_AvengerTurret_NPC",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerElevCenter",
+                        AzimuthPartId = "AvengerAzimuth",
+                        ElevationPartId = "AvengerElevCenter",
+                        DurabilityMod = 0.5f,
+                    },
                     new MountPointDef
                     {
                         SubtypeId = "GVK_AvengerGatlingTurret",
@@ -896,6 +936,24 @@ namespace Scripts
                 {
                     new MountPointDef
                     {
+                        SubtypeId = "KharakArsenal_AvengerTurret",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerMantletL",
+                        AzimuthPartId = "AvengerMantletL",   // the pod rides on AvengerElevCenter; only the mantlet toes in
+                        ElevationPartId = "AvengerMantletL", // same part: azimuth-only (WeaponController.UpdatePivotPos)
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef
+                    {
+                        SubtypeId = "KharakArsenal_AvengerTurret_NPC",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerMantletL",
+                        AzimuthPartId = "AvengerMantletL",   // the pod rides on AvengerElevCenter; only the mantlet toes in
+                        ElevationPartId = "AvengerMantletL", // same part: azimuth-only (WeaponController.UpdatePivotPos)
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef
+                    {
                         SubtypeId = "GVK_AvengerGatlingTurret",
                         SpinPartId = "",
                         MuzzlePartId = "AvengerMantletL",
@@ -988,6 +1046,24 @@ namespace Scripts
             {
                 MountPoints = new[]
                 {
+                    new MountPointDef
+                    {
+                        SubtypeId = "KharakArsenal_AvengerTurret",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerMantletR",
+                        AzimuthPartId = "AvengerMantletR",   // the pod rides on AvengerElevCenter; only the mantlet toes in
+                        ElevationPartId = "AvengerMantletR", // same part: azimuth-only (WeaponController.UpdatePivotPos)
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef
+                    {
+                        SubtypeId = "KharakArsenal_AvengerTurret_NPC",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerMantletR",
+                        AzimuthPartId = "AvengerMantletR",   // the pod rides on AvengerElevCenter; only the mantlet toes in
+                        ElevationPartId = "AvengerMantletR", // same part: azimuth-only (WeaponController.UpdatePivotPos)
+                        DurabilityMod = 0.5f,
+                    },
                     new MountPointDef
                     {
                         SubtypeId = "GVK_AvengerGatlingTurret",

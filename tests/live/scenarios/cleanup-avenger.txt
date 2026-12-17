@@ -3,7 +3,7 @@
 # last season's build fired in 1 of 3), so its side guns never fire.
 # The Avenger Turret, eight magazines, at a large grid 300 m away: the side guns hit it.
 set player rep:SPRT=-1000
-build gun LargeBlockBatteryBlock ConveyorSorter/GVK_AvengerGatlingTurret at=here
+build gun LargeBlockBatteryBlock ConveyorSorter/KharakArsenal_AvengerTurret at=here
 set gun owner=player:None
 wait 2
 set gun/Avenger item:AmmoMagazine/NATO_25x184mm=8

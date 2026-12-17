@@ -296,12 +296,12 @@ const STUDIO_CURATION = {
       "name": "(S) Gatling Gimbal [NPC]",
       "icon": "icons/S__Gatling_Gimbal_NPC.png"
     },
-    "GVK_AvengerGatlingTurret": {
+    "KharakArsenal_AvengerTurret": {
       "id": "L__Gatling_Avenger_Turret",
       "name": "(L) Gatling Avenger Turret",
       "icon": "icons/L__Gatling_Avenger_Turret.png"
     },
-    "GVK_AvengerGatlingTurret_NPC": {
+    "KharakArsenal_AvengerTurret_NPC": {
       "id": "L__Gatling_Avenger_Turret_NPC",
       "name": "(L) Gatling Avenger Turret [NPC]",
       "icon": "icons/L__Gatling_Avenger_Turret_NPC.png"

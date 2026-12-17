@@ -9395,9 +9395,9 @@ const BUNDLED_WEAPONS_DATA = [
       }
     ],
     "icon": "icons/L__Gatling_Avenger_Turret.png",
-    "subtypeId": "GVK_AvengerGatlingTurret",
+    "subtypeId": "KharakArsenal_AvengerTurret",
     "blockTypeId": "ConveyorSorter",
-    "blockSubtypeId": "GVK_AvengerGatlingTurret",
+    "blockSubtypeId": "KharakArsenal_AvengerTurret",
     "ammoName": "NATO_25x184mm",
     "buildTimeSeconds": 142,
     "pcu": 6,
@@ -9421,7 +9421,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*Gatling* Avenger Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "When you have ammo to spare and one CIWS isn't enough, you use the Avenger. Made by Consty Designs.\n\t\t\t\t[Uses 25mm KE]",
+    "description": "When you have ammo to spare and one CIWS isn't enough, you use the Avenger.\n\t\t\t\t[Uses 25mm KE]",
     "criticalComponent": "Computer",
     "size": {
       "x": 3,
@@ -9552,9 +9552,9 @@ const BUNDLED_WEAPONS_DATA = [
       }
     ],
     "icon": "icons/L__Gatling_Avenger_Turret_NPC.png",
-    "subtypeId": "GVK_AvengerGatlingTurret_NPC",
+    "subtypeId": "KharakArsenal_AvengerTurret_NPC",
     "blockTypeId": "ConveyorSorter",
-    "blockSubtypeId": "GVK_AvengerGatlingTurret_NPC",
+    "blockSubtypeId": "KharakArsenal_AvengerTurret_NPC",
     "ammoName": "NATO_25x184mm",
     "buildTimeSeconds": 142,
     "pcu": 6,

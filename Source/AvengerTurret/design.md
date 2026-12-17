@@ -1,11 +1,16 @@
 # Avenger PD Turret: design
 
-The model and WeaponCore setup behind `GVK_AvengerGatlingTurret` ("*Gatling* Avenger Turret") and
-`GVK_AvengerGatlingTurret_NPC`: a 3 x 3 x 3 large-grid point-defence turret with twin 6-barrel gatlings, a squat
+The model and WeaponCore setup behind `KharakArsenal_AvengerTurret` ("*Gatling* Avenger Turret") and
+`KharakArsenal_AvengerTurret_NPC`: a 3 x 3 x 3 large-grid point-defence turret with twin 6-barrel gatlings, a squat
 straight-walled radome and an armoured plinth, on vanilla materials and built to the Sentinel's standard
 (`Source/GatlingTurret/design.md`). It replaced the old `HWK_TwinPointDefense` model. Reference photos:
 `ref_avenger_high3q.jpg`, `ref_avenger_low3q.png`, `ref_avenger_side.png`, local only until the owner says they can
 go in a public repo. How to change the frozen model: `HANDOFF.md`.
+
+A Kharak Arsenal gun since 2026-12-16 (hub GVK-Settings#868): this repo is its source, and Kharak-Arsenal's export
+copies the player block with vanilla parts and a public name. The ids before the move, `GVK_AvengerGatlingTurret` and
+`_NPC`, stay as hidden, non-Public "Legacy PD Turret" blocks on the same WeaponCore definitions until a season wipe.
+The model, the weapon and ammo definitions and every firing value stayed the same.
 
 ## Block
 

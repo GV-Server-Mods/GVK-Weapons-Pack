@@ -25,7 +25,7 @@ const OLD_TELEMETRY = ['Alpha Volley', 'Volley Alpha', 'Effective RPM', /Effecti
 // Renders Telemetry for every player weapon and each ammo it can load
 const tel = studio.run(`(() => {
   let pairs = 0;
-  benchmarkWeapon = weaponsDb.find((w) => w.subtypeId === 'GVK_AvengerGatlingTurret');
+  benchmarkWeapon = weaponsDb.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
   benchmarkAmmoKey = getSelectableAmmos(benchmarkWeapon)[0];
   for (const w of getFilterableWeapons()) {
     for (const k of getSelectableAmmos(w)) {

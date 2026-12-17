@@ -113,7 +113,7 @@ const m = studio.run(`(() => {
   }
   // Quick compare and comparison table: a fixed gun against a turret, then the turret against itself
   const gun = weaponsDb.find((x) => x.subtypeId === 'SmallGatlingGun');
-  const turret = weaponsDb.find((x) => x.subtypeId === 'GVK_AvengerGatlingTurret');
+  const turret = weaponsDb.find((x) => x.subtypeId === 'KharakArsenal_AvengerTurret');
   benchmarkWeapon = turret;
   benchmarkAmmoKey = getSelectableAmmos(turret)[0];
   selectWeapon(gun.id);
@@ -148,7 +148,7 @@ const g = studio.run(`(() => {
     return { sub: w.subtypeId, type: w.type, pd: !!w.pdProjectiles, gimbal: arc.isGimbal, limited: arc.isLimitedArc,
       mount: text('qcMountActive'), azEl: text('outTraverseAzEl'), role: getWeaponRole(w).id };
   };
-  const base = weaponsDb.find((x) => x.subtypeId === 'GVK_AvengerGatlingTurret');
+  const base = weaponsDb.find((x) => x.subtypeId === 'KharakArsenal_AvengerTurret');
   const narrow = Object.assign({}, base, { id: 'TEST_NarrowTurret', subtypeId: 'TEST_NarrowTurret', minAzimuth: -60, maxAzimuth: 60 });
   weaponsDb.push(narrow);
   const out = {

@@ -22,14 +22,14 @@ const r = studio.run(`(() => {
   const gat = cyc('LargeGatlingTurret');
   return {
     sentinel: dps('KharakArsenal_SentinelTurret'), gatlings: ['LargeGatlingTurret', 'SmallGatlingGun', 'SmallGatlingGun_Gimbal'].map(dps),
-    avenger: dps('GVK_AvengerGatlingTurret'),
+    avenger: dps('KharakArsenal_AvengerTurret'),
     gat: { cycle: Math.round(gat.totalCycleSec * 60), spool: Math.round(gat.spoolSec * 60), tps: gat.ticksPerShot, burst: gat.burstRpm },
-    av: (() => { const c = cyc('GVK_AvengerGatlingTurret'); return { tps: c.ticksPerShot, burst: c.burstRpm, perBarrel: c.burstRpmPerBarrel }; })(),
+    av: (() => { const c = cyc('KharakArsenal_AvengerTurret'); return { tps: c.ticksPerShot, burst: c.burstRpm, perBarrel: c.burstRpmPerBarrel }; })(),
     hydra: cyc('ARYXHydraTurret').ticksPerShot,
     oki: (() => { const c = cyc('OKIDesignator'); return { rpm: c.effectiveRps * 60, cycle: c.totalCycleSec }; })(),
     radar: getEngagementRange(W('ARYXSmallRadar'), A(W('ARYXSmallRadar')), false),
     maxRange: getModMaxMetrics().maxRange,
-    uiAvenger: ui('GVK_AvengerGatlingTurret'),
+    uiAvenger: ui('KharakArsenal_AvengerTurret'),
     uiGatling: ui('LargeGatlingTurret'),
     uiGriffin: ui('GVK_GriffinMissileTurret'),
     uiTorpedo: ui('LargeBlockTorpedoLauncher'),
