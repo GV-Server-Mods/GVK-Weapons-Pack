@@ -18,7 +18,7 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import ARTEMIS_BLEND, KEEN_SMOOTH, Z_BORE, Z_BOTTOM, add_smooth_by_angle
-from decals import BOLT, BOLT_CLEAR, CLASSIC_SEAM, GAP_SEAM, GAP_W, SEAM_W, SEAMS, SHARP_TURN, SUNKEN_BOLT, corner_cut
+from decals import BOLT, BOLT_CLEAR, CLASSIC_SEAM, SEAM_W, SEAMS, SHARP_TURN, SUNKEN_BOLT, corner_cut
 
 ELEV = ["Barrel_EmissiveRails", "Barrel_ThreeBlades", "Breech_Coupler", "Breech_DorsalCore",
         "Breech_GroovedDrum", "Breech_LaunchRingEmissive", "Breech_RearCap", "Breech_SabotBore",
@@ -51,12 +51,10 @@ CHAMFER_SHARE = 0.175
 SEAM_V = (0.4834, 0.5166)   # the Atlas4 line piece's v, across a line
 # The Artemis's painted lines are that piece 17 mm across on Atlas4_Colorable. In the Apollo's copy they are the Apollo's
 # own: Keen's classic seam on SEAMS, SEAM_W across about the same centre line (the owner: "Keen seam, 37 mm",
-# 2026-12-14). The dark ones stay. Those outside the channel, the drum's frames, are gaps instead (GAP_SEAM, GAP_W: the
-# owner's h73 seam picks, 2026-12-16); those on the breech inside it stay Keen's.
+# 2026-12-14). The dark ones stay.
 ARTEMIS_SEAMS = "Atlas4_Colorable"
 ARTEMIS_SEAM_W = 0.017
 KEEN_V = (CLASSIC_SEAM[1], CLASSIC_SEAM[3])
-GAP_V = (GAP_SEAM[1], GAP_SEAM[3])
 NODE = 0.002                 # line ends closer than this meet
 # The Artemis frames each drum half's round side with lines 8.5 cm in from its edges. In the Apollo's copy they stand
 # 5 cm in, as the cone's lines do from theirs (the owner: "I want those seam lines on the cone and on the gun to have
@@ -136,11 +134,6 @@ class _Line:
 def _in_saddle(c):
     """Breech saddle post, its struts and centre trim (Artemis coords): replaced by the trunnion hanging."""
     return abs(c.x) < 0.30 and -0.93 < c.z < -0.35 and 2.15 < c.y < 2.85
-
-
-def _in_gun(c):
-    """In the central channel above its floor (Artemis coords): the part that rides the elevation."""
-    return abs(c.x) < CHANNEL_X and c.z > CHANNEL_FLOOR_Z
 
 
 def _in_channel_floor(c):
@@ -472,11 +465,11 @@ Corner = tuple[Vector, Vector]      # a line face's corner: its point and its uv
 
 
 def _lines(bm, uv, mw: Matrix) -> list[_Line]:
-    """The straight runs of the lines in bm: the Atlas4 line piece, Keen's classic seam or the gap."""
+    """The straight runs of the Atlas4 line piece in bm."""
     out = []
     for f in bm.faces:
         corners = [(mw @ loop.vert.co, loop[uv].uv.copy()) for loop in f.loops]
-        if len(corners) != 4 or any(min(abs(st.y - v) for v in SEAM_V + KEEN_V + GAP_V) > 0.004 for _, st in corners):
+        if len(corners) != 4 or any(min(abs(st.y - v) for v in SEAM_V + KEEN_V) > 0.004 for _, st in corners):
             continue
         us = sorted({round(st.x, 5) for _, st in corners})
         ends = [sorted((c for c in corners if round(c[1].x, 5) == u), key=lambda c: c[1].y) for u in us]
@@ -621,11 +614,10 @@ def _widen(f, uv, factor: float) -> bool:
 
 
 def _keen_lines(objs) -> None:
-    """The Artemis's painted lines redrawn as Keen's classic seam, SEAM_W across; the drum's frames outside the
-    channel as gaps, GAP_W across."""
+    """The Artemis's painted lines redrawn as Keen's classic seam, SEAM_W across."""
     seams = bpy.data.materials[SEAMS]
     for n in SEAM_DECALS:
-        me, mw = objs[n].data, objs[n].matrix_world
+        me = objs[n].data
         names = [m.name.split(".")[0] if m else "" for m in me.materials]
         if ARTEMIS_SEAMS not in names:
             continue
@@ -636,18 +628,16 @@ def _keen_lines(objs) -> None:
         bm.from_mesh(me)
         uv = bm.loops.layers.uv.active
         faces = [f for f in bm.faces if f.material_index == source and _on_band(f, uv, SEAM_V)]
-        gaps = {f for f in faces if n == "Decals_DrumSeams" and not _in_gun(mw @ f.calc_center_median())}
         bmesh.ops.split_edges(bm, edges=list({e for f in faces for e in f.edges}))
-        widened = sum(_widen(f, uv, (GAP_W if f in gaps else SEAM_W) / ARTEMIS_SEAM_W) for f in faces)
+        widened = sum(_widen(f, uv, SEAM_W / ARTEMIS_SEAM_W) for f in faces)
         for f in faces:
-            band = GAP_V if f in gaps else KEEN_V
             for loop in f.loops:
                 share = (loop[uv].uv.y - SEAM_V[0]) / (SEAM_V[1] - SEAM_V[0])
-                loop[uv].uv.y = band[0] + share * (band[1] - band[0])
+                loop[uv].uv.y = KEEN_V[0] + share * (KEEN_V[1] - KEEN_V[0])
             f.material_index = target
         bm.to_mesh(me)
         bm.free()
-        print("keen lines on %s: %d faces (%d gaps), %d widened" % (n, len(faces), len(gaps), widened))
+        print("keen lines on %s: %d faces, %d widened" % (n, len(faces), widened))
 
 
 def _chamfer_seams(objs, world) -> None:
@@ -716,6 +706,8 @@ def import_gun(col, base_root, az_root, el_root):
         place(objs[n], base_root, lift_port)
 
     # Split each decal object between the azimuth (outside the channel) and elevation (inside it) parts.
+    def in_gun(c):
+        return abs(c.x) < CHANNEL_X and c.z > CHANNEL_FLOOR_Z
     for n in DECALS:
         o = objs[n]
         el = o.copy()
@@ -723,11 +715,11 @@ def import_gun(col, base_root, az_root, el_root):
         col.objects.link(el)
         el.name = n + "_El"
         o.name = n + "_Az"
-        if _keep_faces(el, _in_gun):
+        if _keep_faces(el, in_gun):
             place(el, el_root, lift_gun, world[n])
         else:
             bpy.data.objects.remove(el)
-        _keep_faces(o, lambda c: not _in_gun(c))
+        _keep_faces(o, lambda c: not in_gun(c))
         place(o, az_root, lift_gun, world[n])
 
     bpy.data.objects.remove(objs[ROOT])

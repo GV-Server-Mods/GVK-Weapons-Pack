@@ -1569,3 +1569,7 @@ The owner asked for one sheet of the remaining spots where a #49 gap could repla
 - Decals facing into their surface: none.
 
 Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h73_seam_picks.png`, `h74_*.png`.
+
+## 2026-12-16: The h74 gaps back to Keen's seam
+
+Of the h74 comparison (`h74_gaps_h73_vs_h74.png`), the owner: "1-5 should be keen seams then". All five spots built as gaps in h74 (the prow's side brackets, the six dark skirt panels, the ring round the cone's foot, the dark ring's outer edge, the gun drum's frames) are Keen's classic seam again: `build_plate.py`, `decals.py` and `import_gun.py` are back to h73 as they were, so the model is the h73 build and its checks stand.

@@ -75,9 +75,7 @@ LINE_WIDTHS = {LIGHT_BANDS: THIN_W, DARK_BANDS: THIN_W}         # each material'
 # #49, a groove with near-symmetric walls (2048 x 27 px, transparent round its box, even along U), on SEAMS at the
 # classic seam's texel size, 29 mm. On the access hatches and the lines splitting the shrouds from the footplate (the
 # owner, from the h70 sheet: "I want the access hatches to be 49", "the horizontal lines that split the raised
-# shrouds from the footplate to be 49 too", 2026-12-15), and from the h73 seam picks (2026-12-16) round the dark panels
-# on the skirts and the prow's brackets, on both edges of the dark ring and on the gun drum's frames (import_gun).
-# Drawn inside Decals.gaps().
+# shrouds from the footplate to be 49 too", 2026-12-15). Drawn inside Decals.gaps().
 GAP_SEAM = (0.0, 0.2954, 1.0, 0.3086)
 GAP_W = 0.029
 # Its bolts, on the same material and atlas: bolt head #1, a round head with two opposed notches (Decals_Atlas_A_01,
