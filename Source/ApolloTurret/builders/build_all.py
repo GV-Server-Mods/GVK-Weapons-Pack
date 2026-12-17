@@ -21,6 +21,7 @@ from import_gun import import_gun
 from build_base import build_base
 from build_azimuth import build_azimuth
 from cone_clamps import build_cone_clamps
+from cull import cull_buried
 from decals import MATERIALS as DECAL_MATERIALS
 from drape import drape
 from grooves import tidy_classic_seams
@@ -80,6 +81,8 @@ def build_all():
     print("APOLLO draped %s" % drape(decals, [o for o in meshes if o not in decals]))
     print("APOLLO line tips %s" % clip_under_tips(decals))
     print("APOLLO classic seams %s" % tidy_classic_seams(decals))
+    cut = cull_buried(main)
+    print("APOLLO buried tris cut %d %s" % (sum(cut.values()), cut))
 
     bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=False, do_recursive=True)
     os.makedirs(os.path.dirname(BLEND_PATH), exist_ok=True)

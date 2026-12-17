@@ -203,6 +203,8 @@ CLAMP = (0.04, 0.012, 0.015, 0.02)  # a clamp in each leg's panel and one under 
                                 # bottom corners' chamfer
 FITTING = (0.016, 0.012, 0.014, 0.035)  # at each end a round flange on the plate this much wider than its conduit
                                 # and this thick, then a hex gland nut this much wider at its corners and this long
+FITTING_SIDE_SHORT = 0.004      # the data cables' flanges and nuts this much shorter than the power conduit's, which
+                                # they overlap: level with its, their caps flickered (z-fight scan, h76)
 # The Artemis sensor pair, moved from the right drum half's top to the left one's and doubled in size.
 SENSOR = ("Receiver_SensorAperture", "Receiver_SensorHoods", "Receiver_SensorHousing", "Receiver_SensorScanner",
           "Receiver_SensorYoke", "Receiver_ShinyHardware")
@@ -989,7 +991,7 @@ def build_conduits(col, parent, ends: tuple[Vector, Vector, Vector], rings: list
     for face, travel, outward in ((back, line[0][1], line[0][1]), (foot, line[-1][1], -line[-1][1])):
         for across, r, _ in CONDUITS:
             p = face + left(travel) * across
-            conduit_fitting(bm, Vector((p.x, p.y, z)), outward.to_3d(), r)
+            conduit_fitting(bm, Vector((p.x, p.y, z)), outward.to_3d(), r, FITTING_SIDE_SHORT if across else 0.0)
     finalize(bm, "Az_RadomeConduitFittings", col, "PaintedMetal_Darker", parent, bevel=0.002)
 
 
@@ -1005,10 +1007,10 @@ def conduit_clamp(bm, p: Vector, d: Vector, z: float) -> None:
     add_prism(bm, [Vector((p.x, p.y, h)) + across * a for a, h in profile], d.to_3d(), length, lift=-length / 2)
 
 
-def conduit_fitting(bm, p: Vector, outward: Vector, r: float) -> None:
-    """A conduit's fitting on a plate's face at p: a flange, then a gland nut."""
+def conduit_fitting(bm, p: Vector, outward: Vector, r: float, short: float = 0.0) -> None:
+    """A conduit's fitting on a plate's face at p: a flange, then a gland nut, each short shorter."""
     flange_w, flange_t, gland_w, gland_l = FITTING
-    for radius, length, segs in ((r + flange_w, flange_t, CONDUIT_SEGS), (r + gland_w, gland_l, 6)):
+    for radius, length, segs in ((r + flange_w, flange_t - short, CONDUIT_SEGS), (r + gland_w, gland_l - short, 6)):
         start = p - outward * 0.002
         turn = outward.to_track_quat('Z', 'Y').to_matrix().to_4x4()
         m = Matrix.Translation(start + outward * ((length + 0.002) / 2)) @ turn

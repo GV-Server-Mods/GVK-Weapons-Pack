@@ -1573,3 +1573,25 @@ Renders (outside the repo): `C:\Users\blayl\source\reference\GVK_Weapons\apollo-
 ## 2026-12-16: The h74 gaps back to Keen's seam
 
 Of the h74 comparison (`h74_gaps_h73_vs_h74.png`), the owner: "1-5 should be keen seams then". All five spots built as gaps in h74 (the prow's side brackets, the six dark skirt panels, the ring round the cone's foot, the dark ring's outer edge, the gun drum's frames) are Keen's classic seam again: `build_plate.py`, `decals.py` and `import_gun.py` are back to h73 as they were, so the model is the h73 build and its checks stand.
+
+## 2026-12-16: Hidden faces cut, z-fighting fixed
+
+The owner picked "Hidden faces first": the buried-face cull and the whole-model z-fight scan (se-dev-blender pipeline stages 10 and 11), with no look change.
+
+**Change:**
+- `builders/cull.py` is the build's last step (`build_all.py`). It applies every Main mesh's modifiers, then cuts each face whose corners, centre and side and fan-triangle middles, nudged 0.5 mm out, all lie inside another closed solid of the same moving part. A decal face goes only when wholly inside one. Screens and the interaction highlight meshes (`*_section_*`) are never cut, since the game outlines the whole mesh: the first build cut 694 of the conveyor port's 750 faces. The builders stay the source of truth; nothing is frozen.
+- It cut 7,471 triangles. The most: the cone's clamp bolts (1,128), the breech's yoke shaft (784), the cone's undercut (694), the radome's conduit fittings (546), the cone's top clamps (540) and the breech's dorsal core (522); all 104 of the sensor aperture's. At the toe slabs, the 2 line faces wholly under a slab went; 6 more lie 60 to 70% under one and still show a sliver, so they stay (cutting them would add triangles).
+- Z-fighting fixes: the radome arm's three conduit fittings overlap, so the two side conduits' flanges and nuts are 4 mm shorter than the middle one's (`build_azimuth.FITTING_SIDE_SHORT`). The terminal screen stands 3.5 mm off its panel, 1.5 mm plus the game's 2 mm position step plus 0.5 mm (`terminal.SCREEN_LIFT`; it was 1.5 mm). The drum's first facet behind each boom's tangent line lay under 1.5 mm off the boom's flat side over 7 cm: where the side covers it, it is sunk 3 mm into the boom over a 4 mm slope and the cull takes it (`import_gun._sink_drum_under_booms`). A first try moved the booms' sides' front edges 86 mm back instead, which showed 86 mm more white drum beside each boom: dropped.
+- Tools: `tools/zfight_scan.py` (the Avenger's scan for this model; a face on a decal atlas material counts as a decal, so the Artemis's painted ammo hatch 1.5 mm off its cowl is no find; `--packed` rounds as the game does) and `tools/check_buried.py` (the cull's test again on a built file).
+
+**Checks** on the h76 build:
+- Triangles: base 8,265, azimuth 26,653, elevation 15,747 (h73: 8,351, 31,876, 17,853).
+- `zfight_scan.py`: one pair left, the conveyor port (below); no flush pairs. Packed: the same, plus 12 decals on their surfaces that the export's decal snap moves.
+- `check_buried.py`: 0 faces.
+- `shading_check`: PASS. `scene_checks`: PASS. `keen_check`: 40 PASS, 6 WARN, 5 INFO, as h73.
+- `check_winding.py`: 4 closed parts, 0 inside out; the cull opens the others (h73: 65, 0 inside out). `sweep_check.py`: clear at every angle.
+- Decal fit: cone and clamps none off; the plate's own fit 826 faces, none off. Groove direction: 1,562 faces, none mirrored, reversed, on scratches or split.
+- Mitres: 1,405 joints, 7 broken and 2 sharp, as h73. Overlaps: 21 pairs, as h73. Decals facing into their surface: none.
+- 24 views rendered before and after: only the terminal screen (2 mm higher) and the side conduits' caps (4 mm shorter) differ.
+
+**Left:** the plate's bottom covers the slimmed conveyor port, and two 11 mm strips of its frame lie level with the bottom and flicker yellow through it. The owner decides whether the plate opens under the port.

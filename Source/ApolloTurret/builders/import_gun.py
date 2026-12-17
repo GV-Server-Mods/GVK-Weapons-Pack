@@ -63,6 +63,15 @@ NODE = 0.002                 # line ends closer than this meet
 DRUM_AXIS_Y = 2.5
 DRUM_SIDE_R = 1.2475         # the drum's 1.246 and the decals' 1.5 mm lift
 DRUM_ON = 0.004              # a decal corner this close to that radius lies on the round side
+# The Artemis's booms (Prongs_Hull) run into the drum's rear with their flat sides tangent to its round side, at its
+# 1.246 m radius, from the tangent line back: over the drum's first 7 cm facet the boom's side lay under 1.5 mm off
+# it and flickered (z-fight scan, h76). In the Apollo's copy, that facet is sunk DRUM_SINK into the boom wherever the
+# boom's flat side covers it, over a DRUM_SINK_RIM slope, so the buried-face cull takes it; the drum and the boom look
+# as they did (se-dev-blender "A cover is not a nudge": end the covered part under the cover).
+DRUM_R = 1.246
+DRUM_FACET = 0.0699          # the drum's facet from the tangent line back
+DRUM_SINK = 0.003
+DRUM_SINK_RIM = 0.004
 DRUM_ROWS = ((0.345, 0.38), (-0.945, -0.98))        # the top and bottom lines: from, to
 DRUM_UPRIGHTS = ((29.70, 28.0), (150.30, 152.0))    # the front and rear lines, 5.04 cm from the canyon's corners
 DRUM_LINE = 0.0105           # a corner this close to a line's middle is on it (half its 17 mm and 2 mm)
@@ -563,6 +572,53 @@ def _inside_frame(p: Vector) -> bool:
     return bottom < p.z < top and front < _drum_angle(p) < rear
 
 
+def _tangent_facet(f: bmesh.types.BMFace, side: int, z_lo: float, z_hi: float) -> bool:
+    """f is the drum's facet just behind the boom's tangent line on this side, spanning the boom's flat side."""
+    ps = [v.co for v in f.verts]
+    return (all(side * p.x > DRUM_R - 0.0025 and DRUM_AXIS_Y - 1e-4 < p.y < DRUM_AXIS_Y + DRUM_FACET + 1e-4
+                for p in ps) and min(p.z for p in ps) < z_lo and max(p.z for p in ps) > z_hi)
+
+
+def _split(bm: bmesh.types.BMesh, f: bmesh.types.BMFace, co: Vector, no: Vector) -> list[bmesh.types.BMFace]:
+    """f cut by a plane, the cut smooth; its two pieces (its neighbours take the cut's ends as corners)."""
+    out = bmesh.ops.bisect_plane(bm, geom=[f, *f.edges, *f.verts], plane_co=co, plane_no=no)
+    cut = [e for e in out["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+    for e in cut:
+        e.smooth = True
+    return list({g for e in cut for g in e.link_faces})
+
+
+def _sink_drum_under_booms(objs, world) -> None:
+    """On each side the drum's facet under the boom's flat side (between its bevels) sunk DRUM_SINK in."""
+    hw, cw = world["Prongs_Hull"], world["Receiver_Cowls"]
+    bevel = objs["Prongs_Hull"].modifiers["Bevel"].width
+    zs = [p.z for p in (hw @ v.co for v in objs["Prongs_Hull"].data.vertices)
+          if abs(abs(p.x) - DRUM_R) < 1e-4 and abs(p.y - DRUM_AXIS_Y) < 1e-4]
+    y1, z_lo, z_hi = DRUM_AXIS_Y + bevel, min(zs) + bevel, max(zs) - bevel
+    me = objs["Receiver_Cowls"].data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.transform(cw)
+    weight = bm.edges.layers.float.get("bevel_weight_edge")
+    for side in (1, -1):
+        f = next(f for f in bm.faces if _tangent_facet(f, side, z_lo, z_hi))
+        f = next(g for g in _split(bm, f, Vector((0, y1, 0)), Vector((0, 1, 0))) if g.calc_center_median().y > y1)
+        f = next(g for g in _split(bm, f, Vector((0, 0, z_lo)), Vector((0, 0, 1))) if g.calc_center_median().z > z_lo)
+        f = next(g for g in _split(bm, f, Vector((0, 0, z_hi)), Vector((0, 0, 1))) if g.calc_center_median().z < z_hi)
+        rim = bmesh.ops.inset_individual(bm, faces=[f], thickness=DRUM_SINK_RIM, depth=-DRUM_SINK,
+                                         use_even_offset=True)["faces"]
+        inner = {f, *rim}
+        for e in {e for g in rim for e in g.edges}:
+            e.smooth = all(g in inner for g in e.link_faces)
+            if weight:
+                e[weight] = 0.0
+        print("drum facet sunk under the boom's side %+d: %.1f mm in, x %.4f" % (side, DRUM_SINK * 1000,
+                                                                               f.calc_center_median().x))
+    bm.transform(cw.inverted())
+    bm.to_mesh(me)
+    bm.free()
+
+
 def _widen_drum_frame(objs, world) -> None:
     """The drum's frame lines moved out to DRUM_ROWS and DRUM_UPRIGHTS, each corner on a line with it, and the bolt
     heads within DRUM_BOLT_IN inside a line moved whole with it."""
@@ -677,6 +733,7 @@ def import_gun(col, base_root, az_root, el_root):
     for n in DECALS:
         _keep_faces(objs[n], lambda c: c.z > PEDESTAL_Z and not _in_saddle(c))
     _widen_drum_frame(objs, world)
+    _sink_drum_under_booms(objs, world)
     _keen_lines(objs)
     _chamfer_seams(objs, world)
     _square_texels(objs)

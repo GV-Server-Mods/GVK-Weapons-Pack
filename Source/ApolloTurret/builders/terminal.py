@@ -14,7 +14,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 from build_plate import MOUTH_BAND, SUNK_REACH, HalfSpace, add_convex, cut_from_plate
-from decals import DL, Hole
+from decals import Hole
 
 SCREEN = (0.146, 0.250)             # Keen's keypad screen, across and up, portrait
 SCREEN_UV = ((0.015, 0.052), (0.530, 0.990))    # its part of terminal_panel_cm: the left half; below v 0.04 the blue
@@ -24,6 +24,9 @@ FLOOR_MARGIN = 0.010                # the recess's floor round the screen
 DETECTOR_PAST = 0.010               # the detector box past the screen's edges
 DETECTOR_REACH = (0.030, 0.020)     # and out of the top, and under the screen: the aim ray must enter it
 SCREEN_NAME = "TerminalScreen_section_1"
+SCREEN_LIFT = 0.0035                # the screen over the floor: it writes depth as the plate does, so not a decal's
+                                    # 1.5 mm but that plus the game's 2 mm position step there and 0.5 mm (z-fight scan,
+                                    # h76; se-dev-blender "Fixing a flush pair")
 
 
 @dataclass(frozen=True)
@@ -71,9 +74,9 @@ def recess_bounds(t: Terminal) -> list[HalfSpace]:
 
 
 def build_screen(t: Terminal, col, parent) -> bpy.types.Object:
-    """The screen, a quad DL over the recess's floor on the Terminal material, mapped to the keypad."""
+    """The screen, a quad SCREEN_LIFT over the recess's floor on the Terminal material, mapped to the keypad."""
     bm = bmesh.new()
-    face = bm.faces.new([bm.verts.new(p) for p in t.rect(0.0, -DEPTH + DL)])
+    face = bm.faces.new([bm.verts.new(p) for p in t.rect(0.0, -DEPTH + SCREEN_LIFT)])
     uv = bm.loops.layers.uv.verify()
     (u0, v0), (u1, v1) = SCREEN_UV
     for loop, (u, v) in zip(face.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
