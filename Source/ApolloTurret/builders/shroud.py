@@ -25,7 +25,7 @@ like at the back the new ramp cuts through it", 2026-12-15): their tops lie RAIS
 (capped).
 """
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import bmesh
 from mathutils import Vector
@@ -304,7 +304,7 @@ def capped(patches: list[list[DarkFace]], shrouds: list[Shroud]) -> list[list[Da
         faces = []
         for face in patch:
             points = [lift_onto(p, shrouds) for p in face.points]
-            faces.append(DarkFace(points, face.walled, face.upright, face.seam_heading))
+            faces.append(replace(face, points=points))
         out.append(faces)
     return out
 

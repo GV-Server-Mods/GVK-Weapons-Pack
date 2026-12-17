@@ -19,6 +19,7 @@ STRIP_MATERIALS = (SEAMS, LIGHT_BANDS)
 BAND = (CLASSIC_SEAM[1], CLASSIC_SEAM[3])
 TOUCH = 0.0025              # corners this close meet
 SQUARE = 0.2                # faces whose U meet nearer square than this are left as they are
+STRAIGHT = 0.9              # faces whose U meet nearer parallel than this run on along one line
 FOLDED_BACK = -0.2          # faces meeting at a sharper fold than this are not one run
 SAME_UV = 1e-5              # two pieces' corners carrying uvs this close are one corner of one laid face
 SAME_MAP = 0.01             # and pieces whose dP/du differ by less than this share map U alike
@@ -173,6 +174,14 @@ class _Touching:
         return [j for j, mine in near.items() if len(mine) >= 2 and normal.dot(self.strips[j].normal()) > FOLDED_BACK]
 
 
+def _alignment(a: _Strip, b: _Strip) -> float:
+    """How nearly a's U and b's run along one line (1: one line, 0: square across a mitre)."""
+    axes_a, axes_b = a.axes(), b.axes()
+    if axes_a is None or axes_b is None:
+        return 0.0
+    return abs(axes_a[0].normalized().dot(axes_b[0].normalized()))
+
+
 def _one_way(strips: list[_Strip]) -> int:
     """Each run of touching faces turned to run one way, from its first face; returns how many faces turned."""
     touching = _Touching.from_strips(strips)
@@ -193,6 +202,43 @@ def _one_way(strips: list[_Strip]) -> int:
                 seen.add(j)
                 queue.append(j)
     return turned
+
+
+def _straight_run(strips: list[_Strip], touching: _Touching, seed: int) -> dict[int, bool]:
+    """Each face of seed's straight run (faces running on along one line, U within STRAIGHT of parallel), and
+    whether it runs against seed."""
+    against = {seed: False}
+    queue = [seed]
+    while queue:
+        i = queue.pop()
+        for j in touching.neighbours(i):
+            if j not in against and _alignment(strips[i], strips[j]) >= STRAIGHT:
+                against[j] = against[i] if _agrees(strips[i], strips[j]) else not against[i]
+                queue.append(j)
+    return against
+
+
+def _mend(strips: list[_Strip]) -> int:
+    """A face _one_way reached first across a square mitre, where U meets U square and either way agrees, kept its way
+    though its own run went the other (h85: a run's end piece on the deck showed its groove reversed): in each straight
+    run the faces running against the larger area turn; returns how many."""
+    touching = _Touching.from_strips(strips)
+    seen: set[int] = set()
+    turned = 0
+    for seed in range(len(strips)):
+        if seed in seen:
+            continue
+        run = _straight_run(strips, touching, seed)
+        seen.update(run)
+        fewer = _area(strips, run, True) <= _area(strips, run, False)
+        for i in (i for i in run if run[i] == fewer):
+            strips[i].turn()
+            turned += 1
+    return turned
+
+
+def _area(strips: list[_Strip], run: dict[int, bool], against: bool) -> float:
+    return sum(f.calc_area() for i, side in run.items() if side == against for f in strips[i].faces)
 
 
 def _off_scratches(strip: _Strip) -> bool:
@@ -227,8 +273,9 @@ def tidy_classic_seams(objects) -> dict[str, int]:
         strips += _strips(bm, ob.matrix_world.copy(), materials)
     mirrored = sum(_right_handed(s) for s in strips)
     turned = _one_way(strips)
+    mended = _mend(strips)
     moved = sum(_off_scratches(s) for s in strips)
     for ob, bm in meshes:
         bm.to_mesh(ob.data)
         bm.free()
-    return {"faces": len(strips), "mirrored": mirrored, "turned": turned, "moved": moved}
+    return {"faces": len(strips), "mirrored": mirrored, "turned": turned, "mended": mended, "moved": moved}

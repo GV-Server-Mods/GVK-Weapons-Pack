@@ -1,6 +1,6 @@
 # Apollo turret: stage 1 report (model, before freeze)
 
-Hub: GV-Server-Mods/GVK-Settings#866. Branch `Blaylock1988/hub-866-apollo-turret`, model as of h84 (2026-12-16), locked by the owner the same day, no pull request. Nothing is frozen and nothing is exported: no LODs, build stages, collision, CubeBlocks or CoreParts. The builders in `Source/ApolloTurret/builders/` rebuild the whole model headless (`build_all.py`); `design.md` holds every measurement and the reasons behind it.
+Hub: GV-Server-Mods/GVK-Settings#866. Branch `Blaylock1988/hub-866-apollo-turret`, model as of h85 (2026-12-16), its look locked by the owner at h84 the same day, no pull request. Nothing is frozen: no LODs, build stages, CubeBlocks or CoreParts for the real block. For a look test in game the whole model at rest is exported as one fixed block (`GVK_ApolloLookTest`, two box collisions) to a local test mod, `Mods\GVK_ApolloTest` (`tools/look_test.py`). The builders in `Source/ApolloTurret/builders/` rebuild the whole model headless (`build_all.py`); `design.md` holds every measurement and the reasons behind it.
 
 ## Where the model stands
 
@@ -12,16 +12,17 @@ The Apollo is the Artemis railgun, unchanged and at Artemis scale, pitching on t
 - **Elevation:** clear from -20 to +45 degrees (`tools/sweep_check.py`; first contact at +47.5). A breech pit cut down the cone's rear makes room for the breech.
 - **Subparts:** fixed base, azimuth (cone, drum halves, booms, radome) and elevation (barrel and breech), under marker empties; `muzzle_projectile_1`, `detector_terminal_1` and `detector_conveyor_1` are placed.
 - **Surface detail** is all vanilla decals 1.5 mm off the surface: Keen's classic seam (`Decals_Atlas_A_01` #58, 37 mm) on paint, #49 gaps where one plate meets another (access hatches, the shrouds' sides), and the Atlas4 #3 dark line (16 mm) on dark metal. The underside has four dark panels, ribs and a keel for the rare look from below.
-- **Triangles** (after the buried-face cull): base 8,591, azimuth 26,655, elevation 15,747.
+- **Triangles** (after the buried-face cull): base 8,494, azimuth 26,655, elevation 15,747.
 
 Hero shots: `hero_front.png`, `hero_rear.png`, `hero_top.png` in this folder. Every round's work renders are outside git in `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\`.
 
-## Checks on the h84 build
+## Checks on the h85 build
 
 - No faces level with others (`tools/zfight_scan.py`); with the game's vertex packing, only 12 decals on their own surfaces, which the export's decal snap moves. No buried faces left (`tools/check_buried.py`). No inside-out parts (`tools/check_winding.py`).
-- The skill's checks: shading PASS, scene PASS, `keen_check` 40 PASS, 7 WARN, 4 INFO. Decal fit, groove direction and decal facing clean; mitres 1,475 joints, 7 broken and 2 sharp, each the check's own (the gun's slanted fold cuts and the radome's line ends).
+- The skill's checks: shading PASS, scene PASS, `keen_check` 40 PASS, 7 WARN, 4 INFO. Decal fit, groove direction and decal facing clean; mitres 1,454 joints, 7 broken and 2 sharp, each the check's own (the gun's slanted fold cuts and the radome's line ends).
 - Two builds of the same code match object for object.
 - A Gemini critic looked over 51 close-ups and the hero shots before the lock and found two things: the tail vent's straps standing above the shroud (measured, their tops are 4 mm under its edge, as at the prow: no fault), and two drum lines behind the breech ending 9.5 mm short of the dark slabs that pitch with the gun (run on to the slabs in h84).
+- The look test's export (h85) passed the skill's export checks (0 missing faces) after two fixes in the builders: a 1 mm strip of line left in each of the four slits between the nose's and the tail's dark slabs is cut away, and a line face left running against its run is turned back. Every line is otherwise laid as in h84. `setk lint` on the test mod passes.
 - Warnings the owner accepted: plain big faces; sign size and inset; VeryDark as shadow fill (45%); the barrel glow as plain Emissive; `Metal_Dull` at 3%; the paintable share at 30% of the surface, under Keen's band of 40 to 81; 132 decals that round onto their surface in the game's vertex packing (stage 2's export snaps them).
 
 ## Where the old Apollo block is used (stage 2; nothing changed)

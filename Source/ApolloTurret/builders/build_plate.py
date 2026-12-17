@@ -230,13 +230,15 @@ class DarkFace:
                             # on over the deck in one upright plane, so one wall stands on both halves
     seam_heading: Vector | None = None  # on the band under a corner's seam: the seam's level direction, so the wall
                                         # on its plumb edge stands in the seam's upright plane too
+    slits: tuple[int, ...] = ()     # walled edges standing PAD_SLIT in from another pad's wall (between_seams)
 
     def mirrored(self) -> "DarkFace":
         """The same face on the gun's other side."""
         count = len(self.points)
         walled = [self.walled[(count - 2 - k) % count] for k in range(count)]
         heading = None if self.seam_heading is None else flipped(self.seam_heading, -1)
-        return DarkFace([flipped(p, -1) for p in reversed(self.points)], walled, self.upright, heading)
+        slits = tuple(sorted((count - 2 - k) % count for k in self.slits))
+        return DarkFace([flipped(p, -1) for p in reversed(self.points)], walled, self.upright, heading, slits)
 
     def normal(self) -> Vector:
         pts = self.points
@@ -275,13 +277,16 @@ class DarkFace:
 
     def mouth(self) -> tuple[list[Vector], Vector]:
         """Where the face's recess opens on the surface, and the surface's normal: the face itself, drawn out by
-        SUNK_REACH past each edge with no wall."""
+        SUNK_REACH past each edge with no wall, and by PAD_SLIT over each slit to the next pad's wall: the line under
+        the slit is cut off there with the rest of it (a 1 mm strip of it in the slit, buried between the pads' walls,
+        stopped the export's decal snap, h85)."""
         origin = self.points[0]
         nrm = self.normal()
         u = (self.points[1] - origin).normalized()
         v = nrm.cross(u)
         flat = [((p - origin).dot(u), (p - origin).dot(v)) for p in self.points]
-        insets = [0.0 if walled else -SUNK_REACH for walled in self.walled]
+        insets = [-PAD_SLIT if k in self.slits else 0.0 if walled else -SUNK_REACH
+                  for k, walled in enumerate(self.walled)]
         outline = [origin + u * x + v * y for x, y in offset_poly_var(flat, insets)]
         # every dark face looks up and out (one on the band straight out), and decals.Hole cuts a line off only at a
         # convex mouth
@@ -487,10 +492,12 @@ def between_seams(start: "SeamEnd", end: "SeamEnd") -> list[DarkFace]:
     corners' (the face runs straight across the plate)."""
     inward = (end.foot - start.foot).normalized() * PAD_SLIT
     start, end = start.shifted(inward), end.shifted(-inward)
-    return [DarkFace([start.fold, end.fold, end.border, start.border], [False, True, True, True], upright=True),
-            DarkFace([start.foot, end.foot, end.fold, start.fold], [False, True, False, True], upright=True),
+    return [DarkFace([start.fold, end.fold, end.border, start.border], [False, True, True, True], upright=True,
+                     slits=(1, 3)),
+            DarkFace([start.foot, end.foot, end.fold, start.fold], [False, True, False, True], upright=True,
+                     slits=(1, 3)),
             DarkFace([start.base, end.base, end.foot, start.foot], [False, True, False, True],
-                     seam_heading=start.heading())]
+                     seam_heading=start.heading(), slits=(1, 3))]
 
 
 def ring_face(plate: Plate) -> DarkFace:
