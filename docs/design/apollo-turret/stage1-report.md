@@ -1,6 +1,6 @@
 # Apollo turret: stage 1 report (model, before freeze)
 
-Hub: GV-Server-Mods/GVK-Settings#866. Branch `Blaylock1988/hub-866-apollo-turret`, model as of h83 (2026-12-16), no pull request. Nothing is frozen and nothing is exported: no LODs, build stages, collision, CubeBlocks or CoreParts. The builders in `Source/ApolloTurret/builders/` rebuild the whole model headless (`build_all.py`); `design.md` holds every measurement and the reasons behind it.
+Hub: GV-Server-Mods/GVK-Settings#866. Branch `Blaylock1988/hub-866-apollo-turret`, model as of h84 (2026-12-16), locked by the owner the same day, no pull request. Nothing is frozen and nothing is exported: no LODs, build stages, collision, CubeBlocks or CoreParts. The builders in `Source/ApolloTurret/builders/` rebuild the whole model headless (`build_all.py`); `design.md` holds every measurement and the reasons behind it.
 
 ## Where the model stands
 
@@ -16,11 +16,12 @@ The Apollo is the Artemis railgun, unchanged and at Artemis scale, pitching on t
 
 Hero shots: `hero_front.png`, `hero_rear.png`, `hero_top.png` in this folder. Every round's work renders are outside git in `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\`.
 
-## Checks on the h83 build
+## Checks on the h84 build
 
 - No faces level with others (`tools/zfight_scan.py`); with the game's vertex packing, only 12 decals on their own surfaces, which the export's decal snap moves. No buried faces left (`tools/check_buried.py`). No inside-out parts (`tools/check_winding.py`).
 - The skill's checks: shading PASS, scene PASS, `keen_check` 40 PASS, 7 WARN, 4 INFO. Decal fit, groove direction and decal facing clean; mitres 1,475 joints, 7 broken and 2 sharp, each the check's own (the gun's slanted fold cuts and the radome's line ends).
 - Two builds of the same code match object for object.
+- A Gemini critic looked over 51 close-ups and the hero shots before the lock and found two things: the tail vent's straps standing above the shroud (measured, their tops are 4 mm under its edge, as at the prow: no fault), and two drum lines behind the breech ending 9.5 mm short of the dark slabs that pitch with the gun (run on to the slabs in h84).
 - Warnings the owner accepted: plain big faces; sign size and inset; VeryDark as shadow fill (45%); the barrel glow as plain Emissive; `Metal_Dull` at 3%; the paintable share at 30% of the surface, under Keen's band of 40 to 81; 132 decals that round onto their surface in the game's vertex packing (stage 2's export snaps them).
 
 ## Where the old Apollo block is used (stage 2; nothing changed)
@@ -45,7 +46,7 @@ The owner decided on 2026-12-11 that the new Apollo is a brand new block and the
 
 ## Stage 2 work already known
 
-LODs, collision, build stages, mount points, the icon, the export (with decal snap), the SBC and CoreParts entries, and an in-game test runbook entry. The model is locked once the owner says so; from then on the builders are retired and the `.blend` is edited by hand.
+LODs, collision, build stages, mount points, the icon, the export (with decal snap), the SBC and CoreParts entries, and an in-game test runbook entry. The owner locked the model's look on 2026-12-16; stage 2's freeze retires the builders, and from then on the `.blend` is edited by hand.
 
 ## Before merging
 

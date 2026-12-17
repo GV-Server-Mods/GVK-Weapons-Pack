@@ -9,6 +9,7 @@ import math
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 from mathutils.geometry import intersect_line_line
 from dataclasses import dataclass
 from breech_pit import LINER, Profile, carve_pit, cut_pit, measure_pit, pit_outline
@@ -20,7 +21,7 @@ from decals import (ACCESS_HATCH, ACCESS_PANEL, BOLT, CAUTION_MOVING, DARK_BANDS
                     LONG_RECESS, OVER_SEAM, VENT_COVER, faceted,
                     LIGHT_BANDS, LIGHT_DETAILS, PILL_SLOT, RECT_VENT, SEAM_U_PER_M, SEAM_W, SEAMS, SIGNS,
                     STEEL_DETAILS, THIN_CORNER_CUT, THIN_W, BOLT_CLEAR, Decals, line_piece, line_width)
-from import_gun import SEAM_DECALS
+from import_gun import KEEN_V, SEAM_DECALS
 from revolved import ConePatch, Revolved, wrap_uv
 
 ROTOR_R = 1.235             # inside the gear's tooth roots, so the teeth show from above
@@ -177,6 +178,8 @@ ELBOW_ROUND = 0.035         # and both corners of the cut rounded in 3 facets fr
                             # size the beam's bevel came out there (the owner's pick from h43_preview_rounds.png)
 MOUNT_BOLT = (0.20, 0.05)   # the foot plate's bolts, metres along the drum from its middle and in from its top and
                             # bottom
+PRONG_REACH = 0.02          # a line's free end this close to a pitching slab (Prongs_Hull) at rest runs on to it
+PRONG_GAP = 0.0005          # left between the run-on end and the slab
 BACK_BOLT = (0.17, 0.12)    # the back plate's bolts, metres across and up from the radome's axis, either side of the
                             # beam, which meets the plate in its middle
 ARM_BEVEL = 0.012           # the beam's edge bevel; its rings fold over it
@@ -888,6 +891,75 @@ def clear_decals_under(frame: Matrix) -> None:
         bm.free()
 
 
+@dataclass
+class SeamEnd:
+    """A classic seam face's square end: its edge's two loops, the edge's middle and the line's direction out of the
+    face there (world), the face's length and its texture's run along it toward the end."""
+    loops: tuple[bmesh.types.BMLoop, bmesh.types.BMLoop]
+    mid: Vector
+    out: Vector
+    length: float
+    du: float
+
+    @staticmethod
+    def of(loop: bmesh.types.BMLoop, uv, mw: Matrix) -> "SeamEnd":
+        cap = (loop, loop.link_loop_next)
+        rest = [other for other in loop.face.loops if other not in cap]
+        mid = mw @ ((cap[0].vert.co + cap[1].vert.co) / 2)
+        back = mw @ ((rest[0].vert.co + rest[1].vert.co) / 2)
+        du = loop[uv].uv.x - (rest[0][uv].uv.x + rest[1][uv].uv.x) / 2
+        return SeamEnd(cap, mid, (mid - back).normalized(), (mid - back).length, du)
+
+
+def _cap_loops(f: bmesh.types.BMFace, uv) -> list[bmesh.types.BMLoop]:
+    """The loops starting a quad's edges across the classic seam's band: its square ends."""
+    band = KEEN_V[1] - KEEN_V[0]
+    if len(f.verts) != 4 or not all(KEEN_V[0] - 0.004 < loop[uv].uv.y < KEEN_V[1] + 0.004 for loop in f.loops):
+        return []
+    return [loop for loop in f.loops if loop.edge.is_boundary
+            and abs(loop[uv].uv.x - loop.link_loop_next[uv].uv.x) < 0.002
+            and abs(loop[uv].uv.y - loop.link_loop_next[uv].uv.y) > 0.8 * band]
+
+
+def _gap_to(end: SeamEnd, tree: BVHTree, part_mw: Matrix) -> float | None:
+    """How far the line runs on from its end before it meets the part, if within PRONG_REACH."""
+    to_part = part_mw.inverted()
+    origin, target = to_part @ end.mid, to_part @ (end.mid + end.out * PRONG_REACH)
+    hit = tree.ray_cast(origin, (target - origin).normalized(), (target - origin).length)[0]
+    return None if hit is None else (part_mw @ hit - end.mid).length
+
+
+def _is_free(end: SeamEnd, bm: bmesh.types.BMesh, mw: Matrix) -> bool:
+    """No other line face has a corner near the end (a joint between two pieces of one line is not an end)."""
+    mine = {loop.vert for loop in end.loops[0].face.loops}
+    return all((mw @ v.co - end.mid).length > 0.6 * SEAM_W for v in bm.verts if v not in mine)
+
+
+def meet_prongs() -> None:
+    """Run each free end of the gun's and drum's lines that stops short of the dark slabs on the drum's sides
+    (`Prongs_Hull`, which pitch with the gun) on to the slab, so with the gun at rest the line meets it as if it ran
+    on beneath it. It cannot run under: the slab lies on the drum. The Gemini critic found the two drum lines behind
+    the breech 9.5 mm short (h84); the owner: "Close gaps, then lock". As the gun lifts, the slab moves off them."""
+    bpy.context.view_layer.update()
+    prong = bpy.data.objects["Prongs_Hull"]
+    tree = BVHTree.FromObject(prong, bpy.context.evaluated_depsgraph_get())
+    for ob in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(tuple(SEAM_DECALS))]:
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        uv, mw = bm.loops.layers.uv.active, ob.matrix_world
+        ends = [SeamEnd.of(loop, uv, mw) for f in bm.faces for loop in _cap_loops(f, uv)]
+        runs = [(end, gap) for end in ends if (gap := _gap_to(end, tree, prong.matrix_world)) is not None]
+        runs = [(end, gap - PRONG_GAP) for end, gap in runs if gap > PRONG_GAP and _is_free(end, bm, mw)]
+        for end, reach in runs:
+            for loop in end.loops:
+                loop.vert.co = mw.inverted() @ (mw @ loop.vert.co + end.out * reach)
+                loop[uv].uv.x += end.du * reach / end.length
+            print("APOLLO %s line end at %s run on %.1f mm to the slab" % (ob.name, tuple(round(c, 3) for c in end.mid),
+                                                                        reach * 1000))
+        bm.to_mesh(ob.data)
+        bm.free()
+
+
 def build_radome_mount(col, parent, slab_back: float, dec: Decals) -> None:
     """The radome's mount: a bolted foot plate on the right drum half in place of its long side vent, and a beam
     from it straight out, then forward through an elbow to the round plate on the radome's back (slab_back is
@@ -1094,4 +1166,5 @@ def build_azimuth(col, parent, elevation):
     if VERSION == "B":
         pit_decals(col, parent, outline)
     build_radome(col, parent)
+    meet_prongs()
     move_sensor()

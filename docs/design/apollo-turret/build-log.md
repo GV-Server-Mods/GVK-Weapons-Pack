@@ -1722,3 +1722,16 @@ The owner picked the wrap-up after the defect sweep.
 - Hero shots on the blue backdrop of h72, build h83: `hero_front.png`, `hero_rear.png` and `hero_top.png` in this folder.
 - The 747 work renders, the 11 contact sheets and `h37_foot_options.png` (about 1.2 GB) moved to the reference folder outside git (the note at the top of this log). `tools/run_round.py` writes there now (`APOLLO_RENDERS` changes it).
 - `design.md`: its status, the version B pedestal and ring rows of the measured table, and where the renders live.
+
+## 2026-12-16: Gemini critic, two drum lines and the lock (h84)
+
+Asked whether to lock the model, the owner asked for a "critic with gemini" first. A Gemini worker (Orca, read-only) looked over 51 close-ups of the h83 build and the three hero shots against the skill's rules and this folder's design doc, and reported two findings:
+
+1. The tail vent's straps stand above the shroud's top. Not so: measured on the mesh, their tops are 4 mm under the shroud's edge at the tail and 5 mm at the prow; from straight above (`t02`) their ends show at the rim because they stop 15 mm short of it.
+2. A drum line ends square short of the dark slab above it (`v6`). Right: the two lines behind the breech, on the drum's rear wall, ended 9.5 mm under the slabs that pitch with the gun (`Prongs_Hull`), leaving a strip of paint between the line and the slab. The line-end scan of the h83 sweep had listed them with the two on the drum's sides and left all four as found, as the slabs move. The side pair stays: there the slab lies flush with the drum and the line ends on the seam between them; the scan's 8.5 mm runs to the slab's rounded front edge, which curves in away from the drum.
+
+The owner: "Close gaps, then lock". `build_azimuth.meet_prongs` runs each free end of a seam that a ray along the line meets a slab within 2 cm of on to the slab, 0.5 mm short of it, its texture stretched to match: the two rear ends, 9.5 mm each. They cannot run on beneath the slab, which lies on the drum; with the gun at rest they meet it, and as it lifts the slab moves off them.
+
+**Checks** on the h84 build: the same as h83 throughout (triangles base 8,591, azimuth 26,655, elevation 15,747; `zfight_scan.py` 0 same and 0 flush, packed the same 12; `check_buried.py` 0; shading, scene, winding, sweep, decal fit, grooves, mitres 1,475/7/2, overlaps 27; `keen_check` rows unchanged). The line-end scan lists only the side pair.
+
+The owner locked the model's look. Renders: `C:\Users\blayl\source\reference\GVK_Weapons\apollo-turret\renders\h84_rear_end_before.png`, `h84_rear_end_after.png`; the critic's pictures in that folder's `critic-h83\`.
