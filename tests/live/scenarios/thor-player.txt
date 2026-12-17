@@ -13,3 +13,5 @@ build p LargeBlockBatteryBlock LargeMissileTurret/KharakArsenal_ThorTurret at=he
 until p/Battery working=true within=5
 # WeaponCore runs the turret: its WC_ controls exist only then
 until p/KharakArsenal_ThorTurret WC_Grids=true within=10
+# The Thor's and the Odin's ammo uses GVK's own 480 mm shell model and icon (hub GVK-Settings#876), not Aryx's
+expect def:AmmoMagazine/Ballistics_HeavyCannon Model~GVK_480mmShell Icon~GVK_480mmShell

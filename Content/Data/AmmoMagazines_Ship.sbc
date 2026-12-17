@@ -143,7 +143,7 @@
 				<SubtypeId>Ballistics_HeavyCannon</SubtypeId>
 			</Id>
 			<DisplayName>*H.Cannon* 480mm APHE</DisplayName>
-			<Icon>Textures\GUI\Icons\ammo\AWEHurricaneAmmo.dds</Icon>
+			<Icon>Textures\GUI\Icons\ammo\GVK_480mmShell.dds</Icon>
 			<Size>
 				<X>0.8</X>
 				<Y>0.4</Y>
@@ -151,7 +151,7 @@
 			</Size>
 			<Mass>4000</Mass>
 			<Volume>400</Volume>
-			<Model>Models\AWE_Ammo\Aryx480mmShell.mwm</Model>
+			<Model>Models\GVK_Ammo\GVK_480mmShell.mwm</Model>
 			<PhysicalMaterial>Ammo</PhysicalMaterial>
 			<Capacity>1</Capacity>
 			<AmmoDefinitionId Subtype="Blank_HeavyCannon480mm"/>
