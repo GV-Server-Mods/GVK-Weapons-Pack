@@ -20,7 +20,8 @@ def build_footplate(col, parent, foot: Footprint) -> Plate:
     if foot.channel:
         build_channel(plate_ob, foot, col, parent)
     build_port_pocket(plate_ob)
-    build_field(plate_ob, plate)
+    panels = under_panels(plate)
+    build_field(plate_ob, plate, panels)
     prow, tail = prow_shroud(plate), tail_shroud(plate)
     for shroud in (prow, tail):
         build_shroud(plate_ob, shroud)
@@ -37,6 +38,6 @@ def build_footplate(col, parent, foot: Footprint) -> Plate:
     surface = Surface(plain, surface_tree(plate_ob))
     plate_decals(plate, surface, dec, foot, borders)
     shroud_decals(dec, surface, prow, tail, borders)
-    underside_decals(dec, under_panels(plate))
+    underside_decals(dec, panels)
     dec.finish("Plate_", col, parent)
     return plate

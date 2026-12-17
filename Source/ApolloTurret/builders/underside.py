@@ -6,7 +6,10 @@ wings", then had its sunk bays drawn as seams instead: "I don't think they need 
 can just use keen seam decals for those shapes instead" (h79). The field inside a thin rim lies FIELD_DEPTH up, so
 its decals stay inside the block: nothing may stand past a mounting face (se-dev-blender, modeling-rules.md, "Scale
 and bounding box"). Of a sheet of more details the owner had built bolts in the panels' corners, a plate round the
-conveyor port, a #36 pair on the tail's front seam and four jack points on the ribs (h80).
+conveyor port, a #36 pair on the tail's front seam and four jack points on the ribs (h80). The panels and the port's
+plate are the plate's dark metal, flush, each up to its seam's centre line; the keel, the ribs and the rim keep the
+paint (h81, the owner: "how about adding some verydark metal panels under there too to match the style?", then of a
+sheet "wings tail nose port").
 """
 import math
 from dataclasses import dataclass
@@ -14,11 +17,12 @@ from dataclasses import dataclass
 import bmesh
 import bpy
 from mathutils import Vector
-from mathutils.geometry import convex_hull_2d
+from mathutils.geometry import convex_hull_2d, tessellate_polygon
 
 from build_plate import BOLT_INSET, DOWN, NECK, PANEL_CODE, PORT, Plate, cut_from_plate
 from common import AXIS_Y, Z_BOTTOM, loft_loops, offset_poly
-from decals import CODE_MXS, CORNER_CUT, DETAILS, KEYED_BORE, LONG_RECESS, SHARP_TURN, SIGNS, Decals, faceted
+from decals import (CODE_MXS, CORNER_CUT, DARK_DETAILS, DETAILS, KEYED_BORE, LONG_RECESS, SHARP_TURN, SIGNS, Decals,
+                    faceted)
 from shroud import PROW_RECESS, axis_arrow
 
 PANEL_IN = 0.20             # the panels' seams, their centre lines this far in from the band's face
@@ -38,6 +42,7 @@ BOLT_MERGE = 0.25           # a panel's corner bolts nearer each other than this
 PORT_PLATE = 0.10           # the plate round the conveyor port: its seam's centre line this far out from the frame
 JACK = 0.10                 # each jack point (Atlas3 #10, a bore with keyways), across
 JACK_X = 1.10               # on each rib, this far each side of the centre line
+PAINT, DARK = 0, 1          # the plate's material indices (build_plate_mesh)
 
 
 @dataclass
@@ -92,13 +97,43 @@ def under_panels(plate: Plate) -> Panels:
                   ribs=(front_rib, rear_rib))
 
 
-def build_field(plate_ob, plate: Plate) -> None:
-    """The field inside the rim, sunk FIELD_DEPTH into the bottom face by one boolean, in the plate's paint."""
+def _area(loop: list[Vector]) -> float:
+    return abs(sum(a.x * b.y - b.x * a.y for a, b in zip(loop, loop[1:] + loop[:1]))) / 2
+
+
+def _cap(bm: bmesh.types.BMesh, outer: list[bmesh.types.BMVert], holes: list[list[bmesh.types.BMVert]]) -> None:
+    """A flat cap over outer: each hole one dark face, the paint round them filled and merged into as few flat
+    faces as it takes."""
+    loops = [outer] + holes
+    verts = [v for loop in loops for v in loop]
+    tris = tessellate_polygon([[v.co for v in loop] for loop in loops])
+    paint = [bm.faces.new([verts[i] for i in tri]) for tri in tris]
+    filled = sum(f.calc_area() for f in paint)
+    wanted = _area([v.co for v in outer]) - sum(_area([v.co for v in hole]) for hole in holes)
+    if abs(filled - wanted) > 1e-4:
+        raise ValueError(f"field cap filled {filled:.4f} m2 of {wanted:.4f}")
+    for f in paint:
+        f.material_index = PAINT
+    for hole in holes:
+        bm.faces.new(hole).material_index = DARK
+    within = set(paint)
+    inner = [e for e in {e for f in paint for e in f.edges} if all(f in within for f in e.link_faces)]
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.1), verts=[], edges=inner)
+
+
+def build_field(plate_ob, plate: Plate, panels: Panels) -> None:
+    """The field inside the rim, sunk FIELD_DEPTH into the bottom face by one boolean: the plate's paint, with each
+    panel and the port's plate in its dark metal up to its seam's centre line, so the seam lies over the join."""
     mouth = [Vector(p) for p in offset_poly(plate.outline, FIELD_RIM)]
     rings = [[Vector((x, y, Z_BOTTOM + rise)) for x, y in offset_poly(mouth, rise)] for rise in (-BELOW, FIELD_DEPTH)]
     cutter = bmesh.new()
-    loft_loops(cutter, rings)
-    cut_from_plate(plate_ob, cutter, "Helper_UnderField", "UnderField", material=0)
+    top = loft_loops(cutter, rings, cap_top=False)[-1]
+    for f in cutter.faces:
+        f.material_index = PAINT
+    holes = [[cutter.verts.new((p.x, p.y, FIELD)) for p in outline] for outline in panels.all() + [_port_plate()]]
+    _cap(cutter, top, holes)
+    bmesh.ops.recalc_face_normals(cutter, faces=cutter.faces[:])
+    cut_from_plate(plate_ob, cutter, "Helper_UnderField", "UnderField", material=None)
 
 
 def _on_field(x: float, y: float) -> Vector:
@@ -106,9 +141,10 @@ def _on_field(x: float, y: float) -> Vector:
 
 
 def _seam_recess(dec: Decals, mid: Vector, along: Vector, inward: Vector) -> None:
-    """A painted #36 centred on mid on a seam's centre line, over its inner half, as on the prow (seam_recess)."""
+    """A dark #36 centred on mid on a seam's centre line, over its inner half on a dark panel, as on the prow
+    (seam_recess) and the dark pads."""
     half = along.normalized() * (SIDE_RECESS / 2)
-    dec.recess(mid - half, mid + half, inward, DOWN, LONG_RECESS, DETAILS)
+    dec.recess(mid - half, mid + half, inward, DOWN, LONG_RECESS, DARK_DETAILS)
 
 
 def _seam_pair(dec: Decals, panel: list[Vector], end: float, inward: Vector) -> None:
@@ -178,12 +214,12 @@ def _tail_decals(dec: Decals, tail: list[Vector]) -> None:
 
 
 def underside_decals(dec: Decals, panels: Panels) -> None:
-    """The panels' seams with a bolt in each corner; the port's plate; a #36 on each wing's outer seam, on the
-    turning axis, reaching in; the nose's and the tail's decals; a jack point on each rib each side."""
+    """The panels' seams with a dark bolt in each corner; the port's plate; a #36 on each wing's outer seam, on the
+    turning axis, reaching in; the nose's and the tail's decals; a painted jack point on each rib each side."""
     for outline in panels.all():
         dec.seam(faceted([_on_field(p.x, p.y) for p in outline], CORNER_CUT), DOWN, closed=True)
         for p in _corner_bolts(outline):
-            dec.bolt(_on_field(p.x, p.y), DOWN)
+            dec.bolt(_on_field(p.x, p.y), DOWN, material=DARK_DETAILS)
     dec.seam(faceted([_on_field(p.x, p.y) for p in _port_plate()], CORNER_CUT), DOWN, closed=True)
     for wing in panels.wings:
         outer = max(wing, key=lambda p: abs(p.x))

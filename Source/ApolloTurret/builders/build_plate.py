@@ -526,16 +526,18 @@ def floor_below(p: Vector) -> Vector:
 
 
 def cut_from_plate(plate_ob, cutter: bmesh.types.BMesh, helper_name: str, modifier: str,
-                   operation: str = 'DIFFERENCE', material: int = 1, after: str | None = None) -> None:
+                   operation: str = 'DIFFERENCE', material: int | None = 1, after: str | None = None) -> None:
     """One boolean on the plate (operation 'UNION' adds the cutter to it instead); the cutter stays out of the
-    export. What it cuts or adds is on the plate's material index material, dark metal unless given: the cutter's
-    faces are on it, shaded smooth and mapped as the plate's are, and the new faces take all three from them;
+    export. What it cuts or adds is on the plate's material index material, dark metal unless given (None: each
+    cutter face keeps its own): the cutter's faces are on it, shaded smooth and mapped as the plate's are, and the
+    new faces take all three from them;
     finalize's Smooth by Angle, which the booleans go ahead of, then hardens its folds past KEEN_SMOOTH. Flat shaded,
     every edge of the pads' rounds came out hard. The boolean goes right after the bevel, or right after the boolean
     named after (a cut into what another boolean added). No two solids in one cutter may touch or overlap: the
     booleans then left the plate open."""
     for f in cutter.faces:
-        f.material_index = material
+        if material is not None:
+            f.material_index = material
         f.smooth = True
     cutter.normal_update()
     apply_box_uv(cutter)
