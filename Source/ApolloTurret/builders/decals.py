@@ -75,15 +75,23 @@ DARK_BANDS, SIGNS = "Atlas4_Darker", "Atlas2"
 LINE_RECESS = DETAILS
 # The radome's fixed white shell: Keen's classic panel seam (Decals_Atlas_A_01 #58, a groove with one bevelled
 # side, 2048 x 34 px) on the plain decal material, a fixed mid grey lighter than Atlas4 #3 in its Darker variant
-# (the owner: "they look too contrasted right now", "go with Keen's classic seam", 2026-12-13)
-LIGHT_BANDS = "Decals"
+# (the owner: "they look too contrasted right now", "go with Keen's classic seam", 2026-12-13). In game it vanishes a
+# few metres off (the owner: "the seam lines on the radome disappear when i pull back only a few meters", h89): the
+# game clips a cutout decal under alpha 0.5, and Decals_Atlas_A_01's alpha mask carries every mip, so from mip 5 its
+# line averages to 0.47; Atlas3's and Atlas4's masks stop at mip 4, so their lines hold at any distance.
+# APOLLO_RADOME_LINE picks: "classic" as above; "wide", the classic seam at Keen's own width, which keeps it 2.3 times
+# as far; "darker" and "chrome", Keen's thin panel line (Atlas4 #3) in those fixed colours. The owner picked chrome
+# from the h89 sheet (renders/h89_radome_lines.png), light edges round a dark centre like the classic seam's grey.
+RADOME_LINE = os.environ.get("APOLLO_RADOME_LINE", "chrome")
+LIGHT_BANDS = {"darker": "Atlas4_Darker", "chrome": "Atlas4_Chrome"}.get(RADOME_LINE, "Decals")
 CLASSIC_SEAM = (0.0, 0.0073, 1.0, 0.0239)
 # Its scratches: light marks across the strip at u 0.13 and 0.14, 0.96, and fainter from 0.75 to 0.86 and under 0.14
 # (read from the atlas's cm and add alpha), which read as broken lines where a line's U crossed them (the owner's
 # "broken miters", 2026-12-14). Every line's U is kept in the clean run between (grooves.py).
 CLASSIC_CLEAN_U = (0.15, 0.74)
-LINE_PIECES = {LIGHT_BANDS: CLASSIC_SEAM, CLASSIC_PAINT: CLASSIC_SEAM}  # each material's line piece; else PANEL_LINE
-LINE_WIDTHS = {LIGHT_BANDS: THIN_W, DARK_BANDS: THIN_W, "Atlas4_Colorable": THIN_W}  # else SEAM_W
+LINE_PIECES = {"Decals": CLASSIC_SEAM, CLASSIC_PAINT: CLASSIC_SEAM}  # each material's line piece; else PANEL_LINE
+LINE_WIDTHS = {LIGHT_BANDS: 0.037 if RADOME_LINE == "wide" else THIN_W, DARK_BANDS: THIN_W,
+               "Atlas4_Colorable": THIN_W}  # else SEAM_W
 # A gap between two plates, where Keen's classic seam reads as a bead roll pressed into one sheet: Decals_Atlas_A_01
 # #49, a groove with near-symmetric walls (2048 x 27 px, transparent round its box, even along U), on SEAMS at the
 # classic seam's texel size, 29 mm. On the access hatches and the lines splitting the shrouds from the footplate (the
@@ -103,14 +111,14 @@ GAP_LINES = {"thin": (THIN_GAP, None, None), "gap": (None, GAP_SEAM, GAP_W)}   #
 # Its bolts, on the same material and atlas: bolt head #1, a round head with two opposed notches (Decals_Atlas_A_01,
 # 50 x 53 px), light bare metal (the owner: "make the bolts lighter to match the seams", then "number 1" from the
 # sheet of the eleven heads, 2026-12-13)
-LIGHT_DETAILS = LIGHT_BANDS
+LIGHT_DETAILS = "Decals"
 CLASSIC_BOLT = (0.0034, 0.9712, 0.0278, 0.9971)
 BOLT_PIECES = {LIGHT_DETAILS: CLASSIC_BOLT}          # the bolt head each material draws; else SUNKEN_BOLT
 # The radome hatch's ports and pulls in brushed steel, like those bolts (the owner: "What are you gonna do about the
 # still dark bits?", 2026-12-13); the vent stays black, an opening
 STEEL_DETAILS = "Atlas3_Chrome"
 MATERIALS = list(dict.fromkeys([SEAMS, CLASSIC_PAINT, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS, LIGHT_BANDS,
-                                 STEEL_DETAILS, THIN_GAP]))
+                                 LIGHT_DETAILS, STEEL_DETAILS, THIN_GAP]))
 
 
 def line_piece(material: str) -> tuple[float, float, float, float]:

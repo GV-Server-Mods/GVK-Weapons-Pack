@@ -95,10 +95,21 @@ def raised_to(profile: Profile, floor_min: float) -> Profile:
     return out
 
 
-def pit_outline(pit: Pit, floor_min: float, top_z: float, open_to: float = 0.0) -> Profile:
+def held_level(profile: Profile) -> Profile:
+    """The profile kept at its lowest from there to the rear. Behind that point the swept floor rises again: the
+    cone's face cut it off before it rose until common.FOOTPRINT widened the cone's foot, which left a ramp inside
+    it."""
+    low = min(range(len(profile)), key=lambda i: profile[i][1])
+    return profile[:low + 1] + [(y, profile[low][1]) for y, _ in profile[low + 1:]]
+
+
+def pit_outline(pit: Pit, floor_min: float, top_z: float, open_to: float = 0.0, level_rear: bool = False) -> Profile:
     """The pit's side view as a closed, convex outline: no deeper than floor_min and open to the rear, reaching at
-    least open_to behind the turning axis so no wall is left standing behind it."""
+    least open_to behind the turning axis so no wall is left standing behind it; with level_rear, level from its
+    lowest point to the rear."""
     floor = raised_to(pit.floor, floor_min)
+    if level_rear:
+        floor = held_level(floor)
     front, rear = floor[0][0] - BIN / 2 - PIT_MARGIN, max(floor[-1][0] + BIN / 2 + PIT_MARGIN, open_to)
     return [(front, top_z + 0.2), (front, floor[0][1])] + floor + [(rear, floor[-1][1]), (rear, top_z + 0.2)]
 

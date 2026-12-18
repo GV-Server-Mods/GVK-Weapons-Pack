@@ -20,6 +20,11 @@ SUBTYPE_ID = "GVK_ApolloTurret"
 # ---- Block and turret stack (metres) -------------------------------------------------------------
 Z_BOTTOM = -2.50            # block bottom face = base plate underside (mount face)
 AXIS_Y = 2.50               # azimuth axis and trunnion axis Y (the Artemis drum centre)
+# The footplate and the cone's foot are this much wider, in plan about the turning axis, than as drawn (env
+# APOLLO_FOOTPRINT; 1.0 builds h88's): the owner, of look test E, "I like this larger base version, all of the seams
+# and decals and stuff need to be re-adjusted accordingly" (h89). Heights and the cone's top stay; so do every
+# line's, bolt's and decal's size, and every inset measured from an edge.
+FOOTPRINT = float(os.environ.get("APOLLO_FOOTPRINT", "1.2"))
 BASE_TOP = -2.02            # base plate top: a 0.48 m plate, 20% thicker than the base-only sheet's 0.40 m, and the
                             # cone on it that much shorter, so the turret keeps its height (the owner, 2026-12-12)
 PED_TOP = -1.02             # pedestal top (1.08 m octagonal frustum; base-only sheet 0.99 to 1.05)
@@ -41,7 +46,7 @@ PEDESTAL = os.environ.get("APOLLO_PEDESTAL", "long410" if VERSION == "C" else "s
 ROTOR_BOTTOM = -0.76        # bearing race gap, 0.03 m
 ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Artemis drum bottom (1.87 m above the mount face)
 TURNING_PLATE_H = 0.13      # the dark plate under the drum; in A the collar and in B the cone carry it
-CONE_BOTTOM_R = 1.74        # the cone's foot
+CONE_BOTTOM_R = 1.74 * FOOTPRINT    # the cone's foot
 FOOT_CHANNEL_R = CONE_BOTTOM_R      # version B: how far the cone reaches over the deck (build_base.footprint). A round
                             # channel was sunk into the footplate here, a 4 cm dark rim round the cone's foot, until
                             # the owner drew the dark ring as an eight-sided panel on the deck
@@ -53,6 +58,11 @@ MAX_ELEVATION = 45.0        # degrees up; the breech pit is cut for this
 ART_DRUM_BOTTOM = -1.06     # Artemis drum bottom relative to its bore
 Z_BORE = ROTOR_TOP - ART_DRUM_BOTTOM   # = 0.43: gun bore and trunnion height
 PIVOT = (0.0, AXIS_Y, Z_BORE)
+
+
+def wide(x: float, y: float) -> tuple[float, float]:
+    """A point drawn at the old footprint, where FOOTPRINT puts it."""
+    return x * FOOTPRINT, AXIS_Y + (y - AXIS_Y) * FOOTPRINT
 
 
 def link_vanilla_materials(names):

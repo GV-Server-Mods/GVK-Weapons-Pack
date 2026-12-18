@@ -22,7 +22,7 @@ from mathutils import Vector
 from mathutils.geometry import convex_hull_2d, tessellate_polygon
 
 from build_plate import DOWN, NECK, PANEL_CODE, PORT, Plate, cut_from_plate
-from common import AXIS_Y, Z_BOTTOM, loft_loops, offset_poly, unique
+from common import AXIS_Y, FOOTPRINT, Z_BOTTOM, loft_loops, offset_poly, unique
 from decals import (BOLT, BOLT_CLEAR, CODE_MXS, DARK_BANDS, DARK_DETAILS, DETAILS, KEYED_BORE, LONG_RECESS,
                     SHARP_TURN, SIGNS, THIN_CORNER_CUT, THIN_W, Decals, faceted)
 from shroud import PROW_RECESS, axis_arrow
@@ -38,7 +38,7 @@ FIELD_DEPTH = 0.004         # the field inside it lies this far up, behind a 45 
                             # stays inside the block after the game rounds its vertices
 BELOW = 0.05                # the field's cutter reaches this far below the bottom face
 FIELD = Z_BOTTOM + FIELD_DEPTH
-ARROW_IN = 0.36             # the nose's arrow, back from its panel's front seam
+ARROW_IN = 0.36 * FOOTPRINT # the nose's arrow, back from its panel's front seam
 CODE_BEHIND = 0.30          # the code, behind that arrow
 SIDE_RECESS = PROW_RECESS   # every #36 here is the prow's length
 BOLT_MERGE = 0.25           # a panel's corner bolts nearer each other than this, along a short side, are one bolt
@@ -46,7 +46,7 @@ PORT_PLATE = 0.10           # the plate round the conveyor port: its outline thi
 DARK_BOLT_IN = BOLT / 2 + THIN_W / 2 + BOLT_CLEAR   # a corner bolt's centre from its dark line's, as on the pit's
                                                     # plates (build_azimuth.PIT_BOLT_IN)
 JACK = 0.10                 # each jack point (Atlas3 #10, a bore with keyways), across
-JACK_X = 1.10               # on each rib, this far each side of the centre line
+JACK_X = 1.10 * FOOTPRINT   # on each rib, this far each side of the centre line
 PAINT, DARK = 0, 1          # the plate's material indices (build_plate_mesh)
 
 

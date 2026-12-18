@@ -36,7 +36,7 @@ from build_plate import (AXIS_MARK, BLOCK_SIDE, BOLT_INSET, BORDER_INSET, FOLD, 
                          bracket_panel, cut_corners, cut_from_plate, deck_normal, deck_point, flipped, meet, meet3,
                          nose_corner_seams, prow_corner, rear_corner, seam_recess, skirt_bolts, skirt_of, skirt_seam,
                          tail_corner_seams)
-from common import add_prism, offset_poly_var
+from common import FOOTPRINT, add_prism, offset_poly_var
 from decals import (ACCESS_HATCH, ARROW, BOLT, DETAILS, DL, HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS,
                     HATCH_SLOT, HINGE, LINE_RECESS, LONG_RECESS, OVER_SEAM, SEAM_W, SEAMS, SIGNS, Decals)
 from terminal import Terminal
@@ -45,14 +45,15 @@ ACROSS = Vector((1.0, 0.0, 0.0))
 LONG_SIDE = 1               # the prow's long side, on the gun's left (outline edge)
 LEAN = 0.27 / 0.58          # the vent's face leans back off the cone this far per metre up, as drawn
 SINK = 0.03                 # the solid reaches this far under the deck; the union keeps what stands above it
-DETAIL_PANEL = 1.84         # the strip panel as it ran until h63, from the neck's seam to this far ahead of it (where its
-                            # line left the border on the deck): the side recesses sit at its middle (the owner's blue
-                            # marks, h64)
-STRIP_X = 0.55              # the strip lines run on the top this far from the centre line, as on the deck,
+DETAIL_PANEL = 1.84 * FOOTPRINT     # the strip panel as it ran until h63, from the neck's seam to this far ahead of
+                            # it (where its line left the border on the deck): the side recesses sit at its middle
+                            # (the owner's blue marks, h64)
+STRIP_X = 0.55 * FOOTPRINT  # the strip lines run on the top this far from the centre line, as on the deck,
 STRIP_RUN = 0.035           # and at the nose end turn in at 45 degrees from this far in from the top's edge
-INNER_START = 0.29          # the panel they bound round the hatch starts this far ahead of the neck's seam: one line
-                            # runs across it there, out at 45 degrees each way and on along the round of the top's edge
-                            # to the neck's seam, and the strip lines end in its corners (the owner's markup, 2026-12-15,
+INNER_START = 0.29 * FOOTPRINT      # the panel they bound round the hatch starts this far ahead of the neck's seam:
+                            # one line runs across it there, out at 45 degrees each way and on along the round of
+                            # the top's edge to the neck's seam, and the strip lines end in its corners (the
+                            # owner's markup, 2026-12-15,
                             # their mitre line across the corner between the line across and the turn out, h64, and
                             # "this panel seam edge needs to be on the edge of the shroud bend", h65)
 FOLD_END = 0.004            # a line along a side stops this far short of where the vent face's round begins
@@ -60,10 +61,11 @@ EDGE_RUN = 0.06             # a line up a side and over the top's edge is laid f
                             # the side (up_and_over)
 TAIL_FACE = 0.176           # the tail's vent face, as tall as it stood before the tail's edge came down (h61): the top
                             # runs from its top edge, steeper, down to that edge, and widens toward it
-REAR_SEAM = 0.28            # the tail's seam, behind the deck's fold where the block's side begins: the owner's red
-                            # line on the h30 straight-down view (refs/footplate-markup-10-2026-12-12.png)
-REAR_BOX_X = 0.66           # the two lines on the tail's top from that seam back to the border line, from the centre
-                            # line: they boxed the middle of the rear deck, from the ring to the border (drawn 0.66)
+REAR_SEAM = 0.28 * FOOTPRINT        # the tail's seam, behind the deck's fold where the block's side begins: the
+                            # owner's red line on the h30 straight-down view (refs/footplate-markup-10-2026-12-12.png)
+REAR_BOX_X = 0.66 * FOOTPRINT       # the two lines on the tail's top from that seam back to the border line, from
+                            # the centre line: they boxed the middle of the rear deck, from the ring to the border
+                            # (drawn 0.66)
 PROW_RECESS = 0.56          # the prow's recesses: the owner, they "should all be the same size (the smaller size of
                             # the 3)" (2026-12-12)
 TAIL_RECESS = 0.70          # the tail's recess, against the border line: 1.00 m until the owner circled it, "should be
@@ -81,7 +83,7 @@ LOUVRE_SHY = 0.003                  # its outer edge, inside the face
 LOUVRE_CLEAR = 0.006                # the lowest louvre's outer edge, at least this far over the pocket's floor: touching
                                     # it sealed a void under the louvre
 INTO = 0.01                         # a part reaches this far into what it stands on, so the union joins them
-STRAP_U = 0.27                      # two straps across the louvres, this far each side of the middle
+STRAP_U = 0.27 * FOOTPRINT          # two straps across the louvres, this far each side of the middle
 STRAP_W = 0.07                      # a bolt head (45 mm) with room each side
 STRAP_H = 0.018                     # proud of the face (under decals.RAISE / 2, so its bolts are light ones)
 STRAP_PAST = 0.055                  # each end runs this far onto the face round the pocket, room for a bolt head

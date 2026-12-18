@@ -96,7 +96,8 @@ STRIPE_H = 0.06                             # the foot band's hazard stripe at t
 # both walls, with a row of bolts in the turning plate's band between them.
 # Below, each wall is one plate with an access panel, and the floor two: the upper, under the gun's rear end as it
 # swings down, with a CAUTION MOVING PARTS sign (its two hazard bands gone, the owner: "I dont like those two extra
-# warning hazard stripes inside the gun pit"), the lower with a drain grate.
+# warning hazard stripes inside the gun pit"), the lower with a drain grate. The wider cone (common.FOOTPRINT) adds a
+# third, level at the foot, too short for the grate.
 PIT_INSET = 0.05                            # the plates' outlines this far inside their edges and the seams
 PIT_BOLT_IN = 0.045                         # a bolt this far inside an outline's corners
 PIT_EDGE_BEVEL = 0.01                       # a seam ends this short of an edge the part's bevel rounds off
@@ -459,7 +460,7 @@ def build_breech_pit(parts, parent, elevation):
     pit = measure_pit(elevation, top, CHANNEL_HALF_W)
     pit.half_width = PIT_HALF_W
     if VERSION == "B":
-        outline = pit_outline(pit, CONE_BOTTOM + 0.04, top, open_to=CONE_BOTTOM_R + 0.05)
+        outline = pit_outline(pit, CONE_BOTTOM + 0.04, top, open_to=CONE_BOTTOM_R + 0.05, level_rear=True)
     else:
         outline = pit_outline(pit, ROTOR_BOTTOM + 0.02, top)
     cut_pit(parts, pit, outline, parent)
@@ -557,9 +558,9 @@ def pit_decals(col, parent, outline: Profile) -> None:
         plate(dec, [a.centre - across, a.centre + across, b.centre + across, b.centre - across], a.normal,
               (0, 1, 2, 3))
     swing_marking(dec, *plates[0])
-    drain_grate(dec, *plates[-1])
+    drain_grate(dec, *grate_plate(plates))
     for side in (1, -1):
-        wall_plate(dec, side, joint, tip, plates[-1])
+        wall_plate(dec, side, joint, tip, plates)
     dec.finish("Pit_", col, parent)
 
 
@@ -612,6 +613,12 @@ def swing_marking(dec: Decals, a: FloorPoint, b: FloorPoint) -> None:
              PIT_SIGN * (v1 - v0) / (u1 - u0), CAUTION_MOVING)
 
 
+def grate_plate(plates: list[tuple[FloorPoint, FloorPoint]]) -> tuple[FloorPoint, FloorPoint]:
+    """The lowest plate under the sign's with room for the drain grate, a bolt's room clear of its outline."""
+    room = PIT_GRATE + 2 * (PIT_INSET + PIT_BOLT_IN)
+    return next((p for p in reversed(plates[1:]) if p[1].s - p[0].s >= room), plates[-1])
+
+
 def drain_grate(dec: Decals, a: FloorPoint, b: FloorPoint) -> None:
     """The lower plate's drain grate on its middle."""
     up = (a.centre - b.centre).normalized()
@@ -620,22 +627,23 @@ def drain_grate(dec: Decals, a: FloorPoint, b: FloorPoint) -> None:
 
 
 def wall_plate(dec: Decals, side: int, joint: FloorPoint, tip: FloorPoint,
-               lower: tuple[FloorPoint, FloorPoint]) -> None:
+               plates: list[tuple[FloorPoint, FloorPoint]]) -> None:
     """A wall below the turning plate: one plate between the joint's seam (joint_seam), the cone's face and the
-    floor, bolted at its three corners, with an access panel in its wide top. The plate's tip is where the cone's
-    face and the floor's lower plate meet, below the lip, so its outline runs clear of that."""
+    floor's plates, bolted at its three corners, with an access panel in its wide top. The plate's tip is where the
+    cone's face and the floor's lowest plate meet, below the lip, so its outline runs clear of that."""
     nrm = Vector((-side, 0.0, 0.0))
     rim = wall_y(CONE_TOP)
-    fold, low = lower
+    fold, low = plates[-1]
     corner = wall_point(side, rim, CONE_TOP)
     face_end = wall_point(side, tip.y, tip.z)
     fold3, low3 = wall_point(side, fold.y, fold.z), wall_point(side, low.y, low.z)
     tip3 = intersect_line_line(corner, face_end, fold3, low3)[0]
-    pts = [wall_point(side, joint.y, joint.z), corner, tip3, fold3]
+    floor_folds = [wall_point(side, a.y, a.z) for a, _ in reversed(plates[1:])]
+    pts = [wall_point(side, joint.y, joint.z), corner, tip3] + floor_folds
     plate(dec, pts, nrm, (0, 1, 2))
     height = WALL_PANEL[0]
     z = CONE_TOP - PIT_INSET - WALL_PANEL[1] - height / 2
-    front = pts[0].lerp(pts[3], (z - pts[0].z) / (pts[3].z - pts[0].z))
+    front = pts[0].lerp(pts[-1], (z - pts[0].z) / (pts[-1].z - pts[0].z))
     rear = pts[1].lerp(pts[2], (z - pts[1].z) / (pts[2].z - pts[1].z))
     u0, v0, u1, v1 = ACCESS_PANEL
     dec.quad(DARK_DETAILS, (front + rear) / 2, nrm, Vector((0.0, 0.0, 1.0)).cross(nrm),
@@ -766,11 +774,12 @@ def edge_belt(cone: Revolved, drum: Revolved, dec: Decals) -> None:
     meet without a crack."""
     on_cone, on_drum = 1 - RADOME_BEVEL / cone.slant, RADOME_BEVEL / drum.slant
     chord = (cone.rim(cone.edge(0), on_cone) - drum.rim(drum.edge(0), on_drum)).length
-    rest = (THIN_W - chord) / 2
+    width = line_width(LIGHT_BANDS)
+    rest = (width - chord) / 2
     rows = ((cone, on_cone - rest / cone.slant), (cone, on_cone), (drum, on_drum),
             (drum, on_drum + rest / drum.slant))
     u0, v0, _, v1 = line_piece(LIGHT_BANDS)
-    across = (v0, v0 + (v1 - v0) * rest / THIN_W, v1 - (v1 - v0) * rest / THIN_W, v1)
+    across = (v0, v0 + (v1 - v0) * rest / width, v1 - (v1 - v0) * rest / width, v1)
     for k in range(RADOME_SEGS):
         a, b = cone.edge(k), cone.edge(k + 1)
         on_cone_n, on_drum_n = cone.facet_normal(k), drum.facet_normal(k)

@@ -46,6 +46,11 @@ Plane = tuple[Vector, Vector]           # a point on it and its normal, in world
 CONE = cone_face()
 SLOPE = (cone_radius(CONE_TOP) - cone_radius(CONE_BOTTOM)) / (CONE_TOP - CONE_BOTTOM)   # radius per metre up
 OUT = Vector((1.0, -SLOPE)).normalized()        # the cone's outward normal in (radius, height)
+RISE = OUT.x                # height per metre up the cone's face. The clamps' sizes up the face are measured along
+                            # it, so the clamps keep their look however far the cone leans: as heights, the wider
+                            # cone (common.FOOTPRINT) stretched them 14% up its face and their round corners into
+                            # ovals (the owner: "the lower clamps might need to be re-scaled so they are a consistent
+                            # thickness too on the sides and top", h89)
 RING_TOP = CONE_BOTTOM + RING_H
 SEAT = 0.005                # a flat back this far inside the round face it stands on, where it is furthest out
 LIFT = 0.004                # a piece's foot this far off the face below it, so no two faces lie on one another
@@ -78,7 +83,7 @@ POCKET_OUT = 0.02           # their cutters' faces off the cone's
 class Boss:
     radius: float
     proud: float            # off its seat
-    height: float           # its middle above the ring's top
+    height: float           # its middle up the face from the ring's top
     bore: float             # the bore (Atlas3 #10) on its face, across: inside its bevel
     seat: float             # the seat ring's radius under it
     seat_proud: float
@@ -91,16 +96,25 @@ class UClamp:
     width: float            # across its foot
     top_width: float        # across its top
     leg: float              # each leg, across
-    bar: float
-    top: float              # above the ring's top: the 90 degree seams' #36 pulls start well above its step
+    top: float              # up the face from the ring's top: the 90 degree seams' #36 pulls start well above its step
     proud: float            # its face off the cone's: its foot's outer corners stay inside the ring's upright edge
     recess: float           # the recessed face this far behind the frame's under the bar, further at its foot
     boss: Boss              # the large bolt holding it
 
     @property
+    def face_lean(self) -> float:
+        """How far in each side comes per metre up the face."""
+        return (self.width - self.top_width) / 2 / self.top
+
+    @property
     def lean(self) -> float:
         """How far in each side comes per metre up."""
-        return (self.width - self.top_width) / 2 / self.top
+        return self.face_lean / RISE
+
+    @property
+    def bar(self) -> float:
+        """The bar across the legs' tops, up the face: as thick as a leg, square to its slope."""
+        return self.leg / math.hypot(1.0, self.face_lean)
 
     def side(self, z: float) -> float:
         """The outer side's distance across at height z."""
@@ -112,19 +126,21 @@ class BoxClamp:
     """A block over the cone's top edge onto the turning plate, its face leaning with the cone's, stepping out of a
     bolted tab as wide (the owner: "make the whole clamp the same width top to bottom")."""
     width: float
-    below: float            # the block's foot below the cone's top edge
-    ledge: float            # its underside, sloping out from the tab's face over this height
+    below: float            # the block's foot down the face from the cone's top edge
+    ledge: float            # its underside, sloping out from the tab's face over this much of the face
     proud: float            # its face off the cone's, and the cone's carried up past its edge
     corner: float           # its top corners' radius
     ramp: float             # its top's front edge cut back this far each way
-    tab_down: float         # the tab's foot below the cone's top edge
+    tab_down: float         # the tab's foot down the face from the cone's top edge
     tab_thick: float
     tab_corner: float       # its foot's corners' radius
     bolt_across: float      # the tab's two bolts, each side of the seam
 
 
-U_CLAMP = UClamp(0.38, 0.27, 0.055, 0.045, 0.24, 0.025, 0.06, Boss(0.04, 0.025, 0.10, 0.045, 0.052, 0.008))
-BOX_CLAMP = BoxClamp(0.17, 0.075, 0.03, 0.06, 0.025, 0.035, 0.19, 0.03, 0.025, 0.045)
+U_CLAMP = UClamp(0.38, 0.27, 0.055, 0.26, 0.025, 0.06, Boss(0.04, 0.025, 0.11, 0.045, 0.052, 0.008))
+BOX_CLAMP = BoxClamp(0.17, 0.08, 0.033, 0.06, 0.025, 0.035, 0.21, 0.03, 0.025, 0.045)
+# Up the face, the sizes the clamps had as heights on the cone as drawn (FOOTPRINT 1.0); the U clamp's bar, 45 mm
+# high, then 49 mm up that face, is now as thick as its legs, 54 mm
 # 9 cm proud was "a tad too thick", then 26 cm wide and 7.5 cm proud: "I want the top clamps to be less wide and chunky
 # at the top", then 21 cm on a 17 cm tab: "the top section is way wider than the lower part with the bolts"; a 2 cm
 # square step out of a 4 cm tab: "make the step down a little deeper and more slope on the step"
@@ -314,7 +330,7 @@ class Clamps:
                               matrix=Matrix.Translation(floor + nrm * (proud - SEAT) / 2) @ turn)
 
     def boss(self, frame: SeamFrame, face: Profile, boss: Boss) -> None:
-        z = RING_TOP + boss.height
+        z = RING_TOP + boss.height * RISE
         nrm = frame.normal(face.ds_dz(z))
         floor = frame.at(face_s(z, face.at(z)), z)
         self.round_part(floor, nrm, boss.seat, boss.seat_proud, 32, 1.0)
@@ -326,7 +342,7 @@ class Clamps:
 def u_shape(spec: UClamp, z0: float, z1: float) -> tuple[Outline, list[list[int]]]:
     """The legs from z0 sloping in to the bar across their tops to z1, and the front's flat pieces: each leg and the
     bar, so none is concave."""
-    under = z1 - spec.bar
+    under = z1 - spec.bar * RISE
     foot, waist, head = spec.side(z0), spec.side(under), spec.side(z1)
     outline = [(-foot, z0), (-foot + spec.leg, z0), (-waist + spec.leg, under), (waist - spec.leg, under),
                (foot - spec.leg, z0), (foot, z0), (waist, under), (head, z1), (-head, z1), (-waist, under)]
@@ -335,19 +351,19 @@ def u_shape(spec: UClamp, z0: float, z1: float) -> tuple[Outline, list[list[int]
 
 def recessed_face(spec: UClamp, z1: float) -> float:
     """The pocket's upright face, from the turning axis: spec.recess behind the frame's face under the bar."""
-    return face_s(z1 - spec.bar, spec.proud) - spec.recess
+    return face_s(z1 - spec.bar * RISE, spec.proud) - spec.recess
 
 
 def opening(spec: UClamp, z0: float, z1: float, grow: float) -> Outline:
     """The frame's opening from z0 up under the bar, grown this much into the frame each way."""
-    under = z1 - spec.bar + grow
+    under = z1 - spec.bar * RISE + grow
     return [(-spec.side(z0) + spec.leg - grow, z0), (spec.side(z0) - spec.leg + grow, z0),
             (spec.side(under) - spec.leg + grow, under), (-spec.side(under) + spec.leg - grow, under)]
 
 
 def gap_outline(spec: UClamp, z0: float, z1: float) -> Outline:
     """The frame's outline from z0 up, grown GAP round its sloping sides and its top: the panels' cut round it."""
-    off, top = GAP * math.hypot(1.0, spec.lean), z1 + GAP
+    off, top = GAP * math.hypot(1.0, spec.face_lean), z1 + GAP * RISE
     return [(-spec.side(z0) - off, z0), (spec.side(z0) + off, z0), (spec.side(top) + off, top),
             (-spec.side(top) - off, top)]
 
@@ -359,7 +375,7 @@ def beside_pit(across: float, z: float) -> float:
 
 
 def u_clamp(clamps: Clamps, frame: SeamFrame, spec: UClamp) -> None:
-    z0, z1 = RING_TOP - FOOT_SINK, RING_TOP + spec.top
+    z0, z1 = RING_TOP - FOOT_SINK, RING_TOP + spec.top * RISE
     back = recessed_face(spec, z1)
     outline, faces = u_shape(spec, z0, z1)
     clamps.prism(clamps.foot, Prism(frame, outline, upright(back - FRAME_BACK), flat(spec.proud)), faces)
@@ -374,20 +390,27 @@ def u_clamp(clamps: Clamps, frame: SeamFrame, spec: UClamp) -> None:
 def box_clamp(clamps: Clamps, frame: SeamFrame, spec: BoxClamp) -> None:
     """One solid run out square to the cone, so its foot and its sides stand square to its faces (the owner, of a
     level foot: "it looks like it slopes level with the ground (bad)")."""
-    t0, z0, z1 = CONE_TOP - spec.tab_down, CONE_TOP - spec.below, ROTOR_TOP - BOX_UNDER
-    half, zc, ledge, f, r = spec.width / 2, z1 - spec.ramp, z0 - spec.ledge, spec.tab_corner, spec.corner
+    def z(v: float) -> float:
+        return CONE_TOP + v * RISE
+
+    # v: up the face from the cone's top edge, so its round corners stay round
+    t0, v0, v1 = -spec.tab_down, -spec.below, (ROTOR_TOP - BOX_UNDER - CONE_TOP) / RISE
+    half, vc, ledge, f, r = spec.width / 2, v1 - spec.ramp, v0 - spec.ledge, spec.tab_corner, spec.corner
     foot = arc(-half + f, t0 + f, f, 180.0, 270.0) + arc(half - f, t0 + f, f, 270.0, 360.0)
-    head = arc(half - r, z1 - r, r, 0.0, 90.0) + arc(-half + r, z1 - r, r, 90.0, 180.0)
-    outline = foot + [(half, ledge), (half, z0), (half, zc)] + head + [(-half, zc), (-half, z0), (-half, ledge)]
+    head = arc(half - r, v1 - r, r, 0.0, 90.0) + arc(-half + r, v1 - r, r, 90.0, 180.0)
+    face = foot + [(half, ledge), (half, v0), (half, vc)] + head + [(-half, vc), (-half, v0), (-half, ledge)]
+    outline = [(u, z(v)) for u, v in face]
     n, k = len(outline), len(foot)
     faces = [list(range(k + 1)) + [n - 1], [k, k + 1, n - 2, n - 1], [k + 1, k + 2, n - 3, n - 2],
              list(range(k + 2, n - 2))]
-    front = Profile(((ledge, spec.tab_thick), (z0, spec.proud), (zc, spec.proud), (z1, spec.proud - spec.ramp)))
+    front = Profile(((z(ledge), spec.tab_thick), (z(v0), spec.proud), (z(vc), spec.proud),
+                     (z(v1), spec.proud - spec.ramp)))
     clamp = Prism(frame, outline, flat(-SEAT - sag(half, ROTOR_R)), front, square=True)
     clamps.prism(clamps.top, clamp, faces)
-    z = (t0 + ledge) / 2
+    zb = z((t0 + ledge) / 2)
     for hand in (1, -1):
-        clamps.dec.bolt(clamp.point(hand * spec.bolt_across, z, spec.tab_thick), frame.normal(), material=STEEL_DETAILS)
+        clamps.dec.bolt(clamp.point(hand * spec.bolt_across, zb, spec.tab_thick), frame.normal(),
+                        material=STEEL_DETAILS)
 
 
 def bisect(bm: bmesh.types.BMesh, faces: list, co: Vector, no: Vector) -> None:
@@ -462,9 +485,9 @@ def panel_side(deg: float, hand: int, spec: UClamp) -> PanelSide:
     """The side of the panel on the hand side (1: toward larger angles) of the clamp column at deg."""
     frame = SeamFrame(deg)
     foot_t, top_t = foot_belt(CONE), 1 - BELT_IN / CONE.slant
-    off = (GAP + NOTCH) * math.hypot(1.0, spec.lean)
+    off = (GAP + NOTCH) * math.hypot(1.0, spec.face_lean)
     low, row = z_of(foot_t), z_of(foot_t + BOLT_IN[1] / CONE.slant)
-    knee = z_of(t_of(RING_TOP + spec.top + GAP) + NOTCH / CONE.slant)
+    knee = z_of(t_of(RING_TOP + (spec.top + GAP) * RISE) + NOTCH / CONE.slant)
     turn = frame.waypoint(hand * (spec.side(knee) + off), knee)
     return PanelSide(frame.waypoint(hand * (spec.side(low) + off), low), turn, (turn[0], top_t),
                      frame.waypoint(hand * (spec.side(row) + off), row)[0])

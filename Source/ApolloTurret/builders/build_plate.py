@@ -24,8 +24,8 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import convex_hull_2d
-from common import (AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize, offset_poly_var,
-                    unique)
+from common import (AXIS_Y, BASE_TOP, FOOTPRINT, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize,
+                    offset_poly_var, unique, wide)
 from decals import (BOLT, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, DL, LINE_RECESS, LONG_RECESS,
                     PILL_SLOT, SEAM_W, SEAMS, SIGNS, Decals, Hole, faceted, line_width)
 
@@ -49,9 +49,10 @@ ACROSS = Vector((1, 0, 0))
 # 1.62 m and 1.19 m): the owner, "adjust the angle of the faces to make the green faces a little longer and the
 # red faces a little shorter, without changing the outermost width of the model", the diagonals circled green
 # and a side flat red (2026-12-12).
-# These points are the slope's line OUTLINE_RISE above the floor, where the slope ended on an upright lip at first.
-PLATE_LEFT = [(0.66, -2.54), (0.93, -2.29), (1.52, 0.55), (2.23, 1.71), (2.23, 3.29), (1.52, 4.45), (1.35, 5.10),
-              (1.05, 5.40)]
+# These points are the slope's line OUTLINE_RISE above the floor, where the slope ended on an upright lip at first,
+# as drawn; common.FOOTPRINT widens them about the axis.
+PLATE_LEFT = [wide(x, y) for x, y in ((0.66, -2.54), (0.93, -2.29), (1.52, 0.55), (2.23, 1.71), (2.23, 3.29),
+                                      (1.52, 4.45), (1.35, 5.10), (1.05, 5.40))]
 # The plate is 0.48 m thick, 20% more than the 0.40 m it began with (the owner, 2026-12-12), and the prow's
 # thinning grew by the same fifth.
 OUTLINE_RISE = 0.072        # the first lip's height. The owner had it taken off ("why is there a small vertical edge
@@ -72,7 +73,7 @@ BAND_TOP = Z_BOTTOM + BAND_H
 # 2026-12-12).
 SKIRT = BASE_TOP - BAND_TOP
 NECK = 2                    # outline index where the prow starts; ahead of it the deck slopes down
-PROW_SLOPE = 0.0462         # the plate thins from 0.48 m at the neck to 0.36 m at the nose, 2.6 m ahead
+PROW_SLOPE = 0.0462 / FOOTPRINT    # the plate thins from 0.48 m at the neck to 0.36 m at the nose, 3.1 m ahead
 PLATE_BEVEL = 0.012         # a bevel on every fold, 12 mm back from the fold on each face (22 mm across on a 45
                             # degree fold; the owner kept it over a 9 mm one, 2026-12-12), rounded in ROUND_SEGS
                             # facets; on the band's top and bottom edges too.
@@ -196,13 +197,13 @@ SPLAY = 0.36               # a bracket's two returns spread apart toward the flo
 # refs/footplate-markup-6-2026-12-12.png; the two sides of the drawing agree to about a centimetre). Its three
 # seams up the skirt run straight across the plate or straight ahead, seen from above, where they used to run
 # parallel to the faces' end edges.
-NECK_SEAM = 0.32            # the neck's seam, ahead of the deck's fold at the neck; over the shroud (shroud.py)
-CUT_SEAM = 0.12             # the seam on the prow's long side, behind the end of the nose's corner bevel. The
+NECK_SEAM = 0.32 * FOOTPRINT       # the neck's seam, ahead of the deck's fold at the neck; over the shroud (shroud.py)
+CUT_SEAM = 0.12 * FOOTPRINT        # the seam on the prow's long side, behind the end of the nose's corner bevel. The
                             # border cuts its corner parallel to the bevel from this seam's end, and the nose's
                             # seam stands where that cut meets the border's nose side. The rear block's corners
                             # are laid out the same way, the block's side for the prow's and the tail for the
                             # nose: the owner, "do the same style on the tail of the footplate" (2026-12-12)
-BRACKET_U = (0.47, 2.19)    # the skirt bracket's corners, along the face's top fold
+BRACKET_U = (0.47 * FOOTPRINT, 2.19 * FOOTPRINT)      # the skirt bracket's corners, along the face's top fold
 BRACKET_RISE = 0.15         # its long side above the slope's foot
 BRACKET_RECESS = (0.38, 0.045)      # the recess under each end of its long side: length, gap from the corner
                             # (the owner's blue marks: 0.34 to 0.42 m long, drawn in place of one 0.60 m recess).
