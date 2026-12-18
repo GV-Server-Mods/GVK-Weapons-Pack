@@ -11,7 +11,8 @@ import math
 from dataclasses import dataclass
 import bmesh
 from mathutils import Vector
-from common import (AXIS_Y, BASE_TOP, CONE_BOTTOM, FOOT_CHANNEL_R, FOOT_RING_GAP, FOOT_RING_R, PED_TOP, PEDESTAL,
+from common import (AXIS_Y, BASE_TOP, CONE_BOTTOM, FOOT_CHANNEL_R, FOOT_RING_R, FOOT_RING_SINK, FOOT_TEETH_CLEAR,
+                    PED_TOP, PEDESTAL,
                     VERSION, add_cyl, finalize, loft_closed, loft_loops, octagon_xy, offset_poly, Face)
 from build_plate import CHANNEL_DEPTH, FLOOR_LINE_GAP, SUNK, Footprint
 from footplate import build_footplate
@@ -177,11 +178,11 @@ def build_gear(col, parent, ring):
 
 
 def foot_ring():
-    """Version B's ring: from the floor of the footplate's sunk dark ring to just under the cone's foot, teeth
+    """Version B's ring: from the floor of the footplate's sunk dark ring up into the cone's foot band, teeth
     from deck level up."""
     z0 = BASE_TOP - SUNK + 0.01     # build_gear starts the disc 0.01 below z0: on the sunk floor
-    top = CONE_BOTTOM - FOOT_RING_GAP
-    return Ring(z0, top - z0, FOOT_RING_R, FOOT_RING_SEGS, (BASE_TOP + 0.002, top - 0.008))
+    top = CONE_BOTTOM + FOOT_RING_SINK
+    return Ring(z0, top - z0, FOOT_RING_R, FOOT_RING_SEGS, (BASE_TOP + 0.002, CONE_BOTTOM - FOOT_TEETH_CLEAR))
 
 
 def build_base(col, parent):

@@ -256,6 +256,7 @@ class Prism:
     back: Profile
     front: Profile
     square: bool = False
+    floor: float = -math.inf    # no decal under this height lies under it
 
     def point(self, u: float, z: float, out: float) -> Vector:
         """The point out off the cone from the outline's point (u, z)."""
@@ -378,13 +379,19 @@ def u_clamp(clamps: Clamps, frame: SeamFrame, spec: UClamp) -> None:
     z0, z1 = RING_TOP - FOOT_SINK, RING_TOP + spec.top * RISE
     back = recessed_face(spec, z1)
     outline, faces = u_shape(spec, z0, z1)
-    clamps.prism(clamps.foot, Prism(frame, outline, upright(back - FRAME_BACK), flat(spec.proud)), faces)
+    # Each piece reaches under the ring's top, sunk into the ring or cutting the panels through, but covers nothing on
+    # the ring's face: on the cone made wider at its foot (h90) the feet's sharp corners came within CUT_OFF of the
+    # hazard stripe and trimmed its top edge, though the bevelled feet lie 3.5 mm inside the ring.
+    floor = RING_TOP
+    clamps.prism(clamps.foot, Prism(frame, outline, upright(back - FRAME_BACK), flat(spec.proud), floor=floor), faces)
     recess = upright(back)
-    clamps.prism(clamps.recess, Prism(frame, opening(spec, z0 - SINK, z1, LIFT), upright(back - RECESS_BACK), recess))
+    clamps.prism(clamps.recess, Prism(frame, opening(spec, z0 - SINK, z1, LIFT), upright(back - RECESS_BACK), recess,
+                                      floor=floor))
     clamps.boss(frame, recess, spec.boss)
     cut_back, cut_front = upright(back - POCKET_BACK), flat(POCKET_OUT)
-    clamps.prism(clamps.gaps, Prism(frame, gap_outline(spec, z0 - 2 * SINK, z1), cut_back, cut_front))
-    clamps.prism(clamps.pockets, Prism(frame, opening(spec, z0 - 2 * SINK, z1, POCKET_GROW), cut_back, cut_front))
+    clamps.prism(clamps.gaps, Prism(frame, gap_outline(spec, z0 - 2 * SINK, z1), cut_back, cut_front, floor=floor))
+    clamps.prism(clamps.pockets, Prism(frame, opening(spec, z0 - 2 * SINK, z1, POCKET_GROW), cut_back, cut_front,
+                                       floor=floor))
 
 
 def box_clamp(clamps: Clamps, frame: SeamFrame, spec: BoxClamp) -> None:
@@ -426,7 +433,7 @@ def turning_decals(parent, material: str = "") -> list:
 
 def under(solids: list, p: Vector) -> bool:
     """Whether a point is under a clamp, or within CUT_OFF of one's edge: the sliver an edge's cut leaves goes too."""
-    return any(solid.contains(p + d) for solid in solids for d in solid.frame.nudges())
+    return any((p + d).z > solid.floor and solid.contains(p + d) for solid in solids for d in solid.frame.nudges())
 
 
 def trim_covered_decals(solids: list, parent) -> None:

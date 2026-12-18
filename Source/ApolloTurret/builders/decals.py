@@ -81,8 +81,9 @@ LINE_RECESS = DETAILS
 # line averages to 0.47; Atlas3's and Atlas4's masks stop at mip 4, so their lines hold at any distance.
 # APOLLO_RADOME_LINE picks: "classic" as above; "wide", the classic seam at Keen's own width, which keeps it 2.3 times
 # as far; "darker" and "chrome", Keen's thin panel line (Atlas4 #3) in those fixed colours. The owner picked chrome
-# from the h89 sheet (renders/h89_radome_lines.png), light edges round a dark centre like the classic seam's grey.
-RADOME_LINE = os.environ.get("APOLLO_RADOME_LINE", "chrome")
+# from the h89 sheet, then in look test F put the 16 mm classic seam back, fade and all ("I don't like the color of
+# the chrome seams on the radome, lets put that back to the classic seam", h90).
+RADOME_LINE = os.environ.get("APOLLO_RADOME_LINE", "classic")
 LIGHT_BANDS = {"darker": "Atlas4_Darker", "chrome": "Atlas4_Chrome"}.get(RADOME_LINE, "Decals")
 CLASSIC_SEAM = (0.0, 0.0073, 1.0, 0.0239)
 # Its scratches: light marks across the strip at u 0.13 and 0.14, 0.96, and fainter from 0.75 to 0.86 and under 0.14

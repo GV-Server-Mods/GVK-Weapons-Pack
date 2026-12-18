@@ -46,14 +46,20 @@ PEDESTAL = os.environ.get("APOLLO_PEDESTAL", "long410" if VERSION == "C" else "s
 ROTOR_BOTTOM = -0.76        # bearing race gap, 0.03 m
 ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Artemis drum bottom (1.87 m above the mount face)
 TURNING_PLATE_H = 0.13      # the dark plate under the drum; in A the collar and in B the cone carry it
-CONE_BOTTOM_R = 1.74 * FOOTPRINT    # the cone's foot
+# The cone's foot 6 cm further out, its top unchanged (the owner: "I want the outer radius of the bottom of the cone
+# pedestal to reach out a littler further (maintain proportions still)", then of 6, 12 and 18 cm: "+6 cm", h90)
+CONE_FOOT_OUT = float(os.environ.get("APOLLO_CONE_FOOT", "0.06"))
+CONE_BOTTOM_R = 1.74 * FOOTPRINT + CONE_FOOT_OUT    # the cone's foot
 FOOT_CHANNEL_R = CONE_BOTTOM_R      # version B: how far the cone reaches over the deck (build_base.footprint). A round
                             # channel was sunk into the footplate here, a 4 cm dark rim round the cone's foot, until
                             # the owner drew the dark ring as an eight-sided panel on the deck
                             # (build_plate.RING_INSET) and had it sunk (build_plate.SUNK), which took its place
 CONE_BOTTOM = BASE_TOP + 0.09
 FOOT_RING_R = CONE_BOTTOM_R - 0.08      # the toothed ring: a thin band tucked under the cone's overhanging foot
-FOOT_RING_GAP = 0.01        # between the ring's top and the cone's foot
+FOOT_RING_SINK = 0.01       # the ring's top this far up inside the cone's foot band, past its 8 mm bevel: a 1 cm gap
+                            # between them showed (the owner: "the azimuth gear underneath has a visible air gap
+                            # above it and the underside of the cone pedestal", h90)
+FOOT_TEETH_CLEAR = 0.018    # the teeth band's top under the cone's foot, as with the gap
 MAX_ELEVATION = 45.0        # degrees up; the breech pit is cut for this
 ART_DRUM_BOTTOM = -1.06     # Artemis drum bottom relative to its bore
 Z_BORE = ROTOR_TOP - ART_DRUM_BOTTOM   # = 0.43: gun bore and trunnion height
