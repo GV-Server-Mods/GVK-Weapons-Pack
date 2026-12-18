@@ -26,8 +26,8 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import convex_hull_2d
 from common import (AXIS_Y, BASE_TOP, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize, offset_poly_var,
                     unique)
-from decals import (BOLT, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, DL, LONG_RECESS, PILL_SLOT,
-                    SEAMS, SIGNS, Decals, Hole, faceted, line_width)
+from decals import (BOLT, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, DL, LINE_RECESS, LONG_RECESS,
+                    PILL_SLOT, SEAM_W, SEAMS, SIGNS, Decals, Hole, faceted, line_width)
 
 UP = Vector((0, 0, 1))
 DOWN = Vector((0, 0, -1))
@@ -155,8 +155,8 @@ PAD_SLIT = 0.001            # between two pads that meet at a seam: pads whose w
 VENT_LENGTH = 0.12
 VENT_INSET = 0.10           # a vent's centre, in from the panel's top line and from its leg
 BORDER_INSET = 0.085        # deck border line from the deck's sharp edge: 44 mm in from where its bevel starts
-BOLT_INSET = 0.0605         # a bolt's centre from the lines beside it: 19.5 mm clear of a SEAM_W line, as 0.05 was
-                            # of the 16 mm line
+BOLT_INSET = BOLT / 2 + SEAM_W / 2 + 0.0195   # a bolt's centre from the lines beside it: 19.5 mm clear of a SEAM_W
+                            # line, as 0.05 was of the 16 mm line (0.0605 on the classic seam)
 SEAT_REACH = 0.06           # a bolt is seated on the plate as built from this far above the plain surface (past a
                             # pad's top)
 STENCIL = 0.03              # stencil height (Keen: 20 to 35 mm)
@@ -1226,7 +1226,7 @@ def panel_recess_length(panels: list[Panel]) -> float:
 
 
 def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, length: float, nrm: Vector,
-                material: str = DETAILS) -> None:
+                material: str = LINE_RECESS) -> None:
     """A long recess on the inner side of a seam, centred on on_line, with its wide edge on the seam's centre
     line, over the seam's inner half: the owner wanted them "even closer to the seam lines so they are on top,
     and the edge of the decal is at the center of the seam, not at the edge of the seam" (2026-12-12). Painted, as

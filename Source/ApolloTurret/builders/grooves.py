@@ -13,9 +13,9 @@ from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
 from common import unique
-from decals import CLASSIC_CLEAN_U, CLASSIC_SEAM, LIGHT_BANDS, SEAMS
+from decals import CLASSIC_CLEAN_U, CLASSIC_SEAM, LIGHT_BANDS, SEAMS, line_piece
 
-STRIP_MATERIALS = (SEAMS, LIGHT_BANDS)
+STRIP_MATERIALS = tuple(m for m in (SEAMS, LIGHT_BANDS) if line_piece(m) == CLASSIC_SEAM)
 BAND = (CLASSIC_SEAM[1], CLASSIC_SEAM[3])
 TOUCH = 0.0025              # corners this close meet
 SQUARE = 0.2                # faces whose U meet nearer square than this are left as they are

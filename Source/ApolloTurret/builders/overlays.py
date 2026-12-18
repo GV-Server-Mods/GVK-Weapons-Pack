@@ -276,10 +276,40 @@ def cut_under_covers(objects) -> dict[str, int]:
         pieces = [lines[i].face]
         for patch in found:
             pieces = cut_out(meshes[lines[i].ob], lines[i], patch, pieces)
+    left = clear_left_under([patches[k] for k in sorted(used)], meshes)
     for ob, bm in meshes.items():
         bm.to_mesh(ob.data)
         bm.free()
-    return {"covers": len(used), "line faces cut": len(over)}
+    return {"covers": len(used), "line faces cut": len(over), "left under": left}
+
+
+def under(cover: Patch, line: Line) -> bool:
+    """Whether the middle of a line face lies under cover."""
+    if lies_on(cover, line) <= SMALLEST:
+        return False
+    plane = Plane2D.of(list(cover.points), cover.nrm)
+    mine = plane.flat(list(cover.points))
+    turn = 1.0 if signed_area(mine) > 0 else -1.0
+    corners = line.corners()
+    x, y = plane.flat([sum(corners, Vector()) / len(corners)])[0]
+    return all(turn * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) > 0
+               for a, b in zip(mine, mine[1:] + mine[:1]))
+
+
+def clear_left_under(found: list[Patch], meshes) -> int:
+    """Delete line faces whose middle still lies under a cover after the cuts: where a line's edge lies on a cover's
+    side, a cut's snap can leave a piece under it (h87: a 4 mm wedge of the thin line under the prow's middle #36)."""
+    lines = [line for ob, bm in meshes.items() for line in lines_of(ob, bm)]
+    grid = grid_of(lines)
+    dead = defaultdict(list)
+    for patch in found:
+        near = set().union(*(grid.get(c, set()) for c in _cells(patch.points)))
+        for i in sorted(near):
+            if lines[i].face not in dead[lines[i].ob] and under(patch, lines[i]):
+                dead[lines[i].ob].append(lines[i].face)
+    for ob, faces in dead.items():
+        bmesh.ops.delete(meshes[ob], geom=faces, context='FACES')
+    return sum(len(faces) for faces in dead.values())
 
 
 def _cells(points) -> list[tuple[int, int, int]]:

@@ -38,7 +38,7 @@ from build_plate import (AXIS_MARK, BLOCK_SIDE, BOLT_INSET, BORDER_INSET, FOLD, 
                          tail_corner_seams)
 from common import add_prism, offset_poly_var
 from decals import (ACCESS_HATCH, ARROW, BOLT, DETAILS, DL, HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS,
-                    HATCH_SLOT, HINGE, LONG_RECESS, OVER_SEAM, SEAM_W, SEAMS, SIGNS, Decals)
+                    HATCH_SLOT, HINGE, LINE_RECESS, LONG_RECESS, OVER_SEAM, SEAM_W, SEAMS, SIGNS, Decals)
 from terminal import Terminal
 
 ACROSS = Vector((1.0, 0.0, 0.0))
@@ -497,7 +497,7 @@ def hatch(dec: Decals, at, nrm: Vector, up: Vector) -> None:
             dec.slot(at(a + da * inset, left + dl * inset), nrm, at(a + da, left + dl) - at(a, left), length, width)
     dec.text(at(along / 2, 0.0), nrm, up, "ACCESS 01", STENCIL)
     reach = HATCH_RECESS / 2
-    dec.recess(at(0.0, reach), at(0.0, -reach), at(along, 0.0) - at(0.0, 0.0), nrm, LONG_RECESS, DETAILS)
+    dec.recess(at(0.0, reach), at(0.0, -reach), at(along, 0.0) - at(0.0, 0.0), nrm, LONG_RECESS, LINE_RECESS)
     offset, hinge_w, hinge_h = HINGE
     for left in (offset, -offset):
         dec.quad(DETAILS, at(along, left), nrm, ACROSS, hinge_w, hinge_h, HANDLE_POCKET, lift=DL + OVER_SEAM)

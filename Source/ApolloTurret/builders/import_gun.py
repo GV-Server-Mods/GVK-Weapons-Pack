@@ -18,7 +18,7 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from common import ARTEMIS_BLEND, KEEN_SMOOTH, Z_BORE, Z_BOTTOM, add_smooth_by_angle, link_vanilla_materials, unique
-from decals import BOLT, BOLT_CLEAR, CLASSIC_SEAM, SEAM_W, SEAMS, SHARP_TURN, SUNKEN_BOLT, corner_cut
+from decals import BOLT, BOLT_CLEAR, SEAM_W, SEAMS, SHARP_TURN, SUNKEN_BOLT, corner_cut, line_piece
 
 ELEV = ["Barrel_EmissiveRails", "Barrel_ThreeBlades", "Breech_Coupler", "Breech_DorsalCore",
         "Breech_GroovedDrum", "Breech_LaunchRingEmissive", "Breech_RearCap", "Breech_SabotBore",
@@ -57,11 +57,11 @@ SEAM_DECALS = ["Decals_BoxPanelLines", "Decals_DrumSeams"]
 CHAMFER_SHARE = 0.175
 SEAM_V = (0.4834, 0.5166)   # the Atlas4 line piece's v, across a line
 # The Artemis's painted lines are that piece 17 mm across on Atlas4_Colorable. In the Apollo's copy they are the Apollo's
-# own: Keen's classic seam on SEAMS, SEAM_W across about the same centre line (the owner: "Keen seam, 37 mm",
-# 2026-12-14). The dark ones stay.
+# own: its paint line (decals.PAINT_LINE) on SEAMS, SEAM_W across about the same centre line (the owner: "Keen seam,
+# 37 mm", 2026-12-14). The dark ones stay.
 ARTEMIS_SEAMS = "Atlas4_Colorable"
 ARTEMIS_SEAM_W = 0.017
-KEEN_V = (CLASSIC_SEAM[1], CLASSIC_SEAM[3])
+KEEN_V = (line_piece(SEAMS)[1], line_piece(SEAMS)[3])
 NODE = 0.002                 # line ends closer than this meet
 # The Artemis frames each drum half's round side with lines 8.5 cm in from its edges. In the Apollo's copy they stand
 # 5 cm in, as the cone's lines do from theirs (the owner: "I want those seam lines on the cone and on the gun to have
@@ -719,7 +719,7 @@ def _widen(f, uv, factor: float) -> bool:
 
 
 def _keen_lines(objs) -> None:
-    """The Artemis's painted lines redrawn as Keen's classic seam, SEAM_W across."""
+    """The Artemis's painted lines redrawn as the Apollo's paint line, SEAM_W across."""
     seams = bpy.data.materials[SEAMS]
     for n in SEAM_DECALS:
         me = objs[n].data
@@ -727,8 +727,11 @@ def _keen_lines(objs) -> None:
         if ARTEMIS_SEAMS not in names:
             continue
         source = names.index(ARTEMIS_SEAMS)
-        me.materials.append(seams)
-        target = len(me.materials) - 1
+        if SEAMS == ARTEMIS_SEAMS:
+            target = source
+        else:
+            me.materials.append(seams)
+            target = len(me.materials) - 1
         bm = bmesh.new()
         bm.from_mesh(me)
         uv = bm.loops.layers.uv.active

@@ -18,7 +18,7 @@ from common import (AXIS_Y, CONE_BOTTOM, CONE_BOTTOM_R, ROTOR_BOTTOM, ROTOR_TOP,
                     finalize, add_box, add_cyl, add_prism, loft_loops, offset_poly, unique)
 from decals import (ACCESS_HATCH, ACCESS_PANEL, BOLT, CAUTION_MOVING, DARK_BANDS, DARK_DETAILS, DETAILS, DL,
                     HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HAZARD, HAZARD_PAIRS, HINGE, KEYED_BORE,
-                    LONG_RECESS, OVER_SEAM, VENT_COVER, faceted,
+                    LINE_RECESS, LONG_RECESS, OVER_SEAM, VENT_COVER, faceted,
                     LIGHT_BANDS, LIGHT_DETAILS, PILL_SLOT, RECT_VENT, SEAM_U_PER_M, SEAM_W, SEAMS, SIGNS,
                     STEEL_DETAILS, THIN_CORNER_CUT, THIN_W, BOLT_CLEAR, Decals, line_piece, line_width)
 from import_gun import KEEN_V, SEAM_DECALS
@@ -366,7 +366,7 @@ def front_hatch(cone: Revolved, dec: Decals, foot: float) -> None:
             centre = cone.point(deg, t_slot)
             dec.slot(centre, cone.facet_normal(cone.facet(deg)), centre - cone.point(hand * half, t), length, width)
     cone.text(dec, 0.0, (t0 + t1) / 2, "ACCESS 02", 0.03)
-    cone.ring_recess(dec, 0.0, t1, t0, HATCH_RECESS, LONG_RECESS, DETAILS)
+    cone.ring_recess(dec, 0.0, t1, t0, HATCH_RECESS, LONG_RECESS, LINE_RECESS)
     offset, *size = HINGE
     for hand in (1, -1):
         cone.wrapped(dec, DETAILS, hand * math.degrees(offset / cone.radius(t0)), t0, tuple(size), HANDLE_POCKET,

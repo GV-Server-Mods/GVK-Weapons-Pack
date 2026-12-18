@@ -36,7 +36,7 @@ from mathutils import Matrix, Vector
 from build_azimuth import (BELT_IN, BOLT_IN, CONE_SEAMS, CONE_SEGS, CONE_TOP, PULL_LENGTH, ROTOR_R, RING_H, RING_MAT,
                            cone_face, cone_radius, foot_belt, panel_bolts, pit_frame_deg)
 from common import AXIS_Y, CONE_BOTTOM, ROTOR_TOP, SUBTYPE_ID, apply_box_uv, finalize, unique
-from decals import DETAILS, KEYED_BORE, LONG_RECESS, STEEL_DETAILS, Decals
+from decals import KEYED_BORE, LINE_RECESS, LONG_RECESS, STEEL_DETAILS, Decals
 from panels import CORNER
 from revolved import ConePatch, Waypoint
 
@@ -491,7 +491,7 @@ def rear_pulls(dec: Decals) -> None:
     half = PULL_LENGTH / 2 / CONE.slant
     for hand in (1, -1):
         edge = panel_side(hand * CONE_SEAMS[-1], hand, U_CLAMP).knee[0]
-        CONE.recess(dec, edge, mid - half, mid + half, edge + hand * 10.0, LONG_RECESS, DETAILS)
+        CONE.recess(dec, edge, mid - half, mid + half, edge + hand * 10.0, LONG_RECESS, LINE_RECESS)
 
 
 def build_cone_clamps(col, parent) -> None:

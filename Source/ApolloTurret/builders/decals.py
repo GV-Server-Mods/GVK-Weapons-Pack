@@ -15,10 +15,14 @@ from mathutils import Vector
 
 UP = Vector((0, 0, 1))
 DL = 0.0015                # stand-off from the surface
-SEAM_W = 0.037              # panel line width on painted faces: Keen's classic seam at the median of Keen's
-                            # classic blocks (29 to 51 mm; the owner: "can we look at using the keen seam on all of
-                            # the painted surfaces?", then "Keen seam, 37 mm", 2026-12-14)
 THIN_W = 0.016              # on the dark faces and the radome's fixed white: Keen's median on newer blocks (13 to 23 mm)
+# The line on painted faces. "classic": Keen's classic seam (the owner: "can we look at using the keen seam on all
+# of the painted surfaces?", then "Keen seam, 37 mm", 2026-12-14). "thin": Keen's panel line, as the h86 look test's
+# gap lines (the owner, in game: the classic seams "look more like a hard V shape groove, but not really separate
+# panels", "I like the thin line seams more and I kinda just want to use them everywhere", 2026-12-17).
+PAINT_LINE = os.environ.get("APOLLO_PAINT_LINE", "classic")
+THIN_PAINT = PAINT_LINE == "thin"
+SEAM_W = THIN_W if THIN_PAINT else 0.037   # the classic seam at the median of Keen's classic blocks (29 to 51 mm)
 BOLT = 0.045                # every bolt head, across: the owner chose 45 mm over the cone's 30 mm for
                             # the footplate (2026-12-12), then for the gun's 26 mm ones too: "I want all
                             # of those rivets on same paintable textures to be similar in size" (2026-12-13)
@@ -58,9 +62,16 @@ CODE_MXS = (0.0126, 0.3857, 0.1285, 0.4034)          # Atlas2 #41, white stencil
 CODE_SERIAL = (0.0132, 0.2373, 0.123, 0.2495)        # Atlas2 #49, white serial D0124D0000E4, 225 x 25 px
 HAZARD = (0.0, 0.0, 0.25, 0.0498)                    # Atlas2 #66, yellow and black stripes at 45 degrees, 512 x 102 px:
 HAZARD_PAIRS = 5                                     # it holds five stripe pairs along U and tiles along U
-# Painted faces' lines: Keen's classic panel seam (Decals_Atlas_A_01 #58, below) on that atlas's paintable variant
-SEAMS, DETAILS, DARK_DETAILS, TEXT = "PanelingColorable", "Atlas3_Colorable", "Atlas3_Darker", "TextAtlasDark"
+# Painted faces' lines (PAINT_LINE): Keen's classic panel seam (Decals_Atlas_A_01 #58, below) on that atlas's paintable
+# variant, or Keen's panel line (Atlas4 #3, PANEL_LINE) on Atlas4's
+CLASSIC_PAINT = "PanelingColorable"
+SEAMS = "Atlas4_Colorable" if THIN_PAINT else CLASSIC_PAINT
+DETAILS, DARK_DETAILS, TEXT = "Atlas3_Colorable", "Atlas3_Darker", "TextAtlasDark"
 DARK_BANDS, SIGNS = "Atlas4_Darker", "Atlas2"
+# A #36 recess laid on a painted line: painted with the classic seam (the owner: "these #36 decals feel misplaced now
+# if they are on a keen seam, is there a paintable version", 2026-12-15), dark with the thin line ("also use the
+# verydark metal #36 decals", 2026-12-17)
+LINE_RECESS = DARK_DETAILS if THIN_PAINT else DETAILS
 # The radome's fixed white shell: Keen's classic panel seam (Decals_Atlas_A_01 #58, a groove with one bevelled
 # side, 2048 x 34 px) on the plain decal material, a fixed mid grey lighter than Atlas4 #3 in its Darker variant
 # (the owner: "they look too contrasted right now", "go with Keen's classic seam", 2026-12-13)
@@ -70,7 +81,7 @@ CLASSIC_SEAM = (0.0, 0.0073, 1.0, 0.0239)
 # (read from the atlas's cm and add alpha), which read as broken lines where a line's U crossed them (the owner's
 # "broken miters", 2026-12-14). Every line's U is kept in the clean run between (grooves.py).
 CLASSIC_CLEAN_U = (0.15, 0.74)
-LINE_PIECES = {LIGHT_BANDS: CLASSIC_SEAM, SEAMS: CLASSIC_SEAM}  # each material's line piece; else PANEL_LINE
+LINE_PIECES = {LIGHT_BANDS: CLASSIC_SEAM, CLASSIC_PAINT: CLASSIC_SEAM}  # each material's line piece; else PANEL_LINE
 LINE_WIDTHS = {LIGHT_BANDS: THIN_W, DARK_BANDS: THIN_W, "Atlas4_Colorable": THIN_W}  # else SEAM_W
 # A gap between two plates, where Keen's classic seam reads as a bead roll pressed into one sheet: Decals_Atlas_A_01
 # #49, a groove with near-symmetric walls (2048 x 27 px, transparent round its box, even along U), on SEAMS at the
@@ -81,9 +92,10 @@ GAP_SEAM = (0.0, 0.2954, 1.0, 0.3086)
 GAP_W = 0.029
 # In game #49 drew as a wide doubled line, a dark rim each side of a light middle, not the thin dark gap Blender showed
 # (the owner, of the h85 look test: "some of the decals look like the wrong type", marking a hatch and a fold line,
-# 2026-12-17). Of the two lines offered the owner picks in game (h86 look test, A and B): "thin", Keen's panel line
-# (Atlas4 #3, a V groove with a dark centre) on its paintable variant at THIN_W, or "classic", Keen's classic seam
-# as on the rest of the paint. APOLLO_GAP_LINE picks; "gap" is #49 as through h85.
+# 2026-12-17). Of the two lines offered in game (h86 look test) the owner picked A, "thin", Keen's panel line (Atlas4
+# #3, a V groove with a dark centre) on its paintable variant at THIN_W: "thinner but cleaner and more like a panel
+# split"; B, "classic", Keen's classic seam as on the rest of the paint, "just looks like all keen seams"
+# (2026-12-17). APOLLO_GAP_LINE picks; "gap" is #49 as through h85.
 THIN_GAP = "Atlas4_Colorable"
 GAP_LINE = os.environ.get("APOLLO_GAP_LINE", "thin")
 GAP_LINES = {"thin": (THIN_GAP, None, None), "gap": (None, GAP_SEAM, GAP_W)}   # material, piece, width (None: SEAMS')
@@ -96,7 +108,8 @@ BOLT_PIECES = {LIGHT_DETAILS: CLASSIC_BOLT}          # the bolt head each materi
 # The radome hatch's ports and pulls in brushed steel, like those bolts (the owner: "What are you gonna do about the
 # still dark bits?", 2026-12-13); the vent stays black, an opening
 STEEL_DETAILS = "Atlas3_Chrome"
-MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS, LIGHT_BANDS, STEEL_DETAILS, THIN_GAP]
+MATERIALS = list(dict.fromkeys([SEAMS, CLASSIC_PAINT, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS, LIGHT_BANDS,
+                                 STEEL_DETAILS, THIN_GAP]))
 
 
 def line_piece(material: str) -> tuple[float, float, float, float]:
@@ -209,8 +222,8 @@ SHARP_TURN = 44.0           # degrees: a line's corner that turns this much or m
 THIN_CORNER_CUT = 0.0075    # that chamfer starts this far before the corner, about half a line width. At 0.03 the
                             # owner found it "too large, I want it even smaller", and at 0.015 "halve them again"
                             # (2026-12-12), on a 16 mm line
-CORNER_CUT = 0.0175         # on a SEAM_W line: half its width as before, and long enough that the line's inner edge
-                            # does not fold over itself on a square corner (it needs 10.8 mm)
+CORNER_CUT = THIN_CORNER_CUT if THIN_PAINT else 0.0175   # on a SEAM_W line: half its width as before, and long
+                            # enough that the classic seam's inner edge does not fold over on a square corner (10.8 mm)
 
 
 def corner_cut(width: float) -> float:
