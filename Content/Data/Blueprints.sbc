@@ -85,7 +85,7 @@
 				<TypeId>BlueprintDefinition</TypeId>
 				<SubtypeId>006_Ballistics_HeavyCannon</SubtypeId>
 			</Id>
-			<DisplayName>*H.Cannon* 480mm APHE x1</DisplayName>
+			<DisplayName>*H.Cannon* 305mm APHE x1</DisplayName>
 			<Icon>Textures\GUI\Icons\ammo\GVK_480mmShell.dds</Icon>
 			<Prerequisites>
 				<Item Amount="45.1" TypeId="Ingot" SubtypeId="GVK_RUs"/>

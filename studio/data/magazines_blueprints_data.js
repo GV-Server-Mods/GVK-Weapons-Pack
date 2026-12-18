@@ -322,7 +322,7 @@ const MAGAZINES_BLUEPRINTS_DATA = [
   {
     "subtypeId": "Ballistics_HeavyCannon",
     "blueprintSubtype": "006_Ballistics_HeavyCannon",
-    "displayName": "*H.Cannon* 480mm APHE",
+    "displayName": "*H.Cannon* 305mm APHE",
     "category": "Heavy Caliber & Flak",
     "icon": "Textures\\GUI\\Icons\\ammo\\GVK_480mmShell.dds",
     "localIcon": "icons/ammo_Ballistics_HeavyCannon.png",
@@ -383,8 +383,8 @@ const MAGAZINES_BLUEPRINTS_DATA = [
         "subtypeId": "Silver"
       }
     ],
-    "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>Ballistics_HeavyCannon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*H.Cannon* 480mm APHE</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\GVK_480mmShell.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>0.8</X>\n\t\t\t\t<Y>0.4</Y>\n\t\t\t\t<Z>0.4</Z>\n\t\t\t</Size>\n\t\t\t<Mass>4000</Mass>\n\t\t\t<Volume>400</Volume>\n\t\t\t<Model>Models\\GVK_Ammo\\GVK_480mmShell.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"Blank_HeavyCannon480mm\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>006_Ballistics_HeavyCannon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*H.Cannon* 480mm APHE x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\GVK_480mmShell.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"45.1\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"25.3\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"253.1\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"38\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"6.3\" TypeId=\"Ingot\" SubtypeId=\"Silver\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>150</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Ballistics_HeavyCannon\"/>\n\t\t</Blueprint>"
+    "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>Ballistics_HeavyCannon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*H.Cannon* 305mm APHE</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\GVK_480mmShell.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>0.8</X>\n\t\t\t\t<Y>0.4</Y>\n\t\t\t\t<Z>0.4</Z>\n\t\t\t</Size>\n\t\t\t<Mass>4000</Mass>\n\t\t\t<Volume>400</Volume>\n\t\t\t<Model>Models\\GVK_Ammo\\GVK_480mmShell.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"Blank_HeavyCannon480mm\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>006_Ballistics_HeavyCannon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*H.Cannon* 305mm APHE x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\GVK_480mmShell.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"45.1\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"25.3\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"253.1\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"38\" TypeId=\"Ingot\" SubtypeId=\"Cobalt\"/>\n\t\t\t\t<Item Amount=\"6.3\" TypeId=\"Ingot\" SubtypeId=\"Silver\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>150</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Ballistics_HeavyCannon\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "SmallRailgunAmmo",

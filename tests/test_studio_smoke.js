@@ -268,7 +268,7 @@ check('Tsunami selects LargeCalibreAmmo (155 AP)', lcReport.tsuAmmoRound === 'La
 check('Tsunami has non-zero effective DPS', lcReport.tsuEffectiveDps > 0);
 check('Tsunami has non-zero magazine damage', lcReport.tsuAlpha > 0);
 check('Tsunami has 3.0x heavy armor multiplier', lcReport.tsuArmorMult === 3.0);
-check('Thor selects Ballistics_HeavyCannon (480mm)', lcReport.hurAmmoRound === 'Ballistics_HeavyCannon');
+check('Thor selects Ballistics_HeavyCannon (305mm)', lcReport.hurAmmoRound === 'Ballistics_HeavyCannon');
 check('Thor Magazine Damage is one magazine, not both loaded ones (1 rd * 80k = 80,000 hp)', lcReport.hurMagDamage === 80000, lcReport.hurMagDamage);
 check('Thor sustained DPS reflects 80k payload (> 14,000 DPS)', lcReport.hurSustainedDps > 14000);
 check('Thor has 2.0x heavy armor multiplier', lcReport.hurArmorMult === 2.0);

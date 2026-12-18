@@ -142,7 +142,7 @@
 				<TypeId>AmmoMagazine</TypeId>
 				<SubtypeId>Ballistics_HeavyCannon</SubtypeId>
 			</Id>
-			<DisplayName>*H.Cannon* 480mm APHE</DisplayName>
+			<DisplayName>*H.Cannon* 305mm APHE</DisplayName>
 			<Icon>Textures\GUI\Icons\ammo\GVK_480mmShell.dds</Icon>
 			<Size>
 				<X>0.8</X>

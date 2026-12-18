@@ -32,7 +32,7 @@ gate('zero unresolved weapon -> ammo references', built.warnings.length && built
 // Spot checks on the pair that started all this — cheap insurance against parser regressions.
 const thor = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_ThorTurret');
 const odin = built.weapons.find((w) => w.subtypeId === 'odin');
-gate('Thor resolves to the 480mm round', !thor ? 'Thor entry missing'
+gate('Thor resolves to the 305mm round', !thor ? 'Thor entry missing'
   : thor.ammoName !== 'Ballistics_HeavyCannon' && `Thor ammo = ${thor.ammoName}`);
 gate('Odin resolves to its clone round (MaxTrajectory 4300)', !odin ? 'Odin entry missing'
   : odin.ammoName !== 'Ballistics_HeavyCannon_Odin' ? `Odin ammo = ${odin.ammoName}`
