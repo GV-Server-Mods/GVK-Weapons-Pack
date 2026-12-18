@@ -497,7 +497,7 @@ def hatch(dec: Decals, at, nrm: Vector, up: Vector) -> None:
             dec.slot(at(a + da * inset, left + dl * inset), nrm, at(a + da, left + dl) - at(a, left), length, width)
     dec.text(at(along / 2, 0.0), nrm, up, "ACCESS 01", STENCIL)
     reach = HATCH_RECESS / 2
-    dec.recess(at(0.0, reach), at(0.0, -reach), at(along, 0.0) - at(0.0, 0.0), nrm, LONG_RECESS)
+    dec.recess(at(0.0, reach), at(0.0, -reach), at(along, 0.0) - at(0.0, 0.0), nrm, LONG_RECESS, DETAILS)
     offset, hinge_w, hinge_h = HINGE
     for left in (offset, -offset):
         dec.quad(DETAILS, at(along, left), nrm, ACROSS, hinge_w, hinge_h, HANDLE_POCKET, lift=DL + OVER_SEAM)
@@ -561,7 +561,7 @@ def prow_decals(dec: Decals, surface: Surface, prow: Shroud, corners: Corners) -
     near, far = ((prow.on_top(0.0, y) - start).length for y in (inner_y, panel_end))
     first = start + away * ((near + far - ACCESS_HATCH[1]) / 2)
     hatch(dec, lambda a, left: first + away * a + ACROSS * left, prow.top.n, -away)
-    seam_recess(whole, prow.on_top(0.0, cut_front.y), ACROSS, -away, PROW_RECESS, prow.top.n, DETAILS)
+    seam_recess(whole, prow.on_top(0.0, cut_front.y), ACROSS, -away, PROW_RECESS, prow.top.n)
     vent_decals(dec, prow)
 
 
@@ -598,7 +598,7 @@ def tail_decals(dec: Decals, surface: Surface, tail: Shroud, corners: Corners) -
     terminal, away = tail_terminal(tail), tail.away()
     recess_edge = (tail.on_top(0.0, cut_rear.y) - terminal.centre).dot(away) - LONG_RECESS.depth(TAIL_RECESS)
     axis_arrow(dec, terminal.centre + away * ((terminal.reach() + recess_edge) / 2), tail.top.n)
-    seam_recess(whole, tail.on_top(0.0, cut_rear.y), ACROSS, -away, TAIL_RECESS, tail.top.n, DETAILS)
+    seam_recess(whole, tail.on_top(0.0, cut_rear.y), ACROSS, -away, TAIL_RECESS, tail.top.n)
     vent_decals(dec, tail)
 
 

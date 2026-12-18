@@ -366,7 +366,7 @@ def front_hatch(cone: Revolved, dec: Decals, foot: float) -> None:
             centre = cone.point(deg, t_slot)
             dec.slot(centre, cone.facet_normal(cone.facet(deg)), centre - cone.point(hand * half, t), length, width)
     cone.text(dec, 0.0, (t0 + t1) / 2, "ACCESS 02", 0.03)
-    cone.ring_recess(dec, 0.0, t1, t0, HATCH_RECESS, LONG_RECESS)
+    cone.ring_recess(dec, 0.0, t1, t0, HATCH_RECESS, LONG_RECESS, DETAILS)
     offset, *size = HINGE
     for hand in (1, -1):
         cone.wrapped(dec, DETAILS, hand * math.degrees(offset / cone.radius(t0)), t0, tuple(size), HANDLE_POCKET,

@@ -858,9 +858,10 @@ class Side:
         loc, nrm = self.on_surface(p)
         self.dec.slot(loc, nrm, self.m(along), length, width)
 
-    def slot_on(self, p: Vector, nrm: Vector, along: Vector, length: float, width: float) -> None:
+    def slot_on(self, p: Vector, nrm: Vector, along: Vector, length: float, width: float,
+                material: str = DETAILS) -> None:
         """A slot at p on a flat face with normal nrm, placed as given: a pad's top is not in the surface tree."""
-        self.dec.slot(self.m(p), self.m(nrm), self.m(along), length, width)
+        self.dec.slot(self.m(p), self.m(nrm), self.m(along), length, width, material)
 
     def over_folds(self, pts, tip: bool = False, start_tip: bool = False,
                    end_cuts: tuple[Vector | None, Vector | None] = (None, None)) -> None:
@@ -1225,12 +1226,13 @@ def panel_recess_length(panels: list[Panel]) -> float:
 
 
 def seam_recess(side: Side, on_line: Vector, along: Vector, inward: Vector, length: float, nrm: Vector,
-                material: str = DARK_DETAILS) -> None:
+                material: str = DETAILS) -> None:
     """A long recess on the inner side of a seam, centred on on_line, with its wide edge on the seam's centre
     line, over the seam's inner half: the owner wanted them "even closer to the seam lines so they are on top,
-    and the edge of the decal is at the center of the seam, not at the edge of the seam" (2026-12-12). Dark by
-    default; on Keen's classic seam it is painted (material DETAILS: the owner found the dark ones there
-    "misplaced", 2026-12-15)."""
+    and the edge of the decal is at the center of the seam, not at the edge of the seam" (2026-12-12). Painted, as
+    the paint it lies on: the owner found the dark ones on Keen's classic seam "misplaced" (2026-12-15), then had
+    those on the fold lines made paintable too (2026-12-17, of the skill's rule that a decal's variant follows the
+    metal under it)."""
     half = along.normalized() * (length / 2)
     side.recess(on_line - half, on_line + half, inward, nrm, material)
 
@@ -1296,7 +1298,7 @@ def panel_decals(side: Side, panel: Panel) -> None:
     for leg, inward in ((first, 1.0), (last, -1.0)):
         u = leg.u + leg.lean * v + inward * VENT_INSET * math.hypot(1.0, leg.lean)
         centre = skirt.at(u, v) + skirt.nrm * RAISE
-        side.slot_on(centre, skirt.nrm, skirt.along * inward + skirt.down, VENT_LENGTH, width)
+        side.slot_on(centre, skirt.nrm, skirt.along * inward + skirt.down, VENT_LENGTH, width, DARK_DETAILS)
 
 
 def bracket_decals(side: Side, plate: Plate) -> None:

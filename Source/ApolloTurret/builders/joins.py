@@ -18,7 +18,7 @@ from common import unique
 from decals import CLASSIC_SEAM, GAP_SEAM, PANEL_LINE
 
 BANDS = tuple((box[1], box[3]) for box in (CLASSIC_SEAM, PANEL_LINE, GAP_SEAM))
-LINE_MATERIALS = ("PanelingColorable", "PanelingDarker", "Decals", "Atlas4_Colorable", "Atlas4_Darker")
+LINE_MATERIALS = ("PanelingColorable", "PanelingDarker", "Decals", "Atlas4_Colorable", "Atlas4_Darker", "Atlas4_Chrome")
 UV_TOL = 0.0005
 FLAT = 0.99                 # faces this close to parallel, and within ON_TOP of each other's plane, lie together
 ON_TOP = 0.003

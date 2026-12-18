@@ -1,15 +1,16 @@
 """Turn an Apollo build into a one-block look test: the whole turret at rest as one fixed block, for a look in game
 before the freeze (the owner, 2026-12-16: "I want to see a test block in-game before freezing the model").
 
-    blender -b <build>.blend --python look_test.py -- <out>.blend [<mod folder>]
+    blender -b <build>.blend --python look_test.py -- <out>.blend [<mod folder>] [--subtype <SubtypeId>]
 
 Every mesh of Main is parented under Base_Plate where it stands; the subpart, muzzle and detector empties go (no
 turning, no terminal: a plain decorative block). Two convex boxes, the plate and the cone with the drum, stand in for
-the collision. SEUT exports Main to <mod folder>\\Models\\GVK_ApolloLookTest (default: the local test mod
-%APPDATA%\\SpaceEngineers\\Mods\\GVK_ApolloTest); the block's SBC lives in that mod, written by hand. Then export with
-the skill's tool in a fresh background Blender:
+the collision. SEUT exports Main to <mod folder>\\Models\\<SubtypeId> (default GVK_ApolloLookTest, in the local test
+mod %APPDATA%\\SpaceEngineers\\Mods\\GVK_ApolloTest); the blocks' SBC lives in that mod, written by hand. A test of two
+looks side by side is two builds, each with its own SubtypeId. Then export with the skill's tool in a fresh background
+Blender:
 
-    blender -b <out>.blend --python <se-dev-blender>/scripts/export_scenes.py -- GVK_ApolloLookTest --sbc none
+    blender -b <out>.blend --python <se-dev-blender>/scripts/export_scenes.py -- <SubtypeId> --sbc none
 """
 import os
 import sys
@@ -18,7 +19,6 @@ import bmesh
 import bpy
 from mathutils import Matrix
 
-SUBTYPE = "GVK_ApolloLookTest"
 ROOT = "Base_Plate"
 # (x half-width, y from, y to, z from, z to), metres, block origin: inside the 3 x 2 x 5 cell box
 COLLISION = {"Collision_Plate": (2.20, -2.50, 5.35, -2.50, -1.62),
@@ -29,6 +29,8 @@ for _module in list(sys.modules.values()):    # SEUT's popups crash a background
         _module.show_popup_report = lambda context, title, text: print("SEUT_POPUP", title, text)
 
 argv = sys.argv[sys.argv.index("--") + 1:]
+SUBTYPE = argv.pop(argv.index("--subtype") + 1) if "--subtype" in argv else "GVK_ApolloLookTest"
+argv = [a for a in argv if a != "--subtype"]
 OUT = os.path.abspath(argv[0])
 MOD = argv[1] if len(argv) > 1 else os.path.expandvars(r"%APPDATA%\SpaceEngineers\Mods\GVK_ApolloTest")
 

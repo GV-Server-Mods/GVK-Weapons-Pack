@@ -4,6 +4,7 @@ Every piece is a flat face 1.5 mm off its surface with UVs on a vanilla decal ma
 (Source/ArtemisRailgun/builders/build_decals.py). Nothing here adds depth: real steps stay in the part builders.
 """
 import math
+import os
 import random
 from collections.abc import Callable
 from contextlib import contextmanager
@@ -70,7 +71,7 @@ CLASSIC_SEAM = (0.0, 0.0073, 1.0, 0.0239)
 # "broken miters", 2026-12-14). Every line's U is kept in the clean run between (grooves.py).
 CLASSIC_CLEAN_U = (0.15, 0.74)
 LINE_PIECES = {LIGHT_BANDS: CLASSIC_SEAM, SEAMS: CLASSIC_SEAM}  # each material's line piece; else PANEL_LINE
-LINE_WIDTHS = {LIGHT_BANDS: THIN_W, DARK_BANDS: THIN_W}         # each material's line width; else SEAM_W
+LINE_WIDTHS = {LIGHT_BANDS: THIN_W, DARK_BANDS: THIN_W, "Atlas4_Colorable": THIN_W}  # else SEAM_W
 # A gap between two plates, where Keen's classic seam reads as a bead roll pressed into one sheet: Decals_Atlas_A_01
 # #49, a groove with near-symmetric walls (2048 x 27 px, transparent round its box, even along U), on SEAMS at the
 # classic seam's texel size, 29 mm. On the access hatches and the lines splitting the shrouds from the footplate (the
@@ -78,6 +79,14 @@ LINE_WIDTHS = {LIGHT_BANDS: THIN_W, DARK_BANDS: THIN_W}         # each material'
 # shrouds from the footplate to be 49 too", 2026-12-15). Drawn inside Decals.gaps().
 GAP_SEAM = (0.0, 0.2954, 1.0, 0.3086)
 GAP_W = 0.029
+# In game #49 drew as a wide doubled line, a dark rim each side of a light middle, not the thin dark gap Blender showed
+# (the owner, of the h85 look test: "some of the decals look like the wrong type", marking a hatch and a fold line,
+# 2026-12-17). Of the two lines offered the owner picks in game (h86 look test, A and B): "thin", Keen's panel line
+# (Atlas4 #3, a V groove with a dark centre) on its paintable variant at THIN_W, or "classic", Keen's classic seam
+# as on the rest of the paint. APOLLO_GAP_LINE picks; "gap" is #49 as through h85.
+THIN_GAP = "Atlas4_Colorable"
+GAP_LINE = os.environ.get("APOLLO_GAP_LINE", "thin")
+GAP_LINES = {"thin": (THIN_GAP, None, None), "gap": (None, GAP_SEAM, GAP_W)}   # material, piece, width (None: SEAMS')
 # Its bolts, on the same material and atlas: bolt head #1, a round head with two opposed notches (Decals_Atlas_A_01,
 # 50 x 53 px), light bare metal (the owner: "make the bolts lighter to match the seams", then "number 1" from the
 # sheet of the eleven heads, 2026-12-13)
@@ -87,7 +96,7 @@ BOLT_PIECES = {LIGHT_DETAILS: CLASSIC_BOLT}          # the bolt head each materi
 # The radome hatch's ports and pulls in brushed steel, like those bolts (the owner: "What are you gonna do about the
 # still dark bits?", 2026-12-13); the vent stays black, an opening
 STEEL_DETAILS = "Atlas3_Chrome"
-MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS, LIGHT_BANDS, STEEL_DETAILS]
+MATERIALS = [SEAMS, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS, LIGHT_BANDS, STEEL_DETAILS, THIN_GAP]
 
 
 def line_piece(material: str) -> tuple[float, float, float, float]:
@@ -131,9 +140,10 @@ class RecessPiece:
 LONG_RECESS = RecessPiece((0.0088, 0.2036), (0.4824, 0.0), (0.0, 0.0449), 988, 92)
 # A recess lies this far above the other decals, so it covers the half of a panel line it is laid over. The owner
 # chose the overlap over a line cut to half its width under the recess (round h13): "I can see white texture in
-# between, just let it overlap" (2026-12-12). In the game overlapping decals are not sorted by height
-# (se-dev-blender, references/decals.md: depth test without depth write), so which one shows there is to be
-# looked at on the first export.
+# between, just let it overlap" (2026-12-12). The game does not sort overlapping decals by height (se-dev-blender,
+# references/decals.md: depth test without depth write), and in the h85 look test the lines drew over the recesses
+# and the hinges, so each line is cut away under what the game draws of a decal over it (overlays.py). The lift
+# only shows them on top in Blender.
 OVER_SEAM = 0.0005
 # Atlas3 #8 (the trapezoid wedge, uv box 0.6504, 0.8179 to 0.731, 0.9946, 165 x 362 px, wide edge on the left) is
 # not used on the footplate: it has too few pixels to be laid large (a whole one 0.88 m wide, round h11, was "too
@@ -361,7 +371,8 @@ class Decals:
 
     @contextmanager
     def gaps(self):
-        """Lines on SEAMS made inside are gaps between plates (GAP_SEAM, GAP_W) instead of Keen's classic seam."""
+        """Lines on SEAMS made inside part plates (GAP_LINE: Keen's panel line, or #49) instead of Keen's classic
+        seam; with GAP_LINE "classic" they stay classic seams."""
         self.gap = True
         try:
             yield
@@ -387,8 +398,11 @@ class Decals:
         line's edge: onto is its width (default this line's). cuts: the direction the (start, end) is cut along
         instead of square across, for a line that goes on over a fold: the fold's direction, so the line does not hang
         over the fold where it crosses at a slant. Returns its faces."""
-        gap = self.gap and material == SEAMS
-        width = width or (GAP_W if gap else line_width(material))
+        gap = self.gap and material == SEAMS and GAP_LINE in GAP_LINES
+        if gap:
+            material = GAP_LINES[GAP_LINE][0] or material
+        box = (GAP_LINES[GAP_LINE][1] if gap else None) or line_piece(material)
+        width = width or (GAP_LINES[GAP_LINE][2] if gap else None) or line_width(material)
         point = (onto or width) / 2
         ends = [Vector(p) for p in pts]
         nrm = Vector(nrm).normalized()
@@ -411,7 +425,7 @@ class Decals:
                 along_fold = Vector(cut) - nrm * nrm.dot(cut)
                 bisector = along_fold.normalized() * (1.0 if along_fold.dot(s_in) > 0 else -1.0)
             sides.append(bisector * (width / 2 / max(bisector.dot(s_in), 0.3)))
-        u0, v0, _, v1 = GAP_SEAM if gap else line_piece(material)
+        u0, v0, _, v1 = box
         u = u0
         made = []
         for i in range(n if closed else n - 1):

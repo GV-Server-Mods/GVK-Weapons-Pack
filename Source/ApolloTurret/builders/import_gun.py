@@ -17,7 +17,7 @@ import bpy
 import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-from common import ARTEMIS_BLEND, KEEN_SMOOTH, Z_BORE, Z_BOTTOM, add_smooth_by_angle, unique
+from common import ARTEMIS_BLEND, KEEN_SMOOTH, Z_BORE, Z_BOTTOM, add_smooth_by_angle, link_vanilla_materials, unique
 from decals import BOLT, BOLT_CLEAR, CLASSIC_SEAM, SEAM_W, SEAMS, SHARP_TURN, SUNKEN_BOLT, corner_cut
 
 ELEV = ["Barrel_EmissiveRails", "Barrel_ThreeBlades", "Breech_Coupler", "Breech_DorsalCore",
@@ -39,6 +39,13 @@ PEDESTAL_Z = -1.07       # Artemis coords: below the drum bottom (-1.06) is the 
 # BOLT, each about its centre, and slide straight away from the nearest other decal until they keep BOLT_CLEAR from
 # it. The dark ones keep their size: most stand on the booms' narrow strips, which a 45 mm head overhangs by 6 mm.
 BOLT_DECALS = ["Decals_DrumPanelsAndBolts"]
+# The Artemis lays dark bolts and handle pockets on the breech's paint, and dark lines over the barrel blades' bare
+# steel. In the Apollo's copy each decal face takes the variant of the metal under it (se-dev-blender, keen-style/
+# materials.md, "Decal variant follows the host"; the owner picked it of the h85 look test, 2026-12-17).
+HOST_VARIANTS = {("Atlas3_Darker", "PaintedMetal_Colorable"): "Atlas3_Colorable",
+                 ("Atlas4_Darker", "Chrome"): "Atlas4_Chrome"}
+HOST_REACH = 0.006           # a decal's host: the first face within this of it, back along its normal (matched
+                             # after the buried-face cull: under the blades' dark faces lie steel ones it takes)
 # The Artemis's panel lines are one quad per straight run, mitred where two meet. In the Apollo's copy each corner
 # that turns SHARP_TURN or more gets the small chamfer the Apollo's own lines have (the owner: "Can you add the small
 # chamfers on those seams on the gun body too? those 90 degree corners", 2026-12-13).
@@ -468,6 +475,48 @@ def _match_bolts(objs, world) -> None:
                 v.co = inv @ (centre + (p - centre) * grow + shift)
         bm.to_mesh(objs[n].data)
         bm.free()
+
+
+def _hosts(solids) -> tuple[BVHTree, list[str]]:
+    """The solid meshes as rendered, in world space, and each face's material."""
+    verts, polys, mats = [], [], []
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in solids:
+        me = o.evaluated_get(dg).to_mesh()
+        names = [m.name if m else "" for m in me.materials]
+        base = len(verts)
+        verts += [o.matrix_world @ v.co for v in me.vertices]
+        for poly in me.polygons:
+            polys.append(tuple(base + i for i in poly.vertices))
+            mats.append(names[poly.material_index] if poly.material_index < len(names) else "")
+        o.evaluated_get(dg).to_mesh_clear()
+    return BVHTree.FromPolygons(verts, polys), mats
+
+
+def match_hosts(decals, solids) -> dict[str, int]:
+    """Each face of the gun's decals on the variant its host's metal takes (HOST_VARIANTS); the faces switched, per
+    object. Run after the buried-face cull."""
+    link_vanilla_materials(sorted(set(HOST_VARIANTS.values())))
+    hosts, host_mats = _hosts(solids)
+    switched = {}
+    for ob in (o for o in decals if o.name.rsplit("_", 1)[0] in DECALS):
+        me, mw = ob.data, ob.matrix_world
+        names = [m.name if m else "" for m in me.materials]
+        count = 0
+        for poly in me.polygons:
+            nrm = (mw.to_3x3() @ poly.normal).normalized()
+            _, _, k, _ = hosts.ray_cast(mw @ poly.center + nrm * HOST_REACH, -nrm, 2 * HOST_REACH)
+            own = names[poly.material_index] if poly.material_index < len(names) else ""
+            variant = HOST_VARIANTS.get((own, host_mats[k])) if k is not None else None
+            if variant is None:
+                continue
+            if variant not in names:
+                me.materials.append(bpy.data.materials[variant])
+                names.append(variant)
+            poly.material_index = names.index(variant)
+            count += 1
+        switched[ob.name] = count
+    return switched
 
 
 Corner = tuple[Vector, Vector]      # a line face's corner: its point and its uv

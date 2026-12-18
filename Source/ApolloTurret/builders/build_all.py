@@ -17,7 +17,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import (BLEND_PATH, SUBTYPE_ID, AXIS_Y, GEAR_TOP, PEDESTAL, PIVOT, RISER, VERSION, Z_BORE, Z_BOTTOM,
                     link_vanilla_materials)
-from import_gun import import_gun
+from import_gun import import_gun, match_hosts
 from build_base import build_base
 from build_azimuth import build_azimuth
 from cone_clamps import build_cone_clamps
@@ -26,6 +26,7 @@ from decals import MATERIALS as DECAL_MATERIALS
 from drape import drape
 from grooves import tidy_classic_seams
 from joins import clip_under_tips
+from overlays import cut_under_covers
 
 MATS = ["PaintedMetal_Colorable", "PaintedMetal_Darker", "PaintedMetal_VeryDark", "Metal_Dull", "BlackMetal",
         "PlasticWhite", "Rubber", "Terminal"] + DECAL_MATERIALS
@@ -81,8 +82,12 @@ def build_all():
     print("APOLLO draped %s" % drape(decals, [o for o in meshes if o not in decals]))
     print("APOLLO line tips %s" % clip_under_tips(decals))
     print("APOLLO classic seams %s" % tidy_classic_seams(decals))
+    print("APOLLO lines cut under decals %s" % cut_under_covers(decals))
     cut = cull_buried(main)
     print("APOLLO buried tris cut %d %s" % (sum(cut.values()), cut))
+    solids = [o for o in main.objects if o.type == 'MESH' and not o.hide_render and not o.name.startswith("Decals_")]
+    decals = [o for o in main.objects if o.type == 'MESH' and o.name.startswith("Decals_")]
+    print("APOLLO gun decals on their host's variant %s" % match_hosts(decals, solids))
 
     bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=False, do_recursive=True)
     os.makedirs(os.path.dirname(BLEND_PATH), exist_ok=True)
