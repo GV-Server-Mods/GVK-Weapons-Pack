@@ -19,8 +19,9 @@ THIN_W = 0.016              # on the dark faces and the radome's fixed white: Ke
 # The line on painted faces. "classic": Keen's classic seam (the owner: "can we look at using the keen seam on all
 # of the painted surfaces?", then "Keen seam, 37 mm", 2026-12-14). "thin": Keen's panel line, as the h86 look test's
 # gap lines (the owner, in game: the classic seams "look more like a hard V shape groove, but not really separate
-# panels", "I like the thin line seams more and I kinda just want to use them everywhere", 2026-12-17).
-PAINT_LINE = os.environ.get("APOLLO_PAINT_LINE", "classic")
+# panels", "I like the thin line seams more and I kinda just want to use them everywhere", then of look test C, "I
+# like C", 2026-12-17).
+PAINT_LINE = os.environ.get("APOLLO_PAINT_LINE", "thin")
 THIN_PAINT = PAINT_LINE == "thin"
 SEAM_W = THIN_W if THIN_PAINT else 0.037   # the classic seam at the median of Keen's classic blocks (29 to 51 mm)
 BOLT = 0.045                # every bolt head, across: the owner chose 45 mm over the cone's 30 mm for
@@ -68,10 +69,10 @@ CLASSIC_PAINT = "PanelingColorable"
 SEAMS = "Atlas4_Colorable" if THIN_PAINT else CLASSIC_PAINT
 DETAILS, DARK_DETAILS, TEXT = "Atlas3_Colorable", "Atlas3_Darker", "TextAtlasDark"
 DARK_BANDS, SIGNS = "Atlas4_Darker", "Atlas2"
-# A #36 recess laid on a painted line: painted with the classic seam (the owner: "these #36 decals feel misplaced now
-# if they are on a keen seam, is there a paintable version", 2026-12-15), dark with the thin line ("also use the
-# verydark metal #36 decals", 2026-12-17)
-LINE_RECESS = DARK_DETAILS if THIN_PAINT else DETAILS
+# A #36 recess laid on a painted line takes the paint as the line does (the owner: "these #36 decals feel misplaced
+# now if they are on a keen seam, is there a paintable version", 2026-12-15). Dark ones with the thin line (look
+# test C) "just don't fit in with the seams on paintable textures", over dark lines either (2026-12-17).
+LINE_RECESS = DETAILS
 # The radome's fixed white shell: Keen's classic panel seam (Decals_Atlas_A_01 #58, a groove with one bevelled
 # side, 2048 x 34 px) on the plain decal material, a fixed mid grey lighter than Atlas4 #3 in its Darker variant
 # (the owner: "they look too contrasted right now", "go with Keen's classic seam", 2026-12-13)
