@@ -1,6 +1,6 @@
 // Kharak Arsenal guns (hub GVK-Settings#871): GVK_Weapons is their only source. Kharak Arsenal, the public mod, is
 // generated from this repo by its tools/Export-FromServerPack.ps1 and never loads on Kharak. These checks cover the
-// Kharak copies here: the player block, the NPC copy and the hidden legacy blocks of the Sentinel and the Avenger.
+// Kharak copies here: the player block, the NPC copy and the hidden legacy blocks of the Sentinel, the Avenger and the Thor.
 // Run: node tests/test_arsenal_source.js
 'use strict';
 const fs = require('fs');
@@ -121,6 +121,59 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
   const gatlings = (groups.match(/Subtype="GVK_Ballistics_Gatlings"[\s\S]*?<\/BlockVariantGroup>/) || [''])[0];
   check('the Gatlings variant group lists the player Avenger; no group lists an old Avenger id',
     /Subtype="KharakArsenal_AvengerTurret"/.test(gatlings) && !/GVK_AvengerGatlingTurret/.test(groups), gatlings.length);
+}
+
+// The Thor (hub GVK-Settings#876), the Hurricane until then: KharakArsenal_ThorTurret and its NPC copy, and a hidden legacy
+// block on the old player id ARYXHurricaneCannon. The old NPC id ARYXHurricaneCannon_NPC has none (owner, 2026-12-13).
+{
+  const hcSbc = src.sbc.cubeBlocks['CubeBlocks_Ballistics_HeavyCannons.sbc'];
+  const hc = SP.parseCubeBlocks(hcSbc);
+  const hcText = (sub) => (hcSbc.match(new RegExp('<Definition\\b(?:(?!</Definition>)[\\s\\S])*?<SubtypeId>' + sub +
+    '</SubtypeId>[\\s\\S]*?</Definition>')) || [''])[0];
+  const player = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_ThorTurret');
+  const npc = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_ThorTurret_NPC');
+  check('the Studio lists the player and the NPC Thor, and not the legacy block',
+    !!player && !!npc && !built.weapons.some((w) => /^ARYXHurricane/.test(w.subtypeId)));
+
+  const defs = SP.parseAll(src.cs).weapons.filter((w) => w.subtypeIds.some((s) => /ThorTurret|ARYXHurricane/.test(s)));
+  check('one WeaponCore definition, "Thor Turret", mounts the player, NPC and legacy ids once each, player first',
+    defs.length === 1 && defs[0].name === 'Thor Turret' &&
+      defs[0].subtypeIds.join() === 'KharakArsenal_ThorTurret,KharakArsenal_ThorTurret_NPC,ARYXHurricaneCannon',
+    defs.map((w) => [w.name, w.subtypeIds]));
+  check('no CoreParts name, PartName or particle keeps Aryx\'s Hurricane name',
+    !/AryxHurricane|"Hurricane Turret"|MD_480_Muzzle_Hurricane/.test(Object.values(src.cs).join('\n')));
+
+  const pb = hc.KharakArsenal_ThorTurret;
+  const frame = (b, sub) => (b.components || []).filter((c) => c.name === sub).reduce((n, c) => n + c.count, 0);
+  check('the player Thor has Kharak\'s Prototech parts (1 Circuitry, 12 Frame), 346 s weld and Kharak name',
+    pb && frame(pb, 'PrototechCircuitry') === 1 && frame(pb, 'PrototechFrame') === 12 && pb.buildTimeSeconds === 346 &&
+      pb.displayName === '*H.Cannon* Thor Turret' && !/hurricane/i.test(hcText('KharakArsenal_ThorTurret').replace(/GVK_HurricaneTurret/g, '')),
+    pb && [pb.buildTimeSeconds, pb.displayName]);
+  const legacy = hc.ARYXHurricaneCannon;
+  const legacyText = hcText('ARYXHurricaneCannon');
+  check('the legacy ARYXHurricaneCannon keeps Kharak\'s parts and weld, is not Public and its name leaves out "Thor" and "Hurricane"',
+    legacy && frame(legacy, 'PrototechFrame') === 12 && legacy.buildTimeSeconds === 346 && !/thor|hurricane/i.test(legacy.displayName) &&
+      /<GuiVisible>false<\/GuiVisible>/.test(legacyText) && /<Public>false<\/Public>/.test(legacyText),
+    legacy && [legacy.displayName, legacy.buildTimeSeconds]);
+  check('no block keeps the old NPC id ARYXHurricaneCannon_NPC', !hc.ARYXHurricaneCannon_NPC);
+  check('the assembler\'s Large Blocks tab queues the player Thor and not the old id',
+    /Class="LargeBlocks" BlueprintSubtypeId="LargeMissileTurret\/KharakArsenal_ThorTurret"/.test(blueprintClasses) &&
+      !/ARYXHurricane/.test(blueprintClasses));
+
+  const searchable = [];
+  for (const text of Object.values(src.sbc.cubeBlocks)) {
+    for (const m of text.matchAll(/<Definition\b[^>]*>(?:(?!<\/Definition>)[\s\S])*?<\/Definition>/g)) {
+      const sub = (m[0].match(/<SubtypeId>([^<]*)<\/SubtypeId>/) || [])[1];
+      const name = (m[0].match(/<DisplayName>([^<]*)<\/DisplayName>/) || [])[1] || '';
+      if (/thor/i.test(name) && !/<Public>false<\/Public>/.test(m[0]) && !/<Enabled>false<\/Enabled>/.test(m[0])) searchable.push(sub);
+    }
+  }
+  check('a G-menu search for "thor" lists the player and the NPC Thor, and no legacy block',
+    searchable.slice().sort().join() === 'KharakArsenal_ThorTurret,KharakArsenal_ThorTurret_NPC', searchable);
+  const groups = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'BlockVariantGroups.sbc'), 'utf8');
+  const heavy = (groups.match(/Subtype="GVK_Ballistics_HeavyCannons"[\s\S]*?<\/BlockVariantGroup>/) || [''])[0];
+  check('the Heavy Cannons variant group starts with the player Thor; no group lists an old Hurricane id',
+    /<Blocks>\s*<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_ThorTurret"\/>/.test(heavy) && !/ARYXHurricane/.test(groups), heavy.length);
 }
 
 console.log(`\n${passed} checks passed${failed ? `, ${failed} failed` : ''}`);

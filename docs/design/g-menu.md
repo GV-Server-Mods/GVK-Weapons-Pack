@@ -41,7 +41,7 @@ All on Keen's weapons row, **Y 24** (Keen's: Rocket Launcher 0, Gatling Turret 1
 | 0 | Gatlings | `GatlingTurret` |
 | 1 | Autocannons | `AutoCannonTurret` |
 | 2 | Light Cannons | `LargeCalibreTurret` |
-| 3 | Heavy Cannons | `AryxHurricaneCannon` |
+| 3 | Heavy Cannons | `KharakArsenal_ThorTurret` (the Hurricane's `AryxHurricaneCannon` until hub GVK-Settings#876) |
 | 4 | Flak | `MediumCalibreTurret` |
 | 5 | Railguns | `Railgun` |
 | 6 | MACs | `LargeRailgun` |

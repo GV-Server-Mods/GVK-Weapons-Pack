@@ -43,7 +43,7 @@ namespace Scripts
         {
             AmmoMagazine = "Ballistics_HeavyCannon",
             AmmoRound = "Ballistics_HeavyCannon",
-            TerminalName = "480mm APHE",
+            TerminalName = "305mm APHE",
             BaseDamage = 10000f,
             Mass = 2000f,
             BackKickForce = 1500000f,
@@ -110,8 +110,9 @@ namespace Scripts
                 SpeedVariance = Random(start: 0, end: 20),
                 RangeVariance = Random(start: 0, end: 100),
             },
-			AmmoGraphics = new GraphicDef 
+			AmmoGraphics = new GraphicDef
 			{
+                ModelName = "\\Models\\GVK_Ammo\\GVK_HeavyCannonProjectile.mwm", // the shell without its cartridge
                 VisualProbability = 1f,
                 Particles = new AmmoParticleDef
                 {

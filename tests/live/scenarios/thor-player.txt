@@ -1,0 +1,19 @@
+# Hub GVK-Settings#876: GVK_Weapons is the source of the player Thor (the Hurricane until then), KharakArsenal_ThorTurret,
+# with Kharak's name, Prototech parts and 346 s weld (Kharak Arsenal is generated from it and never loads on Kharak). It sits
+# as the primary block of the Heavy Cannons variant group (the Odin is the other), so the game shows it in the G-menu and reports no
+# GuiVisible for it, while the Odin stays GuiVisible=false.
+expect world def.errors=none
+expect def:LargeMissileTurret/KharakArsenal_ThorTurret DisplayName="*H.Cannon* Thor Turret"
+expect def:LargeMissileTurret/odin GuiVisible=false
+expect def:LargeMissileTurret/KharakArsenal_ThorTurret Components="SteelPlatex1100, PrototechCircuitryx1, PrototechFramex12, Constructionx520, SmallTubex210, LargeTubex350, Motorx310, Computerx180, MetalGridx350, SteelPlatex860"
+# BuildTimeSeconds 346: the game welds MaxIntegrity / 346 per second (setk prints it rounded)
+expect def:LargeMissileTurret/KharakArsenal_ThorTurret MaxIntegrity=258843 IntegrityPointsPerSec=748
+expect def:LargeMissileTurret/KharakArsenal_ThorTurret_NPC DisplayName="*NPC-H.Cannon* Thor Turret"
+build p LargeBlockBatteryBlock LargeMissileTurret/KharakArsenal_ThorTurret at=here
+until p/Battery working=true within=5
+# WeaponCore runs the turret: its WC_ controls exist only then
+until p/KharakArsenal_ThorTurret WC_Grids=true within=10
+# The Thor's and the Odin's ammo uses GVK's own 305 mm shell model and icon (hub GVK-Settings#876), not Aryx's
+expect def:AmmoMagazine/Ballistics_HeavyCannon Model~GVK_480mmShell Icon~GVK_480mmShell
+# The round is 305 mm, a 12-inch battleship shell, to fit the Thor's 300 mm bore; the ids keep 480mm
+expect def:AmmoMagazine/Ballistics_HeavyCannon DisplayName="*H.Cannon* 305mm APHE"

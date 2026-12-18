@@ -77,7 +77,7 @@ One per ammo family, as the Studio computes them. Each matches its live blueprin
 
 **AP shell: Light Cannon 155 mm AP.** 6,000 damage; Baseline price 3,000 SC; × 1.1 = 3,300 SC; Recipe Budget 9,900 SC. Composition Mg 4, Fe 40, Ni 10, Co 6 (values 4,128 + 40 + 230 + 738 = 5,136): Mg 7.7, Fe 77.1, Ni 19.3, Co 11.6. Assembly 13 × 2^0.5 = 18.4 s × 1.1966 = 22 s.
 
-**Relic ammo with RUs: Heavy Cannon 480 mm APHE.** 80,000 damage; Baseline price 40,000; × 1.1 = 44,000 SC; Recipe Budget 132,000 SC. RUs = ROUND(132,000 × 0.75 ÷ 2,192.94, 1) = 45.1, costing ROUND(45.1 × 2,192.94) = 98,902 SC, which leaves 33,098 SC for ingots. Mg 4, Fe 40, Co 6, Ag 1 (5,231): Mg 25.3, Fe 253.1, Co 38, Ag 6.3. Assembly 13 × 26.67^0.5 = 67.1 s × 2.2344 = 150 s.
+**Relic ammo with RUs: Heavy Cannon 305 mm APHE.** 80,000 damage; Baseline price 40,000; × 1.1 = 44,000 SC; Recipe Budget 132,000 SC. RUs = ROUND(132,000 × 0.75 ÷ 2,192.94, 1) = 45.1, costing ROUND(45.1 × 2,192.94) = 98,902 SC, which leaves 33,098 SC for ingots. Mg 4, Fe 40, Co 6, Ag 1 (5,231): Mg 25.3, Fe 253.1, Co 38, Ag 6.3. Assembly 13 × 26.67^0.5 = 67.1 s × 2.2344 = 150 s.
 
 **Hybrid round: Railgun 50 mm FeW.** 66,500 damage × 0.5 × 0.75 hybrid = 24,937.5 SC Baseline price; × 1.2 = 29,925, so the Server Price is 30,000 SC; the budget 89,775 rounds at the thousands to 90,000 SC. RUs 30.8 (67,543 SC); ingots on 22,457 SC: Mg 3.3, Fe 33.1, U 0.2, Co 5, Ag 0.8. Assembly 61.2 s × 0.6209 = 38 s.
 

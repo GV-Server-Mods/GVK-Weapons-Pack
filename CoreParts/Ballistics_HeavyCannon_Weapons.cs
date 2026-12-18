@@ -14,14 +14,17 @@ namespace Scripts
 {
     partial class Parts
     {
-        WeaponDefinition AryxHurricaneTurret => new WeaponDefinition
+        // The Thor (the Hurricane until hub GVK-Settings#876), a Kharak Arsenal gun (#871): this definition is its source.
+        // Kharak Arsenal's tools/Export-FromServerPack.ps1 copies it and keeps only the player mount. It mounts the player
+        // block, the NPC block and the hidden legacy ARYXHurricaneCannon that Kharak grids placed before the rename.
+        WeaponDefinition ThorTurret => new WeaponDefinition
         {
 
             Assignments = new ModelAssignmentsDef
             {
                 MountPoints = new[] {
                     new MountPointDef {
-                        SubtypeId = "ARYXHurricaneCannon",
+                        SubtypeId = "KharakArsenal_ThorTurret",
                         SpinPartId = "None",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
@@ -30,7 +33,16 @@ namespace Scripts
                         IconName = ""
                     },
                     new MountPointDef {
-                        SubtypeId = "ARYXHurricaneCannon_NPC",
+                        SubtypeId = "KharakArsenal_ThorTurret_NPC",
+                        SpinPartId = "None",
+                        MuzzlePartId = "MissileTurretBarrels",
+                        AzimuthPartId = "MissileTurretBase1",
+                        ElevationPartId = "MissileTurretBarrels",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
+                    },
+                    new MountPointDef {
+                        SubtypeId = "ARYXHurricaneCannon",
                         SpinPartId = "None",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
@@ -69,7 +81,7 @@ namespace Scripts
             },
             HardPoint = new HardPointDef
             {
-                PartName = "Hurricane Turret",
+                PartName = "Thor Turret",
                 DeviateShotAngle = 0.03f,
                 AimingTolerance = 0.5f,
                 AimLeadingPrediction = Advanced,
@@ -118,7 +130,7 @@ namespace Scripts
 
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_480_Muzzle_Hurricane",
+                        Name = "MD_480_Muzzle_Thor",
                         Color = Color(red: 1, green: 1, blue: 1f, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 
@@ -136,7 +148,7 @@ namespace Scripts
             Ammos = new[] {
                 Ballistics_HeavyCannon,
             },
-            Animations = AryxHurricaneAnims,
+            Animations = ThorTurretAnims,
         };
         WeaponDefinition odin_def => new WeaponDefinition
         {

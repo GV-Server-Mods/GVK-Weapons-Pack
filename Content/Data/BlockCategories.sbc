@@ -14,7 +14,7 @@
 				<string>LargeGatlingTurret/(null)</string>
 				<string>LargeGatlingTurret/LargeAutoCannonTurret</string>
 				<string>LargeMissileTurret/LargeCalibreTurret</string>
-				<string>LargeMissileTurret/ARYXHurricaneCannon</string>
+				<string>LargeMissileTurret/KharakArsenal_ThorTurret</string>
 				<string>LargeMissileTurret/LargeBlockMediumCalibreTurret</string>
 				<string>ConveyorSorter/ARYXRailgun</string>
 				<string>ConveyorSorter/LargeRailgun</string>
@@ -47,7 +47,7 @@
 				<string>LargeGatlingTurret/(null)</string>
 				<string>LargeGatlingTurret/LargeAutoCannonTurret</string>
 				<string>LargeMissileTurret/LargeCalibreTurret</string>
-				<string>LargeMissileTurret/ARYXHurricaneCannon</string>
+				<string>LargeMissileTurret/KharakArsenal_ThorTurret</string>
 				<string>LargeMissileTurret/LargeBlockMediumCalibreTurret</string>
 				<string>ConveyorSorter/ARYXRailgun</string>
 				<string>ConveyorSorter/LargeRailgun</string>
@@ -82,7 +82,7 @@
 				<string>LargeGatlingTurret/(null)</string>
 				<string>LargeGatlingTurret/LargeAutoCannonTurret</string>
 				<string>LargeMissileTurret/LargeCalibreTurret</string>
-				<string>LargeMissileTurret/ARYXHurricaneCannon</string>
+				<string>LargeMissileTurret/KharakArsenal_ThorTurret</string>
 				<string>LargeMissileTurret/LargeBlockMediumCalibreTurret</string>
 				<string>ConveyorSorter/ARYXRailgun</string>
 				<string>ConveyorSorter/LargeRailgun</string>

@@ -49,7 +49,7 @@ namespace Scripts
 							AryxLongswordMissileBattery,
 							KhopeshTurret,
 							SentinelTurret,
-							AryxHurricaneTurret,
+							ThorTurret,
 							ThrasherTurret,
 							tukkaLauncher01,
 							lokiCannon1_def,

@@ -107,7 +107,7 @@ $$\text{Total Lifetime Damage} = \text{BaseDamage} + \text{AreaOfDamage} + \sum_
   $$\text{TotalRounds} = \text{MagSize} \times \text{MagsToLoad}$$
   $$\text{MagazineDamage} = \text{RoundDamage} \times \text{MagSize} \times \text{Trajectiles}, \quad \text{LoadedDamage} = \text{RoundDamage} \times \text{TotalRounds} \times \text{Trajectiles}$$
   $$\text{Alpha} = \text{RoundDamage} \times \min(\max(1, \text{ShotsInBurst}) \times \text{Barrels}, \text{TotalRounds}) \times \text{Trajectiles}$$
-  - **Physical Multi-Magazine Weapons**: Weapons loading multiple magazines (e.g., Cyclone Cannon with $2 \text{ mags} \times 1 \text{ rd} = 2 \text{ rds}$; Hurricane with $2 \text{ mags} \times 1 \text{ rd}$, so Magazine Damage $80{,}000\text{ hp}$ and $160{,}000\text{ hp}$ loaded; Cannon Gun with $4 \text{ mags}$; Gatling Avenger with $14 \text{ mags} \times 100 \text{ rds} = 1{,}400 \text{ rds}$) show one magazine as the headline and the loaded payload, delivered before the reload, in the subline.
+  - **Physical Multi-Magazine Weapons**: Weapons loading multiple magazines (e.g., Cyclone Cannon with $2 \text{ mags} \times 1 \text{ rd} = 2 \text{ rds}$; Thor with $2 \text{ mags} \times 1 \text{ rd}$, so Magazine Damage $80{,}000\text{ hp}$ and $160{,}000\text{ hp}$ loaded; Cannon Gun with $4 \text{ mags}$; Gatling Avenger with $14 \text{ mags} \times 100 \text{ rds} = 1{,}400 \text{ rds}$) show one magazine as the headline and the loaded payload, delivered before the reload, in the subline.
   - **Virtual Magazines for Energy Weapons**:
     - *Recharge/Capacity Beams*: When `AmmoMagazine == "Energy"` and `EnergyMagazineSize > 0` (e.g., Heavy Laser Turret = 240 ticks / $36{,}000\text{ hp}$; Spartan Turret = 480 rds / $72{,}000\text{ hp}$; Harbinger Railgun = 1 round / $1{,}000{,}000\text{ hp}$), `getShotsPerMag` resolves the virtual magazine capacity. Firing the virtual magazine triggers a recharge/reload cycle (`ReloadTime`). Badge indicates `⚡ <N> rds (virtual mag)`.
     - *Derived Energy Magazines*: When `EnergyMagazineSize <= 0` and `ReloadTime > 0`, WC sizes the magazine as $\lceil \text{EnergyCost} \times \text{BaseDamage} \times \frac{\text{RoF}}{3600} \times \text{Barrels} \times \text{Trajectiles} \times \text{ReloadTime} \rceil$ (`AmmoConstants.Energy()`), evaluated in float32 like the C# source (so $2{,}000.0002 \rightarrow 2{,}001$). `WcMath.energy` mirrors this and the charge passes `SessionCharging` needs.
@@ -167,7 +167,7 @@ A block that survives costs the pool $D_{\text{block}} / M$; a block that dies c
 
 #### 5. Sustained Fire Rate & Combat Cycle
 Positioned directly beneath the three hero pillar cards to explain sustained fire rate and duty cycle without repeating redundant cycle formulas in the hero card:
-- **Inlined Loading Rate of Fire**: Evaluates exact `LoadingDef.RateOfFire` values parsed per weapon (e.g. Khopesh Turret at 360 RPM, Thrasher Autocannon at 480 RPM, Hurricane Heavy Cannon at 120 RPM), preventing inverted DPS readings across similar weapon families.
+- **Inlined Loading Rate of Fire**: Evaluates exact `LoadingDef.RateOfFire` values parsed per weapon (e.g. Khopesh Turret at 360 RPM, Thrasher Autocannon at 480 RPM, Thor Heavy Cannon at 120 RPM), preventing inverted DPS readings across similar weapon families.
 - **Duty Cycle Percentage**: Real-time ratio of firing uptime vs reload downtime.
 - **Consumption Rate**:
   - **Physical Munitions**: Computes exact magazine burn rate ($\text{mags/min}$).

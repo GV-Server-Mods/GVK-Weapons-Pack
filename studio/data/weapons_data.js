@@ -9589,12 +9589,12 @@ const BUNDLED_WEAPONS_DATA = [
     "inventorySize": 0.9
   },
   {
-    "id": "L__Heavy_Cannon_Hurricane_Turret",
-    "defName": "AryxHurricaneTurret",
+    "id": "L__Heavy_Cannon_Thor_Turret",
+    "defName": "ThorTurret",
     "mountIndex": 0,
     "pdProjectiles": false,
     "pdSmartOnly": false,
-    "name": "(L) Heavy Cannon Hurricane Turret",
+    "name": "(L) Heavy Cannon Thor Turret",
     "grid": "Large",
     "type": "Turret",
     "isHandheld": false,
@@ -9720,14 +9720,14 @@ const BUNDLED_WEAPONS_DATA = [
         "deconstructType": null
       }
     ],
-    "icon": "icons/L__Heavy_Cannon_Hurricane_Turret.png",
-    "subtypeId": "ARYXHurricaneCannon",
+    "icon": "icons/L__Heavy_Cannon_Thor_Turret.png",
+    "subtypeId": "KharakArsenal_ThorTurret",
     "blockTypeId": "LargeMissileTurret",
-    "blockSubtypeId": "ARYXHurricaneCannon",
+    "blockSubtypeId": "KharakArsenal_ThorTurret",
     "ammoName": "Ballistics_HeavyCannon",
     "buildTimeSeconds": 346,
     "pcu": 12,
-    "assignedAnimation": "AryxHurricaneAnims",
+    "assignedAnimation": "ThorTurretAnims",
     "assignedAmmos": [
       "Ballistics_HeavyCannon"
     ],
@@ -9744,10 +9744,10 @@ const BUNDLED_WEAPONS_DATA = [
       "other": "Common_Weapons_Hardpoint_Other_NoRestrictionRadius",
       "graphics": null
     },
-    "displayName": "*H.Cannon* Hurricane Turret",
+    "displayName": "*H.Cannon* Thor Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "The Hurricane is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.\n\t\t\t\t[Uses 480mm HE]",
+    "description": "The Thor is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.\n\t\t\t\t[Uses 305mm APHE]",
     "criticalComponent": "Computer",
     "size": {
       "x": 5,
@@ -9756,12 +9756,12 @@ const BUNDLED_WEAPONS_DATA = [
     }
   },
   {
-    "id": "L__Heavy_Cannon_Hurricane_Turret_NPC",
-    "defName": "AryxHurricaneTurret",
+    "id": "L__Heavy_Cannon_Thor_Turret_NPC",
+    "defName": "ThorTurret",
     "mountIndex": 1,
     "pdProjectiles": false,
     "pdSmartOnly": false,
-    "name": "(L) Heavy Cannon Hurricane Turret [NPC]",
+    "name": "(L) Heavy Cannon Thor Turret [NPC]",
     "grid": "Large",
     "type": "Turret",
     "isHandheld": false,
@@ -9887,14 +9887,14 @@ const BUNDLED_WEAPONS_DATA = [
         "deconstructType": null
       }
     ],
-    "icon": "icons/L__Heavy_Cannon_Hurricane_Turret_NPC.png",
-    "subtypeId": "ARYXHurricaneCannon_NPC",
+    "icon": "icons/L__Heavy_Cannon_Thor_Turret_NPC.png",
+    "subtypeId": "KharakArsenal_ThorTurret_NPC",
     "blockTypeId": "LargeMissileTurret",
-    "blockSubtypeId": "ARYXHurricaneCannon_NPC",
+    "blockSubtypeId": "KharakArsenal_ThorTurret_NPC",
     "ammoName": "Ballistics_HeavyCannon",
     "buildTimeSeconds": 346,
     "pcu": 12,
-    "assignedAnimation": "AryxHurricaneAnims",
+    "assignedAnimation": "ThorTurretAnims",
     "assignedAmmos": [
       "Ballistics_HeavyCannon"
     ],
@@ -9911,10 +9911,10 @@ const BUNDLED_WEAPONS_DATA = [
       "other": "Common_Weapons_Hardpoint_Other_NoRestrictionRadius",
       "graphics": null
     },
-    "displayName": "*NPC-H.Cannon* Hurricane Turret",
+    "displayName": "*NPC-H.Cannon* Thor Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "The Hurricane is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.\n\t\t\t\t[3000m Auto Range]\n\t\t\t\t[Uses 480mm HE x2]",
+    "description": "The Thor is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.\n\t\t\t\t[3000m Auto Range]\n\t\t\t\t[Uses 305mm APHE x2]",
     "criticalComponent": "Computer",
     "size": {
       "x": 5,
@@ -10081,7 +10081,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*H.Cannon* Odin Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "The Odin is a turreted, quad barrel ballistic siege weapon for base defence, static only, one per Fortress core. Developed by L.Y.N.X.\n\t\t\t\t[Uses 480mm HE]",
+    "description": "The Odin is a turreted, quad barrel ballistic siege weapon for base defence, static only, one per Fortress core. Developed by L.Y.N.X.\n\t\t\t\t[Uses 305mm APHE]",
     "criticalComponent": "Computer",
     "size": {
       "x": 7,
@@ -10248,7 +10248,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*NPC-H.Cannon* Odin Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "The Odin is a turreted, quad barrel ballistic siege weapon for base defence, static only, one per Fortress core. Developed by L.Y.N.X.\n\t\t\t\t[4000m Auto Range]\n\t\t\t\t[Uses 480mm HE x4]",
+    "description": "The Odin is a turreted, quad barrel ballistic siege weapon for base defence, static only, one per Fortress core. Developed by L.Y.N.X.\n\t\t\t\t[4000m Auto Range]\n\t\t\t\t[Uses 305mm APHE x4]",
     "criticalComponent": "Computer",
     "size": {
       "x": 7,

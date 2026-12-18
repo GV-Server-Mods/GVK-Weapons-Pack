@@ -148,12 +148,12 @@ studio.run(`
   const tsuA = activeAmmo;
   const tsuMetrics = calculateWeaponMetrics(tsuW);
 
-  // Select Hurricane
-  const hurricane = weaponsDb.find(w => w.subtypeId === 'ARYXHurricaneCannon');
-  selectWeapon(hurricane.id);
-  const hurW = activeWeapon;
+  // Select Thor
+  const thor = weaponsDb.find(w => w.subtypeId === 'KharakArsenal_ThorTurret');
+  selectWeapon(thor.id);
+  const thorW = activeWeapon;
   const hurA = activeAmmo;
-  const hurMetrics = calculateWeaponMetrics(hurW);
+  const hurMetrics = calculateWeaponMetrics(thorW);
 
   // Check Khopesh & Thrasher metrics
   const khoW = weaponsDb.find(w => w.subtypeId === 'KhopeshTurret');
@@ -215,7 +215,7 @@ studio.run(`
         cycle: document.getElementById('hudTelCycle').textContent,
         expectRange: Math.round(activeWeapon.maxTargetDistance).toLocaleString() + ' m'
       };
-      selectWeapon(hurW.id); // later checks expect Hurricane selected
+      selectWeapon(thorW.id); // later checks expect Thor selected
       return out;
     })(),
     railDps: calculateWeaponMetrics(weaponsDb.find(w => w.subtypeId === 'ARYXRailgunTurret')).sustainedDps,
@@ -238,7 +238,7 @@ studio.run(`
     harbAlpha: calculateWeaponMetrics(weaponsDb.find(w => w.subtypeId === 'HarbingerTurret_NPC')).magazineDamage,
     pdMagSize: getShotsPerMag(weaponsDb.find(w => w.subtypeId === 'MA_PDT'), ammosDb['Lasers_AMS']),
     pdAlpha: calculateWeaponMetrics(weaponsDb.find(w => w.subtypeId === 'MA_PDT')).magazineDamage,
-    hurWId: hurW.id,
+    thorWId: thorW.id,
     workbenchSelectVal: document.getElementById('weaponSelectWorkbench').value,
     bannerDisplayWorkbench: (() => { switchWorkspace('ws-workbench'); return document.getElementById('weaponBanner').style.display; })(),
     bannerDisplayTelemetry: (() => { switchWorkspace('ws-telemetry'); return document.getElementById('weaponBanner').style.display; })(),
@@ -268,10 +268,10 @@ check('Tsunami selects LargeCalibreAmmo (155 AP)', lcReport.tsuAmmoRound === 'La
 check('Tsunami has non-zero effective DPS', lcReport.tsuEffectiveDps > 0);
 check('Tsunami has non-zero magazine damage', lcReport.tsuAlpha > 0);
 check('Tsunami has 3.0x heavy armor multiplier', lcReport.tsuArmorMult === 3.0);
-check('Hurricane selects Ballistics_HeavyCannon (480mm)', lcReport.hurAmmoRound === 'Ballistics_HeavyCannon');
-check('Hurricane Magazine Damage is one magazine, not both loaded ones (1 rd * 80k = 80,000 hp)', lcReport.hurMagDamage === 80000, lcReport.hurMagDamage);
-check('Hurricane sustained DPS reflects 80k payload (> 14,000 DPS)', lcReport.hurSustainedDps > 14000);
-check('Hurricane has 2.0x heavy armor multiplier', lcReport.hurArmorMult === 2.0);
+check('Thor selects Ballistics_HeavyCannon (305mm)', lcReport.hurAmmoRound === 'Ballistics_HeavyCannon');
+check('Thor Magazine Damage is one magazine, not both loaded ones (1 rd * 80k = 80,000 hp)', lcReport.hurMagDamage === 80000, lcReport.hurMagDamage);
+check('Thor sustained DPS reflects 80k payload (> 14,000 DPS)', lcReport.hurSustainedDps > 14000);
+check('Thor has 2.0x heavy armor multiplier', lcReport.hurArmorMult === 2.0);
 check('Khopesh has inlined rateOfFire 360 RPM', lcReport.khoRof === 360);
 check('Thrasher has rateOfFire 480 RPM', lcReport.thrRof === 480);
 check('Thrasher sustained DPS (~4500) > Khopesh sustained DPS (~2400)', lcReport.thrDps > lcReport.khoDps);
@@ -322,7 +322,7 @@ check('Point Defense Laser (continuous, no virtual mag) resolves 1 round (100 hp
 
 check('Definition Workbench hides weaponBanner', lcReport.bannerDisplayWorkbench === 'none');
 check('Combat Telemetry displays weaponBanner', lcReport.bannerDisplayTelemetry === 'flex');
-check('Tuning Weapon dropdown matches activeWeapon', lcReport.workbenchSelectVal === lcReport.hurWId);
+check('Tuning Weapon dropdown matches activeWeapon', lcReport.workbenchSelectVal === lcReport.thorWId);
 check('Point defense weapons count is exactly 28 (turreted smart ammo hunters only, no fixed mounts or Gimbals)', lcReport.pdWeaponsCount === 28, lcReport.pdWeaponsCount);
 
 // Definition Workbench cleanup checks

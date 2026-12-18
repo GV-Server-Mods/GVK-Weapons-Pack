@@ -49,7 +49,7 @@ const r = studio.run(`(() => {
   // Magazine lines (effective first, base second)
   const magLines = () => { const s = h('outMagDamageSub') || ''; return { eff: (s.match(/metric-sub-eff">([^<]*)/) || [])[1] || '', base: (s.match(/metric-sub-base">([^<]*)/) || [])[1] || '' }; };
   sw('L__Cannon_Turret', 'LargeCalibreAmmo'); out.magCannon = magLines(); out.rangeCannon = t('pillarRangeRadar');
-  sw('L__Heavy_Cannon_Hurricane_Turret'); out.magHurricane = magLines();
+  sw('L__Heavy_Cannon_Thor_Turret'); out.magThor = magLines();
   sw('L__Gatling_Turret'); out.magGat = magLines();
   sw('L__Cannon_Gun'); out.rangeGun = t('pillarRangeRadar');
   // Cargo continuous-fire time per gun
@@ -101,8 +101,8 @@ check('MAC is a fixed mount: no traverse, boresight only, tracking 0',
 check('Gimbal keeps its steering cone (34.4°/s)', r.gimbal.trav === '34.4°/s' && r.gimbal.az === 'Gimbal Steering Cone', r.gimbal);
 check('Magazine lines: 155 mm effective first, base second, never mixed',
   r.magCannon.eff === 'Alpha: 18,000 hp · × 2 loaded = 36,000 hp' && r.magCannon.base === 'Base (×1): 6,000 hp/mag · Alpha 6,000 · × 2 loaded = 12,000', r.magCannon);
-check('Magazine lines: Hurricane 160,000 alpha; base line 80,000/mag',
-  r.magHurricane.eff === 'Alpha: 160,000 hp · × 2 loaded = 320,000 hp' && /^Base \(×1\): 80,000 hp\/mag/.test(r.magHurricane.base), r.magHurricane);
+check('Magazine lines: Thor 160,000 alpha; base line 80,000/mag',
+  r.magThor.eff === 'Alpha: 160,000 hp · × 2 loaded = 320,000 hp' && /^Base \(×1\): 80,000 hp\/mag/.test(r.magThor.base), r.magThor);
 check('Magazine lines: Sentinel (×1) has no base line', r.magGat.eff === 'Alpha: 12,000 hp · × 4 loaded = 12,000 hp' && r.magGat.base === '', r.magGat);
 check('Cargo: continuous fire per gun (ARYX 23 s, MAC 6m 0s, small Gatling 18 s; battery ×4 unchanged)',
   r.cargoAryx === '1.2 m³ cargo (23s continuous fire)' && r.mac.cargo === '6.754 m³ cargo (6m 0s continuous fire)'
@@ -118,7 +118,7 @@ check('Support role: flares and sensors; PD, Odin and Loki unchanged', eq(r.role
   L__PD_Laser: 'pd', L__Heavy_Cannon_Odin_Turret: 'breaker', L__Loki_Plasma_Turret: 'artillery'
 }) && r.roleLabels.length === 9 && r.roleLabels[8] === 'Support', [r.roles, r.roleLabels]);
 check('Data Core fitted on the 15 weapons over 2 km', eq(r.dc.fitted, ['L__ARYXCycloneCannon', 'L__GVK_CycloneCannonTurret', 'L__LargeCalibreTurretType2', 'L__Cannon_Turret',
-  'L__Heavy_Cannon_Hurricane_Turret', 'L__Heavy_Cannon_Odin_Turret', 'L__Railgun_Turret', 'L__Loki_Plasma_Turret', 'L__Tuukka_Missile_Turret', 'L__Missile_Turret',
+  'L__Heavy_Cannon_Thor_Turret', 'L__Heavy_Cannon_Odin_Turret', 'L__Railgun_Turret', 'L__Loki_Plasma_Turret', 'L__Tuukka_Missile_Turret', 'L__Missile_Turret',
   'L__Missile_Launcher', 'L__SRBM_Turret', 'L__LargeBlockTorpedoLauncher', 'S__SmallBlockTorpedoLauncher',
   'L__Drone_Bay']) && !r.dc.extra, r.dc);
 check('Data Core missing on the OKI Designator and the three radars (targeting over 2 km, no Data Core)',

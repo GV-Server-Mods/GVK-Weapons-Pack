@@ -8,7 +8,7 @@ namespace Scripts
 {
     partial class Parts
     {
-        private AnimationDef AryxHurricaneAnims => new AnimationDef
+        private AnimationDef ThorTurretAnims => new AnimationDef
         {
 
             AnimationSets = new[]
