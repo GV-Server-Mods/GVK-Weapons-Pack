@@ -1854,3 +1854,9 @@ The owner updated se-dev-blender with an in-game width test (`references/decals.
 - Every line on h93 is Atlas4 #3, its V inside the piece's box (0.4834 to 0.5166): `Atlas4_Colorable` on the plate (658 faces), cone clamps (192), radome (419), rotor (56) and the gun's drum seams (648); `Atlas4_Darker` on the plate (138), pit (56), radome (48) and the gun's box lines (1,061); `Atlas4_Chrome` on the barrel's box lines (165). Widths 13 to 22 mm: each holds past 60 m.
 - Full-mip atlases carry no line: `Atlas2` (109 faces) stencil codes, serials and signs; `Decals` (137) the warning bands, lug bolts and port bolts; `TextAtlasDark` (33) lettering.
 - Nothing to change; no rebuild.
+
+# 2026-12-18: The radome hatch's pulls paintable (h94)
+
+The owner: "if we are going to use paintable seams on the radome, then the #36 decals should also be the paintable versions". The radome hatch's two #36 pulls, on the seams either side of it, move from `Atlas3_Chrome` to `Atlas3_Colorable` (`build_azimuth.hatch`, `LINE_RECESS`); the two ports stay steel, the bolts light bare metal. Renders `h94_radome_pulls_before.png`, `h94_radome_pulls_after.png` (yellow paint).
+
+**Checks** on h94: triangles 9,560 / 26,627 / 15,644; every check as h93 (shading, scene PASS; winding 0; buried 0; facing 0; sweep clear; fit as h93; grooves 0; mitres 1,546/4/0; overlaps 74; zscan 0/0/7; shown overlap 0.80 mm²; keen 39/8/4).

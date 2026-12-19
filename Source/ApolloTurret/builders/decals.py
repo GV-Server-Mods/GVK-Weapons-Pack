@@ -118,8 +118,8 @@ GAP_LINES = {"thin": (THIN_GAP, None, None), "gap": (None, GAP_SEAM, GAP_W)}   #
 LIGHT_DETAILS = "Decals"
 CLASSIC_BOLT = (0.0034, 0.9712, 0.0278, 0.9971)
 BOLT_PIECES = {LIGHT_DETAILS: CLASSIC_BOLT}          # the bolt head each material draws; else SUNKEN_BOLT
-# The radome hatch's ports and pulls in brushed steel, like those bolts (the owner: "What are you gonna do about the
-# still dark bits?", 2026-12-13); the vent stays black, an opening
+# The radome hatch's ports in brushed steel, like those bolts (the owner: "What are you gonna do about the still dark
+# bits?", 2026-12-13); the vent stays black, an opening. Its #36 pulls take the paint, as its lines do (h94)
 STEEL_DETAILS = "Atlas3_Chrome"
 MATERIALS = list(dict.fromkeys([SEAMS, CLASSIC_PAINT, DETAILS, DARK_DETAILS, TEXT, DARK_BANDS, SIGNS, LIGHT_BANDS,
                                  LIGHT_DETAILS, STEEL_DETAILS, THIN_GAP]))

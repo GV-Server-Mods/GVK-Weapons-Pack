@@ -809,7 +809,7 @@ def mitred_lift(p: Vector, n1: Vector, n2: Vector) -> Vector:
 
 def hatch(drum: Revolved, dec: Decals, seams: list[float]) -> None:
     """The outboard panel: two round ports ahead, a rectangular vent hole behind them and a #36 pull on each of
-    its seams, reaching into it."""
+    its seams, reaching into it, paintable as the seams are (h94)."""
     spread, at, size = HATCH_PORTS
     for side in (1, -1):
         drum.wrapped(dec, STEEL_DETAILS, HATCH + side * spread, at / drum.slant, (size, size), KEYED_BORE)
@@ -821,7 +821,7 @@ def hatch(drum: Revolved, dec: Decals, seams: list[float]) -> None:
     mid = (DRUM_FRONT + RADOME_DRUM_LEN - RADOME_REAR_BELT) / 2 / drum.slant
     half = HATCH_PULL / 2 / drum.slant
     for seam in (max(d for d in seams if d < HATCH), min(d for d in seams if d > HATCH)):
-        drum.recess(dec, seam, mid - half, mid + half, HATCH, LONG_RECESS, STEEL_DETAILS)
+        drum.recess(dec, seam, mid - half, mid + half, HATCH, LONG_RECESS, LINE_RECESS)
 
 
 def beam_outline(start: Vector, elbow: Vector, end: Vector) -> list[Vector]:
