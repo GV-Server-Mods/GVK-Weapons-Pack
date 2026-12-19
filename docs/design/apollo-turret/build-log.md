@@ -1879,3 +1879,14 @@ The owner picked look test K before the freeze, then the Artemis work (hub #883,
 - Look test K (`GVK_ApolloLookTestK`) exported to `Mods\GVK_ApolloTest` from the h95 build: J with the reworked top sensor pod and h94's paintable radome pulls. A look test block has no status, so the light shows no status colour.
 
 **Checks:** export 0 missing faces, names OK; `setk lint` on the mod: PASS (2 definition files, 12 models).
+
+# 2026-12-19: The dark pads without their half lines, their #36s whole (h96)
+
+The owner: "I believe we have half hidden seams around the verydark trapezoid plates on the footer, I think those are worth omitting. Also the #36 decal on those same plates should be adjusted so they are uncut". Shown the six panels done, they kept it and had the prow's two brackets done the same way.
+
+- The line round each of the six dark skirt panels and each prow bracket is gone (`build_plate.panel_decals`, `bracket_decals`; `panel_line` removed). Each pad's wall stood on its line's centre, so only the outer half could show; in Blender the pad's rounded foot hid even that. 138 line pieces came off the six panels.
+- Their #36s are the whole piece (`decals.WHOLE_RECESS`, wall all round). The panels' are 0.59 m long as before, so 73 mm deep instead of 55, centred up the pad's band (`pad_foot_recess`). The brackets' are 0.38 m long, 18 mm clear of the rounded edge under the long side (`WHOLE_AIR`), so they still hang from it.
+- Bolts and vents stay where they were.
+- Renders: `h96_pads_before_after.png`, `h96_pads_before_after_b.png` (cropped), `h96_prow_bracket.png`, `h96_bracket_before_after.png`.
+
+**Checks** on h96: triangles base 9,214 (-346: the lines round the six panels and the two brackets), azimuth 26,827, elevation 15,644; plate decal fit 785/106 generic (its own fit 782/0); every other check as h95 (shading, scene PASS; winding 0; buried 0; facing 0; sweep clear; fit ConeClamps 241/0, Pit 91/0, Radome 530/0, Rotor 209/0; grooves 0; mitres 1,546/4/0; overlaps 74; zscan 0/0/7 on 24,849 faces; shown overlap 0.80 mm²; keen 39/8/4).

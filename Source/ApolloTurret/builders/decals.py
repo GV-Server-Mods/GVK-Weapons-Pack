@@ -164,6 +164,10 @@ class RecessPiece:
 # owner, "all of those #36 decals need to be cut along the long edge just enough so the slope is hidden"
 # (2026-12-12). The cut lies on the wall's crease, where the piece is at its full 988 px.
 LONG_RECESS = RecessPiece((0.0088, 0.2036), (0.4824, 0.0), (0.0, 0.0449), 988, 92)
+# The whole piece, its wall all round, where a recess lies against no seam or edge: the #36 at the foot of each of
+# the six dark trapezoid pads round the cone (the owner: "the #36 decal on those same plates should be adjusted so
+# they are uncut", 2026-12-19, h96).
+WHOLE_RECESS = RecessPiece((0.0088, 0.1890), (0.4824, 0.0), (0.0, 0.0595), 988, 122)
 # A recess lies this far above the other decals, so it covers the half of a panel line it is laid over. The owner
 # chose the overlap over a line cut to half its width under the recess (round h13): "I can see white texture in
 # between, just let it overlap" (2026-12-12). The game does not sort overlapping decals by height (se-dev-blender,

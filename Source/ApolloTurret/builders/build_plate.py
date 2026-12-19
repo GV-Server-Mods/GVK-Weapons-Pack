@@ -27,7 +27,7 @@ from mathutils.geometry import convex_hull_2d
 from common import (AXIS_Y, BASE_TOP, FOOTPRINT, PORTS, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize,
                     offset_poly_var, unique, wide)
 from decals import (BOLT, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, DL, LINE_RECESS, LONG_RECESS,
-                    PILL_SLOT, SEAM_W, SEAMS, SIGNS, Decals, Hole, faceted, line_width)
+                    PILL_SLOT, SEAM_W, SEAMS, SIGNS, WHOLE_RECESS, Decals, Hole, RecessPiece, faceted, line_width)
 
 UP = Vector((0, 0, 1))
 DOWN = Vector((0, 0, -1))
@@ -147,6 +147,8 @@ FLOOR_LINE_SEGS = 128
 RAISE = 0.04
 PAD_CHAMFER = 0.016         # back from each of a pad's edges, on both faces
 PAD_EDGE_GAP = PAD_CHAMFER + 0.003      # a decal against a pad's foot starts this far up its face
+WHOLE_AIR = 0.018           # a whole #36 on a bracket keeps this clear of the pad's rounded edge, as the six pads'
+                            # centred ones do (h96)
 PAD_SLIT = 0.001            # between two pads that meet at a seam: pads whose walls touch broke the booleans
 # An oval vent (Atlas3 #15, the black pill slot, at its own proportions) inside each top corner of the six panels,
 # at 45 degrees to the panel's top line and pointing at the corner: the owner's cyan marks, "I want to add the oval
@@ -852,8 +854,8 @@ class Side:
         raised = (at - loc).dot(nrm) > RAISE / 2
         return Seat(at, at_nrm, DARK_DETAILS if raised else DETAILS)
 
-    def recess(self, a, b, inward, nrm, material: str = DARK_DETAILS) -> None:
-        self.dec.recess(self.m(a), self.m(b), self.m(inward), self.m(nrm), LONG_RECESS, material)
+    def recess(self, a, b, inward, nrm, material: str = DARK_DETAILS, piece: RecessPiece = LONG_RECESS) -> None:
+        self.dec.recess(self.m(a), self.m(b), self.m(inward), self.m(nrm), piece, material)
 
     def slot(self, p, along, length, width=None) -> None:
         loc, nrm = self.on_surface(p)
@@ -1256,6 +1258,20 @@ def foot_recess(side: Side, skirt: Skirt, length: float = RECESS_LENGTH, raised:
     band_recess(side, skirt, mid - half, mid + half, raised)
 
 
+def pad_foot_recess(side: Side, skirt: Skirt, length: float) -> None:
+    """The whole #36 (WHOLE_RECESS, its wall all round) on a dark pad's band, centred along the face and centred
+    up the band between the pad's rounded foot and its rounded fold with the slope (the owner wanted these uncut,
+    2026-12-19)."""
+    low = [skirt.at(u, v) for u, v in skirt.low]
+    mid, half = (low[0] + low[1]) / 2, (low[1] - low[0]).normalized() * (length / 2)
+    flat = math.hypot(skirt.nrm.x, skirt.nrm.y)
+    fold = mid.z - floor_below(mid).z + RAISE * (1.0 - flat) / skirt.nrm.z     # the pad's band meets its slope
+    up = Vector((0.0, 0.0, (fold - WHOLE_RECESS.depth(length)) / 2))
+    out = -skirt.inward()
+    first, last = (floor_below(p) + up + out * RAISE for p in (mid - half, mid + half))
+    side.recess(first, last, UP, out, piece=WHOLE_RECESS)
+
+
 def skirt_seam(side: Side, fall: Fall, onward: list[Vector], tip: bool = False,
                flanks: tuple[bool, bool] = (True, True)) -> None:
     """A seam from the floor up a skirt face along fall, over the fold and on through the deck points onward, with
@@ -1274,22 +1290,15 @@ def skirt_bolts(side: Side, falls: list[Fall]) -> None:
         side.bolt(f.at(FOLD + BOLT_INSET))
 
 
-def panel_line(side: Side, panel: Panel) -> None:
-    """A panel's line: up one leg from the floor (straight up the band, then the slope), along the top side and
-    down the other leg, with a small chamfer across each top corner."""
-    first, last = panel.legs
-    side.over_folds(first.to_floor()[::-1] + panel.line() + last.to_floor())
-
-
 def panel_decals(side: Side, panel: Panel) -> None:
-    """A panel's line (up one leg from the floor, along the top and down the other leg, a chamfer on each corner),
-    a bolt on the skirt outside each leg's foot (the owner's red dots at the face's bottom corners,
+    """A bolt on the skirt outside each leg's foot (the owner's red dots at the face's bottom corners,
     refs/footplate-mockup-2026-12-12.png; the drawing's dots on the deck above the face's ends have no room since
     the dark ring came to 6 cm from the fold), and an oval vent on the pad's top inside each of its top corners, at
-    45 degrees to the top line and pointing at the corner."""
+    45 degrees to the top line and pointing at the corner. The pad has no line round it: its foot hid the inner
+    half of one, and the pad's own wall marks the edge (the owner: "I believe we have half hidden seams around the
+    verydark trapezoid plates on the footer, I think those are worth omitting", 2026-12-19, h96)."""
     first, last = panel.legs
     skirt = panel.skirt
-    panel_line(side, panel)
     for leg, out in ((first, -1.0), (last, 1.0)):
         beside = leg.beside(out * BOLT_INSET * math.hypot(1.0, leg.lean))
         rise = next((r for r in FOOT_RISES if side.fits(beside.above(r))), FOOT_RISES[0])
@@ -1303,17 +1312,18 @@ def panel_decals(side: Side, panel: Panel) -> None:
 
 
 def bracket_decals(side: Side, plate: Plate) -> None:
-    """The bracket on one of the prow's long skirt faces, with a small recess under each end of its long side, on
-    the pad's top. The seams and what lay on the deck are the shrouds' (shroud.py)."""
+    """The bracket on one of the prow's long skirt faces, with a whole recess under each end of its long side, on
+    the pad's top, WHOLE_AIR clear of the pad's rounded edge. Like the six pads round the cone it has no line round
+    it, and its recesses are uncut (the owner, 2026-12-19, h96). The seams and what lay on the deck are the
+    shrouds' (shroud.py)."""
     flank = skirt_of(plate, 1)
     bracket = bracket_panel(plate)
-    panel_line(side, bracket)
     first, last = (fall.above(BRACKET_RISE) for fall in bracket.legs)
     run = (last - first).normalized()
     length, gap = BRACKET_RECESS
-    lift = flank.down * PAD_EDGE_GAP + flank.nrm * RAISE
-    side.recess(first + run * gap + lift, first + run * (gap + length) + lift, flank.down, flank.nrm)
-    side.recess(last - run * (gap + length) + lift, last - run * gap + lift, flank.down, flank.nrm)
+    lift = flank.down * (PAD_CHAMFER + WHOLE_AIR) + flank.nrm * RAISE
+    for a, b in ((first + run * gap, first + run * (gap + length)), (last - run * (gap + length), last - run * gap)):
+        side.recess(a + lift, b + lift, flank.down, flank.nrm, piece=WHOLE_RECESS)
 
 
 def marking_decals(dec: Decals, plate: Plate, panels: list[Panel]) -> None:
@@ -1345,8 +1355,8 @@ def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot, borders: Bor
     the recess), the bolts seated on the plate as built (Side.seat): the line round the dark ring and the circle on
     its sunk floor; a bracket on each of the prow's long skirt faces and a recess at the foot of the nose's and the
     tail's (each fits between its two seams, RECESS_MARGIN clear of each: the owner's blue mark on the nose's is that
-    size); the line round each of the six dark panels round the cone, the recess at each one's foot and its two
-    vents. The prow's and the rear block's seams, border lines and what lay on their decks are the shrouds'
+    size); on each of the six dark pads round the cone, the whole recess at its foot and its two vents (no line round
+    it, h96). The prow's and the rear block's seams, border lines and what lay on their decks are the shrouds'
     (shroud.shroud_decals). One line weight, and every line ends on an edge or on another line. A corner that turns
     45 degrees or more has a small chamfer across it, unless another line ends on it (the owner, 2026-12-12)."""
     panels = ring_panels(plate)
@@ -1355,7 +1365,7 @@ def plate_decals(plate: Plate, surface: Surface, dec: Decals, foot, borders: Bor
         bracket_decals(side, plate)
         for panel in panels:
             panel_decals(side, panel)
-            foot_recess(side, panel.skirt, panel_recess_length(panels), RAISE)
+            pad_foot_recess(side, panel.skirt, panel_recess_length(panels))
     marking_decals(dec, plate, panels)
     dec.seam(ring_line(plate), UP, closed=True)
     if foot.floor_line:
