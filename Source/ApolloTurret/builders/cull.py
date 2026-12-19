@@ -1,8 +1,8 @@
 """Buried-face cull, the build's last step (se-dev-blender pipeline stage 10; bpy-recipes/shaped-parts.md,
 "Buried faces"; ported from AvengerTurret/tools/cull_buried.py).
 
-The cull reads the final surface, so every solid's modifiers are applied first. It runs on every build, so the
-builders stay the model's source of truth: nothing is frozen. A face goes when its corners, centre, fan-triangle
+The cull reads the final surface, so every solid's modifiers are applied first. It ran on every build, so the
+builders stayed the model's source of truth until the freeze at h97. A face goes when its corners, centre, fan-triangle
 middles and side middles, nudged 0.5 mm out along its normal, all lie inside one closed island (odd hits along two
 rays) of another solid of the same moving part, so no turn can show it. Closed island: a connected piece whose
 every edge has two faces. Decals are never solid; a decal face goes when it lies wholly inside a solid of its own

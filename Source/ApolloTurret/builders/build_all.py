@@ -1,5 +1,8 @@
 """Build the Apollo railgun turret (GVK_ApolloTurret) stage 1 model from scratch.
 
+Retired at the freeze (h97, 2026-12-19): the model's source is now ApolloTurret_before_freeze.blend in the
+reference folder, edited by hand. Kept for the record; a run rebuilds h97.
+
     blender.exe -b --factory-startup --addons space_engineers --python Source/ApolloTurret/builders/build_all.py
 
 One scene; the parts a WeaponCore turret needs are parent chains under marker empties that become the subpart
