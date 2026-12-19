@@ -40,14 +40,14 @@ The owner decided on 2026-12-11 that the new Apollo is a brand new block and the
 - Tests: `tests/test_damage.js`, `test_shipcore_groups.js`, `test_studio_smoke.js`.
 - No NPC prefab or spawn group in this repo names it; other repos (encounters, ship core limits, block restrictions) were not searched.
 
-## Decisions for the owner before stage 2
+## Decisions for stage 2 (settled by the owner, 2026-12-18)
 
-1. **Elevation limits.** The model is clear from -20 to +45 degrees; the old Apollo had -15 to +45. WeaponCore's limits are set in stage 2.
-2. **Radome paint.** Its shell is `PlasticWhite`, fixed white as on the old Apollo; it could be made paintable instead.
-3. **The drum's inner walls.** The rust-streaked walls of the drum's slot are the Artemis's own `ExhaustPipe` material: keep them or swap them on this block.
-4. **Mount points.** The footplate does not fill the 3 x 5 cell floor; stage 2 has to say which cells of the bottom face mount.
-5. **Retiring the old block.** The new subtype (`GVK_ApolloTurret`), whether an NPC variant is needed as before, and what happens to `ARYXRailgunTurret` blocks already placed in the world.
-6. **Inventory.** The Artemis's inventory detector was dropped with its keypad, as the game ignores detectors on subparts. The terminal and the conveyor port are on the base; an inventory detector could join them.
+1. **Elevation limits: -15 to +45 degrees**, as the old Apollo's WeaponCore definition, so its gameplay doesn't change (the model clears -20).
+2. **Radome shell: fixed white** (`PlasticWhite`), as now; its panel lines take the block's paint (h92). Sheet `h93_radome_shell_paint.png`.
+3. **The drum's inner walls: kept.** The Artemis's `ExhaustPipe` on the slot's walls is heat tempering, or bluing, not rust (the owner). Sheet `h93_drum_slot_walls.png`.
+4. **Mount points: the whole plate.** Four rectangles on the bottom face stepped to the footplate's outline, in metres about the block's centre (x across, y along, front -y): x +-0.78 from y -3.52 to 5.95; x +-1.59 from -1.6 to 5.6; x +-2.1 from 0 to 4.5; x +-2.6 from 1.57 to 3.43. All take in the centre cell, so old Apollo installs attach. Sheet `h93_mount_points.png`.
+5. **Retiring the old block:** new subtypes, with the old ones hidden for backwards compatibility in this pack; only the new subtypes in the public mod (the owner). As for the Sentinel and the Thor (gvk-wiki decision 2026-12-13, Kharak Arsenal block ids): a `KharakArsenal_<Name>` player id and its `_NPC` copy, and `ARYXRailgunTurret` kept as a hidden, non-Public legacy block on the same WeaponCore definition until a season wipe. The Sentinel and the Thor kept no legacy block for their old NPC id; whether `ARYXRailgunTurret_NPC` gets one is settled in stage 2. The name (Apollo, or Horus when the railguns move to Kharak Arsenal) is settled with that move. A placed legacy block keeps its type (`LargeMissileTurret`).
+6. **Inventory: on the ACCESS hatch.** A `detector_inventory` over the prow's ACCESS 01 hatch decal, outlined by a flush decal-only highlight mesh (se-dev-blender, interaction-highlights).
 
 ## Stage 2 work already known
 

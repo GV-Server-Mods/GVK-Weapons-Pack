@@ -8,7 +8,7 @@ Status: **Stage 1 model locked by the owner (h84, 2026-12-16): its look is settl
 2. "this turret should be a brand new block called the Apollo"
 3. "I want you to do multiple rounds with a critic until you are nearly out of tokens, just before model freeze"
 
-**Decision (owner, 2026-12-11):** the new Apollo is a brand new block, and the old `*Railgun* Apollo Turret` (`ARYXRailgunTurret`, `ARYXRailgunTurret_NPC` on the Aryx model) is removed from the mod. The new block does not have to match the old turret's footprint, mount points or subtype. It keeps the old turret's bottom conveyor port under the block's centre cell, as well as its own under the axis, so a ship built for the old Apollo still connects when the new one takes its place; both are 3 × 2 × 5 cells (h93, the owner: "This will allow the gun to be backwards compatible with old Apollo install swaps"; the old model's `detector_conveyor_2` lies at `(0, 0, -2.41)`).
+**Decision (owner, 2026-12-11; 2026-12-18):** the new Apollo is a brand new block. In this pack it takes new subtypes and the old `*Railgun* Apollo Turret` (`ARYXRailgunTurret` on the Aryx model) stays as a hidden legacy block for backwards compatibility; the public mod has only the new subtypes (stage1-report.md, decision 5). The new block does not have to match the old turret's footprint, mount points or subtype. It keeps the old turret's bottom conveyor port under the block's centre cell, as well as its own under the axis, so a ship built for the old Apollo still connects when the new one takes its place; both are 3 × 2 × 5 cells (h93, the owner: "This will allow the gun to be backwards compatible with old Apollo install swaps"; the old model's `detector_conveyor_2` lies at `(0, 0, -2.41)`).
 
 ## References
 
