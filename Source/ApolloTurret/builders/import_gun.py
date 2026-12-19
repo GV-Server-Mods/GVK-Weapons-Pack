@@ -4,7 +4,8 @@ The Artemis pre-freeze objects (live Bevel/WeightedNormal modifiers, vanilla mat
 Z_BORE and parented:
   - elevation: barrel, emissive rails and the whole coaxial breech (it pitches on the Artemis trunnion axles);
   - azimuth: the split drum (gunhouse), rear capacitor/fan booms, trunnion bearing housings, top sensor;
-  - base: the slimmed vanilla bottom conveyor port and its detector (moved down to the new mount face).
+  - base: the slimmed vanilla bottom conveyor port and its detector (moved down to the new mount face), and a copy
+    of both under the block's centre cell (h93).
 Decal objects are split per face: faces in the central channel above the channel floor ride the elevation part.
 The Artemis pedestal, the breech saddle post (the breech now hangs on its trunnions), and the subpart-borne
 keypad and detectors are dropped; stage 2 puts the interaction points on the base.
@@ -17,7 +18,8 @@ import bpy
 import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-from common import ARTEMIS_BLEND, KEEN_SMOOTH, Z_BORE, Z_BOTTOM, add_smooth_by_angle, link_vanilla_materials, unique
+from common import (ARTEMIS_BLEND, KEEN_SMOOTH, PORT_YS, PORTS, Z_BORE, Z_BOTTOM, add_smooth_by_angle,
+                    link_vanilla_materials, unique)
 from decals import BOLT, BOLT_CLEAR, SEAM_W, SEAMS, SHARP_TURN, SUNKEN_BOLT, corner_cut, line_piece
 
 ELEV = ["Barrel_EmissiveRails", "Barrel_ThreeBlades", "Breech_Coupler", "Breech_DorsalCore",
@@ -769,6 +771,29 @@ def _chamfer_seams(objs, world) -> None:
         bm.free()
 
 
+def _second_port(objs: dict, col, move: Matrix, world: dict) -> None:
+    """The bottom port and its detector copied under the block's centre cell (PORT_YS), as detector_conveyor_2
+    outlining its own frame: one bad name in a detector's highlight list takes its whole outline off (se-dev-blender,
+    interaction-highlights build steps)."""
+    port, detector = objs[BASE[0]], objs[BASE[1]]
+    copies = []
+    for src, name in ((port, PORTS[1]), (detector, "detector_conveyor_2")):
+        o = src.copy()
+        if src.data is not None:
+            o.data = src.data.copy()
+        col.objects.link(o)
+        o.name = name
+        o.parent = src.parent
+        o.matrix_parent_inverse = src.matrix_parent_inverse.copy()
+        o.matrix_world = move @ world[src.name]
+        copies.append(o)
+    port2, detector2 = copies
+    detector2["highlight"] = port2.name
+    if hasattr(detector2, "seut"):
+        detector2.seut.highlight_objects.clear()
+        detector2.seut.highlight_objects.add().obj = port2
+
+
 def import_gun(col, base_root, az_root, el_root):
     names = ELEV + AZ + BASE + DECALS + [ROOT]
     with bpy.data.libraries.load(ARTEMIS_BLEND, link=False) as (src, dst):
@@ -813,6 +838,7 @@ def import_gun(col, base_root, az_root, el_root):
         place(objs[n], az_root, lift_gun)
     for n in BASE:
         place(objs[n], base_root, lift_port)
+    _second_port(objs, col, Matrix.Translation((0.0, PORT_YS[1] - PORT_YS[0], 0.0)) @ lift_port, world)
 
     # Split each decal object between the azimuth (outside the channel) and elevation (inside it) parts.
     def in_gun(c):

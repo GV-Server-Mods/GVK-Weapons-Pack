@@ -24,7 +24,7 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import convex_hull_2d
-from common import (AXIS_Y, BASE_TOP, FOOTPRINT, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize,
+from common import (AXIS_Y, BASE_TOP, FOOTPRINT, PORTS, SUBTYPE_ID, Z_BOTTOM, add_prism, apply_box_uv, finalize,
                     offset_poly_var, unique, wide)
 from decals import (BOLT, CODE_MXS, CODE_SERIAL, CORNER_CUT, DARK_DETAILS, DETAILS, DL, LINE_RECESS, LONG_RECESS,
                     PILL_SLOT, SEAM_W, SEAMS, SIGNS, Decals, Hole, faceted, line_width)
@@ -43,7 +43,7 @@ ACROSS = Vector((1, 0, 0))
 # wider look without changing the outermost dimensions" (2026-12-12, refs/footplate-markup-3-2026-12-12.png).
 # The wide middle is the same ahead of the turning axis (y 2.50) as behind it: side flats 0.79 m each way, inside
 # corners 1.95 m each way. The axis is the centre of a block cell (3 x 5 cells, origin at the block's centre), and
-# the conveyor port lies straight under it.
+# the first conveyor port lies straight under it.
 # Each side flat ends 0.15 m nearer its middle than it did, so the diagonal faces turn 3.6 degrees and the six
 # faces round the cone are about one length along the deck (1.35 m the flats, 1.32 m the diagonals; they were
 # 1.62 m and 1.19 m): the owner, "adjust the angle of the faces to make the green faces a little longer and the
@@ -114,7 +114,6 @@ PANEL_LINE_DROP = 0.19      # the line's top side, below the face's top fold. It
                             # trapezoids to the mark up in green" (2026-12-12, refs/footplate-markup-9-2026-12-12.png;
                             # the three drawn measure 0.18 to 0.21 m)
 CHANNEL_DEPTH = 0.02
-PORT = "ConveyorPort_Bottom_section_1"
 PORT_BELOW = 0.05            # the port pocket's cutter reaches this far under the plate's bottom
 # The dark ring: the deck round the cone is dark metal inside an eight-sided line. The owner drew it in red and
 # dark grey on the same view, in place of the round rim of the channel that showed round the cone's foot: "adjust
@@ -578,16 +577,17 @@ def build_channel(plate_ob, foot, col, parent):
 
 
 def build_port_pocket(plate_ob) -> None:
-    """The base's bottom conveyor port (import_gun) in a pocket of its outline, from under the plate's bottom up to
-    the port's top: its walls and roof lie on the port's sides and top, so the cull takes them, and its yellow frame
-    and hatch show from below as a vanilla port's do (h77, the owner, of a preview: "Open the plate"; in the solid
-    plate two strips of its frame lay level with the plate's bottom and flickered)."""
-    port = bpy.data.objects[PORT]
-    pts = [port.matrix_world @ v.co for v in port.data.vertices]
-    flat = [p.to_2d() for p in pts]
-    outline = [(flat[i].x, flat[i].y, Z_BOTTOM - PORT_BELOW) for i in convex_hull_2d(flat)]
+    """Each of the base's bottom conveyor ports (import_gun) in a pocket of its outline, from under the plate's bottom
+    up to the port's top: its walls and roof lie on the port's sides and top, so the cull takes them, and its yellow
+    frame and hatch show from below as a vanilla port's do (h77, the owner, of a preview: "Open the plate"; in the
+    solid plate two strips of its frame lay level with the plate's bottom and flickered)."""
     cutter = bmesh.new()
-    add_prism(cutter, outline, UP, max(p.z for p in pts) - Z_BOTTOM + PORT_BELOW)
+    for name in PORTS:
+        port = bpy.data.objects[name]
+        pts = [port.matrix_world @ v.co for v in port.data.vertices]
+        flat = [p.to_2d() for p in pts]
+        outline = [(flat[i].x, flat[i].y, Z_BOTTOM - PORT_BELOW) for i in convex_hull_2d(flat)]
+        add_prism(cutter, outline, UP, max(p.z for p in pts) - Z_BOTTOM + PORT_BELOW)
     cut_from_plate(plate_ob, cutter, "Helper_PortPocket", "PortPocket")
 
 

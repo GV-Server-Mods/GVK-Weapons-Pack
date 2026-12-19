@@ -20,6 +20,10 @@ SUBTYPE_ID = "GVK_ApolloTurret"
 # ---- Block and turret stack (metres) -------------------------------------------------------------
 Z_BOTTOM = -2.50            # block bottom face = base plate underside (mount face)
 AXIS_Y = 2.50               # azimuth axis and trunnion axis Y (the Artemis drum centre)
+PORT_YS = (AXIS_Y, 0.0)     # the bottom conveyor ports: under the axis, and under the block's centre cell, where the
+                            # old Apollo's lay (h93, the owner: "This will allow the gun to be backwards compatible
+                            # with old Apollo install swaps")
+PORTS = ("ConveyorPort_Bottom_section_1", "ConveyorPort_Bottom_section_2")
 # The footplate and the cone's foot are this much wider, in plan about the turning axis, than as drawn (env
 # APOLLO_FOOTPRINT; 1.0 builds h88's): the owner, of look test E, "I like this larger base version, all of the seams
 # and decals and stuff need to be re-adjusted accordingly" (h89). Heights and the cone's top stay; so do every

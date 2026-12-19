@@ -11,7 +11,9 @@ plate are the plate's dark metal, flush; the keel, the ribs and the rim keep the
 adding some verydark metal panels under there too to match the style?", then of a sheet "wings tail nose port"). The
 line round each is the dark metal's own seam, wholly on it, and the #36s lie against it on the dark side (h82, the
 owner: "those verydark panels should use the dark metal seam instead too, plus the #36 decals should be on the dark
-metal side of the seam rather than the painted").
+metal side of the seam rather than the painted"). A second conveyor port under the block's centre cell (h93) lies
+on the keel too: it runs on forward to a third rib, with a small dark panel, a cheek, each side of it between that
+rib and the front one (the owner's pick of a mock-up, "Keel runs on").
 """
 import math
 from dataclasses import dataclass
@@ -21,8 +23,8 @@ import bpy
 from mathutils import Vector
 from mathutils.geometry import convex_hull_2d, tessellate_polygon
 
-from build_plate import DOWN, NECK, PANEL_CODE, PORT, Plate, cut_from_plate
-from common import AXIS_Y, FOOTPRINT, Z_BOTTOM, loft_loops, offset_poly, unique
+from build_plate import DOWN, NECK, PANEL_CODE, Plate, cut_from_plate
+from common import AXIS_Y, FOOTPRINT, PORT_YS, PORTS, Z_BOTTOM, loft_loops, offset_poly, unique
 from decals import (BOLT, BOLT_CLEAR, CODE_MXS, DARK_BANDS, DARK_DETAILS, DETAILS, KEYED_BORE, LONG_RECESS,
                     SHARP_TURN, SIGNS, THIN_CORNER_CUT, THIN_W, Decals, faceted)
 from shroud import PROW_RECESS, axis_arrow
@@ -30,7 +32,8 @@ from shroud import PROW_RECESS, axis_arrow
 PANEL_IN = 0.20             # the panels' outlines, where their dark metal meets the paint, this far in from the band's
                             # face
 RIB = 0.20                  # each rib across the plate, centred on the corners of its waist
-KEEL = 0.95                 # the keel's half width: the conveyor port's (0.68) and 0.27 m each side
+KEEL = 0.95                 # the keel's half width: the conveyor port's (0.68) and 0.27 m each side; the third
+                            # rib's back edge lies as far ahead of the forward port's centre
 CORNER_LEG = 0.10           # a panel's corner of 90 degrees or less is cut off this far along each side
 FIELD_RIM = 0.05            # the rim left level with the bottom face, in from the band's face: the 12 mm round at
                             # its foot and 38 mm flat
@@ -56,10 +59,11 @@ class Panels:
     nose: list[Vector]
     tail: list[Vector]
     wings: tuple[list[Vector], list[Vector]]       # +X, then -X
-    ribs: tuple[float, float]                       # each rib's centre line (y), the front's first
+    cheeks: tuple[list[Vector], list[Vector]]      # beside the keel between the third rib and the front one, +X first
+    ribs: tuple[float, float]                       # the front and the rear rib's centre lines (y), with jack points
 
     def all(self) -> list[list[Vector]]:
-        return [self.nose, self.tail, *self.wings]
+        return [self.nose, self.tail, *self.wings, *self.cheeks]
 
 
 def _clip(poly: list[Vector], normal: Vector, limit: float) -> list[Vector]:
@@ -91,14 +95,18 @@ def _panel(poly: list[Vector]) -> list[Vector]:
 
 def under_panels(plate: Plate) -> Panels:
     """The plate's outline PANEL_IN in, cut by the ribs, which lie across the plate at its waist's corners (where the
-    wide middle leaves the prow and the rear block), and by the keel, from rib to rib."""
+    wide middle leaves the prow and the rear block) and ahead of the forward port, and by the keel, from the rear rib
+    to the third."""
     field = [Vector(p) for p in offset_poly(plate.outline, PANEL_IN)]
     front_rib, rear_rib = plate.outline[NECK][1], plate.outline[plate.n // 2 - 3][1]
+    nose_rib = min(PORT_YS) - KEEL - RIB / 2
     ahead, across = Vector((0.0, -1.0)), Vector((1.0, 0.0))
     middle = _clip(_clip(field, ahead, -(front_rib + RIB / 2)), -ahead, rear_rib - RIB / 2)
-    return Panels(nose=_panel(_clip(field, -ahead, front_rib - RIB / 2)),
+    cheek = _clip(_clip(field, ahead, -(nose_rib + RIB / 2)), -ahead, front_rib - RIB / 2)
+    return Panels(nose=_panel(_clip(field, -ahead, nose_rib - RIB / 2)),
                   tail=_panel(_clip(field, ahead, -(rear_rib + RIB / 2))),
                   wings=(_panel(_clip(middle, -across, -KEEL)), _panel(_clip(middle, across, -KEEL))),
+                  cheeks=(_panel(_clip(cheek, -across, -KEEL)), _panel(_clip(cheek, across, -KEEL))),
                   ribs=(front_rib, rear_rib))
 
 
@@ -144,7 +152,7 @@ def _cap(bm: bmesh.types.BMesh, outer: list[bmesh.types.BMVert], holes: list[lis
 
 def build_field(plate_ob, plate: Plate, panels: Panels) -> None:
     """The field inside the rim, sunk FIELD_DEPTH into the bottom face by one boolean: the plate's paint, with each
-    panel and the port's plate in its dark metal out to its line's outer edge."""
+    panel and each port's plate in its dark metal out to its line's outer edge."""
     mouth = [Vector(p) for p in offset_poly(plate.outline, FIELD_RIM)]
     rings = [[Vector((x, y, Z_BOTTOM + rise)) for x, y in offset_poly(mouth, rise)] for rise in (-BELOW, FIELD_DEPTH)]
     cutter = bmesh.new()
@@ -152,7 +160,7 @@ def build_field(plate_ob, plate: Plate, panels: Panels) -> None:
     for f in cutter.faces:
         f.material_index = PAINT
     holes = [[cutter.verts.new((p.x, p.y, FIELD)) for p in _join(outline)]
-             for outline in panels.all() + [_port_plate()]]
+             for outline in panels.all() + _port_plates()]
     _cap(cutter, top, holes)
     bmesh.ops.recalc_face_normals(cutter, faces=cutter.faces[:])
     cut_from_plate(plate_ob, cutter, "Helper_UnderField", "UnderField", material=None)
@@ -205,9 +213,13 @@ def _corner_bolts(panel: list[Vector]) -> list[Vector]:
     return _merged(spots)
 
 
-def _port_plate() -> list[Vector]:
-    """The plate round the conveyor port: its frame's outline seen from below, PORT_PLATE out."""
-    port = bpy.data.objects[PORT]
+def _port_plates() -> list[list[Vector]]:
+    return [_port_plate(name) for name in PORTS]
+
+
+def _port_plate(name: str) -> list[Vector]:
+    """The plate round a conveyor port: its frame's outline seen from below, PORT_PLATE out."""
+    port = bpy.data.objects[name]
     flat = [(port.matrix_world @ v.co).to_2d() for v in port.data.vertices]
     hull = [flat[i] for i in convex_hull_2d(flat)]
     hull = [p for i, p in enumerate(hull) if (p - hull[i - 1]).length > 0.001]
@@ -237,10 +249,10 @@ def _tail_decals(dec: Decals, tail: list[Vector]) -> None:
 
 
 def underside_decals(dec: Decals, panels: Panels) -> None:
-    """The dark lines round the panels and the port's plate, a dark bolt in each panel's corners; a #36 on each
+    """The dark lines round the panels and the ports' plates, a dark bolt in each panel's corners; a #36 on each
     wing's outer side, on the turning axis, reaching in; the nose's and the tail's decals; a painted jack point on
     each rib each side."""
-    for outline in panels.all() + [_port_plate()]:
+    for outline in panels.all() + _port_plates():
         dec.seam([_on_field(p.x, p.y) for p in _dark_line(outline)], DOWN, closed=True, material=DARK_BANDS)
     for outline in panels.all():
         for p in _corner_bolts(outline):
