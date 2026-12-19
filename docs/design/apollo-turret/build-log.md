@@ -1890,3 +1890,5 @@ The owner: "I believe we have half hidden seams around the verydark trapezoid pl
 - Renders: `h96_pads_before_after.png`, `h96_pads_before_after_b.png` (cropped), `h96_prow_bracket.png`, `h96_bracket_before_after.png`.
 
 **Checks** on h96: triangles base 9,214 (-346: the lines round the six panels and the two brackets), azimuth 26,827, elevation 15,644; plate decal fit 785/106 generic (its own fit 782/0); every other check as h95 (shading, scene PASS; winding 0; buried 0; facing 0; sweep clear; fit ConeClamps 241/0, Pit 91/0, Radome 530/0, Rotor 209/0; grooves 0; mitres 1,546/4/0; overlaps 74; zscan 0/0/7 on 24,849 faces; shown overlap 0.80 mm²; keen 39/8/4).
+
+- Look test L (`GVK_ApolloLookTestL`) exported to `Mods\GVK_ApolloTest` from the h96 build: K with the dark pads' half lines gone and their #36s whole. Export 0 missing faces, names OK; `setk lint` on the mod: PASS (2 definition files, 13 models).
