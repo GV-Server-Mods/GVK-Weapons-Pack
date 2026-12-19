@@ -15,13 +15,14 @@ import sys
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (BLEND_PATH, SUBTYPE_ID, AXIS_Y, GEAR_TOP, PEDESTAL, PIVOT, RISER, VERSION, Z_BORE, Z_BOTTOM,
-                    link_vanilla_materials)
+from common import (BASE_TOP, BLEND_PATH, CONE_BOTTOM, FOOT_RING_SINK, SUBTYPE_ID, AXIS_Y, GEAR_TOP, PEDESTAL, PIVOT,
+                    RISER, VERSION, Z_BORE, Z_BOTTOM, link_vanilla_materials)
 from import_gun import import_gun, match_hosts
 from build_base import build_base
-from build_azimuth import build_azimuth
+from build_azimuth import CONE_TOP, build_azimuth
+from build_plate import SUNK
 from cone_clamps import build_cone_clamps
-from cull import cull_buried
+from cull import Cap, cull_buried, drop_caps
 from decals import MATERIALS as DECAL_MATERIALS
 from drape import drape
 from grooves import tidy_classic_seams
@@ -62,6 +63,15 @@ def empty(name, col, loc, parent=None, kind='PLAIN_AXES', size=0.5, rot=(0, 0, 0
     return e
 
 
+def covered_caps() -> list[Cap]:
+    """Version B's flat ends that no turn or view shows: the toothed ring's foot on the sunk floor and its top inside
+    the cone's foot band, and the cone's top under the turning plate (the owner, before the lock: trim the faces
+    that lie flat against another part, h91)."""
+    return [Cap("Base_BullGear", BASE_TOP - SUNK, up=False),
+            Cap("Base_BullGear", CONE_BOTTOM + FOOT_RING_SINK, up=True),
+            Cap("Az_Cone", CONE_TOP, up=True)]
+
+
 def build_all():
     bpy.ops.wm.read_homefile(use_empty=True)
     sc, main = seut_scene()
@@ -85,6 +95,8 @@ def build_all():
     print("APOLLO lines cut under decals %s" % cut_under_covers(decals))
     cut = cull_buried(main)
     print("APOLLO buried tris cut %d %s" % (sum(cut.values()), cut))
+    if VERSION == "B":
+        print("APOLLO covered caps cut %s" % drop_caps(covered_caps()))
     solids = [o for o in main.objects if o.type == 'MESH' and not o.hide_render and not o.name.startswith("Decals_")]
     decals = [o for o in main.objects if o.type == 'MESH' and o.name.startswith("Decals_")]
     print("APOLLO gun decals on their host's variant %s" % match_hosts(decals, solids))

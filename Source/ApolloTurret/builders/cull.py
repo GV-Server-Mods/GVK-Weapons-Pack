@@ -24,6 +24,8 @@ PARTS = ("subpart_ApolloElevation", "subpart_ApolloAzimuth", SUBTYPE_ID)
 NUDGE = 0.0005
 RAYS = (Vector((0.31, 0.52, 0.80)).normalized(), Vector((-0.62, 0.21, -0.75)).normalized())
 NEVER_CUT = {"Terminal"}     # screen materials
+CAP_FLAT = 0.999            # a cap's faces face straight up or down
+CAP_TOL = 0.0005            # and lie this close to its height
 
 
 @dataclass
@@ -205,6 +207,29 @@ def find_buried(main: bpy.types.Collection) -> dict[str, set[int]]:
         if cut:
             found[piece.ob.name] = cut
     return found
+
+
+@dataclass(frozen=True)
+class Cap:
+    """A part's flat end that another part covers whole at every turn, where the two lie back to back
+    (tools/zfight_scan.py): the cull keeps it, as it closes its solid and its rim lies on the other's edge."""
+    name: str
+    z: float
+    up: bool
+
+
+def drop_caps(caps: list[Cap]) -> dict[str, int]:
+    """Each cap's faces deleted, after the cull, which reads them as closing their solids; returns the triangles cut."""
+    cut_tris: dict[str, int] = {}
+    for cap in caps:
+        ob = bpy.data.objects[cap.name]
+        world, rot, sign = ob.matrix_world, ob.matrix_world.to_3x3(), 1.0 if cap.up else -1.0
+        verts = ob.data.vertices
+        cut = {p.index for p in ob.data.polygons if (rot @ p.normal).normalized().z * sign > CAP_FLAT
+               and all(abs((world @ verts[i].co).z - cap.z) < CAP_TOL for i in p.vertices)}
+        cut_tris[cap.name] = cut_tris.get(cap.name, 0) + sum(len(ob.data.polygons[i].vertices) - 2 for i in cut)
+        delete_faces(ob, cut)
+    return cut_tris
 
 
 def cull_buried(main: bpy.types.Collection) -> dict[str, int]:

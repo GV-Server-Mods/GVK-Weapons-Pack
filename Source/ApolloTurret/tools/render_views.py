@@ -7,15 +7,19 @@
 Top: barrel to the right, gun's left up. Side: from the gun's right (barrel to the right, as on the sheet).
 Front: looking into the muzzle. All three at 100 px/m, so they compose into one sheet (compose_sheet.py).
 --base hides the turret (the gun and the azimuth parts above the turning plate), as the base-only concept sheet
-draws it, and adds base close-ups; the turning plate with its collar or cone stays. Paintable materials get a light grey-white paint, as on the concept sheet (render-only copies).
+draws it, fits its orthographic views to the base and adds base close-ups; the turning plate with its collar or cone
+stays. Paintable materials get a light grey-white paint, as on the concept sheet (render-only copies).
 """
 import math
 import os
 import sys
 import bpy
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "builders"))
 from render_common import add_camera, paint_for_render, setup_scene, shoot_ortho, shoot_persp
+from common import AXIS_Y, FOOTPRINT
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = argv[0]
@@ -66,20 +70,39 @@ PERSP = {   # name: (eye, target, lens)
     "radome": ((-9.5, -6.0, 3.2), (-0.8, 1.6, -0.3), 40),
     "low": ((9.5, -8.5, -0.9), (0, 0.5, -0.6), 50),          # low three-quarter: under the turning plate
 }
+
+def shown_bounds() -> tuple[Vector, Vector]:
+    """The corners of the box round every mesh that renders."""
+    pts = [o.matrix_world @ Vector(c) for o in sc.objects if o.type == 'MESH' and not o.hide_render
+           and o.visible_get() for c in o.bound_box]
+    return (Vector([min(p[i] for p in pts) for i in range(3)]),
+            Vector([max(p[i] for p in pts) for i in range(3)]))
+
+
+def wide(p: tuple[float, float, float]) -> tuple[float, float, float]:
+    """A point placed at the old footprint, where common.FOOTPRINT puts it (h89)."""
+    x, y, z = p
+    return x * FOOTPRINT, AXIS_Y + (y - AXIS_Y) * FOOTPRINT, z
+
+
+FRAME_MARGIN = 0.25     # metres round the base in its orthographic views
 if BASE_ONLY:
+    # Fitted to the base, so a wider footprint stays in frame (the h89 plate was cropped at both ends).
+    lo, hi = shown_bounds()
+    mid, span = (lo + hi) / 2, hi - lo + Vector([2 * FRAME_MARGIN] * 3)
     ORTHO = {
-        "top": ((0, 1.43, 20), (0, 0, -90), 8.6, 5.0),
-        "side": ((-20, 1.43, -1.55), (90, 0, -90), 8.6, 2.3),
-        "front": ((0, -20, -1.55), (90, 0, 0), 5.0, 2.3),
+        "top": ((mid.x, mid.y, 20), (0, 0, -90), span.y, span.x),
+        "side": ((-20, mid.y, mid.z), (90, 0, -90), span.y, span.z),
+        "front": ((mid.x, -20, mid.z), (90, 0, 0), span.x, span.z),
     }
-    PERSP = {
+    PERSP = {name: (wide(eye), wide(tgt), lens) for name, (eye, tgt, lens) in {
         "persp": ((8.5, -7.5, 4.2), (0, 1.3, -1.7), 50),
         "deck": ((2.6, -2.6, 0.6), (0.9, 0.6, -2.0), 50),        # prow seams, latch brackets, hatch
         "pedestal": ((3.6, -1.6, -0.9), (0.4, 1.9, -1.5), 50),   # pedestal panels and plate skirt pads
         "drive": ((1.6, 0.4, 0.9), (0, 2.5, -0.9), 50),          # the top of the ring
         "ring": ((2.4, -0.3, -0.35), (0.75, 1.7, -0.95), 50),    # the ring's teeth band, close
         "rear": ((-2.4, 7.2, 0.9), (-0.3, 4.2, -2.1), 50),       # rear block and rear diagonal skirt
-    }
+    }.items()}
 for name, (loc, rot, w, h) in ORTHO.items():
     if ONLY and name not in ONLY:
         continue
