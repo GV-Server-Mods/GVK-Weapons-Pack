@@ -22,7 +22,8 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-PARTS = ("subpart_ApolloElevation", "subpart_ApolloAzimuth", "GVK_ApolloTurret")
+ROOT = bpy.context.scene.seut.subtypeId  # GVK_ApolloTurret, or GVK_ArtemisRailgun (one part)
+PARTS = ("subpart_ApolloElevation", "subpart_ApolloAzimuth", ROOT)
 DECAL = ("Atlas", "ButtonsAtlas", "Decals", "Paneling", "TextAtlas")
 SAME, FLUSH = 0.0003, 0.0015
 ALIGN = 0.998
@@ -100,7 +101,7 @@ def read_object(ob: bpy.types.Object, dg, packed: bool, verts: list[Vector], pol
 
 def build(packed: bool) -> tuple[BVHTree, list[Face]]:
     dg = bpy.context.evaluated_depsgraph_get()
-    main = bpy.data.collections["Main (GVK_ApolloTurret)"]
+    main = bpy.data.collections["Main (%s)" % ROOT]
     verts: list[Vector] = []
     polys: list[list[int]] = []
     faces: list[Face] = []

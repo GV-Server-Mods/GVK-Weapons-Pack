@@ -25,6 +25,7 @@ it in the apollo spot"). The Artemis's finalize script (its branch, tools/finali
 import os
 import sys
 
+import bmesh
 import bpy
 from mathutils import Matrix
 
@@ -59,9 +60,16 @@ def join(objects: list[bpy.types.Object], name: str) -> bpy.types.Object:
     """objects joined into the first, which takes name."""
     first = objects[0]
     if len(objects) > 1:
+        bpy.context.view_layer.update()
+        for ob in bpy.context.view_layer.objects:
+            ob.select_set(ob in objects)
+        bpy.context.view_layer.objects.active = first
+        faces = sum(len(o.data.polygons) for o in objects)
         with bpy.context.temp_override(active_object=first, object=first, selected_objects=objects,
                                        selected_editable_objects=objects):
             bpy.ops.object.join()
+        if len(first.data.polygons) != faces:
+            raise RuntimeError("join into %s kept %d of %d faces" % (first.name, len(first.data.polygons), faces))
     first.name = name
     first.data.name = name
     return first
@@ -87,6 +95,21 @@ def gun(out: str) -> None:
     bpy.ops.wm.save_as_mainfile(filepath=out, relative_remap=True)
 
 
+def drop_hidden_trim() -> int:
+    """Drop the pedestal trim's bottom faces lying 1 mm inside the base's bottom (a flush pair in zfight_scan)."""
+    base, trim = bpy.data.objects["Pedestal_Base"], bpy.data.objects["Pedestal_TrimAndLugs"]
+    floor = min((base.matrix_world @ v.co).z for v in base.data.vertices)
+    bm = bmesh.new()
+    bm.from_mesh(trim.data)
+    mw, rot = trim.matrix_world, trim.matrix_world.to_3x3()
+    hidden = [f for f in bm.faces
+              if (rot @ f.normal).normalized().z < -0.99 and floor < (mw @ f.calc_center_median()).z <= floor + 0.0015]
+    bmesh.ops.delete(bm, geom=hidden, context='FACES')
+    bm.to_mesh(trim.data)
+    bm.free()
+    return len(hidden)
+
+
 def assemble(gun_blend: str, out: str) -> None:
     root = bpy.data.objects[ARTEMIS_ROOT]
     main = root.users_collection[0]
@@ -96,7 +119,7 @@ def assemble(gun_blend: str, out: str) -> None:
     print("ARTEMIS pedestal decal faces kept %s" % pedestal)
     with bpy.data.libraries.load(gun_blend, link=False) as (src, dst):
         names = list(src.objects)
-        dst.objects = names
+        dst.objects = list(names)       # the load swaps each name in this list for its object
     arrived = dict(zip(names, dst.objects))
     for ob in arrived.values():
         main.objects.link(ob)
@@ -108,7 +131,7 @@ def assemble(gun_blend: str, out: str) -> None:
         own = bpy.data.objects[n]
         if n not in arrived:
             continue
-        if not own.data.polygons:
+        if len(own.data.polygons) == 0:
             bpy.data.objects.remove(own, do_unlink=True)
             join([arrived[n]], n)
         else:
@@ -116,6 +139,7 @@ def assemble(gun_blend: str, out: str) -> None:
     bpy.context.view_layer.update()
     cut = cull_buried(main)
     print("ARTEMIS buried tris cut %d %s" % (sum(cut.values()), cut))
+    print("ARTEMIS hidden trim faces dropped %d" % drop_hidden_trim())   # after the cull, which needs the trim closed
     meshes = [o for o in main.all_objects if o.type == 'MESH' and not o.hide_render]
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in meshes)
     print("ARTEMIS %d meshes, %d triangles" % (len(meshes), tris))

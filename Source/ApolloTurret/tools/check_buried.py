@@ -13,7 +13,7 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "builders"))
 from cull import apply_modifiers, find_buried  # noqa: E402
 
-main = bpy.data.collections["Main (GVK_ApolloTurret)"]
+main = bpy.data.collections["Main (%s)" % bpy.context.scene.seut.subtypeId]
 apply_modifiers([o for o in main.all_objects if o.type == 'MESH' and not o.hide_render])
 found = find_buried(main)
 for name, faces in sorted(found.items(), key=lambda kv: -len(kv[1])):

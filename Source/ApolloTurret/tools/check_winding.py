@@ -1,13 +1,26 @@
 """Winding check: every closed loose part of the Apollo's own meshes must have a positive signed volume.
 
-    blender.exe -b ApolloTurret.blend --python check_winding.py
+    blender.exe -b ApolloTurret.blend --python check_winding.py -- [--all]
 
+--all checks every mesh in the scene's Main collection but the decals (the Artemis, whose names carry no prefix).
 Prints WINDING lines: one per inside-out part, then a summary. Open parts (flat lettering) are skipped.
 """
+import sys
+
 import bpy
 import bmesh
 
 PREFIXES = ("Base_", "Az_", "El_")
+ALL = "--all" in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else False
+
+
+def wanted(ob: bpy.types.Object) -> bool:
+    if ob.type != 'MESH':
+        return False
+    if ALL:
+        main = bpy.data.collections["Main (%s)" % bpy.context.scene.seut.subtypeId]
+        return ob.name in main.all_objects and not ob.name.startswith("Decals_")
+    return ob.name.startswith(PREFIXES)
 
 
 def islands(bm):
@@ -40,7 +53,7 @@ def signed_volume(faces):
 depsgraph = bpy.context.evaluated_depsgraph_get()
 bad = checked = 0
 for ob in bpy.data.objects:
-    if ob.type != 'MESH' or not ob.name.startswith(PREFIXES):
+    if not wanted(ob):
         continue
     bm = bmesh.new()
     bm.from_object(ob, depsgraph)
