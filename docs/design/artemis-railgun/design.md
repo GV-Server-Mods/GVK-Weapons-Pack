@@ -1,6 +1,6 @@
 # Artemis Fixed Railgun (`ARYXRailgun`): Design Document
 
-Status: **Stage 1 locked — building Stage 2 Silhouette Blockout.**
+Status: **v2 (2026-12-19): the Apollo's gun on the Artemis's bracket, control panel and ports (hub GVK-Settings#883). Exported; in a local test block (`GVK_ApolloTest`, `GVK_ArtemisTestRailgun`) for the owner's in-game check.**
 References:
 - `ref_concept_sheet.png` (Top View, Right Side View, Isometric View; barrel pointing right, conical radome omitted)
 - `ref_dok_marked.jpg` (Deserts of Kharak in-game render with owner markup: clean chamfered side cheeks, symmetric curved-front cowls, no conical radome, no overhanging far-cheek lump)
@@ -11,7 +11,14 @@ Style baseline: `Source/AvengerTurret` & `Source/GatlingTurret` (vanilla SEUT ma
 - **Conveyor port & mount:** 1 standard large conveyor access port (`1.36 m`) on the **Bottom** of **Cell 3** (2nd cell from rear, `Y = +2.50 m`), with its hidden interior housing slimmed vertically to fit cleanly inside the receiver/pedestal; **Bottom mount only** (Cell 3).
 - **3-blade barrel:** 3 separate tapered dark blades at **120° inverted-Y** (`12`, `4`, `8` o'clock) with open air gaps between them (no solid barrel tube).
 - **Barrel emissives:** Vanilla **`Emissive3`** material on the recessed inner rail strips, driven by **WeaponCore `Emissives`** in `Ballistics_Railgun_Animations.cs` (idle blue glow, surges bright blue during 2 s `PreFire` charge-up like Harbinger, dims on reload/off).
-- **Receiver top & terminal:** Keep the small shoulder sensor boxes on the receiver roof + add a dedicated vanilla **side terminal keypad** (`detector_terminal_1`) on the receiver cheek.
+- **Receiver top & terminal:** Keep the small shoulder sensor boxes on the receiver roof + add a dedicated vanilla **side terminal keypad** (`detector_terminal_1`) on the receiver cheek. (v2 replaces the sensor boxes with the Apollo's pod; the keypad stays.)
+
+### v2: the Apollo's gun (2026-12-19, hub GVK-Settings#883)
+- **What came over:** everything of the Apollo above its cone pedestal except the radome, its arm and fixings (the owner: "literally everything except for the radome and its arm and fixings"): drum, breech, barrel, prongs, top body vents, decals and materials. The Artemis keeps its own bottom bracket (pedestal), control panel and keypad on the right, ammo hatch, bottom conveyor port and dummies.
+- **Sensor pod:** the Apollo's, in the Apollo's spot on the left drum half (the owner: "just reuse the apollo one and keep it in the apollo spot"). Its status light uses the vanilla block-state `Emissive`; the barrel rails and launch ring keep `Emissive3` for WeaponCore's charge glow.
+- **Source:** `ArtemisRailgun_v2_before_freeze.blend`, made by the Apollo branch's `Source/ApolloTurret/tools/artemis_from_apollo.py`: the Apollo's gun built alone, lowered by the Apollo's bore height (0.43 m), its decals joined into the Artemis's decal objects of the same names, and the whole block culled of buried faces. The gun's shapes and decals are described in the Apollo's design doc (`docs/design/apollo-turret/design.md` on that branch); the parts table below is v1's.
+- **Finalize:** `tools/finalize_production.py` reads v2 and writes `ArtemisRailgun_v2_final.blend`. LOD3's sensor box and a fourth collision box (`Col_Pod`) are measured from the pod.
+- **Known limits:** the receiver and its decals stand 10 to 13 cm past the cell's sides (as in v1). LOD switches score 1.8% (worst 3.1%) at 25 m, 5.8% (8.5%) at 50 m and 14.6% (21.4%) at 100 m of the model's pixels changing (v1: 2.2%, 2.4%, 12.9%).
 
 ## 1. Replacement Contract (Fixed by Existing Block)
 
@@ -73,7 +80,7 @@ Bore centerline: `X = 0.00 m`, `Z = -0.05 m` (`h_bore = 1.20 m`).
 
 
 ## Source & Reference Files
-- **Blender source files (outside git):** `C:\Users\blayl\source\reference\GVK_Weapons\artemis-railgun\` (`ArtemisRailgun.blend`, `ArtemisRailgun_before_freeze.blend`, `ArtemisRailgun_final.blend`)
+- **Blender source files (outside git):** `C:\Users\blayl\source\reference\GVK_Weapons\artemis-railgun\` (v2: `ArtemisRailgun_v2_before_freeze.blend`, `ArtemisRailgun_v2_final.blend`; v1: `ArtemisRailgun.blend`, `ArtemisRailgun_before_freeze.blend`, `ArtemisRailgun_final.blend`)
 - **Reference images & owner markups (outside git):** `C:\Users\blayl\source\reference\GVK_Weapons\artemis-railgun\refs\`
-- **Reproducible builders & finalizer (in repo):** `Source/ArtemisRailgun/builders/` and `Source/ArtemisRailgun/tools/finalize_production.py`
+- **Reproducible builders & finalizer (in repo):** `Source/ArtemisRailgun/builders/` (v1's gun) and `Source/ArtemisRailgun/tools/finalize_production.py` (v2); v2's assembly is the Apollo branch's `Source/ApolloTurret/tools/artemis_from_apollo.py`
 - **Hero render (in repo):** `docs/design/artemis-railgun/hero_artemis_railgun.png`
