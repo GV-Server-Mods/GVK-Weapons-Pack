@@ -1,8 +1,9 @@
 """The twin sensor pod on the gun's left drum half, after move_sensor has placed and doubled the Artemis's (h95).
 
-- The bracket (the dark base plate, the saddle bridge on it and the base's four bolts) is centred under the pair:
-  the Artemis centres it 4.5 mm outboard of the pods, which left the base 26 mm past the round pod and 8 mm past
-  the box one (the owner: "I want it's bracket evenly distributed", 2026-12-18).
+- The bracket (the dark base plate, the saddle bridge on it and the base's four bolts) slides 45 mm toward the box
+  pod (the owner: "I want it's bracket evenly distributed", 2026-12-18). Centred on the pods' outer edges (9 mm)
+  it still read as off to the round pod's side ("you didn't move it over far enough"); of a sheet of 9 to 45 mm the
+  owner picked 45, the round pod's riser hanging 27 mm past the bridge's end.
 - The round pod's front is a lens in Keen's camera lens, sunk inside a rim of its bezel (the owner: "I want the
   round sensor to have a glass front face").
 - The box pod's light is larger. It stays on `Emissive`, the material the block's status colours drive, on subparts
@@ -26,6 +27,7 @@ LENS_DOME = ((0.35, 0.0030), (0.35, 0.0012), (0.20, 0.0004))  # the lens bulges 
                             # radius in, this much higher, so it catches the light across it (flat and sunk, it read
                             # as the open end of a tube)
 LENS_UV = 0.50              # the lens spans this share of the texture: its glossy middle, clear of the rough ring
+BRACKET_SHIFT = 0.045       # the bracket's slide toward the box pod
 LIGHT_SIZE = (0.130, 0.016)  # the box pod's light, wide and high (the Artemis's doubled: 0.100 by 0.012)
 
 
@@ -92,12 +94,10 @@ def move_verts(name: str, pick, offset: Vector) -> None:
     ob.data.update()
 
 
-def centre_bracket(pods: list[Island]) -> float:
-    """Slide the base plate, the bridge and the bolts across to the pods' middle; returns the shift."""
-    middle = (min(p.lo.x for p in pods) + max(p.hi.x for p in pods)) / 2
-    ob, bm = world_mesh(HOODS)
-    shift = Vector((middle - lowest(islands(bm)).centre.x, 0.0, 0.0))
-    bm.free()
+def slide_bracket(pods: list[Island], round_pod: Island) -> float:
+    """Slide the base plate, the bridge and the bolts BRACKET_SHIFT toward the box pod; returns the shift."""
+    box = next(p for p in pods if p is not round_pod)
+    shift = Vector((BRACKET_SHIFT if box.centre.x > round_pod.centre.x else -BRACKET_SHIFT, 0.0, 0.0))
     move_verts(HOODS, lowest, shift)
     move_verts(YOKE, lowest, shift)
     move_verts(BOLTS, None, shift)
@@ -156,7 +156,7 @@ def sensor_pod() -> None:
     pods = sorted(islands(bm), key=lambda p: p.centre.x)
     bm.free()
     round_pod = min(pods, key=lambda p: abs((p.hi.x - p.lo.x) - (p.hi.z - p.lo.z)))
-    shift = centre_bracket(pods)
+    shift = slide_bracket(pods, round_pod)
     faces = lens(round_pod)
     was = light()
     print("APOLLO sensor pod: bracket moved %.1f mm, lens %d faces, light %.0f x %.0f mm to %.0f x %.0f mm" % (
