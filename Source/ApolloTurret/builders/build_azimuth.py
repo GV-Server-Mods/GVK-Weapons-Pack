@@ -125,7 +125,7 @@ RADOME_PHASE = 180.0 / RADOME_SEGS          # half a facet: a facet's middle at 
 # Radome angles in degrees: 0 the top, -90 the outboard side, 90 the inboard side; its heights run rearward (+Y).
 RADOME_FRAME = (Matrix.Translation((RADOME_X, 0.0, RADOME_Z)) @ Matrix.Rotation(-math.pi / 2, 4, 'X')
                 @ Matrix.Translation((0.0, -AXIS_Y, 0.0)))
-# Its panel lines are the dark decal variant on its fixed white (the owner's pick: "Keep fixed white, dark seams").
+# Its fixed white shell's panel lines: LIGHT_BANDS (decals.py).
 RADOME_SEAMS = (45.0, 135.0)                # four seams, each way from the top, on facet middles: the outboard
                                             # side's middle is a panel's middle, the service hatch (the owner, of
                                             # eight: "way too many radial seam lines on that radome")
@@ -181,6 +181,9 @@ MOUNT_BOLT = (0.20, 0.05)   # the foot plate's bolts, metres along the drum from
                             # bottom
 PRONG_REACH = 0.02          # a line's free end this close to a pitching slab (Prongs_Hull) at rest runs on to it
 PRONG_GAP = 0.0005          # left between the run-on end and the slab
+PRONG_STEP = 0.0005         # the run on is searched this finely for the slab coming first under the line,
+PRONG_LIFT = 0.0002         # looking down from this far under the line's face
+PRONG_DEPTH = 0.01          # and this far
 BACK_BOLT = (0.17, 0.12)    # the back plate's bolts, metres across and up from the radome's axis, either side of the
                             # beam, which meets the plate in its middle
 ARM_BEVEL = 0.012           # the beam's edge bevel; its rings fold over it
@@ -756,15 +759,17 @@ def over_edge(cone: Revolved, drum: Revolved, dec: Decals, deg: float, start: fl
     groove, as the other's band is wider than its groove (h68). Each run lies on its face up to KNEE short of the
     point's base and only then turns down to the bevel: run straight to the bevel it sank 1 mm into its face along its
     length. Its point lies on the bevel's slope, not on the face's plane: laid on the drum's plane, the point cut the
-    belt's edge strip there, and the point's clear edge showed as a light slit beside the seam."""
+    belt's edge strip there, and the point's clear edge showed as a light slit beside the seam. Its far ends close in
+    points on the cone's belt and the drum's rear belt too: until h92 they ended square across the belt's middle, a T
+    (the owner, of look test H: "The radome has seams that are not properly mitered")."""
     on_cone, on_drum = 1 - RADOME_BEVEL / cone.slant, RADOME_BEVEL / drum.slant
     middle = (cone.point(deg, on_cone) + drum.point(deg, on_drum)) / 2
-    for face, t, tips in ((cone, start, (False, True)), (drum, end, (True, False))):
+    for face, t, rearward in ((cone, start, True), (drum, end, False)):
         far, nrm = face.point(deg, t), face.facet_normal(face.facet(deg))
         over = middle + nrm * nrm.dot(far - middle)
         knee = over + (far - over).normalized() * (line_width(LIGHT_BANDS) / 2 + KNEE)
         pts = [far, knee, middle]
-        dec.seam(pts if tips[1] else pts[::-1], nrm, material=LIGHT_BANDS, tips=tips)
+        dec.seam(pts if rearward else pts[::-1], nrm, material=LIGHT_BANDS, tips=(True, True))
 
 
 def edge_belt(cone: Revolved, drum: Revolved, dec: Decals) -> None:
@@ -903,12 +908,13 @@ def clear_decals_under(frame: Matrix) -> None:
 @dataclass
 class SeamEnd:
     """A classic seam face's square end: its edge's two loops, the edge's middle and the line's direction out of the
-    face there (world), the face's length and its texture's run along it toward the end."""
+    face there (world), the face's length, its texture's run along it toward the end and its normal (world)."""
     loops: tuple[bmesh.types.BMLoop, bmesh.types.BMLoop]
     mid: Vector
     out: Vector
     length: float
     du: float
+    nrm: Vector
 
     @staticmethod
     def of(loop: bmesh.types.BMLoop, uv, mw: Matrix) -> "SeamEnd":
@@ -917,7 +923,8 @@ class SeamEnd:
         mid = mw @ ((cap[0].vert.co + cap[1].vert.co) / 2)
         back = mw @ ((rest[0].vert.co + rest[1].vert.co) / 2)
         du = loop[uv].uv.x - (rest[0][uv].uv.x + rest[1][uv].uv.x) / 2
-        return SeamEnd(cap, mid, (mid - back).normalized(), (mid - back).length, du)
+        nrm = (mw.to_3x3() @ loop.face.normal).normalized()
+        return SeamEnd(cap, mid, (mid - back).normalized(), (mid - back).length, du, nrm)
 
 
 def _cap_loops(f: bmesh.types.BMFace, uv) -> list[bmesh.types.BMLoop]:
@@ -930,12 +937,40 @@ def _cap_loops(f: bmesh.types.BMFace, uv) -> list[bmesh.types.BMLoop]:
             and abs(loop[uv].uv.y - loop.link_loop_next[uv].uv.y) > 0.8 * band]
 
 
-def _gap_to(end: SeamEnd, tree: BVHTree, part_mw: Matrix) -> float | None:
-    """How far the line runs on from its end before it meets the part, if within PRONG_REACH."""
-    to_part = part_mw.inverted()
+def _first_under(p: Vector, nrm: Vector) -> str | None:
+    """The first solid object straight under a point on a line (decals passed through), within PRONG_DEPTH."""
+    scene, dg = bpy.context.scene, bpy.context.evaluated_depsgraph_get()
+    start, left = p, PRONG_DEPTH
+    while left > 0:
+        hit, loc, _, _, ob, _ = scene.ray_cast(dg, start, -nrm, distance=left)
+        if not hit:
+            return None
+        if not ob.name.startswith("Decals_"):
+            return ob.name
+        left -= (loc - start).length + 1e-5
+        start = loc - nrm * 1e-5
+    return None
+
+
+def _gap_to(end: SeamEnd, tree: BVHTree, prong: bpy.types.Object) -> float | None:
+    """How far the line runs on from its end before it meets the slab, if within PRONG_REACH: where a ray at the
+    line's height hits it, or where the slab is the first thing under the line, for a slab that lies in a cut in the
+    drum, its face level with the drum's (the one behind the radome mount's foot plate, which the drum's top seam
+    stopped 4 mm short of, under the ray: the owner, of look test H, "this seam at the top behind the radome mount
+    stops too early on the left", h92)."""
+    to_part = prong.matrix_world.inverted()
     origin, target = to_part @ end.mid, to_part @ (end.mid + end.out * PRONG_REACH)
     hit = tree.ray_cast(origin, (target - origin).normalized(), (target - origin).length)[0]
-    return None if hit is None else (part_mw @ hit - end.mid).length
+    gaps = [] if hit is None else [(prong.matrix_world @ hit - end.mid).length]
+    near = tree.find_nearest(to_part @ end.mid)[0]
+    if near is None or (prong.matrix_world @ near - end.mid).length > PRONG_REACH + PRONG_DEPTH:
+        return min(gaps, default=None)
+    lift = end.mid - end.nrm * PRONG_LIFT
+    for k in range(1, round(PRONG_REACH / PRONG_STEP) + 1):
+        if _first_under(lift + end.out * (k * PRONG_STEP), end.nrm) == prong.name:
+            gaps.append(k * PRONG_STEP)
+            break
+    return min(gaps, default=None)
 
 
 def _is_free(end: SeamEnd, bm: bmesh.types.BMesh, mw: Matrix) -> bool:
@@ -957,7 +992,7 @@ def meet_prongs() -> None:
         bm.from_mesh(ob.data)
         uv, mw = bm.loops.layers.uv.active, ob.matrix_world
         ends = [SeamEnd.of(loop, uv, mw) for f in bm.faces for loop in _cap_loops(f, uv)]
-        runs = [(end, gap) for end in ends if (gap := _gap_to(end, tree, prong.matrix_world)) is not None]
+        runs = [(end, gap) for end in ends if (gap := _gap_to(end, tree, prong)) is not None]
         runs = [(end, gap - PRONG_GAP) for end, gap in runs if gap > PRONG_GAP and _is_free(end, bm, mw)]
         for end, reach in runs:
             for loop in end.loops:

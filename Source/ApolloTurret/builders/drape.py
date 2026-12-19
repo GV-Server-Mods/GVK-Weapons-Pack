@@ -98,7 +98,11 @@ class Surface:
         return Plane(loc, hn.normalized()), (p - loc).dot(hn)
 
     def lines_under(self, corners: list[Corner], nrm: Vector, lift: float) -> list[Line]:
-        """The folds under a decal face, as cuts in its plane."""
+        """The folds under a decal face, as cuts in its plane, each carried up to it along the fold's mitred normal,
+        where the parts' shared points go (_mitre). Carried along the face's own normal, a cut fell lift times the
+        tangent of half the fold short of the edge of a line already laid round a round (Round.wrap), and cut off a
+        strip that folded back on itself: 0.36 mm at the vents' corner rounds, two standing slivers at every fold
+        that the export's decal snap could not lift clear (h92)."""
         centre = sum((p for p, _ in corners), Vector()) / len(corners)
         reach = max((p - centre).length for p, _ in corners) + SAMPLE
         steep = math.cos(math.radians(STEEP))
@@ -111,7 +115,8 @@ class Surface:
             q = f.a + d * max(0.0, min(1.0, (centre - f.a).dot(d) / d.length_squared))
             if abs((centre - q).dot(nrm) - lift) > REACH + reach * BEND:
                 continue
-            a, b = (x + nrm * (centre - x).dot(nrm) for x in (f.a, f.b))
+            mitre = (f.normals[0] + f.normals[1]).normalized()
+            a, b = (x + mitre * ((centre - x).dot(nrm) / mitre.dot(nrm)) for x in (f.a, f.b))
             run = b - a
             if run.length < 1e-6:
                 continue

@@ -29,9 +29,12 @@ SAME_POINT = 1e-5           # m: a cut's new corner this near another is that co
                             # a second one a hair off it, and a face with an edge of no length, h68)
 ON_CUT = 1e-4               # m: a corner this near a cut's plane lies on it (a drum stem's side passed 0.035 mm
                             # from the ring's corner, and the ring kept a second corner there, h68)
+NEEDLE = 1e-8               # m2: a cut piece with less area goes: merging a cut's corners left a triangle of no
+                            # area on the gun-left prow fold line's edge by a stem, facing into the shroud (h92)
 CELL = 0.05
 TIP_SIZE = 0.045            # a tip spans no more than its line's width (37 mm at most): a long half-width line's
                             # mitred end narrows to the band's middle too
+STEM_ALIGN = 0.8            # a stem's band runs within 37 degrees of its point's way: folded with it over a bevel
 
 
 @dataclass
@@ -272,18 +275,30 @@ def whole_lines(lines: list[Line]) -> list[int]:
 
 
 def line_ranks(lines: list[Line], tips: set[int], wholes: list[int]) -> list[Rank]:
-    """Each line face's rank: first the faces meeting a point at a corner, then by its whole line's area, then by its
-    own area, so pieces of one line rank by face. A stem's band runs on into the line its point ends on, and stays
-    over it as its point does: ranked by line, the drum's stems were cut back under their ring, apart from their
+    """Each line face's rank: first the faces running on from a point (runs_on), then by its whole line's area, then
+    by its own area, so pieces of one line rank by face. A stem's band runs on into the line its point ends on, and
+    stays over it as its point does: ranked by line, the drum's stems were cut back under their ring, apart from their
     points (h68)."""
     spots = [corner_spots(line) for line in lines]
     areas = [line.face.calc_area() * line.world.median_scale ** 2 for line in lines]
     whole: dict[int, float] = defaultdict(float)
     for i, a in enumerate(areas):
         whole[wholes[i]] += a
-    at_tip = set().union(*(spots[t] for t in tips))
-    return [(i not in tips and not spots[i].isdisjoint(at_tip), round(whole[wholes[i]], 9), line.ob.name, areas[i], i)
-            for i, line in enumerate(lines)]
+    ways = [(line.world.to_3x3() @ u_direction(line.face, line.uv)).normalized() for line in lines]
+    tips_at: dict[tuple, list[int]] = defaultdict(list)
+    for t in tips:
+        for spot in spots[t]:
+            tips_at[spot].append(t)
+    return [(i not in tips and runs_on(ways, spots[i], tips_at, i), round(whole[wholes[i]], 9), line.ob.name,
+             areas[i], i) for i, line in enumerate(lines)]
+
+
+def runs_on(ways: list[Vector], spots: set[tuple], tips_at: dict[tuple, list[int]], i: int) -> bool:
+    """Does face i meet a point at a corner and run its way (its stem's band), not across it? The line the point ends
+    on meets it at its base's corners too: tied with the stem, the larger face won, and the radome's edge belt went
+    over two of its four seams by their points, a light slit across each (the owner, of look test H: "The radome has
+    seams that are not properly mitered", h92)."""
+    return any(abs(ways[i].dot(ways[t])) > STEM_ALIGN for spot in spots for t in tips_at.get(spot, ()))
 
 
 def corner_spots(line: Line) -> set[tuple]:
@@ -325,6 +340,8 @@ def cut_under(bm: bmesh.types.BMesh, line: Line, cover: Patch, pieces: list) -> 
     bmesh.ops.delete(bm, geom=under, context='FACES')
     corners_of_rest = unique(v for f in rest if f.is_valid for v in f.verts)
     bmesh.ops.remove_doubles(bm, verts=corners_of_rest, dist=SAME_POINT / scale)
+    needles = [f for f in rest if f.is_valid and f.calc_area() * scale ** 2 < NEEDLE]
+    bmesh.ops.delete(bm, geom=needles, context='FACES')
     return [f for f in rest if f.is_valid]
 
 

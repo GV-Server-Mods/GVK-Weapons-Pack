@@ -80,11 +80,14 @@ LINE_RECESS = DETAILS
 # game clips a cutout decal under alpha 0.5, and Decals_Atlas_A_01's alpha mask carries every mip, so from mip 5 its
 # line averages to 0.47; Atlas3's and Atlas4's masks stop at mip 4, so their lines hold at any distance.
 # APOLLO_RADOME_LINE picks: "classic" as above; "wide", the classic seam at Keen's own width, which keeps it 2.3 times
-# as far; "darker" and "chrome", Keen's thin panel line (Atlas4 #3) in those fixed colours. The owner picked chrome
-# from the h89 sheet, then in look test F put the 16 mm classic seam back, fade and all ("I don't like the color of
-# the chrome seams on the radome, lets put that back to the classic seam", h90).
-RADOME_LINE = os.environ.get("APOLLO_RADOME_LINE", "classic")
-LIGHT_BANDS = {"darker": "Atlas4_Darker", "chrome": "Atlas4_Chrome"}.get(RADOME_LINE, "Decals")
+# as far; "darker" and "chrome", Keen's thin panel line (Atlas4 #3) in those fixed colours; "paint", that line in
+# its paintable variant, the turret's own painted lines. The owner picked chrome from the h89 sheet, then in look
+# test F put the 16 mm classic seam back, fade and all ("I don't like the color of the chrome seams on the radome,
+# lets put that back to the classic seam", h90); of look test H asked for "a lighter seam we could use that is the
+# same thickness" that holds, and of the h92 sheet (no fixed light grey holds at 16 mm) picked "paint".
+RADOME_LINE = os.environ.get("APOLLO_RADOME_LINE", "paint")
+LIGHT_BANDS = {"darker": "Atlas4_Darker", "chrome": "Atlas4_Chrome", "paint": "Atlas4_Colorable"}.get(RADOME_LINE,
+                                                                                                    "Decals")
 CLASSIC_SEAM = (0.0, 0.0073, 1.0, 0.0239)
 # Its scratches: light marks across the strip at u 0.13 and 0.14, 0.96, and fainter from 0.75 to 0.86 and under 0.14
 # (read from the atlas's cm and add alpha), which read as broken lines where a line's U crossed them (the owner's
@@ -414,6 +417,12 @@ class Decals:
             bmesh.ops.delete(bm, geom=[f], context='FACES')
             self.face(material, [p for p, _ in corners], [st for _, st in corners], nrm)
 
+    def line_material(self, material=SEAMS) -> str:
+        """The material seam() lays a line of material in: GAP_LINE's inside gaps()."""
+        if self.gap and material == SEAMS and GAP_LINE in GAP_LINES:
+            return GAP_LINES[GAP_LINE][0] or material
+        return material
+
     def seam(self, pts, nrm, closed=False, width=None, material=SEAMS, tips=(False, False), cuts=(None, None),
              onto=None):
         """A panel line along pts with mitred corners, width wide (default: its material's). tips: does the (start,
@@ -422,9 +431,8 @@ class Decals:
         instead of square across, for a line that goes on over a fold: the fold's direction, so the line does not hang
         over the fold where it crosses at a slant. Returns its faces."""
         gap = self.gap and material == SEAMS and GAP_LINE in GAP_LINES
-        if gap:
-            material = GAP_LINES[GAP_LINE][0] or material
-        box = (GAP_LINES[GAP_LINE][1] if gap else None) or line_piece(material)
+        material = self.line_material(material)
+        box =(GAP_LINES[GAP_LINE][1] if gap else None) or line_piece(material)
         width = width or (GAP_LINES[GAP_LINE][2] if gap else None) or line_width(material)
         point = (onto or width) / 2
         ends = [Vector(p) for p in pts]

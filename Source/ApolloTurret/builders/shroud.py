@@ -36,7 +36,7 @@ from build_plate import (AXIS_MARK, BLOCK_SIDE, BOLT_INSET, BORDER_INSET, FOLD, 
                          bracket_panel, cut_corners, cut_from_plate, deck_normal, deck_point, flipped, meet, meet3,
                          nose_corner_seams, prow_corner, rear_corner, seam_recess, skirt_bolts, skirt_of, skirt_seam,
                          tail_corner_seams)
-from common import FOOTPRINT, add_prism, offset_poly_var
+from common import FOOTPRINT, add_prism, offset_poly_var, unique
 from decals import (ACCESS_HATCH, ARROW, BOLT, DETAILS, DL, HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS,
                     HATCH_SLOT, HINGE, LINE_RECESS, LONG_RECESS, OVER_SEAM, SEAM_W, SEAMS, SIGNS, Decals)
 from terminal import Terminal
@@ -56,7 +56,6 @@ INNER_START = 0.29 * FOOTPRINT      # the panel they bound round the hatch start
                             # owner's markup, 2026-12-15,
                             # their mitre line across the corner between the line across and the turn out, h64, and
                             # "this panel seam edge needs to be on the edge of the shroud bend", h65)
-FOLD_END = 0.004            # a line along a side stops this far short of where the vent face's round begins
 EDGE_RUN = 0.06             # a line up a side and over the top's edge is laid flat with the top from this far down
                             # the side (up_and_over)
 TAIL_FACE = 0.176           # the tail's vent face, as tall as it stood before the tail's edge came down (h61): the top
@@ -437,22 +436,81 @@ def fold_line(side: Side, shroud: Shroud, edge: tuple[Vector, Vector], stops: li
     """A line along the side where the deck's fold ran before the shroud carried the skirt face on up (the owner:
     "seam lines where the top of the plate used to be located running along the sides longways on the shroud",
     2026-12-15): along edge (that fold's deck corners, gun's left, the vent's end second) from stops[0], on the dark
-    slab's outline, through each seam crossing it (stops[1:]) to the vent's face, where it stops short of the face's
-    round, cut along its edge. It ends in a point on each seam, so it is one piece between each two. It parts the
-    shroud from the footplate: a gap (Decals.gaps)."""
+    slab's outline, through each seam crossing it (stops[1:]) to the corner where the vent's face meets the side and
+    the deck (wrap_end). It ends in a point on each seam, so it is one piece between each two. It parts the shroud
+    from the footplate: a gap (Decals.gaps). Until h92 it stopped 4 mm short of the round between the side and the
+    face (the owner, of look test H: "this seam stops before the corner so it looks bad")."""
     face, nrm = shroud.face, shroud.side.n
-    along = nrm.cross(face.n).normalized()
-    square = nrm.cross(along)
-    if face.n.dot(square) > 0:
-        square = -square
     start, run = edge[0], edge[1] - edge[0]
-    level = face.d + (PLATE_BEVEL + FOLD_END) * face.n.dot(square)
-    pts = stops + [start + run * ((level - face.n.dot(start)) / face.n.dot(run))]
+    pts = stops + [start + run * ((face.d - face.n.dot(start)) / face.n.dot(run))]
+    plane = shroud.side if side.sign == 1 else mirror(shroud.side)
     with side.dec.gaps():
-        for k in range(len(pts) - 1):
-            last = k == len(pts) - 2
-            side.seam(pts[k:k + 2], nrm, tips=(True, not last), cuts=(None, side.m(along) if last else None),
-                      onto=SEAM_W)
+        for k in range(len(pts) - 2):
+            side.seam(pts[k:k + 2], nrm, tips=(True, True), onto=SEAM_W)
+        wrap_end(side, Round.of(plane, face), side.m(pts[-2]), side.m(pts[-1]))
+
+
+def wrap_end(side: Side, bend: Round, start: Vector, corner: Vector) -> None:
+    """A fold line's last piece, from start to corner (on the sharp edge between the side and the vent's face, at the
+    deck's height), laid flat with the side on to where bend's round meets the face: its band's upper half wrapped over
+    the round (Round.wrap), so it runs round the corner onto the face; its lower half, under the deck's height, where
+    the side runs on into the next skirt and not round the corner, stopping where the round begins. Draped over the
+    corner, where the round, the deck and that skirt meet, its end broke into slivers; its lower half run on to the
+    skirts' valley broke up there too (h92)."""
+    dec = side.dec
+    material = dec.line_material()
+    way = (corner - start).normalized()
+    ws = bend.offsets()
+    end = corner + way * (ws[-1] / way.dot(bend.out))
+    with dec.uncut():
+        faces = dec.seam([start, end], bend.normals[0], tips=(True, False), cuts=(None, bend.axis), onto=SEAM_W)
+    bm, _ = dec.meshes[material]
+    down = bend.normals[0].cross(way)
+    down = down if down.z < 0 else -down
+    for co, no in ((corner, down), (bend.edge + bend.out * ws[0], bend.out)):
+        geom = unique(v for f in faces for v in f.verts) + unique(e for f in faces for e in f.edges) + faces
+        cut = bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-6, plane_co=co, plane_no=no)
+        faces = [g for g in cut["geom"] if isinstance(g, bmesh.types.BMFace)]
+    upper = [f for f in faces if (f.calc_center_median() - corner).dot(down) < 0]
+    lower = [f for f in faces if f not in upper]
+    bmesh.ops.delete(bm, geom=[f for f in lower if (f.calc_center_median() - bend.edge).dot(bend.out) > ws[0]],
+                     context='FACES')
+    lower = [f for f in lower if f.is_valid]
+    middle = [e for e in unique(e for f in upper for e in f.edges) if any(g in lower for g in e.link_faces)]
+    bmesh.ops.split_edges(bm, edges=middle)        # the halves part along the middle, so only the upper one bends
+    upper = level(bm, bend, upper, Line(corner, way))
+    dec.cut_holes(material, bend.wrap(bm, upper, ()) + lower)
+
+
+@dataclass(frozen=True)
+class Line:
+    at: Vector
+    way: Vector
+
+
+def level(bm: bmesh.types.BMesh, bend: Round, faces: list, middle: Line) -> list:
+    """The faces of a band laid flat past bend's edge, cut on its folds' offsets and slid along its axis so the band's
+    middle keeps one height round the round. Carried round as laid (Round.wrap), a point keeps its distance along the
+    round's axis, which leans: the fold lines' ends sank under the deck as they went round the vents' corners, up to
+    2.4 mm at the face (the export's decal check of look test I, h92). Returns the faces after the cuts."""
+    ws = bend.offsets()
+    for w in ws:
+        geom = unique(v for f in faces for v in f.verts) + unique(e for f in faces for e in f.edges) + faces
+        cut = bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-6, plane_co=bend.edge + bend.out * w, plane_no=bend.out)
+        faces = [g for g in cut["geom"] if isinstance(g, bmesh.types.BMFace)]
+    rel = middle.at - bend.edge
+    lean = middle.way.dot(bend.axis) / middle.way.dot(bend.out)
+
+    def height(w: float) -> float:
+        """The height of the band's middle w out from the edge, carried round."""
+        return bend.at(w, 0.0).z + bend.axis.z * (rel.dot(bend.axis) + (w - rel.dot(bend.out)) * lean)
+
+    base = height(ws[0])
+    for v in unique(v for f in faces for v in f.verts):
+        w = (v.co - bend.edge).dot(bend.out)
+        if w > ws[0]:
+            v.co += bend.axis * ((base - height(w)) / bend.axis.z)
+    return faces
 
 
 def rear_seam_y(plate: Plate) -> float:
