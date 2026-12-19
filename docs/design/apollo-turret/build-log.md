@@ -1871,3 +1871,11 @@ The owner, of look test J in game: "I want to give a little more attention to th
 - Renders (red paint, under a sky so the lens has something to reflect): `h95_pod_front_before.png`, `h95_pod_front_after.png`, `h95_pod_angle_before.png`, `h95_pod_angle_after.png` (the bracket at 9 mm), `h95_pod_front_final.png`, `h95_pod_angle_final.png` (at 45 mm).
 
 **Checks** on h95: triangles base 9,560, azimuth 26,827 (+192: the lens's rings and rim wall; +8: the round pod's riser's end, no longer buried in the bridge), elevation 15,644; every other check as h93 (shading, scene PASS; winding 0; buried 0; facing 0; sweep clear; fit as h93; grooves 0; mitres 1,546/4/0; overlaps 74; zscan 0/0/7; shown overlap 0.80 mm²; keen 39/8/4).
+
+# 2026-12-19: Look test K (h95)
+
+The owner picked look test K before the freeze, then the Artemis work (hub #883, which also takes this pod, twice the Artemis's own size).
+
+- Look test K (`GVK_ApolloLookTestK`) exported to `Mods\GVK_ApolloTest` from the h95 build: J with the reworked top sensor pod and h94's paintable radome pulls. A look test block has no status, so the light shows no status colour.
+
+**Checks:** export 0 missing faces, names OK; `setk lint` on the mod: PASS (2 definition files, 12 models).
