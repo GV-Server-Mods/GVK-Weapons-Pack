@@ -58,7 +58,7 @@ def seut_collection(scene: bpy.types.Scene, kind: str) -> bpy.types.Collection:
 
 
 def configure(scene: bpy.types.Scene, subtype: str, kind: str) -> bpy.types.Scene:
-    """SEUT settings for one exported scene; setting subtypeId renames a main scene, so it is looked up again."""
+    """SEUT settings for one exported scene; SEUT's subtypeId handler renames the window's scene, so name it here."""
     s = scene.seut
     s.sceneType, s.subtypeId, s.gridScale = kind, subtype, 'large'
     scene = next(sc for sc in bpy.data.scenes if sc.seut.subtypeId == subtype)
