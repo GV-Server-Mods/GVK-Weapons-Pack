@@ -1846,3 +1846,11 @@ The owner asked what was left before the freeze, then picked: check the 4 faces 
 - Decisions (stage1-report.md): elevation -15 to +45; the radome shell fixed white; the drum's inner walls kept (the owner: "it isn't rusty, it is heat tempering or bluing"); mount points on the whole plate; new subtypes with the old one a hidden legacy block in this pack and only the new ones in the public mod; an inventory detector on the prow's ACCESS 01 hatch.
 - Hub GVK-Settings#883: the Artemis takes the Apollo's gun after the Apollo's freeze; GVK-Weapons-Pack#65 (the Artemis model) is still open.
 - Look test J in game, the owner: "J looks fabulous" (I's fixes and the second port).
+
+# 2026-12-18: Seam view distance audit (h94)
+
+The owner updated se-dev-blender with an in-game width test (`references/decals.md`, "Thin pieces fade with distance": Keen's classic seam holds about 1 m per mm of width, Atlas4 #3 50 to 85 m across 8 to 37 mm) and asked to check every seam against it, the radome's in Atlas4.
+
+- Every line on h93 is Atlas4 #3, its V inside the piece's box (0.4834 to 0.5166): `Atlas4_Colorable` on the plate (658 faces), cone clamps (192), radome (419), rotor (56) and the gun's drum seams (648); `Atlas4_Darker` on the plate (138), pit (56), radome (48) and the gun's box lines (1,061); `Atlas4_Chrome` on the barrel's box lines (165). Widths 13 to 22 mm: each holds past 60 m.
+- Full-mip atlases carry no line: `Atlas2` (109 faces) stencil codes, serials and signs; `Decals` (137) the warning bands, lug bolts and port bolts; `TextAtlasDark` (33) lettering.
+- Nothing to change; no rebuild.
