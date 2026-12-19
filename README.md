@@ -48,7 +48,7 @@ setk test                               # SETestKit: lint, CoreParts unit tests,
 setk test pd-drunk-pdcoil               # one scenario
 ```
 
-This pack is also the source of [Kharak Arsenal](https://github.com/GV-Server-Mods/Kharak-Arsenal), the public weapons mod: its `tools/Export-FromServerPack.ps1` copies the guns on its export list from here and applies its public changes (vanilla parts, public names). Fix a Kharak Arsenal gun here, then run that export. The server never loads Kharak Arsenal.
+This pack is also the source of [Kharak Arsenal](https://github.com/GV-Server-Mods/Kharak-Arsenal), the public weapons mod: Kharak-Arsenal's own export script, `Export-FromServerPack.ps1` in the Kharak-Arsenal repo's tools folder (not part of this repo), copies the guns on its export list from here and applies its public changes (vanilla parts, public names). Fix a Kharak Arsenal gun here, then run that export from the Kharak-Arsenal repo. The server never loads Kharak Arsenal.
 
 The engine scenarios run WeaponCore in the game's own code, without the game: `wc-load` checks every GVK weapon block is a WeaponCore weapon (and `tests/check_wc_log.js`, run with the unit tests, checks WeaponCore's log from the engine's last load), `pd-*` fire one missile salvo at a wall defended by one point-defence turret (runbook G10), and `cleanup-*` measure each weapon's damage against last season's build (runbook G11). The world is Survival (`setk.ini`), since WeaponCore never uses up ammo in Creative; after changing `[world]`, run `setk sim world`.
 
