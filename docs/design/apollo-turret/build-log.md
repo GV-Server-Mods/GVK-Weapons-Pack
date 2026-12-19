@@ -1892,3 +1892,11 @@ The owner: "I believe we have half hidden seams around the verydark trapezoid pl
 **Checks** on h96: triangles base 9,214 (-346: the lines round the six panels and the two brackets), azimuth 26,827, elevation 15,644; plate decal fit 785/106 generic (its own fit 782/0); every other check as h95 (shading, scene PASS; winding 0; buried 0; facing 0; sweep clear; fit ConeClamps 241/0, Pit 91/0, Radome 530/0, Rotor 209/0; grooves 0; mitres 1,546/4/0; overlaps 74; zscan 0/0/7 on 24,849 faces; shown overlap 0.80 mm²; keen 39/8/4).
 
 - Look test L (`GVK_ApolloLookTestL`) exported to `Mods\GVK_ApolloTest` from the h96 build: K with the dark pads' half lines gone and their #36s whole. Export 0 missing faces, names OK; `setk lint` on the mod: PASS (2 definition files, 13 models).
+
+# 2026-12-19: The brackets' #36s back up under the long side (h97)
+
+The owner: "You moved the decals too low in H96". h96 set each prow bracket's two whole #36s 34 mm under its long side (the 16 mm rounded edge and 18 mm clear). They now start 19 mm under it (`PAD_EDGE_GAP`), just past the rounded edge, where the cut ones began: as high as a whole piece goes and still lies on the flat face. `WHOLE_AIR` removed. The six pads' centred #36s stay as h96.
+
+- Render: `h97_bracket_recess_height.png` (h95, h96, h97).
+
+**Checks** on h97: every check as h96 (triangles 9,214 / 26,827 / 15,644; shading, scene PASS; winding 0; buried 0; facing 0; sweep clear; fit ConeClamps 241/0, Pit 91/0, Radome 530/0, Rotor 209/0, plate 785/106 generic, its own 782/0; grooves 0; mitres 1,546/4/0; overlaps 74; zscan 0/0/7 on 24,849 faces; shown overlap 0.80 mm²; keen 39/8/4). Look test M (`GVK_ApolloLookTestM`) exported to `Mods\GVK_ApolloTest` from this build: export 0 missing faces, names OK; `setk lint` on the mod: PASS (2 definition files, 14 models).

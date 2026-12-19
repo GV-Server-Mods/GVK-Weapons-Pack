@@ -146,9 +146,7 @@ FLOOR_LINE_SEGS = 128
 # entirely" (h30 had 8 mm, on the sides' top edges only).
 RAISE = 0.04
 PAD_CHAMFER = 0.016         # back from each of a pad's edges, on both faces
-PAD_EDGE_GAP = PAD_CHAMFER + 0.003      # a decal against a pad's foot starts this far up its face
-WHOLE_AIR = 0.018           # a whole #36 on a bracket keeps this clear of the pad's rounded edge, as the six pads'
-                            # centred ones do (h96)
+PAD_EDGE_GAP = PAD_CHAMFER + 0.003      # a decal against a pad's foot or edge starts this far from it
 PAD_SLIT = 0.001            # between two pads that meet at a seam: pads whose walls touch broke the booleans
 # An oval vent (Atlas3 #15, the black pill slot, at its own proportions) inside each top corner of the six panels,
 # at 45 degrees to the panel's top line and pointing at the corner: the owner's cyan marks, "I want to add the oval
@@ -1313,15 +1311,16 @@ def panel_decals(side: Side, panel: Panel) -> None:
 
 def bracket_decals(side: Side, plate: Plate) -> None:
     """The bracket on one of the prow's long skirt faces, with a whole recess under each end of its long side, on
-    the pad's top, WHOLE_AIR clear of the pad's rounded edge. Like the six pads round the cone it has no line round
-    it, and its recesses are uncut (the owner, 2026-12-19, h96). The seams and what lay on the deck are the
-    shrouds' (shroud.py)."""
+    the pad's top, starting just past the pad's rounded edge, where the cut ones did. Like the six pads round the
+    cone it has no line round it, and its recesses are uncut (the owner, 2026-12-19, h96); h96 set them 18 mm
+    further down and the owner: "You moved the decals too low in H96" (h97). The seams and what lay on the deck are
+    the shrouds' (shroud.py)."""
     flank = skirt_of(plate, 1)
     bracket = bracket_panel(plate)
     first, last = (fall.above(BRACKET_RISE) for fall in bracket.legs)
     run = (last - first).normalized()
     length, gap = BRACKET_RECESS
-    lift = flank.down * (PAD_CHAMFER + WHOLE_AIR) + flank.nrm * RAISE
+    lift = flank.down * PAD_EDGE_GAP + flank.nrm * RAISE
     for a, b in ((first + run * gap, first + run * (gap + length)), (last - run * (gap + length), last - run * gap)):
         side.recess(a + lift, b + lift, flank.down, flank.nrm, piece=WHOLE_RECESS)
 
