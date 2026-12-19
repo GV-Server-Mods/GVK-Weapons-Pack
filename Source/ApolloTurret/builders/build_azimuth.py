@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from breech_pit import LINER, Profile, carve_pit, cut_pit, measure_pit, pit_outline
 from build_plate import HalfSpace, Round
 from common import (AXIS_Y, CONE_BOTTOM, CONE_BOTTOM_R, ROTOR_BOTTOM, ROTOR_TOP, TURNING_PLATE_H, VERSION, Z_BORE,
-                    finalize, add_box, add_cyl, add_prism, loft_loops, offset_poly, unique)
+                    ARTEMIS_GUN, finalize, add_box, add_cyl, add_prism, loft_loops, offset_poly, unique)
 from decals import (ACCESS_HATCH, ACCESS_PANEL, BOLT, CAUTION_MOVING, DARK_BANDS, DARK_DETAILS, DETAILS, DL,
                     HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HAZARD, HAZARD_PAIRS, HINGE, KEYED_BORE,
                     LINE_RECESS, LONG_RECESS, OVER_SEAM, VENT_COVER, faceted,
@@ -1210,7 +1210,8 @@ def build_azimuth(col, parent, elevation):
     outline = build_breech_pit(parts, parent, elevation)
     if VERSION == "B":
         pit_decals(col, parent, outline)
-    build_radome(col, parent)
+    if not ARTEMIS_GUN:
+        build_radome(col, parent)
     meet_prongs()
     move_sensor()
     sensor_pod()

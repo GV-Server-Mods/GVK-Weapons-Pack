@@ -47,6 +47,9 @@ VERSION = os.environ.get("APOLLO_VERSION", "B")
 RISER = float(os.environ.get("APOLLO_RISER", "0.66" if VERSION == "A" else "0.0"))
 # The pedestal foot variant (env APOLLO_PEDESTAL), a key of build_base.PEDESTALS
 PEDESTAL = os.environ.get("APOLLO_PEDESTAL", "long410" if VERSION == "C" else "sheet")
+# The gun for the Artemis (env APOLLO_ARTEMIS_GUN=1, hub GVK-Settings#883; tools/artemis_from_apollo.py): no radome,
+# so no lines are cut under its mount, and no buried-face cull or cap drop, as the Artemis culls its own assembly.
+ARTEMIS_GUN = os.environ.get("APOLLO_ARTEMIS_GUN") == "1"
 ROTOR_BOTTOM = -0.76        # bearing race gap, 0.03 m
 ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Artemis drum bottom (1.87 m above the mount face)
 TURNING_PLATE_H = 0.13      # the dark plate under the drum; in A the collar and in B the cone carry it

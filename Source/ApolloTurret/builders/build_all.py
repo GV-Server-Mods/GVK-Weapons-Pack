@@ -19,7 +19,7 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import (BASE_TOP, BLEND_PATH, CONE_BOTTOM, FOOT_RING_SINK, SUBTYPE_ID, AXIS_Y, GEAR_TOP, PEDESTAL, PIVOT,
-                    RISER, VERSION, Z_BORE, Z_BOTTOM, link_vanilla_materials)
+                    ARTEMIS_GUN, RISER, VERSION, Z_BORE, Z_BOTTOM, link_vanilla_materials)
 from import_gun import import_gun, match_hosts
 from build_base import build_base
 from build_azimuth import CONE_TOP, build_azimuth
@@ -96,9 +96,9 @@ def build_all():
     print("APOLLO line tips %s" % clip_under_tips(decals))
     print("APOLLO classic seams %s" % tidy_classic_seams(decals))
     print("APOLLO lines cut under decals %s" % cut_under_covers(decals))
-    cut = cull_buried(main)
+    cut = {} if ARTEMIS_GUN else cull_buried(main)
     print("APOLLO buried tris cut %d %s" % (sum(cut.values()), cut))
-    if VERSION == "B":
+    if VERSION == "B" and not ARTEMIS_GUN:
         print("APOLLO covered caps cut %s" % drop_caps(covered_caps()))
     solids = [o for o in main.objects if o.type == 'MESH' and not o.hide_render and not o.name.startswith("Decals_")]
     decals = [o for o in main.objects if o.type == 'MESH' and o.name.startswith("Decals_")]
