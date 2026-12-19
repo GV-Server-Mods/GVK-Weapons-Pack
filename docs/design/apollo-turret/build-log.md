@@ -1860,3 +1860,14 @@ The owner updated se-dev-blender with an in-game width test (`references/decals.
 The owner: "if we are going to use paintable seams on the radome, then the #36 decals should also be the paintable versions". The radome hatch's two #36 pulls, on the seams either side of it, move from `Atlas3_Chrome` to `Atlas3_Colorable` (`build_azimuth.hatch`, `LINE_RECESS`); the two ports stay steel, the bolts light bare metal. Renders `h94_radome_pulls_before.png`, `h94_radome_pulls_after.png` (yellow paint).
 
 **Checks** on h94: triangles 9,560 / 26,627 / 15,644; every check as h93 (shading, scene PASS; winding 0; buried 0; facing 0; sweep clear; fit as h93; grooves 0; mitres 1,546/4/0; overlaps 74; zscan 0/0/7; shown overlap 0.80 mm²; keen 39/8/4).
+
+# 2026-12-18: The top sensor pod (h95)
+
+The owner, of look test J in game: "I want to give a little more attention to the twin sensor pod on the top of the gun. I want it's bracket evenly distributed ... I want the round sensor to have a glass front face, and the boxed one should have a slightly larger emissive, and I want that emissive to use the regular keen block status ... and not the other emissive that will have the blue glow on charge up from weaponcore animations."
+
+- `builders/sensor_pod.py`, run after `move_sensor`: the bracket's base plate, bridge and bolts slide 9 mm outboard to the pods' middle (x 0.865; base overhang 26/8 mm before, 9/11 mm past the pods' collars after, 17 mm past each body).
+- The round pod's lens: its bezel's front face inset 5 mm, the edge set 1.5 mm back, then three inset rings rising 3.0, 1.2 and 0.4 mm (crown 3.1 mm proud of the rim), on `CameraLens` with the lens on the texture's glossy middle (UV span 0.5). A first build sunk flat 3 mm behind an 8 mm rim read as an open tube; a texture span of 0.7 showed the texture's rough ring round the lens's edge.
+- The box pod's light grows from 100 x 12 mm to 130 x 16 mm about its middle; it was already `Emissive` (the status material, set on subparts too), while the WeaponCore animations drive `Emissive3`.
+- Renders (red paint, under a sky so the lens has something to reflect): `h95_pod_front_before.png`, `h95_pod_front_after.png`, `h95_pod_angle_before.png`, `h95_pod_angle_after.png`.
+
+**Checks** on h95: triangles base 9,560, azimuth 26,819 (+192: the lens's rings and rim wall), elevation 15,644; every other check as h93 (shading, scene PASS; winding 0; buried 0; facing 0; sweep clear; fit as h93; grooves 0; mitres 1,546/4/0; overlaps 74; zscan 0/0/7; shown overlap 0.80 mm²; keen 39/8/4).

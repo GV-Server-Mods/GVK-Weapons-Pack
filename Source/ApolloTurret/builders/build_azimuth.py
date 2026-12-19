@@ -23,6 +23,7 @@ from decals import (ACCESS_HATCH, ACCESS_PANEL, BOLT, CAUTION_MOVING, DARK_BANDS
                     STEEL_DETAILS, THIN_CORNER_CUT, THIN_W, BOLT_CLEAR, Decals, line_piece, line_width)
 from import_gun import KEEN_V, SEAM_DECALS
 from revolved import ConePatch, Revolved, wrap_uv
+from sensor_pod import sensor_pod
 
 ROTOR_R = 1.235             # inside the gear's tooth roots, so the teeth show from above
 PIT_TOP = Z_BORE - 0.57     # what the gun sweeps below this height is cut away as the breech pit
@@ -1212,3 +1213,4 @@ def build_azimuth(col, parent, elevation):
     build_radome(col, parent)
     meet_prongs()
     move_sensor()
+    sensor_pod()
