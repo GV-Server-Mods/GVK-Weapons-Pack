@@ -10,7 +10,7 @@ stages"). One mesh per stage, GVK_AvengerTurret_BSn in BSn (GVK_AvengerTurret), 
   base mesh is the crisp shape; owner, 2026-12-02: the legs' X should show, and hulls of the drives and pods read as
   blobs). Convex hulls stand in for the elevation motor's finned frame, the rotors, the muzzle blocks and the clamps,
   and frame the BS1 shells. A framed part is its hull with each face inset to a strip frame and
-  solidified (HurricanePlatform/tools/build_stages.py's helpers).
+  solidified (ThorTurret/tools/build_stages.py's helpers).
   Load path in every stage: slew race -> turntable -> X-frame legs -> radome plate; legs -> bearing housing ->
   cross shaft -> collars and feed plates -> pods -> mantlets -> rotors -> barrels.
   - BS1: the two X-frame legs with their feet and top caps; frames over the turntable (spokes under its top),
@@ -41,7 +41,7 @@ import common as C   # noqa: E402
 
 SRC = os.path.join(C.REPO_DIR, "Source")
 H = {"__name__": "stages_hurricane"}
-exec(open(os.path.join(SRC, "HurricanePlatform", "tools", "build_stages.py"), encoding="utf-8").read(), H)
+exec(open(os.path.join(SRC, "ThorTurret", "tools", "build_stages.py"), encoding="utf-8").read(), H)
 H["pose"] = lambda o: o.matrix_world            # the freeze file holds every part in block space at rest
 L = H["L"]
 HTM = os.path.join(SRC, "HeavyTurretMount", "GVK_HeavyTurretMount_3x3x1.blend")

@@ -52,7 +52,7 @@ The sight drum, recessed in the radome's front, is the aim weapon; the two guns 
 
 ## Owner decisions
 
-- **Plinth:** the Heavy Turret Mount's body with the Hurricane's ports, crossbars, keypads and ring trench. The
+- **Plinth:** the Heavy Turret Mount's body with the Thor's ports, crossbars, keypads and ring trench. The
   azimuth ring sits low in the trench, with no stepped barbette; a taller body raises the barrels instead.
 - **Frame:** open braced X frames, legs inward, never boxed-in walls.
 - **Guns:** the Sentinel's barrels, flash hiders and mantlets 1:1, barrels 0.75 m longer and set 0.20 m into the

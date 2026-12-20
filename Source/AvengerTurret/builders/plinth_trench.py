@@ -1,5 +1,5 @@
-"""Ring trench round the azimuth coin in the kitbashed plinth's top deck, in the Hurricane plinth's profile
-(Source/HurricanePlatform/tools/ring_trench.py) at the Avenger's 2.82 m.
+"""Ring trench round the azimuth coin in the kitbashed plinth's top deck, in the Thor plinth's profile
+(Source/ThorTurret/tools/ring_trench.py) at the Avenger's 2.82 m.
 
 - The heavy mount's top port, its moat and everything else on the deck inside the ring go.
 - The deck is cut along a 64-sided outline (vertex radius 2.82 m); cut lines that ran on across a kept face are

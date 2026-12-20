@@ -11535,7 +11535,7 @@ const BUNDLED_WEAPONS_DATA = [
     "ammoName": "SmallRailgunAmmo",
     "buildTimeSeconds": 55,
     "pcu": 8,
-    "assignedAnimation": "AryxRailgunAnims",
+    "assignedAnimation": "ArtemisRailgunAnims",
     "assignedAmmos": [
       "SmallRailgunAmmo"
     ],
@@ -12018,7 +12018,7 @@ const BUNDLED_WEAPONS_DATA = [
     "ammoName": "SmallRailgunAmmo_NPC",
     "buildTimeSeconds": 55,
     "pcu": 8,
-    "assignedAnimation": "AryxRailgunAnims",
+    "assignedAnimation": "ArtemisRailgunAnims",
     "assignedAmmos": [
       "SmallRailgunAmmo_NPC"
     ],

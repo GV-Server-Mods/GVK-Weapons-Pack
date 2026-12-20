@@ -140,14 +140,14 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
     defs.length === 1 && defs[0].name === 'Thor Turret' &&
       defs[0].subtypeIds.join() === 'KharakArsenal_ThorTurret,KharakArsenal_ThorTurret_NPC,ARYXHurricaneCannon',
     defs.map((w) => [w.name, w.subtypeIds]));
-  check('no CoreParts name, PartName or particle keeps Aryx\'s Hurricane name',
-    !/AryxHurricane|"Hurricane Turret"|MD_480_Muzzle_Hurricane/.test(Object.values(src.cs).join('\n')));
+  check('no CoreParts name, PartName or particle keeps Aryx\'s Hurricane name or the old 480mm',
+    !/AryxHurricane|"Hurricane Turret"|MD_480_|480mm/.test(Object.values(src.cs).join('\n')));
 
   const pb = hc.KharakArsenal_ThorTurret;
   const frame = (b, sub) => (b.components || []).filter((c) => c.name === sub).reduce((n, c) => n + c.count, 0);
   check('the player Thor has Kharak\'s Prototech parts (1 Circuitry, 12 Frame), 346 s weld and Kharak name',
     pb && frame(pb, 'PrototechCircuitry') === 1 && frame(pb, 'PrototechFrame') === 12 && pb.buildTimeSeconds === 346 &&
-      pb.displayName === '*H.Cannon* Thor Turret' && !/hurricane/i.test(hcText('KharakArsenal_ThorTurret').replace(/GVK_HurricaneTurret/g, '')),
+      pb.displayName === '*H.Cannon* Thor Turret' && !/hurricane/i.test(hcText('KharakArsenal_ThorTurret')),
     pb && [pb.buildTimeSeconds, pb.displayName]);
   const legacy = hc.ARYXHurricaneCannon;
   const legacyText = hcText('ARYXHurricaneCannon');
@@ -174,6 +174,27 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
   const heavy = (groups.match(/Subtype="GVK_Ballistics_HeavyCannons"[\s\S]*?<\/BlockVariantGroup>/) || [''])[0];
   check('the Heavy Cannons variant group starts with the player Thor; no group lists an old Hurricane id',
     /<Blocks>\s*<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_ThorTurret"\/>/.test(heavy) && !/ARYXHurricane/.test(groups), heavy.length);
+}
+
+// Files, folders and model paths carry the Thor's and the 305 mm shell's names; only the save-referenced server ids
+// ARYXHurricaneCannon and Blank_HeavyCannon480mm keep the old ones (owner, 2026-12-20, hub GVK-Settings#876).
+{
+  const root = path.join(__dirname, '..');
+  const oldName = /hurricane|480mm|_480_|HeavyCannonProjectile|HeavyCannonShell/i;
+  const named = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (oldName.test(e.name)) named.push(path.relative(root, path.join(dir, e.name)));
+      if (e.isDirectory()) walk(path.join(dir, e.name));
+    }
+  };
+  ['Content', 'CoreParts', 'Source', 'studio'].forEach((d) => walk(path.join(root, d)));
+  check('no file or folder in Content, CoreParts, Source or studio has the old Hurricane or 480mm name', !named.length, named);
+  const texts = [...Object.values(src.sbc.cubeBlocks), ...Object.values(src.cs),
+    ...['AmmoMagazines_Ship.sbc', 'Blueprints.sbc'].map((f) => fs.readFileSync(path.join(root, 'Content', 'Data', f), 'utf8'))];
+  const left = texts.join('\n').replace(/<!--[\s\S]*?-->|\/\/[^\n]*/g, '').replace(/ARYXHurricaneCannon|Blank_HeavyCannon480mm/g, '')
+    .match(/[\w\\]*(?:Hurricane|480mm|MD_480_)[\w.]*/g) || [];
+  check('Kharak\'s blocks, magazines, blueprints and CoreParts (comments aside) name the old ones only in the kept server ids', !left.length, left);
 }
 
 console.log(`\n${passed} checks passed${failed ? `, ${failed} failed` : ''}`);

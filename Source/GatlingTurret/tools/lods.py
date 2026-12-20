@@ -1,4 +1,4 @@
-"""LODs for the Sentinel turret (an editor): the Hurricane turret's method, HurricanePlatform/tools/lods.py, at the
+"""LODs for the Sentinel turret (an editor): the Thor turret's method, ThorTurret/tools/lods.py, at the
 Avenger's levels. Per scene and level, one mesh <scene>_LODn in the scene's LODn collection:
 
 - decals kept by material and size per level; panel lines and weld beads (Paneling, Atlas4) only in LOD1
@@ -19,7 +19,7 @@ import os
 import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HUR = os.path.join(os.path.dirname(os.path.dirname(HERE)), "HurricanePlatform", "tools", "lods.py")
+HUR = os.path.join(os.path.dirname(os.path.dirname(HERE)), "ThorTurret", "tools", "lods.py")
 SCENES = ("GVK_GatlingTurret", "GVK_GatlingTurret_Az", "GVK_GatlingTurret_El", "GVK_GatlingTurret_Barrel")
 LINES = ("Paneling", "Atlas4")
 LEVELS = {
@@ -29,7 +29,7 @@ LEVELS = {
     # under 3% (the barrel's worst view, 3 of 23 pixels, aside).
     3: dict(dist=220, ratio=0.12, floor=32, part=0.25, decal=None, drop=()),
 }
-# Parts that break at the level's own ratio: the kitbashed port's thin frame (Hurricane, 2026-11); the slew gear's
+# Parts that break at the level's own ratio: the kitbashed port's thin frame (Thor, 2026-11); the slew gear's
 # teeth went ragged at 0.5, so it stays whole in LOD1 (512 triangles).
 RATIO = {"Base_ConveyorPort_": {2: 0.6, 3: 0.3}, "Base_SlewGear": {1: 1.0}}
 
@@ -37,7 +37,7 @@ RATIO = {"Base_ConveyorPort_": {2: 0.6, 3: 0.3}, "Base_SlewGear": {1: 1.0}}
 def load():
     src = open(HUR, encoding="utf-8").read()
     patched = src.replace("sc = bpy.context.window.scene", "sc = bpy.context.scene")   # background Blender
-    assert patched != src, "HurricanePlatform/tools/lods.py changed: the decimate scene line was not found"
+    assert patched != src, "ThorTurret/tools/lods.py changed: the decimate scene line was not found"
     L = {"__name__": "lods_hurricane"}
     exec(patched, L)
     L["LEVELS"], L["RATIO"] = LEVELS, RATIO

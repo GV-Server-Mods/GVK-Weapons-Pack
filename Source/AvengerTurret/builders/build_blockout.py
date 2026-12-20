@@ -70,7 +70,7 @@ def build_azimuth_body(col, d):
     C.add_frustum_z(bm_sr, d["collar_r_bot"] + 0.08, d["collar_r_bot"] + 0.03, z_az - 0.02, z_az + 0.05, segs=40)
     C.finalize_obj(bm_sr, "Base_SlewGear", col, "PaintedMetal_VeryDark", "Base")
 
-    # 2. LOW, TIGHT circular azimuth ring seated nearly flush inside ring trench (Hurricane style, +0.24 m above deck!)
+    # 2. LOW, TIGHT circular azimuth ring seated nearly flush inside ring trench (Thor style, +0.24 m above deck!)
     # Eliminates the "wedding-cake barbette" completely: single clean beveled ring rising straight into the stout turret body.
     bm = bmesh.new()
     C.add_frustum_z(bm, d["collar_r_bot"], d["collar_r_bot"], z_az, z_col - 0.07, segs=40)

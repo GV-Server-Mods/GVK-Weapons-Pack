@@ -1,18 +1,18 @@
-"""Side port surrounds on the kitbashed Heavy Turret Mount plinth, built the way the Hurricane plinth's are
-(owner, 2026-11-29: "integrate it cleanly like I did on the Hurricane plinth").
+"""Side port surrounds on the kitbashed Heavy Turret Mount plinth, built the way the Thor plinth's are
+(owner, 2026-11-29: "integrate it cleanly like I did on the Thor plinth").
 
-Ported from Source/HurricanePlatform/tools/port_surround.py and cargo_ports.py. Both sides are vanilla's
+Ported from Source/ThorTurret/tools/port_surround.py and cargo_ports.py. Both sides are vanilla's
 Structural_5_platform band, so its heights and depths carry over; only the face moves from 6.25 m to 3.75 m.
 On each side wall, per half (s = distance from the port's centre line):
 - The wall is cut along the old shroud's outline (|s|, |b| <= 1, chamfered) and everything in it goes: band,
   strip, doubler, wall plate, the bottom bracket and the inner struts' ends.
 - The band runs straight across over the port and under it, its lower edge and 45 degree bevel at the heavy
   mount's own (b 0.9154), as on the heavy mount (owner, 2026-11-30: "remove that tight curve and just go straight
-  across similar to the heavy turret mount"). The Hurricane's lintel, sill and corner curves are gone.
-- Jambs fill from the port up to the bevel's foot, at its depth (1.5 cm over the strip), with the Hurricane's
+  across similar to the heavy turret mount"). The Thor's lintel, sill and corner curves are gone.
+- Jambs fill from the port up to the bevel's foot, at its depth (1.5 cm over the strip), with the Thor's
   rounded outer edge and a 4 cm 45 degree bevel down to the yellow port. Beside them the heavy mount's strip runs
   on and ends square on the jamb's outer wall.
-- The inner struts stop on the jambs' outer walls with an end cap, as the Hurricane's braces do.
+- The inner struts stop on the jambs' outer walls with an end cap, as the Thor's braces do.
 - Four screw heads per jamb near its outer edge, the heavy mount's bracket screw decal (owner, 2026-11-30).
 Run from build_hybrid_plinth: surround(body_ob, decal_objs).
 """

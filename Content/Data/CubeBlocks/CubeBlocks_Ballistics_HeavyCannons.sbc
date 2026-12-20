@@ -5,14 +5,14 @@
 		<!-- Player Thor, a Kharak Arsenal gun (hub GVK-Settings#876, #871): this is its source. Kharak Arsenal's
 		     tools/Export-FromServerPack.ps1 copies it into the public mod and applies that repo's public changes (vanilla parts,
 		     public name, vanilla G-menu tabs). Fix it here, then run the export. Kharak shows it as the primary block of the
-		     Heavy Cannons variant group (GuiVisible false here; the group shows it). Its model files keep their old GVK_HurricaneTurret names. -->
+		     Heavy Cannons variant group (GuiVisible false here; the group shows it). -->
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
 				<TypeId>LargeMissileTurret</TypeId>
 				<SubtypeId>KharakArsenal_ThorTurret</SubtypeId>
 			</Id>
 			<DisplayName>*H.Cannon* Thor Turret</DisplayName>
-			<Icon>Textures\GUI\Icons\GVK_HurricaneTurret.png</Icon>
+			<Icon>Textures\GUI\Icons\GVK_ThorTurret.png</Icon>
 			<Description>The Thor is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.
 				[Uses 305mm APHE]
 			</Description>
@@ -20,7 +20,7 @@
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="5" y="3" z="5"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\GVK_HurricaneTurret\GVK_HurricaneTurret.mwm</Model>
+			<Model>Models\GVK_ThorTurret\GVK_ThorTurret.mwm</Model>
 			<Components>
 				<Component Subtype="SteelPlate" Count="1100"/>
 				<Component Subtype="PrototechCircuitry" Count="1"/>
@@ -44,9 +44,9 @@
 				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="5.00" EndY="5.00"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\GVK_HurricaneTurret\GVK_HurricaneTurret_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.66" File="Models\GVK_HurricaneTurret\GVK_HurricaneTurret_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\GVK_HurricaneTurret\GVK_HurricaneTurret_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_ThorTurret\GVK_ThorTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.66" File="Models\GVK_ThorTurret\GVK_ThorTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_ThorTurret\GVK_ThorTurret_BS3.mwm"/>
 			</BuildProgressModels>
 			<BlockPairName>KharakArsenal_ThorTurret</BlockPairName>
 			<MinElevationDegrees>-10</MinElevationDegrees>
@@ -83,7 +83,7 @@
 				<SubtypeId>ARYXHurricaneCannon</SubtypeId>
 			</Id>
 			<DisplayName>*H.Cannon* Legacy Turret</DisplayName>
-			<Icon>Textures\GUI\Icons\GVK_HurricaneTurret.png</Icon>
+			<Icon>Textures\GUI\Icons\GVK_ThorTurret.png</Icon>
 			<Description>A turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.
 				[Uses 305mm APHE]
 			</Description>
@@ -91,7 +91,7 @@
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="5" y="3" z="5"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\GVK_HurricaneTurret\GVK_HurricaneTurret.mwm</Model>
+			<Model>Models\GVK_ThorTurret\GVK_ThorTurret.mwm</Model>
 			<Components>
 				<Component Subtype="SteelPlate" Count="1100"/>
 				<Component Subtype="PrototechCircuitry" Count="1"/>
@@ -115,9 +115,9 @@
 				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="5.00" EndY="5.00"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\GVK_HurricaneTurret\GVK_HurricaneTurret_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.66" File="Models\GVK_HurricaneTurret\GVK_HurricaneTurret_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\GVK_HurricaneTurret\GVK_HurricaneTurret_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_ThorTurret\GVK_ThorTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.66" File="Models\GVK_ThorTurret\GVK_ThorTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_ThorTurret\GVK_ThorTurret_BS3.mwm"/>
 			</BuildProgressModels>
 			<BlockPairName>KharakArsenal_ThorTurret_Legacy</BlockPairName>
 			<MinElevationDegrees>-10</MinElevationDegrees>
@@ -230,7 +230,7 @@
 				<SubtypeId>KharakArsenal_ThorTurret_NPC</SubtypeId>
 			</Id>
 			<DisplayName>*NPC-H.Cannon* Thor Turret</DisplayName>
-			<Icon>Textures\GUI\Icons\GVK_HurricaneTurret.png</Icon>
+			<Icon>Textures\GUI\Icons\GVK_ThorTurret.png</Icon>
 			<Description>The Thor is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.
 				[3000m Auto Range]
 				[Uses 305mm APHE x2]</Description>
@@ -238,7 +238,7 @@
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="5" y="3" z="5"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\GVK_HurricaneTurret\GVK_HurricaneTurret.mwm</Model>
+			<Model>Models\GVK_ThorTurret\GVK_ThorTurret.mwm</Model>
 			<Components>
 				<Component Subtype="SteelPlate" Count="1100"/>
 				<Component Subtype="PrototechCircuitry" Count="1">
@@ -272,9 +272,9 @@
 				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="5.00" EndY="5.00"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\GVK_HurricaneTurret\GVK_HurricaneTurret_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.66" File="Models\GVK_HurricaneTurret\GVK_HurricaneTurret_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\GVK_HurricaneTurret\GVK_HurricaneTurret_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_ThorTurret\GVK_ThorTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.66" File="Models\GVK_ThorTurret\GVK_ThorTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_ThorTurret\GVK_ThorTurret_BS3.mwm"/>
 			</BuildProgressModels>
 			<BlockPairName>KharakArsenal_ThorTurret_NPC</BlockPairName>
 			<MinElevationDegrees>-10</MinElevationDegrees>

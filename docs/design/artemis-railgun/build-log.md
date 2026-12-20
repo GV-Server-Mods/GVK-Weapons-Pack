@@ -36,7 +36,7 @@
 
 ## 2026-12-04 — Stage 3 (Kitbash) & Stage 4 (Mesh Refinement)
 - Owner signed off Gate 2; transitioned from `build_blockout.py` to 5 modular per-part builders (`build_kitbash.py`, `build_pedestal.py`, `build_receiver.py`, `build_breech_and_prongs.py`, `build_barrel.py`, orchestrated by `build_all.py`).
-- **Stage 3 Kitbash:** Reused clean pre-remapped vanilla `Pl_Port_D` (`ConveyorPort_Bottom_section_1`, 36 interior vertices slimmed to `h <= 0.23 m` inside Cell 3 pedestal, wired to `detector_conveyor_1`) and vanilla `Pl_Keypad_R` + `Pl_KeypadFrame_R` (`TerminalKeypad_R_section_1`, seated on right drum flank inside `-1.236 m`, wired to `detector_terminal_1`) from `HurricanePlatform.blend`.
+- **Stage 3 Kitbash:** Reused clean pre-remapped vanilla `Pl_Port_D` (`ConveyorPort_Bottom_section_1`, 36 interior vertices slimmed to `h <= 0.23 m` inside Cell 3 pedestal, wired to `detector_conveyor_1`) and vanilla `Pl_Keypad_R` + `Pl_KeypadFrame_R` (`TerminalKeypad_R_section_1`, seated on right drum flank inside `-1.236 m`, wired to `detector_terminal_1`) from `ThorTurret.blend`.
 - **Stage 4 Detail (35 objects, 30,058 evaluated tris):**
   - Pedestal: chamfered octagonal port surround, 12 bolted perimeter clamp lugs, twin truss gusset webs, armored hydraulic conduits.
   - Round white drum: 8 cm top chamfer + 5 cm bottom chamfer, dark inner trough liner, rear box mounting collars, louvered top pockets, bolted recessed trunnion hubs, banded cylindrical shoulder optics with recessed lenses & `Emissive` status pills.

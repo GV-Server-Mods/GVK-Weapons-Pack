@@ -38,7 +38,7 @@
 ## 3. Owner decisions that bind any edit
 
 Details and dates in the build log.
-- **Plinth:** the Heavy Turret Mount's body with the Hurricane's 5 cargo ports, crossbars, 4 keypads and ring trench. Port surrounds: the mount's band and bevel run straight over and under each port; jambs at 1.00 m with four bracket screws and no warning markings; top brackets at 1.75 m.
+- **Plinth:** the Heavy Turret Mount's body with the Thor's 5 cargo ports, crossbars, 4 keypads and ring trench. Port surrounds: the mount's band and bevel run straight over and under each port; jambs at 1.00 m with four bracket screws and no warning markings; top brackets at 1.75 m.
 - **Guns:** the Sentinel's barrels, flash hiders and mantlets 1:1, barrels extended 0.75 m and recessed 0.20 m into the mantlet. Octagonal pods `0.86 × 0.98 × 1.20 m`, the gun axis 6 cm above the pod axis. Removed and staying out: cooling fins, the cheek plate, the rear scoop, the old sensor housing, hazard arcs round the well, the breech cover, the ammo door, the hatch decal, AMMUNITION, CAUTION MOVING PARTS, the status lamps, the single gas cylinder.
 - **Frame:** open braced X frames, legs inward (about 2.28 m), never boxed-in walls.
 - **Power boxes:** the Sentinel's rounded box with its fins, the window a 6 cm recess with a `BlackMetal` floor.
@@ -49,7 +49,7 @@ Details and dates in the build log.
 
 ## 4. Changing the frozen model
 
-Editors, each rerunnable on `AvengerTurret.blend`: `tools/cull_buried.py` (faces inside closed solids), `tools/zfight_scan.py` and `tools/fix_zfight.py`, `tools/seam_ends.py`, `tools/lods.py` (`LOD1..3` at 30 / 90 / 220 m, the Hurricane method), `tools/build_stages.py` (`BS1..3`, run on the freeze file), `tools/collision.py` (4 Havok convex shapes on Main; `check()` traces the sight's LOS rays). The .blend keeps its faces as modelled; the triangle split, degenerate faces and the decal snap happen in memory at export (owner, 2026-12-02). After any geometry edit, in this order:
+Editors, each rerunnable on `AvengerTurret.blend`: `tools/cull_buried.py` (faces inside closed solids), `tools/zfight_scan.py` and `tools/fix_zfight.py`, `tools/seam_ends.py`, `tools/lods.py` (`LOD1..3` at 30 / 90 / 220 m, the Thor method), `tools/build_stages.py` (`BS1..3`, run on the freeze file), `tools/collision.py` (4 Havok convex shapes on Main; `check()` traces the sight's LOS rays). The .blend keeps its faces as modelled; the triangle split, degenerate faces and the decal snap happen in memory at export (owner, 2026-12-02). After any geometry edit, in this order:
 1. `tools/zfight_scan.py -- --packed`, then `tools/fix_zfight.py -- --apply`: it deletes only exact duplicates and lists every other find as FIX BY HAND (owner, 2026-12-02). Fix those one at a time until the scan is clean.
 2. `tools/seam_ends.py` (square seam ends; known-good ends are in the 2026-12-02 log).
 3. `tools/lods.py`, then score the switches with se-dev-seut `scripts/lod_switch.py`.
@@ -66,7 +66,7 @@ Editors, each rerunnable on `AvengerTurret.blend`: `tools/cull_buried.py` (faces
 ## 6. References
 
 - **Sentinel (the quality bar):** `Source/GatlingTurret/GatlingTurret.blend` (scene `GT_Preview`) and its `design.md`.
-- **Plinth sources:** `Source/HeavyTurretMount/GVK_HeavyTurretMount_3x3x1.blend`, `Source/HurricanePlatform/HurricanePlatform.blend`.
+- **Plinth sources:** `Source/HeavyTurretMount/GVK_HeavyTurretMount_3x3x1.blend`, `Source/ThorTurret/ThorTurret.blend`.
 - **Owner reference photos:** `ref_avenger_high3q.jpg`, `ref_avenger_low3q.png`, `ref_avenger_side.png`, local only until the owner says they can go in a public repo.
 
 ---

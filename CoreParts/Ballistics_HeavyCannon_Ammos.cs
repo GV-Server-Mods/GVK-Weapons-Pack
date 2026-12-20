@@ -112,7 +112,7 @@ namespace Scripts
             },
 			AmmoGraphics = new GraphicDef
 			{
-                ModelName = "\\Models\\GVK_Ammo\\GVK_HeavyCannonProjectile.mwm", // the shell without its cartridge
+                ModelName = "\\Models\\GVK_Ammo\\GVK_305mmProjectile.mwm", // the shell without its cartridge
                 VisualProbability = 1f,
                 Particles = new AmmoParticleDef
                 {
@@ -127,7 +127,7 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "MD_480_Hit", //Explosion_AmmunitionLarge  Collision_Sparks  Explosion_Warhead_50
+                        Name = "MD_305_Hit", //Explosion_AmmunitionLarge  Collision_Sparks  Explosion_Warhead_50
                         Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef
                         {
