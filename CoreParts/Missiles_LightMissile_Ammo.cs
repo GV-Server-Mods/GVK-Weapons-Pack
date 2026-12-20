@@ -206,29 +206,28 @@ namespace Scripts
                     UseModelRotation = true,
                     AdvLines = new[]
                     {
-                        new Line // flame core
+                        new Line // outer flame: orange plume that tapers to a point; Materials steps one entry per tick, so 4 frames at 2 ticks each
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 2.45f),
-                            P1 = Vector(x: 0f, y: 0f, z: 3.65f),
-                            P1RandomOffset = 0.15f,
-                            Color = Color(red: 30f, green: 8f, blue: 2f, alpha: 1f),
+                            P1 = Vector(x: 0f, y: 0f, z: 6.05f),
+                            P1RandomOffset = 0.25f,
+                            Color = Color(red: 12f, green: 4f, blue: 1f, alpha: 1f),
                             FactionColor = DontUse,
                             BlendType = Standard,
-                            Materials = new[] { "MD_MissileThrustFlame", },
-                            Width = 0.25f,
+                            Materials = new[] { "MD_GriffinPlume_0", "MD_GriffinPlume_0", "MD_GriffinPlume_1", "MD_GriffinPlume_1", "MD_GriffinPlume_2", "MD_GriffinPlume_2", "MD_GriffinPlume_3", "MD_GriffinPlume_3", },
+                            Width = 0.3f, // half the plume's widest point; the nozzle end is a third of it
                             TimeRendered = 1,
                             AccelerationSizeMultiplier = 1f,
                         },
-                        new Line // outer flame
+                        new Line // core: white-hot shock diamonds; no tip jitter so the diamonds stay put
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 2.45f),
                             P1 = Vector(x: 0f, y: 0f, z: 4.95f),
-                            P1RandomOffset = 0.4f,
-                            Color = Color(red: 8f, green: 2f, blue: 0.5f, alpha: 1f),
+                            Color = Color(red: 24f, green: 20f, blue: 13f, alpha: 1f),
                             FactionColor = DontUse,
                             BlendType = Standard,
-                            Materials = new[] { "MD_MissileThrustFlame", },
-                            Width = 0.4f,
+                            Materials = new[] { "MD_GriffinShockCore_0", "MD_GriffinShockCore_0", "MD_GriffinShockCore_1", "MD_GriffinShockCore_1", "MD_GriffinShockCore_2", "MD_GriffinShockCore_2", "MD_GriffinShockCore_3", "MD_GriffinShockCore_3", },
+                            Width = 0.22f,
                             TimeRendered = 1,
                             AccelerationSizeMultiplier = 1f,
                         },
