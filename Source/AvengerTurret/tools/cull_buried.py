@@ -1,7 +1,7 @@
 """Buried-face cull on the frozen AvengerTurret.blend (stage 10; an editor, run after the freeze).
 
 A face goes when its centre and every corner, nudged 0.5 mm out along its normal, lie inside one closed solid of
-the same scene (se-dev-seut bpy-recipes.md, "Buried faces"; ported from HurricanePlatform/tools/cull.py). Each
+the same scene (se-dev-seut bpy-recipes.md, "Buried faces"; ported from ThorTurret/tools/cull.py). Each
 scene holds one moving part, so no turn can show a face cut here. Closed solid: a connected island whose every
 edge has two faces. Inside: an odd number of hits along two rays. Decal and glass faces are never cut and never
 count as solid. Highlight meshes (the ones a detector names) are never cut but still hide faces of other parts.

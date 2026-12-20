@@ -86,7 +86,7 @@
 				<SubtypeId>006_Ballistics_HeavyCannon</SubtypeId>
 			</Id>
 			<DisplayName>*H.Cannon* 305mm APHE x1</DisplayName>
-			<Icon>Textures\GUI\Icons\ammo\GVK_480mmShell.dds</Icon>
+			<Icon>Textures\GUI\Icons\ammo\GVK_305mmShell.dds</Icon>
 			<Prerequisites>
 				<Item Amount="45.1" TypeId="Ingot" SubtypeId="GVK_RUs"/>
 				<Item Amount="25.3" TypeId="Ingot" SubtypeId="Magnesium"/>

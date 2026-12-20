@@ -45,7 +45,33 @@ for (const [name, a] of Object.entries(r.ammos)) {
     check(`${name} ModelName resolves in Content`, fs.existsSync(f), m);
   }
 }
-const projModel = '\\Models\\GVK_Ammo\\GVK_HeavyCannonProjectile.mwm';
+// Every SBC Model, build stage File and Icon path must exist in Content or the game's Content (hub GVK-Settings#876:
+// renamed model and icon files). The game folder is SE_GAME_ROOT, else Steam's default; without it only mod paths count.
+{
+  const content = path.join(__dirname, '..', 'Content');
+  const gameRoot = process.env.SE_GAME_ROOT || 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\SpaceEngineers';
+  const game = fs.existsSync(path.join(gameRoot, 'Content')) ? path.join(gameRoot, 'Content') : null;
+  const missing = [];
+  let seen = 0;
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => {
+    const f = path.join(d, e.name);
+    if (e.isDirectory()) return walk(f);
+    if (!e.name.endsWith('.sbc')) return;
+    const text = fs.readFileSync(f, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    for (const m of text.matchAll(/<(?:Model|Icon)>([^<]+\.(?:mwm|dds|png))<\/(?:Model|Icon)>|\bFile="([^"]+\.mwm)"/g)) {
+      const rel = (m[1] || m[2]).trim().replace(/^[\\/]+/, '').split(/[\\/]/);
+      seen++;
+      if (fs.existsSync(path.join(content, ...rel))) continue;
+      if (game ? !fs.existsSync(path.join(game, ...rel)) : rel[0] === 'Models' && /^GVK_/.test(rel[1] || '')) {
+        missing.push(`${path.basename(f)}: ${rel.join('\\')}`);
+      }
+    }
+  });
+  walk(path.join(content, 'Data'));
+  check(`every SBC Model, build stage and Icon path resolves (${seen} paths${game ? '' : ', game folder not found'})`,
+    seen > 0 && !missing.length, [...new Set(missing)].slice(0, 20));
+}
+const projModel = '\\Models\\GVK_Ammo\\GVK_305mmProjectile.mwm';
 check('Thor and Odin rounds fly the GVK 305mm projectile model',
   base && odin && base.AmmoGraphics.ModelName === projModel && odin.AmmoGraphics.ModelName === projModel,
   base && base.AmmoGraphics.ModelName);

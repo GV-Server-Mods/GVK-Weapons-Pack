@@ -772,7 +772,7 @@
 				<SubtypeId>KharakArsenal_SentinelTurret</SubtypeId>
 			</Id>
 			<DisplayName>*Gatling* Sentinel Turret</DisplayName>
-			<Icon>Textures\GUI\Icons\GVK_GatlingTurret.png</Icon>
+			<Icon>Textures\GUI\Icons\GVK_SentinelTurret.png</Icon>
 			<Description>Close-in weapon system for defense against small vehicles, ships, personnel, and anti-ship missiles. Extended range and Rate of fire over the basic variant.
 				[Uses 25mm KE]
 			</Description>
@@ -782,7 +782,7 @@
 			<!-- Placed by the middle of its base (owner, 2026-12-14), like vanilla's 3x3x3 laser antenna. -->
 			<Center x="1" y="0" z="1"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\GVK_GatlingTurret\GVK_GatlingTurret.mwm</Model>
+			<Model>Models\GVK_SentinelTurret\GVK_SentinelTurret.mwm</Model>
 			<Components>
 				<Component Subtype="SteelPlate" Count="78"/>
 				<Component Subtype="PrototechMachinery" Count="3"/>
@@ -801,9 +801,9 @@
 				<MountPoint Side="Bottom" StartX="1" StartY="1" EndX="2" EndY="2" Default="true"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.66" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_SentinelTurret\GVK_SentinelTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.66" File="Models\GVK_SentinelTurret\GVK_SentinelTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_SentinelTurret\GVK_SentinelTurret_BS3.mwm"/>
 			</BuildProgressModels>
 			<VoxelPlacement>
 				<!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
@@ -866,7 +866,7 @@
 				<SubtypeId>SentinelTurret</SubtypeId>
 			</Id>
 			<DisplayName>*Gatling* Legacy Turret</DisplayName>
-			<Icon>Textures\GUI\Icons\GVK_GatlingTurret.png</Icon>
+			<Icon>Textures\GUI\Icons\GVK_SentinelTurret.png</Icon>
 			<Description>Close-in weapon system for defense against small vehicles, ships, personnel, and anti-ship missiles. Extended range and Rate of fire over the basic variant.
 				[Uses 25mm KE]
 			</Description>
@@ -876,7 +876,7 @@
 			<!-- Placed by the middle of its base, as the player Sentinel (owner, 2026-12-14). -->
 			<Center x="1" y="0" z="1"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\GVK_GatlingTurret\GVK_GatlingTurret.mwm</Model>
+			<Model>Models\GVK_SentinelTurret\GVK_SentinelTurret.mwm</Model>
 			<Components>
 				<Component Subtype="SteelPlate" Count="78"/>
 				<Component Subtype="PrototechMachinery" Count="3"/>
@@ -895,9 +895,9 @@
 				<MountPoint Side="Bottom" StartX="1" StartY="1" EndX="2" EndY="2" Default="true"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.66" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_SentinelTurret\GVK_SentinelTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.66" File="Models\GVK_SentinelTurret\GVK_SentinelTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_SentinelTurret\GVK_SentinelTurret_BS3.mwm"/>
 			</BuildProgressModels>
 			<VoxelPlacement>
 				<!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
@@ -955,14 +955,14 @@
 				<SubtypeId>KharakArsenal_SentinelTurret_NPC</SubtypeId>
 			</Id>
 			<DisplayName>*NPC-Gatling* Sentinel Turret</DisplayName>
-			<Icon>Textures\GUI\Icons\GVK_GatlingTurret.png</Icon>
+			<Icon>Textures\GUI\Icons\GVK_SentinelTurret.png</Icon>
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="3" y="3" z="3"/>
 			<!-- Placed by the middle of its base, as the player Sentinel (owner, 2026-12-14). -->
 			<Center x="1" y="0" z="1"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\GVK_GatlingTurret\GVK_GatlingTurret.mwm</Model>
+			<Model>Models\GVK_SentinelTurret\GVK_SentinelTurret.mwm</Model>
 			<Components>
 				<Component Subtype="SteelPlate" Count="78"/>
 				<Component Subtype="PrototechMachinery" Count="3">
@@ -986,9 +986,9 @@
 				<MountPoint Side="Bottom" StartX="1" StartY="1" EndX="2" EndY="2" Default="true"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.66" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_SentinelTurret\GVK_SentinelTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.66" File="Models\GVK_SentinelTurret\GVK_SentinelTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_SentinelTurret\GVK_SentinelTurret_BS3.mwm"/>
 			</BuildProgressModels>
 			<VoxelPlacement>
 				<!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->

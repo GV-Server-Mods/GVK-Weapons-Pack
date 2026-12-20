@@ -706,7 +706,7 @@ namespace Scripts
         // block, the NPC block and the hidden legacy GVK_AvengerGatlingTurret that Kharak grids placed before the
         // rename, so all three ids fight the same.
         // The sight (radome drum) is the non-firing aim weapon the guns are slaved to (owner, 2026-11-29).
-        WeaponDefinition GVK_AvengerGatlingTurret_Aim => new WeaponDefinition
+        WeaponDefinition GVK_AvengerTurret_Aim => new WeaponDefinition
         {
             Assignments = new ModelAssignmentsDef
             {
@@ -807,7 +807,7 @@ namespace Scripts
         // Hidden: pitches both pods (AvengerElevCenter). One weapon tilts one part, and the sight and the pods
         // tilt separately. MinAzimuth = MaxAzimuth = 0 makes it elevation-only, so it never writes AvengerAzimuth,
         // and it measures its tilt against the azimuth body [HARD, WC WeaponController.cs AimBarrel/UpdatePivotPos].
-        WeaponDefinition GVK_AvengerGatlingTurret_PodDrive => new WeaponDefinition
+        WeaponDefinition GVK_AvengerTurret_PodDrive => new WeaponDefinition
         {
             Assignments = new ModelAssignmentsDef
             {
@@ -910,7 +910,7 @@ namespace Scripts
             },
         };
 
-        WeaponDefinition GVK_AvengerGatlingTurret_L => new WeaponDefinition
+        WeaponDefinition GVK_AvengerTurret_L => new WeaponDefinition
         {
             Assignments = new ModelAssignmentsDef
             {
@@ -1013,7 +1013,7 @@ namespace Scripts
             Animations = GVK_AvengerTurret_Anim_L,
         };
 
-        WeaponDefinition GVK_AvengerGatlingTurret_R => new WeaponDefinition
+        WeaponDefinition GVK_AvengerTurret_R => new WeaponDefinition
         {
             Assignments = new ModelAssignmentsDef
             {

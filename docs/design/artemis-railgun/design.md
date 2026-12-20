@@ -4,7 +4,7 @@ Status: **v2 (2026-12-19): the Apollo's gun on the Artemis's bracket, control pa
 References:
 - `ref_concept_sheet.png` (Top View, Right Side View, Isometric View; barrel pointing right, conical radome omitted)
 - `ref_dok_marked.jpg` (Deserts of Kharak in-game render with owner markup: clean chamfered side cheeks, symmetric curved-front cowls, no conical radome, no overhanging far-cheek lump)
-Style baseline: `Source/AvengerTurret` & `Source/GatlingTurret` (vanilla SEUT materials only, Keen newer large-grid style per `se-dev-seut` `keen-style.md`).
+Style baseline: `Source/AvengerTurret` & `Source/SentinelTurret` (vanilla SEUT materials only, Keen newer large-grid style per `se-dev-seut` `keen-style.md`).
 
 ### Locked Owner Decisions (2026-12-04)
 - **Fixed weapon, no radome:** Fixed railgun replacement (no moving subparts); conical/spherical radome and overhanging cheek lump omitted.

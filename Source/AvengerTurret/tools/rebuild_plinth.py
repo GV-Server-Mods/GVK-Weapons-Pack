@@ -1,5 +1,5 @@
 """Rebuild the plinth (Base_Plinth*, Pl_Port_*, Pl_Keypad*, and the Base_Slew* race in its trench) in the single-scene freeze file from the finished
-Heavy Turret Mount and the Hurricane plinth's ports. The upper turret stays as built. Run headless:
+Heavy Turret Mount and the Thor plinth's ports. The upper turret stays as built. Run headless:
   blender -b AvengerTurret_before_freeze.blend --python tools/rebuild_plinth.py
 then tools/split_subparts.py to write the 8-scene AvengerTurret.blend.
 """
