@@ -141,7 +141,7 @@ namespace Scripts
                     SteeringLimit = 0,
                     Inaccuracy = 5f,
                     Aggressiveness = 2f,
-                    MaxLateralThrust = 1f,
+                    MaxLateralThrust = 0.99f,
                     NavAcceleration = 0f,
                     TrackingDelay = 5, // 200
                     AccelClearance = false,
