@@ -36,7 +36,7 @@ Style baseline: `Source/AvengerTurret` & `Source/GatlingTurret` (vanilla SEUT ma
 | Subparts | None (`MuzzlePartId = AzimuthPartId = ElevationPartId = "None"`) |
 | CoreParts Dummies | `muzzle_projectile_1` at the launch ring's centre inside the barrel (`Y = +0.11`, firing `-Y`; the charge and muzzle effects start there; the owner, 2026-12-19: "make the projectile muzzle inside the barrel right at the round emissive part"); `scope` 3 cm past the barrel's tip (`Y = -6.23`), clear of `Col_Barrel`, as WeaponCore's `Scope` (line-of-sight checks). Both on BS1 to BS3. |
 | Shared Legacy Assets | `Models\AWERailgun\ARYX_Railgun*.mwm` referenced only by `ARYXRailgun` & `ARYXRailgun_NPC`; safe to replace |
-| Export Path | `Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun*.mwm` + `Textures\GUI\Icons\GVK_ArtemisRailgun.png` |
+| Export Path | `Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun*.mwm` + `Textures\GUI\Icons\GVK_ArtemisRailgun.dds` (v2 icon from SE Icon Studio, the owner, 2026-12-19: Keen's railgun camera, 20 degrees up and 147 around) |
 
 ## 2. Coordinate System & Parts Table
 

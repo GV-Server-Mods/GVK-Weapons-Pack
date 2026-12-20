@@ -70,7 +70,7 @@
 			<Description>The Artemis railgun is a high velelocity kinetic round with incredible penetration capabilities. Designed by ARYX Weapon Enterprises.
 				[Uses 50mm FeW + Energy]
 			</Description>
-			<Icon>Textures\GUI\Icons\GVK_ArtemisRailgun.png</Icon>
+			<Icon>Textures\GUI\Icons\GVK_ArtemisRailgun.dds</Icon>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="1" y="1" z="5"/>
 			<Center x="0" y="0" z="3"/>
@@ -259,7 +259,7 @@
 				<SubtypeId>ARYXRailgun_NPC</SubtypeId>
 			</Id>
 			<DisplayName>*NPC-Railgun* Artemis Gun</DisplayName>
-			<Icon>Textures\GUI\Icons\GVK_ArtemisRailgun.png</Icon>
+			<Icon>Textures\GUI\Icons\GVK_ArtemisRailgun.dds</Icon>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="1" y="1" z="5"/>
 			<Center x="0" y="0" z="3"/>
