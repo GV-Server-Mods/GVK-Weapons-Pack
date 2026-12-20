@@ -11201,9 +11201,9 @@ const BUNDLED_WEAPONS_DATA = [
       }
     ],
     "icon": "icons/L__Railgun_Turret.png",
-    "subtypeId": "ARYXRailgunTurret",
+    "subtypeId": "KharakArsenal_AnubisTurret",
     "blockTypeId": "LargeMissileTurret",
-    "blockSubtypeId": "ARYXRailgunTurret",
+    "blockSubtypeId": "KharakArsenal_AnubisTurret",
     "ammoName": "SmallRailgunAmmo",
     "buildTimeSeconds": 165,
     "pcu": 12,
@@ -11368,9 +11368,9 @@ const BUNDLED_WEAPONS_DATA = [
       }
     ],
     "icon": "icons/L__Railgun_Turret_NPC.png",
-    "subtypeId": "ARYXRailgunTurret_NPC",
+    "subtypeId": "KharakArsenal_AnubisTurret_NPC",
     "blockTypeId": "LargeMissileTurret",
-    "blockSubtypeId": "ARYXRailgunTurret_NPC",
+    "blockSubtypeId": "KharakArsenal_AnubisTurret_NPC",
     "ammoName": "SmallRailgunAmmo",
     "buildTimeSeconds": 165,
     "pcu": 12,
@@ -11535,7 +11535,7 @@ const BUNDLED_WEAPONS_DATA = [
     "ammoName": "SmallRailgunAmmo",
     "buildTimeSeconds": 55,
     "pcu": 8,
-    "assignedAnimation": "AryxRailgunAnims",
+    "assignedAnimation": "ArtemisRailgunAnims",
     "assignedAmmos": [
       "SmallRailgunAmmo"
     ],
@@ -12018,7 +12018,7 @@ const BUNDLED_WEAPONS_DATA = [
     "ammoName": "SmallRailgunAmmo_NPC",
     "buildTimeSeconds": 55,
     "pcu": 8,
-    "assignedAnimation": "AryxRailgunAnims",
+    "assignedAnimation": "ArtemisRailgunAnims",
     "assignedAmmos": [
       "SmallRailgunAmmo_NPC"
     ],

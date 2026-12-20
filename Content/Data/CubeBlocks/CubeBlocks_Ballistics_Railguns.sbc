@@ -2,12 +2,80 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 	<CubeBlocks>
 		<!-- Player Weapons -->
+		<!-- Player Apollo (hub GVK-Settings#866): the new model, on the id it will keep when the railguns move to Kharak
+		     Arsenal as the Anubis. Kharak shows it in the Railguns variant group (GuiVisible false here; the group shows it). -->
+		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+			<Id>
+				<TypeId>LargeMissileTurret</TypeId>
+				<SubtypeId>KharakArsenal_AnubisTurret</SubtypeId>
+			</Id>
+			<DisplayName>*Railgun* Apollo Turret</DisplayName>
+			<Icon>Textures\GUI\Icons\GVK_AnubisTurret.dds</Icon>
+			<Description>A turreted version of the Artemis railgun, excells at long range, but very poor at short range. 45 degree elevation range. Designed by ARYX Weapon Enterprises.
+				[Uses 50mm FeW + Energy]
+			</Description>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="3" y="2" z="5"/>
+			<ModelOffset x="0" y="0" z="0"/>
+			<Model>Models\GVK_AnubisTurret\GVK_AnubisTurret.mwm</Model>
+			<!-- added grind to PrototechFrameScrap because WC weapons can weld with loaded ammo from projection -->
+			<Components>
+				<Component Subtype="SteelPlate" Count="410"/>
+				<Component Subtype="PrototechCircuitry" Count="1"/>
+				<Component Subtype="PrototechFrame" Count="10"/>
+				<Component Subtype="MetalGrid" Count="130"/>
+				<Component Subtype="PowerCell" Count="41"/>
+				<Component Subtype="Superconductor" Count="81"/>
+				<Component Subtype="Motor" Count="81"/>
+				<Component Subtype="Reactor" Count="110"/>
+				<Component Subtype="Computer" Count="310"/>
+				<Component Subtype="SteelPlate" Count="610"/>
+			</Components>
+			<BuildTimeSeconds>165</BuildTimeSeconds>
+			<PCU>12</PCU>
+			<CriticalComponent Subtype="Computer" Index="0"/>
+			<MountPoints>
+				<!-- The whole footplate, which steps out toward the rear: four overlapping strips, narrowest first -->
+				<MountPoint Side="Bottom" StartX="1.19" StartY="1.10" EndX="1.81" EndY="4.88"/>
+				<MountPoint Side="Bottom" StartX="0.87" StartY="1.86" EndX="2.13" EndY="4.74"/>
+				<MountPoint Side="Bottom" StartX="0.66" StartY="2.50" EndX="2.34" EndY="4.30"/>
+				<MountPoint Side="Bottom" StartX="0.46" StartY="3.13" EndX="2.54" EndY="3.87"/>
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_AnubisTurret\GVK_AnubisTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.67" File="Models\GVK_AnubisTurret\GVK_AnubisTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_AnubisTurret\GVK_AnubisTurret_BS3.mwm"/>
+			</BuildProgressModels>
+			<OverlayTexture>Textures\GUI\Screens\camera_overlay.dds</OverlayTexture>
+			<BlockPairName>KharakArsenal_AnubisTurret</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<WeaponDefinitionId Subtype="Ballistics_Railgun"/>
+			<ResourceSinkGroup>Defense</ResourceSinkGroup>
+			<EmissiveColorPreset>Default</EmissiveColorPreset>
+			<InventoryMaxVolume>0.284</InventoryMaxVolume>
+			<DamageEffectName>Damage_WeapExpl_Damaged_Blue</DamageEffectName>
+			<DamagedSound>ParticleWeapExpl</DamagedSound>
+			<DestroyEffect>BlockDestroyedExplosion_Large_Blue</DestroyEffect>
+			<DestroySound>WepSmallWarheadExpl</DestroySound>
+			<AiEnabled>false</AiEnabled>
+			<UsesDeformation>false</UsesDeformation>
+			<DeformationRatio>0.5</DeformationRatio>
+			<GuiVisible>false</GuiVisible>
+			<Public>true</Public>
+		</Definition>
+		<!-- Legacy player Apollo (hub GVK-Settings#866): the id Kharak grids and blueprints placed before the new model, kept on
+		     its old model. Not Public and no "Apollo" in its name, so no G-menu search lists it (see the legacy SentinelTurret).
+		     The NPC copy has no legacy block: NPC grids use KharakArsenal_AnubisTurret_NPC (owner, 2026-12-19). Grids, blueprints
+		     and projections still load it; the Apollo's WeaponCore definition mounts it too. Goes away at a season wipe. -->
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
 				<TypeId>LargeMissileTurret</TypeId>
 				<SubtypeId>ARYXRailgunTurret</SubtypeId>
 			</Id>
-			<DisplayName>*Railgun* Apollo Turret</DisplayName>
+			<DisplayName>*Railgun* Legacy Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\AWERailgunTurret.dds</Icon>
 			<Description>A turreted version of the Artemis railgun, excells at long range, but very poor at short range. 45 degree elevation range. Designed by ARYX Weapon Enterprises.
 				[Uses 50mm FeW + Energy]
@@ -44,7 +112,7 @@
 				<Model BuildPercentUpperBound="1.00" File="Models\AWERailTurret\LG_ARYXRailgunTurret_Base_BS3.mwm"/>
 			</BuildProgressModels>
 			<OverlayTexture>Textures\GUI\Screens\camera_overlay.dds</OverlayTexture>
-			<BlockPairName>RailgunTurret</BlockPairName>
+			<BlockPairName>KharakArsenal_AnubisTurret_Legacy</BlockPairName>
 			<MirroringY>Z</MirroringY>
 			<MirroringZ>Y</MirroringZ>
 			<EdgeType>Light</EdgeType>
@@ -59,7 +127,7 @@
 			<UsesDeformation>false</UsesDeformation>
 			<DeformationRatio>0.5</DeformationRatio>
 			<GuiVisible>false</GuiVisible>
-			<Public>true</Public>
+			<Public>false</Public>
 		</Definition>
 		<Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
 			<Id>
@@ -190,15 +258,15 @@
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
 				<TypeId>LargeMissileTurret</TypeId>
-				<SubtypeId>ARYXRailgunTurret_NPC</SubtypeId>
+				<SubtypeId>KharakArsenal_AnubisTurret_NPC</SubtypeId>
 			</Id>
 			<DisplayName>*NPC-Railgun* Apollo Turret</DisplayName>
-			<Icon>Textures\GUI\Icons\AWERailgunTurret.dds</Icon>
+			<Icon>Textures\GUI\Icons\GVK_AnubisTurret.dds</Icon>
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="3" y="2" z="5"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\AWERailTurret\LG_ARYXRailgunTurret_Base.mwm</Model>
+			<Model>Models\GVK_AnubisTurret\GVK_AnubisTurret.mwm</Model>
 			<!-- added grind to PrototechFrameScrap because WC weapons can weld with loaded ammo from projection -->
 			<Components>
 				<Component Subtype="SteelPlate" Count="410"/>
@@ -226,22 +294,25 @@
 			<PCU>12</PCU>
 			<CriticalComponent Subtype="Computer" Index="0"/>
 			<MountPoints>
-				<MountPoint Side="Bottom" StartX="1.0" StartY="1.0" EndX="2.0" EndY="4.0"/>
-				<MountPoint Side="Bottom" StartX="2.0" StartY="1.6" EndX="2.5" EndY="4.0"/>
-				<MountPoint Side="Bottom" StartX="0.5" StartY="1.6" EndX="1.0" EndY="4.0"/>
+				<!-- The whole footplate, which steps out toward the rear: four overlapping strips, narrowest first -->
+				<MountPoint Side="Bottom" StartX="1.19" StartY="1.10" EndX="1.81" EndY="4.88"/>
+				<MountPoint Side="Bottom" StartX="0.87" StartY="1.86" EndX="2.13" EndY="4.74"/>
+				<MountPoint Side="Bottom" StartX="0.66" StartY="2.50" EndX="2.34" EndY="4.30"/>
+				<MountPoint Side="Bottom" StartX="0.46" StartY="3.13" EndX="2.54" EndY="3.87"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\AWERailTurret\LG_ARYXRailgunTurret_Base_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.67" File="Models\AWERailTurret\LG_ARYXRailgunTurret_Base_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\AWERailTurret\LG_ARYXRailgunTurret_Base_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_AnubisTurret\GVK_AnubisTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.67" File="Models\GVK_AnubisTurret\GVK_AnubisTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_AnubisTurret\GVK_AnubisTurret_BS3.mwm"/>
 			</BuildProgressModels>
 			<OverlayTexture>Textures\GUI\Screens\camera_overlay.dds</OverlayTexture>
-			<BlockPairName>RailgunTurret_NPC</BlockPairName>
+			<BlockPairName>KharakArsenal_AnubisTurret_NPC</BlockPairName>
 			<MirroringY>Z</MirroringY>
 			<MirroringZ>Y</MirroringZ>
 			<EdgeType>Light</EdgeType>
 			<WeaponDefinitionId Subtype="Ballistics_Railgun"/>
 			<ResourceSinkGroup>Defense</ResourceSinkGroup>
+			<EmissiveColorPreset>Default</EmissiveColorPreset>
 			<InventoryMaxVolume>0.284</InventoryMaxVolume>
 			<DamageEffectName>Damage_WeapExpl_Damaged_Blue</DamageEffectName>
 			<DamagedSound>ParticleWeapExpl</DamagedSound>

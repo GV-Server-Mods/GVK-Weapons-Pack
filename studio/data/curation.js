@@ -351,12 +351,12 @@ const STUDIO_CURATION = {
       "name": "(L) MAC Gun [NPC]",
       "icon": "icons/L__MAC_Gun_NPC.png"
     },
-    "ARYXRailgunTurret": {
+    "KharakArsenal_AnubisTurret": {
       "id": "L__Railgun_Turret",
       "name": "(L) Railgun Turret",
       "icon": "icons/L__Railgun_Turret.png"
     },
-    "ARYXRailgunTurret_NPC": {
+    "KharakArsenal_AnubisTurret_NPC": {
       "id": "L__Railgun_Turret_NPC",
       "name": "(L) Railgun Turret [NPC]",
       "icon": "icons/L__Railgun_Turret_NPC.png"

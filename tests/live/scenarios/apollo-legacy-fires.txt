@@ -1,0 +1,21 @@
+# Hub GVK-Settings#866: the hidden legacy ARYXRailgunTurret, the id Kharak grids carried before the new Apollo
+# (KharakArsenal_AnubisTurret), keeps the old Aryx model, is not Public and fires like the Apollo: it is mounted on the same
+# WeaponCore definition ("Apollo Turret"), and with no scope dummy in its model WeaponCore aims it from its muzzle.
+# The old NPC id ARYXRailgunTurret_NPC is gone (owner, 2026-12-19).
+expect def:LargeMissileTurret/ARYXRailgunTurret DisplayName="*Railgun* Legacy Turret" Public=false GuiVisible=false
+expect def:LargeMissileTurret/ARYXRailgunTurret Model~LG_ARYXRailgunTurret_Base
+set player rep:SPRT=-1000
+build gun LargeBlockBatteryBlock LargeMissileTurret/ARYXRailgunTurret at=here
+until gun/ARYXRailgunTurret WC_Grids=true within=10
+set gun owner=player:None
+set gun/ARYXRailgunTurret OnOff=false
+set gun/ARYXRailgunTurret item:AmmoMagazine/SmallRailgunAmmo=2
+expect gun/ARYXRailgunTurret item:AmmoMagazine/SmallRailgunAmmo=2
+build tgt LargeBlockArmorBlock@-1,0,0 LargeBlockArmorBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockBatteryBlock@0,0,-1 LargeDecoy@1,0,-1 at=gun/ARYXRailgunTurret+0,8,-600 noplate
+# A tiny damage modifier keeps the target standing (WeaponCore never targets an indestructible grid, AiDatabase.cs:390).
+set tgt owner=pirate dmgmod=0.01
+set gun/ARYXRailgunTurret OnOff=true
+wait 1
+set gun/ARYXRailgunTurret shots=0
+# One battery gives 9 of the 160 MW the railgun charges from: the first shot comes about 127 s in.
+until gun/ARYXRailgunTurret shots>=1 within=200

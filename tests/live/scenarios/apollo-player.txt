@@ -1,0 +1,26 @@
+# Hub GVK-Settings#866: the new Apollo, KharakArsenal_AnubisTurret, on its new model GVK_AnubisTurret (base, turning and
+# pitching parts), with Kharak's name, Prototech parts and 165 s weld. It sits in the Railguns variant group; its NPC copy is
+# KharakArsenal_AnubisTurret_NPC. Both are mounted on the Apollo's WeaponCore definition ("Apollo Turret"), whose aim starts
+# at the new model's scope dummy.
+expect world def.errors=none
+expect def:LargeMissileTurret/KharakArsenal_AnubisTurret DisplayName="*Railgun* Apollo Turret" Public=true
+expect def:LargeMissileTurret/KharakArsenal_AnubisTurret Model~GVK_AnubisTurret Icon~GVK_AnubisTurret
+expect def:LargeMissileTurret/KharakArsenal_AnubisTurret Components="SteelPlatex410, PrototechCircuitryx1, PrototechFramex10, MetalGridx130, PowerCellx41, Superconductorx81, Motorx81, Reactorx110, Computerx310, SteelPlatex610"
+expect def:LargeMissileTurret/KharakArsenal_AnubisTurret_NPC DisplayName="*NPC-Railgun* Apollo Turret" Model~GVK_AnubisTurret
+set player rep:SPRT=-1000
+build gun LargeBlockBatteryBlock LargeMissileTurret/KharakArsenal_AnubisTurret at=here
+until gun/Battery working=true within=5
+# WeaponCore runs the turret: its WC_ controls exist only then
+until gun/KharakArsenal_AnubisTurret WC_Grids=true within=10
+set gun owner=player:None
+set gun/KharakArsenal_AnubisTurret OnOff=false
+set gun/KharakArsenal_AnubisTurret item:AmmoMagazine/SmallRailgunAmmo=2
+expect gun/KharakArsenal_AnubisTurret item:AmmoMagazine/SmallRailgunAmmo=2
+build tgt LargeBlockArmorBlock@-1,0,0 LargeBlockArmorBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockBatteryBlock@0,0,-1 LargeDecoy@1,0,-1 at=gun/KharakArsenal_AnubisTurret+0,8,-600 noplate
+# A tiny damage modifier keeps the target standing (WeaponCore never targets an indestructible grid, AiDatabase.cs:390).
+set tgt owner=pirate dmgmod=0.01
+set gun/KharakArsenal_AnubisTurret OnOff=true
+wait 1
+set gun/KharakArsenal_AnubisTurret shots=0
+# One battery gives 9 of the 160 MW the railgun charges from: the first shot comes about 127 s in.
+until gun/KharakArsenal_AnubisTurret shots>=1 within=200

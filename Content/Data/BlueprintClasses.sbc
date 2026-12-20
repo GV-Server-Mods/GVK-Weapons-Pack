@@ -89,7 +89,7 @@
 		<Entry Class="GVKEliteAmmo" BlueprintSubtypeId="ElitePistolMagazine"/>
 		<Entry Class="GVKEliteAmmo" BlueprintSubtypeId="UltimateAutomaticRifleGun_Mag_30rd"/>
 		<!-- LARGE BLOCK WEAPONS, Don't need to add Vanillas here -->
-		<Entry Class="LargeBlocks" BlueprintSubtypeId="LargeMissileTurret/ARYXRailgunTurret"/>
+		<Entry Class="LargeBlocks" BlueprintSubtypeId="LargeMissileTurret/KharakArsenal_AnubisTurret"/>
 		<Entry Class="LargeBlocks" BlueprintSubtypeId="ConveyorSorter/ARYXRailgun"/>
 		<Entry Class="LargeBlocks" BlueprintSubtypeId="ConveyorSorter/ARYXLargeRadar"/>
 		<Entry Class="LargeBlocks" BlueprintSubtypeId="LargeMissileTurret/MA_PDT"/>
