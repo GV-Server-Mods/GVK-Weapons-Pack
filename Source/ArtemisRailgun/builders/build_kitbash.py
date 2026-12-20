@@ -1,6 +1,6 @@
 """Stage 3: Kitbash real vanilla large conveyor port (bottom Cell 3) and expose SEUT highlight empty helper.
 
-Appends clean pre-remapped vanilla bottom port from Source/HurricanePlatform/HurricanePlatform.blend:
+Appends clean pre-remapped vanilla bottom port from Source/ThorTurret/ThorTurret.blend:
   - Pl_Port_D (1.361 x 1.361 x 0.300 m, slimmed inside hidden back collar to 0.23 m height)
 Preserves Keen's exact custom normals (never runs shade_smooth_by_angle on kitbashed meshes) and wires
 SEUT highlight empty (`detector_conveyor_1`). Terminal access (`TerminalPanel_R_section_1` +
@@ -18,12 +18,12 @@ if THIS_DIR not in sys.path:
 
 from common import REPO_DIR, link_vanilla_materials, z_from_h
 
-HURRICANE_BLEND = os.path.join(REPO_DIR, "Source", "HurricanePlatform", "HurricanePlatform.blend")
+THOR_BLEND = os.path.join(REPO_DIR, "Source", "ThorTurret", "ThorTurret.blend")
 DONOR_NAMES = ("Pl_Port_D",)
 
 
 def _append_donors(col):
-    with bpy.data.libraries.load(HURRICANE_BLEND, link=False) as (src, dst):
+    with bpy.data.libraries.load(THOR_BLEND, link=False) as (src, dst):
         avail = set(src.objects)
         dst.objects = [n for n in DONOR_NAMES if n in avail]
     loaded = {}

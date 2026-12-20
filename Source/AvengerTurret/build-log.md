@@ -3,7 +3,7 @@
 ## 2026-11-28 — Gate 1: Design Doc Drafted
 - **Done:**
   - Copied original reference photos to `Source/AvengerTurret/ref_avenger_high3q.jpg` and `Source/AvengerTurret/ref_avenger_low3q.png` and inspected 3x enlarged crops.
-  - Audited `AvengerTurretTest.blend`, `GatlingTurret.blend`, `GVK_AvengerTest*.mwm` dummies, `CubeBlocks_Ballistics_Gatlings.sbc`, `CoreParts/Ballistics_Gatling_Weapons.cs`, and `CoreParts/Ballistics_Gatling_Animations_Vulcan2.cs`.
+  - Audited `AvengerTurretTest.blend`, `SentinelTurret.blend`, `GVK_AvengerTest*.mwm` dummies, `CubeBlocks_Ballistics_Gatlings.sbc`, `CoreParts/Ballistics_Gatling_Weapons.cs`, and `CoreParts/Ballistics_Gatling_Animations_Avenger.cs`.
   - Confirmed `HWK_TwinPointDefense_BS1..3.mwm` and `HWK_TwinPointDefense.dds` are used only by `GVK_AvengerGatlingTurret` and `GVK_AvengerGatlingTurret_NPC`.
   - Confirmed live Blender 5.3.0 MCP connection (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`).
   - Drafted `Source/AvengerTurret/design.md` with replacement contract, parts/heights table, material palette, decal plan, collision plan, and 5 open questions.
@@ -12,8 +12,8 @@
 
 ## 2026-11-28 — Gate 2 Silhouette Blockout (v1 → v11)
 - **Owner decisions settled during Gate 2:**
-  - Removed stepped barbette; tight circular azimuth ring (`D = 3.44 -> 3.32 m`, `+0.24 m` above deck) seats low/nearly flush inside a Hurricane-style circular ring trench (`R_out = 1.84 m`) on the plinth top deck.
-  - Plinth rebuilt as a `3x3x1` **Heavy Turret Mount × Hurricane Platform hybrid** (reinforced truss sides, Hurricane dark port surrounds, kitbashed vanilla large cargo container yellow ports with crossbars + right-jamb blue keypads from `HurricanePlatform.blend`, Heavy Turret Mount octagonal top/bottom decks + 35 mm perimeter channel + 8 joint clamps + corner pads).
+  - Removed stepped barbette; tight circular azimuth ring (`D = 3.44 -> 3.32 m`, `+0.24 m` above deck) seats low/nearly flush inside a Thor-style circular ring trench (`R_out = 1.84 m`) on the plinth top deck.
+  - Plinth rebuilt as a `3x3x1` **Heavy Turret Mount × Thor Platform hybrid** (reinforced truss sides, Thor dark port surrounds, kitbashed vanilla large cargo container yellow ports with crossbars + right-jamb blue keypads from `ThorTurret.blend`, Heavy Turret Mount octagonal top/bottom decks + 35 mm perimeter channel + 8 joint clamps + corner pads).
   - Stout, taller dark armored turret body (`2.36 x 2.32 m`, wider than `2.16 m` radome — zero hourglass) raises barrels to old-Avenger height (`h_pivot = 4.05 m` vs old `4.08 m`) while total height stays 30 cm below old Avenger (`h_total = 6.66 m <= 6.96 m`).
   - Radome uses straight vertical cylinder walls like Sentinel (`D = 2.16 m`, `H = 2.00 m`, `H/D = 0.93`) with a flush-recessed Sentinel-style camera/IR optic + `Emissive` state lamp.
   - Added owner's straight-on side photo (`Source/AvengerTurret/ref_avenger_side.png`); removed front/rear wedges, tightened base ring, widened core, widened barrel track (`gun_x = 1.68 m`), restored crisp chamfered-square collar plate, and lengthened/beefed barrels (`y_muzzle = -4.25 m`, `clamp_r = 0.250 m`).
@@ -22,14 +22,14 @@
 - **Next:** Gate 2 v11 critic check and owner sign-off on Gate 2 silhouette before Gate 3 detailing.
 
 ## 2026-11-28 — Option 2 Sentinel-Grade Rebuild
-- **Done:** Replaced the boxy v11 blockout with a fresh Sentinel-grade upper turret (`Source/AvengerTurret/builders/build_upper_turret.py`) built on `AvengerTurretTest`'s silhouette + the `3x3x1` Heavy Turret Mount × Hurricane hybrid plinth:
+- **Done:** Replaced the boxy v11 blockout with a fresh Sentinel-grade upper turret (`Source/AvengerTurret/builders/build_upper_turret.py`) built on `AvengerTurretTest`'s silhouette + the `3x3x1` Heavy Turret Mount × Thor hybrid plinth:
   - Wide low flush segmented turntable (`D = 5.72 m`, `+0.16 m` proud of plinth deck) seated in widened `R_out = 2.94 m` circular ring trench with recessed `Metal_Dull` slew gear teeth, 16 flush radial bevel ribs, and 24 hex deck bolts.
   - Sloped trapezoidal armored tower with flush front glacis armor frame + paintable bevel shield, rear radiator cowl with 6 cooling fins, side knee pedestals + diagonal A-frame deck outriggers, and ribbed ammo feed trunks into horizontal trunnion necks.
   - Chunky closed octagonal side gun pods (`AvengerElevL/R`) with `PaintedMetalScratched_Darker` bevel edge wear, 8-bolt outer trunnion drums, 10-bolt mantlet collars, and Sentinel-grade twin `BlackMetal` 6-barrel double-ring clusters with flash hiders.
   - Crisp overhanging chamfered-square collar plate with underside structural ribs and straight vertical-wall Sentinel-style radome (`D = 2.22 m`, `H = 1.96 m`, seamless cylindrical UVs, dark cap-seam groove, recessed front optic + `Emissive` lamp, 3 flush side louvers).
 - **Verified clearances:** `h_pivot = 4.05 m`, `h_total = 6.78 m <= 6.96 m`, `plinth_edge_clear_at_neg15 = +291 mm`, `pod_vs_tower_at_15yaw = +233 mm`, `barrel_vs_plate_0yaw = +220 mm`, `barrel_vs_plate_15yaw = +35 mm`, `barrel_vs_radome_15yaw = +247 mm`, `barrel_pair_15yaw = +654 mm`.
 - **Model source of truth:** `Source/AvengerTurret/builders/` (`common.py`, `build_hybrid_plinth.py`, `build_upper_turret.py`) -> `Source/AvengerTurret/AvengerTurret.blend` (not frozen yet).
-- **Plinth upgraded to true kitbash:** Replaced procedural plinth in `build_hybrid_plinth.py` with genuine `Body` + all 6 `Decals_*` layers appended from `Source/HeavyTurretMount/GVK_HeavyTurretMount_3x3x1.blend` (preserving Keen custom normals via `DATA_TRANSFER`), cut clean `|u| <= 1.00 m` side openings inside the unbroken 30 mm top/bottom rim chamfers, extracted HurricanePlatform's dark chamfered port surrounds + right-jamb keypad cutouts, fitted 5 vanilla large cargo container yellow crossbar ports (`Pl_Port_F/B/L/R/D`) + 4 right-jamb blue keypads (`Pl_Keypad*`), and cut a 35 mm circular top ring trench (`R_out = 2.94 m`) under the flush turntable while keeping the bottom deck 100% untouched.
+- **Plinth upgraded to true kitbash:** Replaced procedural plinth in `build_hybrid_plinth.py` with genuine `Body` + all 6 `Decals_*` layers appended from `Source/HeavyTurretMount/GVK_HeavyTurretMount_3x3x1.blend` (preserving Keen custom normals via `DATA_TRANSFER`), cut clean `|u| <= 1.00 m` side openings inside the unbroken 30 mm top/bottom rim chamfers, extracted ThorTurret's dark chamfered port surrounds + right-jamb keypad cutouts, fitted 5 vanilla large cargo container yellow crossbar ports (`Pl_Port_F/B/L/R/D`) + 4 right-jamb blue keypads (`Pl_Keypad*`), and cut a 35 mm circular top ring trench (`R_out = 2.94 m`) under the flush turntable while keeping the bottom deck 100% untouched.
 - **Next:** Owner review of kitbashed plinth -> Gate 4 shading check & triangle trim -> Gate 5 decal contact sheet & pass -> Gate 6 freeze, split, LODs, collision, BS1–3, export & icon.
 
 ## 2026-11-28 — Final Hard-Sci-Fi Redesign, Decals, Freeze, Split, LODs, BS1–3, Collision, Export & Deploy
@@ -53,7 +53,7 @@
 - **Re-built & re-exported:** Re-froze `AvengerTurret_before_freeze.blend`, re-ran `split_subparts.py` + `build_lods_bs_collision.py`, re-exported all 35 `.mwm` files, re-rendered 256×256 GUI icon (`GVK_AvengerTurret.png`), rebuilt & deployed via `dotnet build -c Release`, and re-verified all Studio tests.
 
 ## 2026-11-28 — Sentinel-Kitbash v2 Redesign (All 11 Owner Points) & Re-Deploy
-- **Kitbashed directly from `Source/GatlingTurret/GatlingTurret.blend` (`sentinel_kitbash.py`):**
+- **Kitbashed directly from `Source/SentinelTurret/SentinelTurret.blend` (`sentinel_kitbash.py`):**
   - Exact 1:1-diameter Sentinel 6-barrel clusters (barrels, notches, mid/front clamps, muzzle block, hollow flash hiders, recessed `BlackMattePlastic` bore floors, `Atlas3_Darker` flash-slot decals) extended cleanly to `y_muzzle = -4.12 m` (`barrel_pitch_r = 0.155 m`), plus Sentinel domed bolted mantlets & `0.61 m` dark barrel shrouds.
   - Exact Sentinel `24 cm` octagonal radome plate (`Prev_El_Plate` + `PlateBeams` + `Atlas4_Darker #1` alternating trapezoid pockets on all 4 unbroken sides + `Atlas3_Darker #13` corner dimple pads + `Atlas4_Darker #2` dome collar band).
   - Sentinel open mechanical guts inside the new node-to-node welded A-frame exoskeleton (`Az_ExoFrame`, no grey box spine): Sentinel rear Power Unit Box (vertical fins, power converter, slatted rear vent, glowing white status lamp, 5×5 side grilles, `DANGER HIGH VOLTAGE`), enlarged horizontal `MetalMilitary` Ammo Drum with twin trunnion feed chutes & central yellow-black hazard rotary feed column rising straight from plinth hub, Sentinel left electric drive motor, right hydraulic aux manifold + twin cylinders, rigid `Metal_Dull` conduit pipes + aligned clamps + `PaintedMetal_Colorable` armor guards, and twin armored cable trunks.
@@ -399,24 +399,24 @@ The owner, on a render from behind: "add the short welds at the top and bottom t
 
 ## 2026-11-30 — Plinth rebuilt on the finished Heavy Turret Mount
 
-The owner: "rebuild the plinth using the latest version of the heavy turret mount", with only the trough and the ports changing, the side ports "integrated cleanly like I did on the Hurricane plinth". On the clash between the heavy mount's top brackets and the Hurricane's lintel corners, they kept the brackets at 1.75 m and took tighter corners.
+The owner: "rebuild the plinth using the latest version of the heavy turret mount", with only the trough and the ports changing, the side ports "integrated cleanly like I did on the Thor plinth". On the clash between the heavy mount's top brackets and the Thor's lintel corners, they kept the brackets at 1.75 m and took tighter corners.
 
 - **Body and decals (`build_hybrid_plinth.py`):** the heavy mount's `Body` and six decal objects as it now stands, moved down 2.5 m, Keen's normals kept. The old cut-and-paste surround slab (`Base_PlinthPortSurrounds`), its keypad cutouts and the `DATA_TRANSFER` normals pass are gone.
-- **Side surrounds (`plinth_surround.py`, ported from the Hurricane's `port_surround.py` and `cargo_ports.py`):**
+- **Side surrounds (`plinth_surround.py`, ported from the Thor's `port_surround.py` and `cargo_ports.py`):**
   - Each side is split on its centre line, then cut along the old shroud's outline (|s|, |b| ≤ 1, chamfered at 1.79). Everything in front of n 3.35 inside it goes, the bottom centre bracket included.
   - Lintel and sill at band height down to b 0.755, with the band's rounded bevel. Jambs sit 1.54 cm over the struts (`raise_jambs`), with the 4 cm 45° bevel down to the yellow port.
   - The inner struts stop on the jambs' outer walls, closed with an end cap.
   - The corner pieces carry the vanilla band-end curve, pressed from 0.29 m into the 0.135 m to the bracket (from s 1.135, 14 mm short of the bracket at 1.149), top and bottom. They shade smooth along the curve, since the four facets showed at close range.
   - Decals inside the outline and under the corner pieces are trimmed.
   - A dark backing plate (n 3.40–3.44, 1.96 m square) sits behind each port.
-- **Ring trough (`plinth_trench.py`, the Hurricane's `ring_trench.py` profile at `trench_r_out` 2.82):**
+- **Ring trough (`plinth_trench.py`, the Thor's `ring_trench.py` profile at `trench_r_out` 2.82):**
   - The top port, its moat and the deck inside the ring go. The deck is cut along a 64-sided outline, and cut lines over kept faces are dissolved.
   - The moat's 8 mm 45° bevel, a dark wall, and one dark floor face 35 mm down.
   - Atlas4 piece 3 runs round the ring as a trim line, 4.3–6.3 cm from the edge as beside the perimeter moat. The eight deck lines that crossed the ring end on it in pointed T-joins.
   - The seat ring, tie-downs, bars and arrows inside the trim line are gone.
-- **Ports and keypads:** the Hurricane's five cargo ports and four keypads, moved in 2.5 m to the side faces (the bottom port stays put).
+- **Ports and keypads:** the Thor's five cargo ports and four keypads, moved in 2.5 m to the side faces (the bottom port stays put).
   - The shift now composes each part's own transform. Appended objects read an identity world matrix until evaluated, and the keypads' 15.5° housing turn and the bottom port's 13 mm lift had been dropped, which buried the keypads behind the jambs and left the bottom port 13 mm proud.
-  - The keypads now stand flat on the right jambs as on the Hurricane.
+  - The keypads now stand flat on the right jambs as on the Thor.
 - **Decal snap (`split_subparts.py`):** runs again while anything is left. 24 of the heavy mount's seam triangles over the bottom deck's edges, beside the corner posts, round on a coarser grid at z −3.75 than in the heavy mount's own file, and clear only on a second run (3.2 mm stand-off).
 - **Tools:** `tools/rebuild_plinth.py` (new) rebuilds the plinth in the freeze. `tools/resize_plinth_trench.py` is gone, since the builder now takes `trench_r_out`. Checkpoint: `AvengerTurret_before_plinthv2.blend`.
 - **Checks:**
@@ -427,18 +427,18 @@ The owner: "rebuild the plinth using the latest version of the heavy turret moun
   - Renders: the side straight on and at 3/4, the corners close up, the keypad, the trough with the coin, a T-join, top and bottom.
 - **se-dev-seut checks (owner: "Remember to follow /se-dev-seut"):**
   - Keen's normals on the heavy mount's kept faces: max 0.45° off. No back-facing first hits from grazing rays on game-rounded vertices. The ring trim's groove runs the same way as the heavy mount's moat trim.
-  - Two decal faults found and fixed. The heavy mount's bay seam strips (5.5 m long triangles at n 3.653, b ±0.46) cross the port outline with no corner inside it, so the trim missed them and they floated 21 cm in front of the backing plate; `trim_decals` now also cuts faces that span the outline, down to n 3.35. The Hurricane keypad frames' two screw decals each sat 9 mm over their plate, which `decal_snap.py` does not lower; `_seat_decals` sets them 1.5 mm over it.
+  - Two decal faults found and fixed. The heavy mount's bay seam strips (5.5 m long triangles at n 3.653, b ±0.46) cross the port outline with no corner inside it, so the trim missed them and they floated 21 cm in front of the backing plate; `trim_decals` now also cuts faces that span the outline, down to n 3.35. The Thor keypad frames' two screw decals each sat 9 mm over their plate, which `decal_snap.py` does not lower; `_seat_decals` sets them 1.5 mm over it.
   - After the fixes: no decal face without UV area, nothing within 3 cm in front of a decal, and the only floating samples left are the bottom-edge seams' outer corners over the edge bevel (2.3–2.7 mm stand-off at their centres).
   - Workbench against a magenta world, back-face culling on and off, 7 views (3/4, two grazing, two corners, trench, bottom): no pixel shows magenta only with culling. Wireframes show no intersecting geometry.
   - Critic, round 1 (fresh context, renders only): 8/10.
     - The slew race had 48 sides in the 64-sided trench, so its facets crossed the trench wall's. Fixed: `build_slew_race` (split out of `build_coin_and_deck`) builds it with 64 sides on the trench's vertex angles, 7 mm inside the wall all round. `rebuild_plinth.py` now rebuilds it with the plinth.
-    - Not changed, checked against Hurricane renders at the same angles:
-      - The bright crescents at the keypad housing's sides are the Hurricane keypad frame's own screw decals on the housing's side walls.
-      - At the bottom corners the strip's top edge meets the curve where it leaves the jamb, as on the Hurricane. The jamb's side wall shows wider because the heavy mount's strut beside it sits 3 cm under the jamb face.
+    - Not changed, checked against Thor renders at the same angles:
+      - The bright crescents at the keypad housing's sides are the Thor keypad frame's own screw decals on the housing's side walls.
+      - At the bottom corners the strip's top edge meets the curve where it leaves the jamb, as on the Thor. The jamb's side wall shows wider because the heavy mount's strut beside it sits 3 cm under the jamb face.
       - The curves' 4-segment outline is Keen's band-end curve, as at the heavy mount's own band ends.
-  - Critic, round 2 (fresh context, Hurricane renders at the same angles as reference): 8/10. Keypad, symmetry, strut ends, bottom port, grazing and low views clean.
-    - "Shutter deeper than the Hurricane's": rays give the same profile on both (frame 3.6 cm, shutter 13.65 cm behind the band face); the shadow difference is the two files' render settings.
-    - Left for the owner: between each jamb (s 1.0) and the heavy mount's top bracket (s 1.149), the gap shows the heavy mount's own parts under the tight curve (a strip stub, a small window of the light bay panel, the strut). The jamb's side wall there is 3 cm deep, against 1.5 cm on the Hurricane, since the heavy mount's struts sit 1.5 cm deeper than the Hurricane's.
+  - Critic, round 2 (fresh context, Thor renders at the same angles as reference): 8/10. Keypad, symmetry, strut ends, bottom port, grazing and low views clean.
+    - "Shutter deeper than the Thor's": rays give the same profile on both (frame 3.6 cm, shutter 13.65 cm behind the band face); the shadow difference is the two files' render settings.
+    - Left for the owner: between each jamb (s 1.0) and the heavy mount's top bracket (s 1.149), the gap shows the heavy mount's own parts under the tight curve (a strip stub, a small window of the light bay panel, the strut). The jamb's side wall there is 3 cm deep, against 1.5 cm on the Thor, since the heavy mount's struts sit 1.5 cm deeper than the Thor's.
   - From the heavy mount itself, also in its own file (`Decals_Atlas4_Darker`): 16 faces with no UV width in one direction (normal map flips), at the side faces' lower and upper strips (±3.753, ±1.501), and 128 floating triangles of the corner-post trim, 1.3–5.8 mm off at their centres.
 
 ## 2026-11-30 — Side bands straight across the ports
@@ -446,7 +446,7 @@ The owner: "rebuild the plinth using the latest version of the heavy turret moun
 The owner, on a side view with the band's lower edge marked top and bottom: "lets remove that tight curve and just go straight across similar to the heavy turret mount", the frame round the port to be settled after.
 
 - **Band (`plinth_surround.lintel`):** the heavy mount's band and its 45° bevel (one face, 9.7 mm) now run straight across over and under the port, at its own lower edge (b ±0.9154). Inside the outline the new band face and bevel meet the heavy mount's, cut at the outline's chamfer, on the cut's own vertices.
-- **Jambs (`plinth_surround.jamb`):** built at the bevel's foot (n 3.7404), so the bevel comes down straight onto them. They fill from the port's bevel up to b ±0.9057, with the Hurricane's rounded outer edge. The rounded edge's top end stops on the heavy mount's wall under the band bevel. Beside each jamb the heavy mount's strip runs on to the jamb's outer wall and ends square on it.
+- **Jambs (`plinth_surround.jamb`):** built at the bevel's foot (n 3.7404), so the bevel comes down straight onto them. They fill from the port's bevel up to b ±0.9057, with the Thor's rounded outer edge. The rounded edge's top end stops on the heavy mount's wall under the band bevel. Beside each jamb the heavy mount's strip runs on to the jamb's outer wall and ends square on it.
 - **Gone:** the corner pieces and their curve (`band_curve`, `corner_piece`, `smooth_along`), the band-height lintel and sill down to b 0.755, and `raise_jambs`, since the jambs are built at their final height. The decal trim now drops decals under the jambs outside the outline's chamfers, and keeps the strip's decals beside them. The curved version's scripts and .blend files are in the session scratchpad until the owner settles the frame.
 - **Checks:** no magenta-only pixels in 7 back-face views. Keen's normals on the heavy mount's kept faces are at most 0.45° off. No back-facing hits from grazing rays on rounded vertices. The decal checks are unchanged, with only the bottom-edge seam stand-off and the heavy mount's own `Decals_Atlas4_Darker` faults left.
 
@@ -554,7 +554,7 @@ The owner found the radome too busy and picked from a numbered sheet of its seve
 
 ## 2026-12-01 — Power box: Sentinel's recess comes through the kitbash
 
-The Sentinel session put the same window recess into `GatlingTurret.blend`'s own `Prev_El_ElecBox` and `Prev_El_ElecFins` (5.2 cm deep there, so 6 cm at the Avenger's x1.15). The two rebuilds after that (warning signs, radome) recessed the copied box a second time: 12 cm, and the floor sunk again.
+The Sentinel session put the same window recess into `SentinelTurret.blend`'s own `Prev_El_ElecBox` and `Prev_El_ElecFins` (5.2 cm deep there, so 6 cm at the Avenger's x1.15). The two rebuilds after that (warning signs, radome) recessed the copied box a second time: 12 cm, and the floor sunk again.
 
 - **Fix (`build_power_box`):** `_box_recess` runs only on a box without `BlackMetal`, an older Sentinel copy. The Avenger now takes Sentinel's recess and fins as kitbashed: 131 faces, a 6 cm recess, fins from y 1.174 and z 0.489–1.023, the same as its own recess gave.
 - **Checks:** decal snap 0 broken and 0 design faults in every scene; `views.py` renders of the power box show one 6 cm recess.
@@ -630,9 +630,9 @@ Owner: do stage 10. Four editors on the frozen `AvengerTurret.blend`, each rerun
 
 - **Buried-face cull** (`tools/cull_buried.py`): a face goes when its corners, centre, fan centroids and edge midpoints, nudged 0.5 mm out along its normal, all lie inside one closed solid of the same scene. Decals, glass, highlight meshes and shared meshes are never cut; kept corners keep their normals. 4,422 triangles: base 768 (the whole slew gear, inside the race and turntable), azimuth 2,138, barrel 636 (the bore floors, behind the barrels' end faces), elevation centre 856, sight 24. Renders from 8 sides of each scene before and after: no change. The two parts left with no faces, `Base_SlewGear` and `Barrels_BoreFloors`, are deleted.
 - **GunPod material slots:** `ElL_` / `ElR_GunPod` had 13 faces each on a third material slot the mesh lacked. They now use its last slot, BlackMetal, as Blender drew them.
-- **LODs** (`tools/lods.py`, the Hurricane method at 30 / 90 / 220 m): LOD1 48,460, LOD2 15,811, LOD3 5,900 triangles against 72,294 in the Main meshes. Checked with changed-pixel renders from 16 views at each switch distance, at twice the game's draw size. Decimation leaves 21 to 32 tiny faces per scene with no UV area (PaintedMetal_Darker); the Main meshes have 12 such faces and 8 weld-bead faces from the builders.
+- **LODs** (`tools/lods.py`, the Thor method at 30 / 90 / 220 m): LOD1 48,460, LOD2 15,811, LOD3 5,900 triangles against 72,294 in the Main meshes. Checked with changed-pixel renders from 16 views at each switch distance, at twice the game's draw size. Decimation leaves 21 to 32 tiny faces per scene with no UV area (PaintedMetal_Darker); the Main meshes have 12 such faces and 8 weld-bead faces from the builders.
 - **Build stages** (`tools/build_stages.py`, run on the freeze file): BS1 20,340, BS2 17,408, BS3 18,763 triangles (head 6,040 / 5,336 / 5,148). The radome's 400-face hull had no face wide enough to frame, so BS1 and BS2 showed it solid: it is now a 16-sided loft through the shell's outer profile (skirt, wall, the seam at z 2.53, two dome bands, a crown cap), framed whole in BS1 and BS2 and above the seam in BS3. BS1's barrels are a framed six-sided cylinder. BS3 decal snap clean. Renders show every stage's outline whole and nothing floating.
-- **Collision** (`tools/collision.py`, Hurricane's method): `Collision_Base` (box, the plinth cell), `Collision_Turntable` (24-sided, r 2.74), `Collision_Body` (r 2.2 to z 0.66, then in to r 1.3 at z 0.90), `Collision_Radome` (the shell's profile, widened to r 1.3 from the plate to z 2.10). The sight's line of sight set them (HANDOFF, "Line of sight from the sight"): the radome piece holds the scope's whole sweep (r 0.96 to 1.26, z 1.60 to 2.04 over −15..80°), and the body stays under every ray from it, so the pods' tops and the radome plate are left out. `check()`: no ray from the scope at −15..80°, in any direction, meets a shape that does not hold its start; the gun scopes never enter a shape; all inside the 3 × 3 × 3 box, with UVs, objects at the origin.
+- **Collision** (`tools/collision.py`, Thor's method): `Collision_Base` (box, the plinth cell), `Collision_Turntable` (24-sided, r 2.74), `Collision_Body` (r 2.2 to z 0.66, then in to r 1.3 at z 0.90), `Collision_Radome` (the shell's profile, widened to r 1.3 from the plate to z 2.10). The sight's line of sight set them (HANDOFF, "Line of sight from the sight"): the radome piece holds the scope's whole sweep (r 0.96 to 1.26, z 1.60 to 2.04 over −15..80°), and the body stays under every ray from it, so the pods' tops and the radome plate are left out. `check()`: no ray from the scope at −15..80°, in any direction, meets a shape that does not hold its start; the gun scopes never enter a shape; all inside the 3 × 3 × 3 box, with UVs, objects at the origin.
 - **In game:** the radome piece rests on a Havok ray that starts inside a convex shape not hitting it [SOFT]. Check that the sight takes a missile at high and low pitch; if it never does, delete `Collision_Radome` and re-export.
 - **Next:** export every scene, with the owner's go.
 
@@ -658,7 +658,7 @@ Owner: the stages should show the body legs' X, and the azimuth drive motors and
 ## 2026-12-02 — Icon (owner: "Yes, render icon", then "why is it blue?")
 
 - **Render:** se-dev-seut's `icon_render_bg.py` in a background Blender, `--subparts --fit 0.85`, 256 × 256, SEUT's saved camera (20° up, 45° around), fill 0.84. Written to `Content\Textures\GUI\Icons\GVK_AvengerTurret.png`, which the SBC already names.
-- **Full colour:** the first render came out blue, because the main scene's `renderColorOverlay` was off and SEUT's icon rig then applies its blue filter, the look of Keen's icons before Warfare III. The owner asked why it was blue; the Hurricane and Heavy Turret Mount icons are full colour (owner's pick for the Hurricane, 2026-11-10). `renderColorOverlay` is now on and saved in `AvengerTurret.blend`, and the icon is the full-colour render, SEUT's rig otherwise as built, as the Hurricane's.
+- **Full colour:** the first render came out blue, because the main scene's `renderColorOverlay` was off and SEUT's icon rig then applies its blue filter, the look of Keen's icons before Warfare III. The owner asked why it was blue; the Thor and Heavy Turret Mount icons are full colour (owner's pick for the Thor, 2026-11-10). `renderColorOverlay` is now on and saved in `AvengerTurret.blend`, and the icon is the full-colour render, SEUT's rig otherwise as built, as the Thor's.
 - **Weapon Studio:** the four Avenger icons in `studio/icons` (`GVK_AvengerGatlingTurret*`, `L__Gatling_Avenger_Turret*`) are the same render at 128 × 128. All Studio test suites pass.
 
 ## 2026-12-02 — Export fix: zero normals (owner: Icon Studio drew the plinth frame black, "why would those parts look any different than the heavy turret mount or the structural platforms it was kitbashed from?")
@@ -703,7 +703,7 @@ The 12-01 stage 10 ran only the buried-face cull's inside test. This pass ran th
 - **Pod hole:** each pod's front bevel strip (`ElL_GunPod`/`ElR_GunPod`, a 3.5 x 51 cm face with 12 corners, 8 of them in a line along one edge) reached the `.mwm` as one real triangle and a fan of zero-area ones, so half the strip was missing: a wedge of sky beside the mantlet, widest at the top. Found by reading the exported `.mwm` back against the .blend (scratchpad `mwm_vs_all.py`); the .blend itself always looked right. The cull is not involved: the strip and what lies behind it are the same at the 12-01 freeze.
 - **Fix:** `tools/triangulate.py` (new, in the run order before `drop_degenerate.py`) splits every exported, non-collision face into triangles in Blender, keeping every corner's normal, UVs and material: 126,591 faces to 212,071, normals unchanged against the checkpoint. `drop_degenerate.py` then removed 12 zero-area faces (`Base_PlinthBody`, `BS3`).
 - **Export:** all 7 scenes, 31 `.mwm`, deployed (`dotnet build -c Release`). Read back: no face of any Main model is missing. The LODs, which lost faces before (a 16 m² face on the base's LOD2), now differ from the .blend only where a bent face was split along its other diagonal, all within 5 cm, on the base's LOD1..3 (30/90/220 m).
-- **Sight pitch:** no WeaponCore weapon named `AvengerSight`, so nothing turned it. CoreParts now follow the 11-29 plan: `GVK_AvengerGatlingTurret_Aim` pitches `AvengerSight` from `muzzle_sight`/`scope_sight`, and the new hidden `GVK_AvengerGatlingTurret_PodDrive` (elevation only, `TrackTargets` off) pitches the pods. Build 0 errors; studio tests pass.
+- **Sight pitch:** no WeaponCore weapon named `AvengerSight`, so nothing turned it. CoreParts now follow the 11-29 plan: `GVK_AvengerTurret_Aim` pitches `AvengerSight` from `muzzle_sight`/`scope_sight`, and the new hidden `GVK_AvengerTurret_PodDrive` (elevation only, `TrackTargets` off) pitches the pods. Build 0 errors; studio tests pass.
 - **Background exports:** an SEUT error popup crashes a background Blender (`popup_menu_end`); the export script now prints SEUT reports instead. Run each export in a fresh Blender.
 - Checkpoint: `AvengerTurret_before_tri.blend` (session scratchpad).
 
@@ -734,7 +734,7 @@ The owner asked whether the pipeline is what a professional hard-surface artist 
 
 - **Aim chain** [HARD, WC source]: the sight picks the target; the pod drive and both guns copy it (`SessionUpdate.cs`, non-`TrackTargets` weapons follow `PrimaryWeapon`) and each aims from its own pivot with its own lead (`WeaponTracking.cs`, `targetPos - MyPivotPos`). The sight and pod drive fire `NATO_25x184mm_CenterAim`, a copy of the guns' round with the same speed and drop, so the leads match. The mantlets converge on the target down to about 8 m (±12° toe-in, pivots at x ±1.75). The guns fire within 10° of the target (owner: keep 10°).
 - **The offset:** WC's pivot is the elevation part's origin moved along the barrel's up to the muzzle part's box centre (`WeaponController.UpdatePivotPos`). For the pod drive that is ElevCenter's box centre, y −0.0185 from the trunnion; the firing bottom barrel is at y −0.095 (mantlet +0.06, `muzzle_missile_1/2` −0.155). The pods pitched so a line 7.65 cm above the firing barrels ran through the target, so rounds landed 7.65 cm low at every range.
-- **Fix:** `GVK_AvengerGatlingTurret_PodDrive` `HardWare.Offset = Vector(0, -0.0765, 0)`; WC adds it to the pivot along the elevation part's up (`Vector3D.Rotate`, y → the `Up` row). Built and deployed.
+- **Fix:** `GVK_AvengerTurret_PodDrive` `HardWare.Offset = Vector(0, -0.0765, 0)`; WC adds it to the pivot along the elevation part's up (`Vector3D.Rotate`, y → the `Up` row). Built and deployed.
 
 ## 2026-12-02 — Pod drive no longer drops the sight's target (owner: worse than the old model at hitting straight-fire Griffins at about 2 km)
 

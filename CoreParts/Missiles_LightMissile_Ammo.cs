@@ -223,7 +223,7 @@ namespace Scripts
                 missile.Trajectory.AccelPerSec = 225f;
                 missile.Trajectory.Smarts.Inaccuracy = 2f;
                 missile.Trajectory.Smarts.Aggressiveness = 4f;
-                missile.Trajectory.Smarts.MaxLateralThrust = 1.0;
+                missile.Trajectory.Smarts.MaxLateralThrust = 0.99;
                 missile.Trajectory.Smarts.OffsetRatio = 0f;
                 missile.Trajectory.Smarts.OffsetTime = 0;
                 missile.Trajectory.Smarts.OffsetMinRange = 0;

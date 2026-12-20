@@ -6,7 +6,7 @@ covers:
   - studio/data/economy_values.js
   - Content/Data/Blueprints.sbc
   - tests/test_ammo_cost.js
-checked: 2026-12-06
+checked: 2026-12-20
 ---
 
 # Ammo cost method
@@ -88,6 +88,8 @@ One per ammo family, as the Studio computes them. Each matches its live blueprin
 ## Where the live blueprints differ
 
 All 15 ship magazines with a blueprint match the method, assembly times included. The 5.56 mm interior round (about 730 → 380 SC, damage halved in 2023-05) and the Longsword (about 103,000 → 130,000 SC, fragments 8 → 10 in 2025-01) were repriced to their current damage on 2026-12-06. `tests/test_ammo_cost.js` keeps this true.
+
+The Heavy Cannon blueprint (`006_Ballistics_HeavyCannon`) is now named and iconed "305mm APHE" (`GVK_305mmShell.dds`), after the 2026-12-20 Thor rename (hub GVK-Settings#876); its recipe and price did not change. The same rename moved the curation keys of the Sentinel, Avenger and Thor to their `KharakArsenal_*` ids. The method itself (`studio/ammo_maths.js`) and the Inputs table are unchanged since 2026-12-07.
 
 The flak shell is priced on Impact Flak. Clip option C3 (PR GVK-Weapons-Pack #67, merged as de51dd3) scales its grid damage by 0.751, to 3,005 Impact damage, and the method reproduces its blueprint: 1,500 SC, 34 L, 210 kg and 14 s.
 

@@ -1,4 +1,4 @@
-"""Collision for the frozen Avenger (stage 10; an editor; HurricanePlatform/tools/collision.py's method).
+"""Collision for the frozen Avenger (stage 10; an editor; ThorTurret/tools/collision.py's method).
 
 Turret subparts get no physics, so every shape is in the main scene's `Collision - Main (GVK_AvengerTurret)`, each
 object at the origin with its points in block space, with real UVs. The head turns, so its shapes are hull prisms

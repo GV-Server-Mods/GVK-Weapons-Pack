@@ -6,12 +6,14 @@ covers:
   - CoreParts/Ballistics_Railgun_Ammo.cs
   - CoreParts/Lasers_AMS_Ammos.cs
   - CoreParts/Lasers_Light_Ammos.cs
+  - CoreParts/Missiles_HeavyMissile_Ammos.cs
+  - CoreParts/Missiles_LightMissile_Ammo.cs
   - CoreParts/Missiles_LightMissile_Animations_Griffin.cs
   - CoreParts/Missiles_Rocket_Weapons.cs
   - CoreParts/Missiles_Siege_Ammos.cs
   - CoreParts/Other_Flare_Weapons.cs
   - CoreParts/Other_Warheads_Ammos.cs
-checked: 2026-12-05
+checked: 2026-12-20
 ---
 
 # Weapon tuning notes
@@ -31,8 +33,12 @@ Why some values in the CoreParts definitions are what they are. These notes were
 
 - **`Lasers_AMS`**: a low-power purple pulse for point defence. Its `EnergyCost = 0.3` was set by eye: the damage spreadsheet works from `BaseDamage`, but this ammo only deals `HealthHitModifier` damage to missiles.
 - **`Lasers_Laser_Light_LG`**: styled as the blue Receptor laser.
-- **`LargeCalibreAmmo`**: the HE tracer color (`Color(40, 40, 32)`) is meant as yellow-red.
+- **`LargeCalibreAmmo`**: the base shell's tracer is the dark `Color(40, 40, 32)`; the `LargeCalibreAmmoHE` copy (155 HE) overrides it with the red-orange `Color(60, 20, 5)` and the `MD_BulletGlowMedRed` glow.
 - **`Missiles_Siege_Fragment`**: its effect is purely visual.
+
+## Smart missile steering
+
+`MaxLateralThrust` is 0.99 on the Tuukka HE (`Missiles_HeavyMissile_Ammos.cs`), the Longsword MIRV (`Missiles_Siege_Ammos.cs`) and Griffin HE (Straight) (`Missiles_LightMissile_Ammo.cs`); it was 1 until 2026-12-20 (hub GVK-Settings#893). On the Workshop WeaponCore (`0b0b547`) the field is a turn limit in radians per tick: with `SteeringLimit = 0`, a value of 1 or more leaves the round with no thrust or steering after launch. Keep it under 1 on any Smart ammo with `SteeringLimit = 0` (se-dev-weaponcore `references/quirks.md` §8). The other missiles, torpedoes and drones already sit below 1 (0.5 to 0.8).
 
 ## Shared definitions
 

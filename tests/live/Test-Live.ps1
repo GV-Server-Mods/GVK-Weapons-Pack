@@ -56,7 +56,7 @@ if (Test-Path -LiteralPath $pack) { Remove-Item -LiteralPath $pack -Recurse -For
 $oldMdk = $env:MdkArguments
 $env:MdkArguments = "-output `"$pack`""
 try {
-    dotnet build (Join-Path $root 'GVK_Weapons.csproj') -c Release -nologo -v q
+    dotnet build (Join-Path $root 'GVK_Weapons.csproj') -c Release -p:MdkInteractive=no -nologo -v q
     if ($LASTEXITCODE -ne 0) { throw "MDK2 pack failed" }
 }
 finally { $env:MdkArguments = $oldMdk }

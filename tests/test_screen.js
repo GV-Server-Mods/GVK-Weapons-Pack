@@ -41,7 +41,7 @@ const r = studio.run(`(() => {
   // PD-only hero
   sw('L__PD_Laser'); out.pd = { sus: t('outSustainedDps'), type: t('teleDpsType'), eff: t('outEffectiveDps') };
   currentBatteryMultiplier = 4; sw('L__PD_Laser'); out.pd4 = t('outSustainedDps'); currentBatteryMultiplier = 1;
-  sw('L__Gatling_Turret'); out.pdCtl = { sus: t('outSustainedDps'), eff: t('outEffectiveDps') };
+  sw('L__Gatling_Sentinel_Turret'); out.pdCtl = { sus: t('outSustainedDps'), eff: t('outEffectiveDps') };
   // Fixed mounts
   sw('L__MAC_Gun'); out.mac = { trav: t('outTraverseDeg'), az: t('outTraverseAzEl'), tol: t('outAimingTolerance'), tolD: t('outAimingToleranceDetail'),
     track: calculateWeaponMetrics(activeWeapon).tracking, cargo: t('outMagReload') };
@@ -50,7 +50,7 @@ const r = studio.run(`(() => {
   const magLines = () => { const s = h('outMagDamageSub') || ''; return { eff: (s.match(/metric-sub-eff">([^<]*)/) || [])[1] || '', base: (s.match(/metric-sub-base">([^<]*)/) || [])[1] || '' }; };
   sw('L__Cannon_Turret', 'LargeCalibreAmmo'); out.magCannon = magLines(); out.rangeCannon = t('pillarRangeRadar');
   sw('L__Heavy_Cannon_Thor_Turret'); out.magThor = magLines();
-  sw('L__Gatling_Turret'); out.magGat = magLines();
+  sw('L__Gatling_Sentinel_Turret'); out.magGat = magLines();
   sw('L__Cannon_Gun'); out.rangeGun = t('pillarRangeRadar');
   // Cargo continuous-fire time per gun
   sw('L__ARYXCycloneCannon'); out.cargoAryx = t('outMagReload');
@@ -143,7 +143,7 @@ const link = (search) => {
 const p = link('?gun=LargeBlockMediumCalibreTurret&vs=KharakArsenal_SentinelTurret&ammo=Ballistics_Flak_HE');
 check('Share link opens the gun, ammo and benchmark it names',
   p.gun === 'L__Flak_Turret' && p.ammo === 'Ballistics_Flak_HE' && p.select === 'Ballistics_Flak_HE' && /^3,005/.test(trim(p.mag))
-  && p.bench === 'L__Gatling_Turret' && p.benchAmmo === 'NATO_25x184mm' && p.legend === '*Gatling* Sentinel Turret [NATO 25mm]', p);
+  && p.bench === 'L__Gatling_Sentinel_Turret' && p.benchAmmo === 'NATO_25x184mm' && p.legend === '*Gatling* Sentinel Turret [NATO 25mm]', p);
 check('Share link round trip keeps the ammo', p.share === 'Ballistics_Flak_HE', p.share);
 const legacy = link('?gun=LargeBlockMediumCalibreTurret&ammo=Impact%20Flak');
 check('Legacy link with an ammo display name still resolves (Impact Flak → Ballistics_Flak_HE)', legacy.ammo === 'Ballistics_Flak_HE', legacy);

@@ -3,7 +3,7 @@
 The model and WeaponCore setup behind `KharakArsenal_AvengerTurret` ("*Gatling* Avenger Turret") and
 `KharakArsenal_AvengerTurret_NPC`: a 3 x 3 x 3 large-grid point-defence turret with twin 6-barrel gatlings, a squat
 straight-walled radome and an armoured plinth, on vanilla materials and built to the Sentinel's standard
-(`Source/GatlingTurret/design.md`). It replaced the old `HWK_TwinPointDefense` model. Reference photos:
+(`Source/SentinelTurret/design.md`). It replaced the old `HWK_TwinPointDefense` model. Reference photos:
 `ref_avenger_high3q.jpg`, `ref_avenger_low3q.png`, `ref_avenger_side.png`, local only until the owner says they can
 go in a public repo. How to change the frozen model: `HANDOFF.md`.
 
@@ -34,8 +34,8 @@ The sight drum, recessed in the radome's front, is the aim weapon; the two guns 
 
 | Entry | Moves | Notes |
 |---|---|---|
-| `GVK_AvengerGatlingTurret_Aim` | Azimuth `AvengerAzimuth`, elevation `AvengerSight` | Tracks and controls the turret, never fires; elevation -15 to +80 degrees |
-| `GVK_AvengerGatlingTurret_PodDrive` | Elevation `AvengerElevCenter` only | Hidden; follows the sight's target, never fires |
+| `GVK_AvengerTurret_Aim` | Azimuth `AvengerAzimuth`, elevation `AvengerSight` | Tracks and controls the turret, never fires; elevation -15 to +80 degrees |
+| `GVK_AvengerTurret_PodDrive` | Elevation `AvengerElevCenter` only | Hidden; follows the sight's target, never fires |
 | `_L`, `_R` | Toe-in on `AvengerMantletL/R` | The guns; +-20 degrees at 0.003 rad/tick (owner, 2026-12-02) |
 
 - The pods pitch on `AvengerElevCenter`; the mantlets and barrels toe in and out inside each pod's well. The
@@ -52,7 +52,7 @@ The sight drum, recessed in the radome's front, is the aim weapon; the two guns 
 
 ## Owner decisions
 
-- **Plinth:** the Heavy Turret Mount's body with the Hurricane's ports, crossbars, keypads and ring trench. The
+- **Plinth:** the Heavy Turret Mount's body with the Thor's ports, crossbars, keypads and ring trench. The
   azimuth ring sits low in the trench, with no stepped barbette; a taller body raises the barrels instead.
 - **Frame:** open braced X frames, legs inward, never boxed-in walls.
 - **Guns:** the Sentinel's barrels, flash hiders and mantlets 1:1, barrels 0.75 m longer and set 0.20 m into the

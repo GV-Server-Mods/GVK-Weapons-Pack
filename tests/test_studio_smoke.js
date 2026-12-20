@@ -527,7 +527,7 @@ check('Ammo Maths: Heavy Cannon = SBC (400 L, 4000 kg, 150 s, 44000 / 132000 SC,
 check('Ammo Maths: Railgun = SBC (130 L, 1300 kg, 38 s, 30000 / 90000 SC, 30.8 RUs, 0% drift)',
   !!am.rail && eq([am.rail.vol, am.rail.mass, am.rail.craft, am.rail.price, am.rail.adj, am.rail.rus], [130, 1300, 38, 30000, 90000, 30.8])
   && Math.abs(am.rail.drift) < 0.01);
-const gl = (am.gatRows || []).find((w) => w.def === 'LargeGatlingTurret'), ga = (am.gatRows || []).find((w) => w.def === 'GVK_AvengerGatlingTurret_L');
+const gl = (am.gatRows || []).find((w) => w.def === 'LargeGatlingTurret'), ga = (am.gatRows || []).find((w) => w.def === 'GVK_AvengerTurret_L');
 check('Suggested InventorySize is per weapon, ÷ 0.75 WC fill: Gatling N=4 -> 0.36 kL, Avenger L N=7 -> 0.62 kL (short at 0.45)',
   !!gl && !!ga && gl.n === 4 && gl.inv === 0.36 && !gl.short && ga.n === 7 && ga.inv === 0.62 && ga.short, am.gatRows);
 const sgg = (am.gatRows || []).find((w) => w.def === 'SmallGatlingGun');

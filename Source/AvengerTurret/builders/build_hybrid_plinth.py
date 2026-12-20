@@ -1,13 +1,13 @@
 """Avenger plinth: the finished Heavy Turret Mount (Source/HeavyTurretMount/GVK_HeavyTurretMount_3x3x1.blend),
-kitbashed, with the Hurricane plinth's cargo ports (owner, 2026-11-29: "rebuild the plinth using the latest
+kitbashed, with the Thor plinth's cargo ports (owner, 2026-11-29: "rebuild the plinth using the latest
 version of the heavy turret mount", only the trough and cargo-style ports changing).
 
 - Body and decals: the heavy mount's own, moved down 2.5 m so the plinth spans z -3.75..-1.25.
-- Side ports: each side's centre is cut along the old shroud's outline and given the Hurricane's surround
-  (plinth_surround.py), with a backing plate behind the port; the Hurricane's cargo ports and keypads go in it.
-- Top: the heavy mount's top port goes; a ring trench in the Hurricane's profile takes the azimuth coin
+- Side ports: each side's centre is cut along the old shroud's outline and given the Thor's surround
+  (plinth_surround.py), with a backing plate behind the port; the Thor's cargo ports and keypads go in it.
+- Top: the heavy mount's top port goes; a ring trench in the Thor's profile takes the azimuth coin
   (plinth_trench.py).
-- Bottom: the Hurricane's cargo port (Pl_Port_D) in the heavy mount's bottom port opening.
+- Bottom: the Thor's cargo port (Pl_Port_D) in the heavy mount's bottom port opening.
 Run from tools/rebuild_plinth.py, then tools/split_subparts.py.
 """
 import math
@@ -22,10 +22,10 @@ import plinth_surround as PS
 import plinth_trench as PT
 
 HTM_BLEND = os.path.join(C.REPO_DIR, "Source", "HeavyTurretMount", "GVK_HeavyTurretMount_3x3x1.blend")
-HURRICANE_BLEND = os.path.join(C.REPO_DIR, "Source", "HurricanePlatform", "HurricanePlatform.blend")
+THOR_BLEND = os.path.join(C.REPO_DIR, "Source", "ThorTurret", "ThorTurret.blend")
 HTM_OBJECTS = ("Body", "Decals_Atlas4_Colorable", "Decals_Atlas3_Colorable", "Decals_Atlas3_Darker", "Decals_Atlas2",
                "Decals_Atlas4_Darker", "Decals_Durability_Atlas3_Colorable")
-# Hurricane objects and the shift that brings each from its 6.25 m faces to the plinth's 3.75 m
+# Thor objects and the shift that brings each from its 6.25 m faces to the plinth's 3.75 m
 PORTS = {"F": (0.0, 2.5, 0.0), "B": (0.0, -2.5, 0.0), "L": (-2.5, 0.0, 0.0), "R": (2.5, 0.0, 0.0)}
 BACKING = (3.40, 3.44, 0.98)      # plate behind each side port: n from, n to, half size
 
@@ -108,7 +108,7 @@ def _merge_flat(body_ob):
 
 
 def _seat_decals(obj, solids, gap=0.0015, reach=0.03):
-    """Move each loose decal island of `obj` along its normal to `gap` over the surface behind it. The Hurricane's
+    """Move each loose decal island of `obj` along its normal to `gap` over the surface behind it. The Thor's
     keypad frame screws float about 9 mm over their plate, and decal_snap.py only lifts decals that sit too low.
     Objects are baked (identity world), so mesh coordinates are world."""
     from mathutils.bvhtree import BVHTree
@@ -177,7 +177,7 @@ def build_hybrid_plinth(col, d):
     for s, sh in PORTS.items():
         for pre in ("Pl_Port_", "Pl_Keypad_", "Pl_KeypadFrame_"):
             wanted[pre + s] = sh
-    loaded = _append_objects(HURRICANE_BLEND, list(wanted), col)
+    loaded = _append_objects(THOR_BLEND, list(wanted), col)
     for name, obj in loaded.items():
         obj.name = name
         _bake_shift(obj, Vector(wanted[name]))
