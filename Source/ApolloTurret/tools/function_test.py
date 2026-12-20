@@ -11,16 +11,19 @@ at the origin and turned 180 degrees about Z, so the muzzle points +Y; the azimu
 faces"). Dummies on the elevation part: muzzle_projectile_1 at the launch ring's centre inside the barrel (the owner,
 2026-12-19: "make the projectile muzzle inside the barrel right at the round emissive part"), scope 3 cm past the
 barrel's tip, where WeaponCore's line-of-sight checks start, and camera; the conveyor and
-terminal detectors stay on the base, and detector_inventory_1 covers the prow's ACCESS 01 hatch (stage 2 decision 6;
-no outline yet). The look test's two collision boxes go on the base, which holds all of a vanilla turret's
-collision. The block's SBC and its WeaponCore definition live in the test mod, written by hand. Then export with
-the skill's tool in a fresh background Blender, subparts first:
+terminal detectors stay on the base, and detector_inventory_1 covers the prow's ACCESS 01 hatch (stage 2 decision 6),
+outlined by the hatch's own seam ring split off as AccessHatch_section_1 (se-dev-blender, interaction-highlights,
+"Flush decal-only highlight meshes"). The look test's two collision boxes go on the base, which holds all of a
+vanilla turret's collision. The block's SBC and its WeaponCore definition live in the test mod, written by hand.
+`finalize_production.py` runs the same split (`split_turret`) for the real block. Then export in a fresh background
+Blender, subparts first:
 
-    blender -b <out>.blend --python <se-dev-blender>/scripts/export_scenes.py -- --sbc none
+    blender -b <out>.blend --python export_turret.py -- --sbc none
 """
 import math
 import os
 import sys
+from dataclasses import dataclass
 
 import bmesh
 import bpy
@@ -44,13 +47,16 @@ TEXT_MATERIAL = "TextAtlasDark"
 RING = "Breech_LaunchRingEmissive"      # the muzzle sits at its centre
 SCOPE_PAST = 0.03                        # the scope ahead of the barrel's tip, clear of the gun
 R180 = Matrix.Rotation(math.pi, 4, 'Z')
+HATCH_SECTION = "AccessHatch_section_1"
+HATCH_SEAMS = "Decals_Plate_Atlas4_Colorable"   # the hatch's seam ring lies in it
+TEST_MOD = r"%APPDATA%\SpaceEngineers\Mods\GVK_ApolloTest"
 
-argv = sys.argv[sys.argv.index("--") + 1:]
-SUBTYPE = argv.pop(argv.index("--subtype") + 1) if "--subtype" in argv else "GVK_ApolloTestTurret"
-argv = [a for a in argv if a != "--subtype"]
-OUT = os.path.abspath(argv[0])
-MOD = argv[1] if len(argv) > 1 else os.path.expandvars(r"%APPDATA%\SpaceEngineers\Mods\GVK_ApolloTest")
-EXPORT = os.path.join(MOD, "Models", SUBTYPE)
+
+@dataclass
+class Split:
+    base: bpy.types.Scene
+    azimuth: bpy.types.Scene
+    elevation: bpy.types.Scene
 
 
 def window() -> bpy.types.Window:
@@ -61,14 +67,14 @@ def seut_collection(scene: bpy.types.Scene, kind: str) -> bpy.types.Collection:
     return next(c for c in bpy.data.collections if c.seut.scene is scene and c.seut.col_type == kind)
 
 
-def configure(scene: bpy.types.Scene, subtype: str, kind: str) -> bpy.types.Scene:
+def configure(scene: bpy.types.Scene, subtype: str, kind: str, mod: str, export: str) -> bpy.types.Scene:
     """SEUT settings for one exported scene; SEUT's subtypeId handler renames the window's scene, so name it here."""
     s = scene.seut
     s.sceneType, s.subtypeId, s.gridScale = kind, subtype, 'large'
     scene = next(sc for sc in bpy.data.scenes if sc.seut.subtypeId == subtype)
     scene.name = subtype
     s = scene.seut
-    s.mod_path, s.export_exportPath = MOD, EXPORT
+    s.mod_path, s.export_exportPath = mod, export
     s.export_sbc_type, s.export_deleteLooseFiles = 'none', True
     s.export_largeGrid, s.export_smallGrid = True, False
     s.linkSubpartInstances = False
@@ -187,6 +193,43 @@ def hatch_frame(base: list[bpy.types.Object]) -> Matrix:
     return frame
 
 
+def keep_faces(me: bpy.types.Mesh, keep: set[int]) -> bpy.types.Mesh:
+    """A copy of me holding only the faces in keep (materials, UVs and attributes kept)."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in keep], context='FACES')
+    out = me.copy()
+    bm.to_mesh(out)
+    bm.free()
+    return out
+
+
+def hatch_section(base: list[bpy.types.Object], frame: Matrix) -> bpy.types.Object:
+    """The hatch's seam ring split off its decal object: the flush mesh the inventory point outlines."""
+    src = next(o for o in base if o.name == HATCH_SEAMS)
+    if src.modifiers:
+        raise SystemExit("%s has modifiers; the split would lose them" % src.name)
+    to_hatch = frame.inverted() @ src.matrix_world
+    half_x, half_y = HATCH[0] / 2 + 0.02, HATCH[1] / 2 + 0.02
+    ring = set()
+    for p in src.data.polygons:
+        c = to_hatch @ p.center
+        if abs(c.x) <= half_x and abs(c.y) <= half_y and abs(c.z) < 0.02:
+            ring.add(p.index)
+    if not ring:
+        raise SystemExit("the ACCESS 01 hatch's seam ring was not found in %s" % src.name)
+    section = bpy.data.objects.new(HATCH_SECTION, keep_faces(src.data, ring))
+    for col in src.users_collection:
+        col.objects.link(section)
+    for key in src.keys():  # noqa: SIM118 (an ID's custom properties)
+        section[key] = src[key]
+    section.matrix_world = src.matrix_world.copy()
+    src.data = keep_faces(src.data, set(range(len(src.data.polygons))) - ring)
+    print("FUNCTEST hatch outline: %d seam faces from %s" % (len(ring), src.name))
+    return section
+
+
 def add_collision(scene: bpy.types.Scene) -> None:
     """The look test's boxes; the window shows the scene first, or the rigid body operator crashes Blender."""
     window().scene = scene
@@ -216,7 +259,9 @@ def wire_highlights(main: bpy.types.Collection) -> None:
             e.seut.highlight_objects.add().obj = bpy.data.objects[name]
 
 
-def main() -> None:
+def split_turret(subtype: str, mod: str, out: str) -> Split:
+    """The one-scene build as the turret's three SEUT scenes, with its dummies, detectors and collision, saved to out."""
+    export = os.path.join(mod, "Models", subtype)
     base_scene = next(sc for sc in bpy.data.scenes if sc.seut.sceneType == 'mainScene')
     base_main = seut_collection(base_scene, 'main')
     for ob in [o for o in base_main.all_objects if o.type == 'MESH' and o.hide_render]:
@@ -235,16 +280,17 @@ def main() -> None:
     camera_y = front_of(parts[AZIMUTH], el_pivot.z) - CAMERA_AHEAD
     camera = Vector((0.0, camera_y, top_over(parts[ELEVATION], camera_y) + CAMERA_ABOVE))
     hatch = hatch_frame(parts[""])
+    parts[""].append(hatch_section(parts[""], hatch))
 
-    base_scene = configure(base_scene, SUBTYPE, 'mainScene')
-    az_scene = configure(bpy.data.scenes.new("tmp_az"), SUBTYPE + "_Azimuth", 'subpart')
-    el_scene = configure(bpy.data.scenes.new("tmp_el"), SUBTYPE + "_Elevation", 'subpart')
+    base_scene = configure(base_scene, subtype, 'mainScene', mod, export)
+    az_scene = configure(bpy.data.scenes.new("tmp_az"), subtype + "_Azimuth", 'subpart', mod, export)
+    el_scene = configure(bpy.data.scenes.new("tmp_el"), subtype + "_Elevation", 'subpart', mod, export)
     move_part(parts[AZIMUTH], az_scene, az_pivot, AZ_ROOT)
     move_part(parts[ELEVATION], el_scene, el_pivot, EL_ROOT)
 
     detectors = [o for o in base_main.all_objects if o.type == 'EMPTY' and o.name.startswith("detector_")]
     world = {o.name: o.matrix_world.copy() for o in parts[""] + detectors}
-    for name in ("muzzle_projectile_1", ELEVATION, AZIMUTH, SUBTYPE if SUBTYPE in bpy.data.objects else "",
+    for name in ("muzzle_projectile_1", ELEVATION, AZIMUTH, subtype if subtype in bpy.data.objects else "",
                  "GVK_ApolloTurret"):
         if name in bpy.data.objects:
             bpy.data.objects.remove(bpy.data.objects[name])
@@ -252,6 +298,7 @@ def main() -> None:
     place(parts[""] + detectors, base_root, world)
     size = Matrix.Diagonal((HATCH[0] + 2 * HATCH_PAST, HATCH[1] + 2 * HATCH_PAST, HATCH_DEPTH, 1.0))  # the unit box
     inventory = new_empty("detector_inventory_1", base_main, hatch @ size, base_root, 'CUBE', 0.5)
+    inventory["highlight"] = HATCH_SECTION
     wire_highlights(base_main)
 
     az_main, el_main = seut_collection(az_scene, 'main'), seut_collection(el_scene, 'main')
@@ -265,16 +312,16 @@ def main() -> None:
     camera_ob = new_empty("camera", el_main, Matrix.Translation(R180 @ (camera - el_pivot)), el_root)
     add_collision(base_scene)
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    os.makedirs(EXPORT, exist_ok=True)    # SEUT refuses a mod path that does not exist
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    os.makedirs(export, exist_ok=True)    # SEUT refuses a mod path that does not exist
     window().scene = base_scene
-    bpy.ops.wm.save_as_mainfile(filepath=OUT)
+    bpy.ops.wm.save_as_mainfile(filepath=out)
     link_subpart(barrels, az_scene, el_scene)
     link_subpart(turret, base_scene, az_scene)
     for scene in (el_scene, az_scene, base_scene):    # the moved objects' world matrices, as saved and read back
         window().scene = scene
         scene.view_layers[0].update()
-    bpy.ops.wm.save_as_mainfile(filepath=OUT)
+    bpy.ops.wm.save_as_mainfile(filepath=out)
     print("FUNCTEST scenes %s: base %d meshes, azimuth %d, elevation %d; pivots az %s el %s" % (
         [base_scene.name, az_scene.name, el_scene.name], len(parts[""]), len(parts[AZIMUTH]), len(parts[ELEVATION]),
         tuple(round(c, 3) for c in az_pivot), tuple(round(c, 3) for c in el_pivot)))
@@ -283,7 +330,17 @@ def main() -> None:
         print("FUNCTEST empty %s in %s at %s (block %s)" % (
             e.name, e.users_collection[0].name, tuple(round(c, 3) for c in e.matrix_world.translation),
             tuple(round(c, 3) for c in block.get(e, e.matrix_world.translation))))
-    print("FUNCTEST export to %s" % EXPORT)
+    print("FUNCTEST export to %s" % export)
+    return Split(base_scene, az_scene, el_scene)
 
 
-main()
+def main() -> None:
+    argv = sys.argv[sys.argv.index("--") + 1:]
+    subtype = argv.pop(argv.index("--subtype") + 1) if "--subtype" in argv else "GVK_ApolloTestTurret"
+    argv = [a for a in argv if a != "--subtype"]
+    mod = argv[1] if len(argv) > 1 else os.path.expandvars(TEST_MOD)
+    split_turret(subtype, mod, os.path.abspath(argv[0]))
+
+
+if __name__ == "__main__":
+    main()
