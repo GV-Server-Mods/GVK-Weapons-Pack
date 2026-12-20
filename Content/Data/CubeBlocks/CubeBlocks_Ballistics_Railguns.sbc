@@ -98,10 +98,6 @@
 				<MountPoint Side="Left" StartX="3.5" StartY="0.32" EndX="5.0" EndY="0.68"/>
 				<MountPoint Side="Right" StartX="1.28" StartY="0.0" EndX="1.72" EndY="0.67"/>
 				<MountPoint Side="Right" StartX="0.0" StartY="0.32" EndX="1.5" EndY="0.68"/>
-				<MountPoint Side="Top" StartX="0.0" StartY="0.0" EndX="0.28" EndY="1.5"/>
-				<MountPoint Side="Top" StartX="0.72" StartY="0.0" EndX="1.0" EndY="1.5"/>
-				<MountPoint Side="Bottom" StartX="0.0" StartY="3.5" EndX="0.28" EndY="5.0"/>
-				<MountPoint Side="Bottom" StartX="0.72" StartY="3.5" EndX="1.0" EndY="5.0"/>
 			</MountPoints>
 			<BuildProgressModels>
 				<Model BuildPercentUpperBound="0.33" File="Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun_BS1.mwm"/>
@@ -296,10 +292,6 @@
 				<MountPoint Side="Left" StartX="3.5" StartY="0.32" EndX="5.0" EndY="0.68"/>
 				<MountPoint Side="Right" StartX="1.28" StartY="0.0" EndX="1.72" EndY="0.67"/>
 				<MountPoint Side="Right" StartX="0.0" StartY="0.32" EndX="1.5" EndY="0.68"/>
-				<MountPoint Side="Top" StartX="0.0" StartY="0.0" EndX="0.28" EndY="1.5"/>
-				<MountPoint Side="Top" StartX="0.72" StartY="0.0" EndX="1.0" EndY="1.5"/>
-				<MountPoint Side="Bottom" StartX="0.0" StartY="3.5" EndX="0.28" EndY="5.0"/>
-				<MountPoint Side="Bottom" StartX="0.72" StartY="3.5" EndX="1.0" EndY="5.0"/>
 			</MountPoints>
 			<BuildProgressModels>
 				<Model BuildPercentUpperBound="0.33" File="Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun_BS1.mwm"/>
