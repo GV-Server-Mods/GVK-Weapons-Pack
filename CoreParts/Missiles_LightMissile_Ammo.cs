@@ -115,10 +115,10 @@ namespace Scripts
 				TotalAcceleration = 0,
 				Smarts = new SmartsDef
                 {
-                    SteeringLimit = 0,
+                    SteeringLimit = 90, // advanced steering: the nose follows the flight path (WC edc89ad); below 90 the weave eats the turn
                     Inaccuracy = 15f,
                     Aggressiveness = 3f,
-                    MaxLateralThrust = 0.08, // nose swing cap, rad/tick: lets the drunk offset swing read as a sway
+                    MaxLateralThrust = 0.08, // not read while SteeringLimit > 0
                     NavAcceleration = 0,
                     TrackingDelay = 20,
                     AccelClearance = false,

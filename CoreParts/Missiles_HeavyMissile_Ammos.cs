@@ -128,10 +128,10 @@ namespace Scripts
 				TotalAcceleration = 0,
                 Smarts = new SmartsDef
                 {
-                    SteeringLimit = 0,
+                    SteeringLimit = 90, // advanced steering: the nose follows the flight path (WC edc89ad); 90 keeps the full turn
                     Inaccuracy = 5f,
                     Aggressiveness = 2f,
-                    MaxLateralThrust = 0.15f, // nose swing cap, rad/tick: 0.05 made the Tuukka slow to re-aim (owner, G32)
+                    MaxLateralThrust = 0.15f, // not read while SteeringLimit > 0
                     NavAcceleration = 0f,
                     TrackingDelay = 5, // 200
                     AccelClearance = false,
@@ -147,7 +147,7 @@ namespace Scripts
                     OffsetMinRange = 0,
                     ScanRange = 2000,
                     NoSteering = false,
-                    MinTurnSpeed = 0,
+                    MinTurnSpeed = 80, // m/s; steering from a standstill jerks the nose up to 40 degrees a tick
                     AltNavigation = true,
                 },
 				Approaches = new []
