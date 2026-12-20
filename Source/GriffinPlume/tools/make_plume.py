@@ -52,13 +52,13 @@ def shock_core(rng: np.random.Generator) -> np.ndarray:
         in_cell = (X >= edges[i]) & (X < edges[i + 1])
         phase = (X[in_cell] - edges[i]) / (edges[i + 1] - edges[i])
         shape = 1 - phase if i == 0 else 1 - np.abs(2 * phase - 1)
-        half_width[in_cell] = 0.45 * 0.88 ** i * shape
+        half_width[in_cell] = 0.32 * 0.88 ** i * shape
         brightness[in_cell] = 0.82 ** i * (0.9 + 0.1 * rng.random())
     end = edges[CELLS + 1]
     brightness *= np.clip((end - X) / 0.05, 0, 1)
-    diamonds = cross_profile(half_width + 0.02, 0.6) * brightness[None, :]
+    diamonds = cross_profile(half_width + 0.01, 0.4) * brightness[None, :]
     spine_fade = np.clip(1 - X / end, 0, 1)
-    spine = cross_profile(0.07 * spine_fade + 1e-3, 0.8) * (0.25 * spine_fade)[None, :]
+    spine = cross_profile(0.05 * spine_fade + 1e-3, 0.8) * (0.08 * spine_fade)[None, :]
     return np.clip(np.maximum(diamonds, spine), 0, 1)
 
 
