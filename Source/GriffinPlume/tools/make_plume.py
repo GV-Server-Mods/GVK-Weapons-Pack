@@ -88,11 +88,16 @@ def smoke_lead_in(rng: np.random.Generator) -> np.ndarray:
     return np.clip(shape * opacity[None, :] * billow[None, :], 0, 1)
 
 
-def save(shape: np.ndarray, path: Path, white: bool = False) -> None:
+def save(shape: np.ndarray, path: Path, smoke: bool = False) -> None:
     """Save as RGBA. SE billboards add texture RGB × Color as light whatever the alpha, so a flame's RGB is its
-    shape and its alpha a stronger copy, so the body hides the sky; `white` keeps RGB at 1 like WeaponTrail.dds."""
-    rgb = np.ones_like(shape) if white else shape
-    alpha = shape if white else np.clip(shape * FLAME_COVERAGE, 0, 1)
+    shape and its alpha a stronger copy, so the body hides the sky. Smoke ramps RGB up with the fade-in to 1 at
+    FULL_AT, like WeaponTrail.dds, so its faint start adds no reddish haze."""
+    if smoke:
+        rgb = np.broadcast_to(np.clip(X / FULL_AT, 0, 1)[None, :], shape.shape)
+        alpha = shape
+    else:
+        rgb = shape
+        alpha = np.clip(shape * FLAME_COVERAGE, 0, 1)
     rgba = np.dstack([rgb, rgb, rgb, alpha])
     Image.fromarray((rgba * 255).round().astype(np.uint8), "RGBA").save(path)
 
@@ -104,7 +109,7 @@ def main() -> None:
         rng = np.random.default_rng(100 + frame)
         save(envelope(rng), out_dir / f"MD_GriffinPlume_{frame}.png")
         save(shock_core(rng), out_dir / f"MD_GriffinShockCore_{frame}.png")
-    save(smoke_lead_in(np.random.default_rng(200)), out_dir / "MD_GriffinSmokeLeadIn.png", white=True)
+    save(smoke_lead_in(np.random.default_rng(200)), out_dir / "MD_GriffinSmokeLeadIn.png", smoke=True)
 
 
 if __name__ == "__main__":
