@@ -16,7 +16,7 @@ The rocket flame on the Griffin missiles (Griffin HE and Griffin Straight, `Core
 
 ## Textures
 
-- 512×64 RGBA, BC7, in `Content/Textures/Particles`. That is finer than the flame covers on screen except from right beside the missile.
+- 1024×256 RGBA, BC7, in `Content/Textures/Particles`, about 350 KB each with mipmaps (2.9 MB in all). Raised from 512×64 because, in game, the flame edges and diamonds looked stair-stepped. The noise that wobbles the outline is eased between its points, so the edges have no kinks.
 - **How SE blends them** (`Content/Shaders/Transparent/Billboards.hlsl` `CalculateColor`, `OIT/Globals.hlsli`): the pixel is texture × `Color` and is treated as premultiplied. RGB is added as light whatever the alpha; alpha only sets how much background is hidden, and pixels with alpha 0 are skipped.
   - **The flames:** RGB holds the shape, so the glow fades toward the edges and tip. Alpha is the shape × 1.6 (`FLAME_COVERAGE`), so the body hides the sky.
   - **What went wrong before:** round 2 had near-white RGB with the shape only in alpha. Every part of the flame glowed equally, out to a hard outline, and orange light over the visible blue sky showed pink.

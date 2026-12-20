@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-WIDTH, HEIGHT = 512, 64
+WIDTH, HEIGHT = 1024, 256
 FRAMES = 4
 CELLS = 5
 TRAIL_TEXTURE = Path(__file__).resolve().parents[3] / "Content" / "Textures" / "Particles" / "WeaponTrail.dds"
@@ -23,10 +23,13 @@ X = np.linspace(0.0, 1.0, WIDTH)
 Y = np.linspace(-1.0, 1.0, HEIGHT)[:, None]
 
 
-def smooth_noise(rng: np.random.Generator, n: int, scale: float) -> np.ndarray:
-    """Return n samples of noise that varies over roughly `scale` samples."""
-    points = rng.normal(0, 1, int(n / scale) + 3)
-    return np.interp(np.linspace(0, len(points) - 3, n), np.arange(len(points)), points)
+def smooth_noise(rng: np.random.Generator, n: int, period: float) -> np.ndarray:
+    """Return n samples of noise that varies over roughly `period` of the axis, eased between points (no kinks)."""
+    points = rng.normal(0, 1, int(1 / period) + 3)
+    position = np.linspace(0, len(points) - 3, n)
+    index = np.floor(position).astype(int)
+    blend = (1 - np.cos((position - index) * np.pi)) / 2
+    return points[index] * (1 - blend) + points[index + 1] * blend
 
 
 def cross_profile(half_width: np.ndarray, softness: float) -> np.ndarray:
@@ -39,9 +42,9 @@ def envelope(rng: np.random.Generator) -> np.ndarray:
     """Orange outer flame: nozzle-wide, swells a little, then tapers to a point."""
     taper = np.clip(1 - (X - 0.18) / 0.82, 0, 1) ** 0.85
     swell = 0.34 + 0.28 * np.sin(np.clip(X / 0.18, 0, 1) * np.pi / 2)
-    half_width = np.where(X < 0.18, swell, 0.62 * taper) * (1 + 0.05 * smooth_noise(rng, WIDTH, 24))
-    falloff = (1 - X) ** 1.1 * (0.85 + 0.15 * smooth_noise(rng, WIDTH, 16))
-    streaks = 1 + 0.12 * smooth_noise(rng, HEIGHT, 4)[:, None]
+    half_width = np.where(X < 0.18, swell, 0.62 * taper) * (1 + 0.05 * smooth_noise(rng, WIDTH, 0.047))
+    falloff = (1 - X) ** 1.1 * (0.85 + 0.15 * smooth_noise(rng, WIDTH, 0.031))
+    streaks = 1 + 0.12 * smooth_noise(rng, HEIGHT, 0.0625)[:, None]
     return np.clip(cross_profile(half_width, 0.35) * falloff[None, :] * streaks, 0, 1)
 
 
@@ -81,7 +84,7 @@ def smoke_lead_in(rng: np.random.Generator) -> np.ndarray:
     source_y = centre + (Y - centre) / scale[None, :]
     shape = np.interp(source_y.ravel(), Y[:, 0], profile, left=0, right=0).reshape(source_y.shape)
     opacity = np.clip(X / FULL_AT, 0, 1) ** 1.6
-    billow = 1 + 0.15 * smooth_noise(rng, WIDTH, 20) * (1 - ease)
+    billow = 1 + 0.15 * smooth_noise(rng, WIDTH, 0.039) * (1 - ease)
     return np.clip(shape * opacity[None, :] * billow[None, :], 0, 1)
 
 
