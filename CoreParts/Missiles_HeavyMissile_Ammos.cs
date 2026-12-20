@@ -131,7 +131,7 @@ namespace Scripts
                     SteeringLimit = 0,
                     Inaccuracy = 5f,
                     Aggressiveness = 2f,
-                    MaxLateralThrust = 0.05f, // nose swing cap, rad/tick; the path turns slower (thrust-limited)
+                    MaxLateralThrust = 0.15f, // nose swing cap, rad/tick: 0.05 made the Tuukka slow to re-aim (owner, G32)
                     NavAcceleration = 0f,
                     TrackingDelay = 5, // 200
                     AccelClearance = false,
