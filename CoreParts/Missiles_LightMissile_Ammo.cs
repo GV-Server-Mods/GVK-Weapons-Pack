@@ -231,12 +231,24 @@ namespace Scripts
                             TimeRendered = 1,
                             AccelerationSizeMultiplier = 1f,
                         },
+                        new Line // smoke lead-in: fades in and widens from the nozzle to the trail's start, hiding the trail's hard square end; Color and Width match the trail
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.6f),
+                            P1 = Vector(x: 0f, y: 0f, z: 10.6f),
+                            Color = Color(red: 0.1f, green: 0.075f, blue: 0.075f, alpha: 0.75f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_GriffinSmokeLeadIn", },
+                            Width = 1.5f,
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
                     },
                     AdvTrails = new[]
                     {
-                        new Trail // smoke
+                        new Trail // smoke, starting where the lead-in reaches full width
                         {
-                            P0 = Vector(x: 0f, y: 0f, z: 2.6f),
+                            P0 = Vector(x: 0f, y: 0f, z: 10.6f),
                             Color = Color(red: 0.1f, green: 0.075f, blue: 0.075f, alpha: 0.75f),
                             FactionColor = DontUse,
                             BlendType = Standard,

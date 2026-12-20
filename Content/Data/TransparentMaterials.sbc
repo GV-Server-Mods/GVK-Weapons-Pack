@@ -233,6 +233,28 @@
 				<Y>1</Y>
 			</UVSize>
 		</TransparentMaterial>
+		<!-- Griffin smoke lead-in: fades in and widens from the nozzle; its far end matches WeaponTrail so the trail joins without a seam -->
+		<TransparentMaterial>
+			<Id>
+				<TypeId>TransparentMaterialDefinition</TypeId>
+				<SubtypeId>MD_GriffinSmokeLeadIn</SubtypeId>
+			</Id>
+			<AlphaMistingEnable>false</AlphaMistingEnable>
+			<AlphaSaturation>1</AlphaSaturation>
+			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
+			<IgnoreDepth>false</IgnoreDepth>
+			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
+			<Texture>Textures\Particles\MD_GriffinSmokeLeadIn.dds</Texture>
+			<UseAtlas>false</UseAtlas>
+			<UVOffset>
+				<X>0</X>
+				<Y>0</Y>
+			</UVOffset>
+			<UVSize>
+				<X>1</X>
+				<Y>1</Y>
+			</UVSize>
+		</TransparentMaterial>
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
