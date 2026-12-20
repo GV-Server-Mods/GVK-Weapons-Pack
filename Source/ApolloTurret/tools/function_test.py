@@ -8,7 +8,9 @@ A vanilla LargeMissileTurret like the old Apollo (`ARYXRailgunTurret`): the subp
 (azimuth) and `subpart_MissileTurretBarrels` (elevation). Each part's objects move to their own scene with its pivot
 at the origin and turned 180 degrees about Z, so the muzzle points +Y; the azimuth empty in the main scene is turned
 180 degrees back, so the placement ghost faces forward (se-dev-blender, modeling-rules.md, "Which way a subpart
-faces"). Dummies: muzzle_projectile_1 (also WeaponCore's scope) and camera on the elevation part; the conveyor and
+faces"). Dummies on the elevation part: muzzle_projectile_1 at the launch ring's centre inside the barrel (the owner,
+2026-12-19: "make the projectile muzzle inside the barrel right at the round emissive part"), scope 3 cm past the
+barrel's tip, where WeaponCore's line-of-sight checks start, and camera; the conveyor and
 terminal detectors stay on the base, and detector_inventory_1 covers the prow's ACCESS 01 hatch (stage 2 decision 6;
 no outline yet). The look test's two collision boxes go on the base, which holds all of a vanilla turret's
 collision. The block's SBC and its WeaponCore definition live in the test mod, written by hand. Then export with
@@ -39,6 +41,8 @@ CAMERA_AHEAD, CAMERA_ABOVE = 0.35, 0.12   # metres ahead of the drum's front and
 HATCH = (0.88, 0.64)                      # decals.ACCESS_HATCH: across, along its slope
 HATCH_PAST, HATCH_DEPTH = 0.02, 0.10      # the inventory detector past the hatch's edges, and its depth
 TEXT_MATERIAL = "TextAtlasDark"
+RING = "Breech_LaunchRingEmissive"      # the muzzle sits at its centre
+SCOPE_PAST = 0.03                        # the scope ahead of the barrel's tip, clear of the gun
 R180 = Matrix.Rotation(math.pi, 4, 'Z')
 
 argv = sys.argv[sys.argv.index("--") + 1:]
@@ -146,6 +150,11 @@ def top_over(objects: list[bpy.types.Object], y: float) -> float:
     return max(hits)
 
 
+def bounds_centre(ob: bpy.types.Object) -> Vector:
+    pts = [ob.matrix_world @ v.co for v in ob.data.vertices]
+    return Vector([(min(p[i] for p in pts) + max(p[i] for p in pts)) / 2 for i in range(3)])
+
+
 def front_of(objects: list[bpy.types.Object], z: float) -> float:
     """The frontmost (lowest y) point of the drum halves around height z."""
     return min((ob.matrix_world @ v.co).y for ob in objects for v in ob.data.vertices
@@ -214,7 +223,11 @@ def main() -> None:
         bpy.data.objects.remove(ob)    # the builders' cutters and helpers
     az_pivot = bpy.data.objects[AZIMUTH].matrix_world.translation.copy()
     el_pivot = bpy.data.objects[ELEVATION].matrix_world.translation.copy()
-    muzzle = bpy.data.objects["muzzle_projectile_1"].matrix_world.translation.copy()
+    bore = bpy.data.objects["muzzle_projectile_1"].matrix_world.translation.copy()    # the build's, near the tip
+    muzzle = bounds_centre(bpy.data.objects[RING])
+    barrel = bpy.data.objects[EL_ROOT]
+    tip = min((barrel.matrix_world @ v.co).y for v in barrel.data.vertices)
+    scope = Vector((bore.x, tip - SCOPE_PAST, bore.z))
     meshes = [o for o in base_main.all_objects if o.type == 'MESH']
     parts = {AZIMUTH: [], ELEVATION: [], "": []}
     for ob in meshes:
@@ -248,6 +261,7 @@ def main() -> None:
     barrels = new_empty("subpart_" + EL_SUBPART, az_main, Matrix.Translation(R180 @ (el_pivot - az_pivot)), az_root,
                         'ARROWS', 0.8)
     muzzle_ob = new_empty("muzzle_projectile_1", el_main, Matrix.Translation(R180 @ (muzzle - el_pivot)), el_root)
+    scope_ob = new_empty("scope", el_main, Matrix.Translation(R180 @ (scope - el_pivot)), el_root)
     camera_ob = new_empty("camera", el_main, Matrix.Translation(R180 @ (camera - el_pivot)), el_root)
     add_collision(base_scene)
 
@@ -264,11 +278,11 @@ def main() -> None:
     print("FUNCTEST scenes %s: base %d meshes, azimuth %d, elevation %d; pivots az %s el %s" % (
         [base_scene.name, az_scene.name, el_scene.name], len(parts[""]), len(parts[AZIMUTH]), len(parts[ELEVATION]),
         tuple(round(c, 3) for c in az_pivot), tuple(round(c, 3) for c in el_pivot)))
-    for e in (turret, barrels, muzzle_ob, camera_ob, inventory):
+    block = {camera_ob: camera, muzzle_ob: muzzle, scope_ob: scope, inventory: hatch.translation}
+    for e in (turret, barrels, muzzle_ob, scope_ob, camera_ob, inventory):
         print("FUNCTEST empty %s in %s at %s (block %s)" % (
             e.name, e.users_collection[0].name, tuple(round(c, 3) for c in e.matrix_world.translation),
-            tuple(round(c, 3) for c in (camera if e is camera_ob else muzzle if e is muzzle_ob else
-                                        hatch.translation if e is inventory else e.matrix_world.translation))))
+            tuple(round(c, 3) for c in block.get(e, e.matrix_world.translation))))
     print("FUNCTEST export to %s" % EXPORT)
 
 
