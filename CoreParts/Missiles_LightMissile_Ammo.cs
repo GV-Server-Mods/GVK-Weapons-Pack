@@ -152,12 +152,12 @@ namespace Scripts
                 {
 					Ammo = new ParticleDef
                     {
-                        Name = "", // MD_GriffinTrailSmoke
-                        Offset = Vector(x: 0, y: 0, z: 0f),
+                        Name = "MD_GriffinFlameLight", // flickering orange point light only; plays while the missile is on screen
+                        Offset = Vector(x: 0, y: 0, z: 3f), // just behind the nozzle (model runs 0 to 2.44 m behind its origin, +Z = back)
 						DisableCameraCulling = false,
                         Extras = new ParticleOptionDef
                         {
-                            Scale = 0.5f,
+                            Scale = 1f,
                         },
                     },
                     Hit = new ParticleDef
