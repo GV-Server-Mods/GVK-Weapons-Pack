@@ -33,7 +33,9 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Facti
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
+using static VRageRender.MyBillboard.BlendTypeEnum;
 
 namespace Scripts
 {
@@ -178,7 +180,7 @@ namespace Scripts
 					DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
-                        Enable = true,
+                        Enable = false, // replaced by AdvancedLines: a tracer starts at the model's nose and runs through the body
                         Length = 10f,
                         Width = 0.3f,
                         Color = Color(red: 30f, green: 6f, blue: 1.5f, alpha: 1f),
@@ -187,7 +189,7 @@ namespace Scripts
                     },
                     Trail = new TrailDef
                     {
-                        Enable = true,
+                        Enable = false, // replaced by AdvancedLines
 						AlwaysDraw = false,
 						Textures = new[] {"WeaponTrail",},
                         DecayTime = 60,
@@ -196,6 +198,56 @@ namespace Scripts
                         CustomWidth = 1.5f,
                         UseWidthVariance = false,
                         UseColorFade = true,
+                    },
+                },
+                AdvancedLines = new AdvBillboardsDef // flame and smoke start at the nozzle; the model runs 0 to 2.44 m behind its origin (+Z = back)
+                {
+                    Enable = true,
+                    UseModelRotation = true,
+                    AdvLines = new[]
+                    {
+                        new Line // flame core
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.45f),
+                            P1 = Vector(x: 0f, y: 0f, z: 3.65f),
+                            P1RandomOffset = 0.15f,
+                            Color = Color(red: 30f, green: 8f, blue: 2f, alpha: 1f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_MissileThrustFlame", },
+                            Width = 0.25f,
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                        new Line // outer flame
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.45f),
+                            P1 = Vector(x: 0f, y: 0f, z: 4.95f),
+                            P1RandomOffset = 0.4f,
+                            Color = Color(red: 8f, green: 2f, blue: 0.5f, alpha: 1f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_MissileThrustFlame", },
+                            Width = 0.4f,
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                    },
+                    AdvTrails = new[]
+                    {
+                        new Trail // smoke
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.6f),
+                            Color = Color(red: 0.1f, green: 0.075f, blue: 0.075f, alpha: 0.75f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "WeaponTrail", },
+                            Width = 1.5f,
+                            WidthFade = false,
+                            ColorFade = true,
+                            DelayBetweenSpawns = 1,
+                            TimeRendered = 60,
+                        },
                     },
                 },
             },

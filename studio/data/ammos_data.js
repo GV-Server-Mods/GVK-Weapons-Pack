@@ -4141,7 +4141,7 @@ const BUNDLED_AMMOS_DATA = {
     "graphics": {
       "visualProbability": 1,
       "tracer": {
-        "enable": true,
+        "enable": false,
         "length": 10,
         "width": 0.3,
         "color": {
@@ -5807,7 +5807,7 @@ const BUNDLED_AMMOS_DATA = {
     "graphics": {
       "visualProbability": 1,
       "tracer": {
-        "enable": true,
+        "enable": false,
         "length": 10,
         "width": 0.3,
         "color": {
@@ -5973,7 +5973,7 @@ const BUNDLED_AMMOS_DATA = {
     "graphics": {
       "visualProbability": 1,
       "tracer": {
-        "enable": true,
+        "enable": false,
         "length": 10,
         "width": 0.3,
         "color": {
