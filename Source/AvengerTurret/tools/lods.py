@@ -1,4 +1,4 @@
-"""LODs for the frozen Avenger (stage 10; an editor): the Hurricane turret's method, HurricanePlatform/tools/lods.py,
+"""LODs for the frozen Avenger (stage 10; an editor): the Thor turret's method, ThorTurret/tools/lods.py,
 run with the Avenger's levels. Per scene and level, one mesh <scene>_LODn in the scene's LODn collection:
 
 - decals kept by material and size per level; panel lines and weld beads (Paneling, Atlas4) only in LOD1
@@ -17,14 +17,14 @@ import os
 import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HUR = os.path.join(os.path.dirname(os.path.dirname(HERE)), "HurricanePlatform", "tools", "lods.py")
+HUR = os.path.join(os.path.dirname(os.path.dirname(HERE)), "ThorTurret", "tools", "lods.py")
 LINES = ("Paneling", "Atlas4")
 LEVELS = {
     1: dict(dist=30, ratio=0.5, floor=150, part=0.04, decal=0.05, drop=()),
     2: dict(dist=90, ratio=0.2, floor=60, part=0.12, decal=0.25, drop=LINES + ("TextAtlas", "ButtonsAtlas")),
     3: dict(dist=220, ratio=0.06, floor=24, part=0.4, decal=None, drop=()),
 }
-# Kitbashed vanilla parts whose thin frames or seam-split meshes break at the level's own ratio (Hurricane, 2026-11).
+# Kitbashed vanilla parts whose thin frames or seam-split meshes break at the level's own ratio (Thor, 2026-11).
 RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Pl_PortFrame_": {2: 0.5, 3: 0.25}, "Pl_Keypad": {2: 0.5, 3: 0.3},
          "Base_PlinthBody": {2: 0.5, 3: 0.3}}
 
@@ -32,7 +32,7 @@ RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Pl_PortFrame_": {2: 0.5, 3: 0.25}, "Pl_K
 def load():
     src = open(HUR, encoding="utf-8").read()
     patched = src.replace("sc = bpy.context.window.scene", "sc = bpy.context.scene")   # background Blender
-    assert patched != src, "HurricanePlatform/tools/lods.py changed: the decimate scene line was not found"
+    assert patched != src, "ThorTurret/tools/lods.py changed: the decimate scene line was not found"
     L = {"__name__": "lods_hurricane"}
     exec(patched, L)
     L["LEVELS"], L["RATIO"] = LEVELS, RATIO

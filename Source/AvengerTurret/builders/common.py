@@ -8,7 +8,7 @@ from mathutils import Matrix, Vector
 MATERIALS_BLEND = r"C:\SE_Assets\Materials\Materials.blend"
 AVENGER_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # Source/AvengerTurret
 REPO_DIR = os.path.dirname(os.path.dirname(AVENGER_DIR))
-SENTINEL_BLEND = os.path.join(REPO_DIR, "Source", "GatlingTurret", "GatlingTurret.blend")
+SENTINEL_BLEND = os.path.join(REPO_DIR, "Source", "SentinelTurret", "SentinelTurret.blend")
 BLEND_PATH = os.path.join(AVENGER_DIR, "AvengerTurret.blend")
 FREEZE_PATH = os.path.join(AVENGER_DIR, "AvengerTurret_before_freeze.blend")
 
