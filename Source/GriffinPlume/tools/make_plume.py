@@ -15,7 +15,7 @@ WIDTH, HEIGHT = 1024, 256
 FRAMES = 4
 CELLS = 4
 TRAIL_TEXTURE = Path(__file__).resolve().parents[3] / "Content" / "Textures" / "Particles" / "WeaponTrail.dds"
-FULL_AT = 0.85  # share of the lead-in's length where it reaches the trail's full width and opacity
+FULL_AT = 0.7  # share of the lead-in's length where it reaches the trail's full width and opacity
 START_SCALE = 0.11  # width at the nozzle as a share of the trail's
 FLAME_COVERAGE = 1.6  # flame alpha = shape × this: the bright body hides the sky so orange doesn't read as pink
 
@@ -83,7 +83,7 @@ def smoke_lead_in(rng: np.random.Generator) -> np.ndarray:
     scale = START_SCALE + (1 - START_SCALE) * ease
     source_y = centre + (Y - centre) / scale[None, :]
     shape = np.interp(source_y.ravel(), Y[:, 0], profile, left=0, right=0).reshape(source_y.shape)
-    opacity = np.clip(X / FULL_AT, 0, 1) ** 1.6
+    opacity = np.clip(X / FULL_AT, 0, 1)
     billow = 1 + 0.15 * smooth_noise(rng, WIDTH, 0.039) * (1 - ease)
     return np.clip(shape * opacity[None, :] * billow[None, :], 0, 1)
 

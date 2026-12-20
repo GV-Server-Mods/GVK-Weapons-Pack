@@ -231,10 +231,10 @@ namespace Scripts
                             TimeRendered = 1,
                             AccelerationSizeMultiplier = 1f,
                         },
-                        new Line // smoke lead-in: fades in and widens from the nozzle to the trail's start, hiding the trail's hard square end; Color and Width match the trail. WeaponCore has no age gate for lines, so at launch it draws behind the launcher too: kept short (4 m) for that
+                        new Line // smoke lead-in: fades in and widens from the nozzle to the trail's start, hiding the trail's hard square end; Color and Width match the trail. WeaponCore has no age gate for lines, so at launch it draws behind the launcher too: kept short (2.5 m) for that
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 2.6f),
-                            P1 = Vector(x: 0f, y: 0f, z: 6.6f),
+                            P1 = Vector(x: 0f, y: 0f, z: 5.1f),
                             Color = Color(red: 0.1f, green: 0.075f, blue: 0.075f, alpha: 0.75f),
                             FactionColor = DontUse,
                             BlendType = Standard,
@@ -248,7 +248,7 @@ namespace Scripts
                     {
                         new Trail // smoke, starting where the lead-in reaches full width
                         {
-                            P0 = Vector(x: 0f, y: 0f, z: 6.6f),
+                            P0 = Vector(x: 0f, y: 0f, z: 5.1f),
                             Color = Color(red: 0.1f, green: 0.075f, blue: 0.075f, alpha: 0.75f),
                             FactionColor = DontUse,
                             BlendType = Standard,
