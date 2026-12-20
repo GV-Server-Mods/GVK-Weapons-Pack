@@ -7,9 +7,15 @@ with square bars on the cut lines and the part's own edges (three bar sizes, so 
 and braces grow stage by stage. A shell's inserts (slot liners, clamp pockets, barrel rails) go in wherever it is
 plated, so no opening looks through to nothing.
 
-- BS1 foundation: footplate (tongue deck open), bull gear, ports, cone foot and lip rings on a sparse frame, turning
-  plate, bare frames for the cowls and capacitor boxes; inside: ammo trunk up the turning axis from the rear port,
-  flanged at the deck and under the turning plate; an ammo container in the tongue with a junction on the front port
+Cells are classed by where a face sits as well as which way it faces: a recess lip, a slot ceiling or a vent
+groove faces the same way as a deck but is not one. Cone cut levels clear the foot-clamp pockets, so a pocket is
+plated or open whole. A frame bar follows a straight stretch of a part's outline: runs that zigzag through steps
+are split at the steps, small curls get no bar, and braces are straight. A real part whose faces only a later
+stage's part hides (the undercut ends inside the foot clamps) loses those faces until that part goes in.
+
+- BS1 foundation: footplate (tongue deck open, vent slope plated), bull gear, ports, cone foot and lip rings on a
+  sparse frame, turning plate, bare frames for the cowls and capacitor boxes; inside: ammo trunk up the turning axis
+  from the rear port, flanged at the deck and under the turning plate; an ammo container in the tongue with a junction on the front port
   and a feed back to the trunk inside the pad (never through the bull gear or the cone); a battery bank, a circuit
   rack, four struts from a trunk collar to the cone's ring bar. Empty capacitor cans on the slot floors. No gun.
 - BS2 structure: the gun's mechanisms (breech, trunnions, yoke) go in, with the cowls' channel walls that carry them;
@@ -41,6 +47,10 @@ BAR = (0.064, 0.056, 0.048)     # square bar size by rank: outline, ribs, braces
 CHORD = 0.02
 FEATURE = math.radians(35.0)
 MIN_RUN = 0.2
+KINK = math.radians(45.0)       # an outline corner this sharp beside a segment under SHORT is a step, not a frame corner
+SHORT = 0.25
+MAX_KINKS = 2
+SMALL_LOOP = 0.5                # closed or curling outline runs smaller than this across get no bar
 VOXEL = 0.07                    # a bar is skipped when most of it lies in cells an earlier bar took
 BACK = 0.015                    # a cut real panel's back face, this far behind it
 INSIDE = Vector((3.75, 6.25, 2.5)) - Vector((0.004,) * 3)     # the 3x5x2 block's half size, less the model's 4 mm
@@ -225,10 +235,53 @@ def length(pts: list[Vector], closed: bool = False) -> float:
     return sum((b - a).length for a, b in pairwise(pts + ([pts[0]] if closed else [])))
 
 
+def kinks(pts: list[Vector], closed: bool) -> list[int]:
+    """Corners turning sharply beside a short segment: the steps of a recess or notch outline."""
+    n = len(pts)
+    out = []
+    for i in (range(n) if closed else range(1, n - 1)):
+        u, v = pts[i] - pts[i - 1], pts[(i + 1) % n] - pts[i]
+        if u.length > 1e-6 and v.length > 1e-6 and u.angle(v) > KINK and min(u.length, v.length) < SHORT:
+            out.append(i)
+    return out
+
+
+def straight_pieces(run: Run) -> list[Run]:
+    """An outline run split at its kinks, short pieces dropped; one with more kinks than MAX_KINKS meanders: none."""
+    pts, outs, closed = run
+    at = kinks(pts, closed)
+    if not at:
+        return [run]
+    if len(at) > MAX_KINKS:
+        return []
+    if closed:
+        order = list(range(at[0], len(pts))) + list(range(at[0] + 1))
+        pts, outs = [pts[i] for i in order], [outs[i] for i in order]
+        at = [0] + [order.index(i) for i in at[1:]] + [len(order) - 1]
+    else:
+        at = [0] + at + [len(pts) - 1]
+    return [(pts[a:b + 1], outs[a:b + 1], False) for a, b in pairwise(at) if length(pts[a:b + 1]) >= MIN_RUN]
+
+
+def small_curl(run: Run) -> bool:
+    """A small closed or curling outline: the rim of a socket or a recess, which a bar turns into a floating ring."""
+    pts, _outs, closed = run
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    return (hi - lo).length < SMALL_LOOP and (closed or length(pts) > 1.5 * (pts[-1] - pts[0]).length)
+
+
 def emit(out: bmesh.types.BMesh, runs: list[Run], rank: int, taken: set) -> None:
-    """Each run as a bar, longest first, unless most of it lies on a bar already made."""
-    for run in sorted(runs, key=lambda r: length(r[0], r[2]), reverse=True):
-        pts, outs, closed = simplified(run)
+    """Each run as a bar, longest first, unless most of it lies on a bar already made.
+
+    Outline runs (rank 0) frame big shapes only: small closed loops (a socket's rim) and meandering steps go."""
+    pieces = []
+    for run in runs:
+        run = simplified(run)
+        if rank == 0 and small_curl(run):
+            continue
+        pieces.extend(straight_pieces(run) if rank == 0 else [run])
+    for pts, outs, closed in sorted(pieces, key=lambda r: length(r[0], r[2]), reverse=True):
         pts_c = pts + ([pts[0]] if closed else [])
         if len(pts) < 2 or length(pts, closed) < MIN_RUN:
             continue
@@ -360,15 +413,10 @@ def brace_runs(pts: list[Vector], kind: int, tree: BVHTree) -> list[Run]:
         d = pts[max(range(len(pts)), key=lambda k: -side[k].dot(ref))]
         pairs.append((c, d))
     runs = []
-    for p, q in pairs:
-        line, outs = [], []
-        for k in range(9):
-            hit = tree.find_nearest(p.lerp(q, k / 8))
-            if hit[0] is not None:
-                line.append(hit[0])
-                outs.append(hit[1])
-        if len(line) >= 2:
-            runs.append((line, outs, False))
+    for p, q in pairs:      # straight from corner to corner, never bent over the surface between
+        ends = [tree.find_nearest(p), tree.find_nearest(q)]
+        if all(hit[0] is not None for hit in ends):
+            runs.append(([hit[0] for hit in ends], [hit[1] for hit in ends], False))
     return runs
 
 
@@ -504,16 +552,24 @@ def side(x: float) -> int:
     return 1 if x >= 0 else -1
 
 
+CONE_LEVELS = [-1.58, -1.22, -0.84]    # the lowest clears the foot clamp pockets, so each is whole in band 0
+
+
 def cone_cell(f: Face) -> Key:
     c = centroid(f)
-    return band(c.z, [-1.75, -1.22, -0.84]), int(((angle_about(c, AXIS) - 15.0) % 360.0) // 30.0)
+    return band(c.z, CONE_LEVELS), int(((angle_about(c, AXIS) - 15.0) % 360.0) // 30.0)
 
 
 def cowl_cell(f: Face) -> Key:
+    """Side, top deck, height band, angle band, channel wall: small faces (a recess's lip) go by position."""
     c = centroid(f)
     phi = math.degrees(math.atan2(c.y - AXIS.y, abs(c.x)))
     channel = abs(f.normal.x) > 0.9 and abs(abs(c.x) - 0.54) < 0.01
-    return side(c.x), f.normal.z > 0.8, band(c.z, [-0.55, 0.15, 0.88]), band(phi, [-30.0, 0.0, 30.0]), channel
+    top = f.normal.z > 0.8 and c.z > 0.8
+    return side(c.x), top, band(c.z, [-0.55, 0.15, 0.88]), band(phi, [-30.0, 0.0, 30.0]), channel
+
+
+VENT_Y = -0.01          # the tongue's back slope and its grille start here: plated with the pad from BS1
 
 
 def tongue(c: Vector) -> bool:
@@ -526,8 +582,8 @@ def deck(f: Face) -> bool:
 
 def base_cell(f: Face) -> Key:
     c = centroid(f)
-    if not tongue(c) or (f.normal.z < -0.9 and c.z < -2.2):     # the pad, and the front port recess's ceiling
-        return ("pad",)
+    if not tongue(c) or c.y > VENT_Y or (f.normal.z < -0.9 and c.z < -2.2):
+        return ("pad",)     # the pad, the vent on the tongue's back slope, and the front port recess's ceiling
     return ("deck" if f.normal.z > 0.45 else "side"), band(c.y, [-2.6, -1.6, -0.6]), side(c.x)
 
 
@@ -536,7 +592,8 @@ def prong_cell(f: Face) -> Key:
     s = side(c.x)
     big = max(range(3), key=lambda i: abs(n[i]))
     x_face = "outer" if abs(c.x) > 1.22 else ("inner" if abs(c.x) < 0.57 else "slot")
-    face = (x_face, "end", "top" if n.z > 0 else "bottom")[big]
+    z_face = "top" if c.z > 0.6 else ("bottom" if c.z < 0.25 else "slot")     # by height: a slot's ceiling is no floor
+    face = (x_face, "end", z_face)[big]
     return s, band(c.y, [3.64, 4.41, 5.20, 5.98]), face
 
 
@@ -557,7 +614,7 @@ def shells(proxies: Proxies) -> list[tuple[Shell, dict[int, Look]]]:
             1: Look(lambda k: k[0] == "pad" or (k[0] == "side" and k[1] == 1)),
             2: Look(lambda k: k[0] in ("pad", "side") or k[1] in (0, 2), lambda k: 1 if k[0] == "deck" else 0),
             3: ALL}),
-        (Shell("Az_Cone", meridians(AXIS, [15, 45, 75, 105, 135, 165]) + levels([-1.75, -1.22, -0.84]), cone_cell,
+        (Shell("Az_Cone", meridians(AXIS, [15, 45, 75, 105, 135, 165]) + levels(CONE_LEVELS), cone_cell,
                lambda f: f.normal.z < -0.9, inserts=("Az_ConeClampRecesses",)), {
             1: Look(lambda k: k[0] in (0, 3) or (k[0] == 1 and k[1] in (1, 7)),
                     lambda k: 1 if k[0] == 2 and k[1] in (0, 6) else 0),
@@ -825,9 +882,27 @@ def internals(out: bmesh.types.BMesh, index: int, proxies: Proxies) -> None:
         build(out)
 
 
-def real_piece(name: str, proxies: Proxies) -> bmesh.types.BMesh:
-    """A real part as a stage shows it: single-sided ones closed into plates."""
-    return panel(proxies.parts[name]) if name in BACKED else proxies.parts[name].copy()
+HIDERS = {"Az_ConeFootClamps": 3, "Az_ConeTopClamps": 3}     # parts that cover others, and the stage they go in
+
+
+def covered(f: Face, tree: BVHTree) -> bool:
+    c = f.calc_center_median()
+    loc, no, _i, d = tree.find_nearest(c)
+    return loc is not None and d < 0.05 and (d < 0.01 or (c - loc).dot(no) < 0)
+
+
+def real_piece(name: str, proxies: Proxies, index: int = 3) -> bmesh.types.BMesh:
+    """A real part as a stage shows it: single-sided ones closed into plates, less what a part not yet in covers."""
+    if name not in BACKED:
+        return proxies.parts[name].copy()
+    src = proxies.parts[name].copy()
+    for hider, stage in HIDERS.items():
+        if index < stage:
+            tree = proxies.trees[hider]
+            bmesh.ops.delete(src, geom=[f for f in src.faces if covered(f, tree)], context='FACES')
+    plate = panel(src)
+    src.free()
+    return plate
 
 
 def stage_shell(index: int, proxies: Proxies, counts: dict[str, int]) -> bmesh.types.BMesh:
@@ -836,7 +911,7 @@ def stage_shell(index: int, proxies: Proxies, counts: dict[str, int]) -> bmesh.t
     taken: set = set()
     for i in range(1, index + 1):
         for name in REAL[i]:
-            piece = real_piece(name, proxies)
+            piece = real_piece(name, proxies, index)
             append(out, piece)
             piece.free()
     counts["parts"] = tri(out)
