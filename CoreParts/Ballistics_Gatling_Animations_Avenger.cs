@@ -8,7 +8,7 @@ namespace Scripts
 {
     partial class Parts
     {
-        private AnimationDef GVK_AvengerGatlingTurretAnimations => new AnimationDef
+        private AnimationDef GVK_AvengerTurretAnimations => new AnimationDef
         {
 
             AnimationSets = new[]

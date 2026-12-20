@@ -3,7 +3,7 @@
 ## 2026-11-28 — Gate 1: Design Doc Drafted
 - **Done:**
   - Copied original reference photos to `Source/AvengerTurret/ref_avenger_high3q.jpg` and `Source/AvengerTurret/ref_avenger_low3q.png` and inspected 3x enlarged crops.
-  - Audited `AvengerTurretTest.blend`, `SentinelTurret.blend`, `GVK_AvengerTest*.mwm` dummies, `CubeBlocks_Ballistics_Gatlings.sbc`, `CoreParts/Ballistics_Gatling_Weapons.cs`, and `CoreParts/Ballistics_Gatling_Animations_Vulcan2.cs`.
+  - Audited `AvengerTurretTest.blend`, `SentinelTurret.blend`, `GVK_AvengerTest*.mwm` dummies, `CubeBlocks_Ballistics_Gatlings.sbc`, `CoreParts/Ballistics_Gatling_Weapons.cs`, and `CoreParts/Ballistics_Gatling_Animations_Avenger.cs`.
   - Confirmed `HWK_TwinPointDefense_BS1..3.mwm` and `HWK_TwinPointDefense.dds` are used only by `GVK_AvengerGatlingTurret` and `GVK_AvengerGatlingTurret_NPC`.
   - Confirmed live Blender 5.3.0 MCP connection (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`).
   - Drafted `Source/AvengerTurret/design.md` with replacement contract, parts/heights table, material palette, decal plan, collision plan, and 5 open questions.
@@ -703,7 +703,7 @@ The 12-01 stage 10 ran only the buried-face cull's inside test. This pass ran th
 - **Pod hole:** each pod's front bevel strip (`ElL_GunPod`/`ElR_GunPod`, a 3.5 x 51 cm face with 12 corners, 8 of them in a line along one edge) reached the `.mwm` as one real triangle and a fan of zero-area ones, so half the strip was missing: a wedge of sky beside the mantlet, widest at the top. Found by reading the exported `.mwm` back against the .blend (scratchpad `mwm_vs_all.py`); the .blend itself always looked right. The cull is not involved: the strip and what lies behind it are the same at the 12-01 freeze.
 - **Fix:** `tools/triangulate.py` (new, in the run order before `drop_degenerate.py`) splits every exported, non-collision face into triangles in Blender, keeping every corner's normal, UVs and material: 126,591 faces to 212,071, normals unchanged against the checkpoint. `drop_degenerate.py` then removed 12 zero-area faces (`Base_PlinthBody`, `BS3`).
 - **Export:** all 7 scenes, 31 `.mwm`, deployed (`dotnet build -c Release`). Read back: no face of any Main model is missing. The LODs, which lost faces before (a 16 m² face on the base's LOD2), now differ from the .blend only where a bent face was split along its other diagonal, all within 5 cm, on the base's LOD1..3 (30/90/220 m).
-- **Sight pitch:** no WeaponCore weapon named `AvengerSight`, so nothing turned it. CoreParts now follow the 11-29 plan: `GVK_AvengerGatlingTurret_Aim` pitches `AvengerSight` from `muzzle_sight`/`scope_sight`, and the new hidden `GVK_AvengerGatlingTurret_PodDrive` (elevation only, `TrackTargets` off) pitches the pods. Build 0 errors; studio tests pass.
+- **Sight pitch:** no WeaponCore weapon named `AvengerSight`, so nothing turned it. CoreParts now follow the 11-29 plan: `GVK_AvengerTurret_Aim` pitches `AvengerSight` from `muzzle_sight`/`scope_sight`, and the new hidden `GVK_AvengerTurret_PodDrive` (elevation only, `TrackTargets` off) pitches the pods. Build 0 errors; studio tests pass.
 - **Background exports:** an SEUT error popup crashes a background Blender (`popup_menu_end`); the export script now prints SEUT reports instead. Run each export in a fresh Blender.
 - Checkpoint: `AvengerTurret_before_tri.blend` (session scratchpad).
 
@@ -734,7 +734,7 @@ The owner asked whether the pipeline is what a professional hard-surface artist 
 
 - **Aim chain** [HARD, WC source]: the sight picks the target; the pod drive and both guns copy it (`SessionUpdate.cs`, non-`TrackTargets` weapons follow `PrimaryWeapon`) and each aims from its own pivot with its own lead (`WeaponTracking.cs`, `targetPos - MyPivotPos`). The sight and pod drive fire `NATO_25x184mm_CenterAim`, a copy of the guns' round with the same speed and drop, so the leads match. The mantlets converge on the target down to about 8 m (±12° toe-in, pivots at x ±1.75). The guns fire within 10° of the target (owner: keep 10°).
 - **The offset:** WC's pivot is the elevation part's origin moved along the barrel's up to the muzzle part's box centre (`WeaponController.UpdatePivotPos`). For the pod drive that is ElevCenter's box centre, y −0.0185 from the trunnion; the firing bottom barrel is at y −0.095 (mantlet +0.06, `muzzle_missile_1/2` −0.155). The pods pitched so a line 7.65 cm above the firing barrels ran through the target, so rounds landed 7.65 cm low at every range.
-- **Fix:** `GVK_AvengerGatlingTurret_PodDrive` `HardWare.Offset = Vector(0, -0.0765, 0)`; WC adds it to the pivot along the elevation part's up (`Vector3D.Rotate`, y → the `Up` row). Built and deployed.
+- **Fix:** `GVK_AvengerTurret_PodDrive` `HardWare.Offset = Vector(0, -0.0765, 0)`; WC adds it to the pivot along the elevation part's up (`Vector3D.Rotate`, y → the `Up` row). Built and deployed.
 
 ## 2026-12-02 — Pod drive no longer drops the sight's target (owner: worse than the old model at hitting straight-fire Griffins at about 2 km)
 

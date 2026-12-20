@@ -34,8 +34,8 @@ The sight drum, recessed in the radome's front, is the aim weapon; the two guns 
 
 | Entry | Moves | Notes |
 |---|---|---|
-| `GVK_AvengerGatlingTurret_Aim` | Azimuth `AvengerAzimuth`, elevation `AvengerSight` | Tracks and controls the turret, never fires; elevation -15 to +80 degrees |
-| `GVK_AvengerGatlingTurret_PodDrive` | Elevation `AvengerElevCenter` only | Hidden; follows the sight's target, never fires |
+| `GVK_AvengerTurret_Aim` | Azimuth `AvengerAzimuth`, elevation `AvengerSight` | Tracks and controls the turret, never fires; elevation -15 to +80 degrees |
+| `GVK_AvengerTurret_PodDrive` | Elevation `AvengerElevCenter` only | Hidden; follows the sight's target, never fires |
 | `_L`, `_R` | Toe-in on `AvengerMantletL/R` | The guns; +-20 degrees at 0.003 rad/tick (owner, 2026-12-02) |
 
 - The pods pitch on `AvengerElevCenter`; the mantlets and barrels toe in and out inside each pod's well. The

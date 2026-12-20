@@ -9276,7 +9276,7 @@ const BUNDLED_WEAPONS_DATA = [
   },
   {
     "id": "L__Gatling_Avenger_Turret",
-    "defName": "GVK_AvengerGatlingTurret_L",
+    "defName": "GVK_AvengerTurret_L",
     "mountIndex": 0,
     "pdProjectiles": true,
     "pdSmartOnly": false,
@@ -9433,7 +9433,7 @@ const BUNDLED_WEAPONS_DATA = [
   },
   {
     "id": "L__Gatling_Avenger_Turret_NPC",
-    "defName": "GVK_AvengerGatlingTurret_L",
+    "defName": "GVK_AvengerTurret_L",
     "mountIndex": 1,
     "pdProjectiles": true,
     "pdSmartOnly": false,

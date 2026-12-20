@@ -2,7 +2,7 @@ window.GVK_ANIMATION_DEFS = [
   "AryxCycloneAnims",
   "AryxHydraAnims",
   "KhopeshTurret_Recoil",
-  "GVK_AvengerGatlingTurretAnimations",
+  "GVK_AvengerTurretAnimations",
   "ThorTurretAnims",
   "Harbinger_Emissive",
   "LargeRailgunAnimation",
