@@ -118,7 +118,7 @@ namespace Scripts
                     SteeringLimit = 0,
                     Inaccuracy = 15f,
                     Aggressiveness = 3f,
-                    MaxLateralThrust = 0.5,
+                    MaxLateralThrust = 0.08, // nose swing cap, rad/tick: lets the drunk offset swing read as a sway
                     NavAcceleration = 0,
                     TrackingDelay = 20,
                     AccelClearance = false,
@@ -223,7 +223,7 @@ namespace Scripts
                 missile.Trajectory.AccelPerSec = 225f;
                 missile.Trajectory.Smarts.Inaccuracy = 2f;
                 missile.Trajectory.Smarts.Aggressiveness = 4f;
-                missile.Trajectory.Smarts.MaxLateralThrust = 0.99;
+                missile.Trajectory.Smarts.MaxLateralThrust = 0.05;
                 missile.Trajectory.Smarts.OffsetRatio = 0f;
                 missile.Trajectory.Smarts.OffsetTime = 0;
                 missile.Trajectory.Smarts.OffsetMinRange = 0;

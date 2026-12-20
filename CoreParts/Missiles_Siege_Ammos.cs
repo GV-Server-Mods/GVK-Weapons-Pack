@@ -141,7 +141,7 @@ namespace Scripts
                     SteeringLimit = 0,
                     Inaccuracy = 5f,
                     Aggressiveness = 2f,
-                    MaxLateralThrust = 0.99f,
+                    MaxLateralThrust = 0.05f, // nose swing cap, rad/tick
                     NavAcceleration = 0f,
                     TrackingDelay = 5, // 200
                     AccelClearance = false,
