@@ -1,7 +1,8 @@
 """Draw the Griffin plume textures: an envelope that tapers to a point and a shock-diamond core.
 
 Texture x runs along the flame (x=0 at the nozzle, P0); y runs across the camera-facing strip.
-The shape lives in alpha and RGB stays near white, so the ammo definition's Color tints it.
+The ammo definition's Color tints the textures. The flames are premultiplied (RGB = alpha): SE billboards add
+texture RGB × Color as light whatever the alpha, and alpha only sets how much background is covered.
 Usage: python make_plume.py <out_dir>, then convert the PNGs to BC7 DDS (see ../design.md).
 """
 import sys
@@ -13,8 +14,10 @@ from PIL import Image
 WIDTH, HEIGHT = 512, 64
 FRAMES = 4
 CELLS = 5
-# WeaponTrail.dds across its width: a tent centred 0.05 below the middle, reaching 0 at 0.73, peak alpha 0.945
-TRAIL_CENTRE, TRAIL_HALF_WIDTH, TRAIL_PEAK = 0.05, 0.73, 0.945
+TRAIL_TEXTURE = Path(__file__).resolve().parents[3] / "Content" / "Textures" / "Particles" / "WeaponTrail.dds"
+FULL_AT = 0.85  # share of the lead-in's length where it reaches the trail's full width and opacity
+START_SCALE = 0.11  # width at the nozzle as a share of the trail's
+FLAME_COVERAGE = 1.6  # flame alpha = shape × this: the bright body hides the sky so orange doesn't read as pink
 
 X = np.linspace(0.0, 1.0, WIDTH)
 Y = np.linspace(-1.0, 1.0, HEIGHT)[:, None]
@@ -62,18 +65,31 @@ def shock_core(rng: np.random.Generator) -> np.ndarray:
     return np.clip(np.maximum(diamonds, spine), 0, 1)
 
 
+def trail_profile() -> np.ndarray:
+    """Return WeaponTrail.dds's alpha across its width (averaged along it), sampled on Y."""
+    alpha = np.asarray(Image.open(TRAIL_TEXTURE).convert("RGBA")).astype(float)[..., 3] / 255
+    rows = np.linspace(-1.0, 1.0, alpha.shape[0])
+    return np.interp(Y[:, 0], rows, alpha.mean(axis=1))
+
+
 def smoke_lead_in(rng: np.random.Generator) -> np.ndarray:
-    """Smoke that fades in and widens from the nozzle; its far end matches WeaponTrail.dds exactly."""
-    ease = 1 - (1 - np.clip(X / 0.85, 0, 1)) ** 2
-    half_width = 0.08 + (TRAIL_HALF_WIDTH - 0.08) * ease
-    opacity = np.clip(X / 0.85, 0, 1) ** 1.6
-    tent = TRAIL_PEAK * np.clip(1 - np.abs(Y - TRAIL_CENTRE) / half_width[None, :], 0, 1)
+    """Smoke that fades in and widens from the nozzle; from 85 % on it is WeaponTrail.dds's own cross-section."""
+    profile = trail_profile()
+    centre = float((Y[:, 0] * profile).sum() / profile.sum())
+    ease = 1 - (1 - np.clip(X / FULL_AT, 0, 1)) ** 2
+    scale = START_SCALE + (1 - START_SCALE) * ease
+    source_y = centre + (Y - centre) / scale[None, :]
+    shape = np.interp(source_y.ravel(), Y[:, 0], profile, left=0, right=0).reshape(source_y.shape)
+    opacity = np.clip(X / FULL_AT, 0, 1) ** 1.6
     billow = 1 + 0.15 * smooth_noise(rng, WIDTH, 20) * (1 - ease)
-    return np.clip(tent * opacity[None, :] * billow[None, :], 0, 1)
+    return np.clip(shape * opacity[None, :] * billow[None, :], 0, 1)
 
 
-def save(alpha: np.ndarray, path: Path) -> None:
-    rgb = 0.75 + 0.25 * alpha
+def save(shape: np.ndarray, path: Path, white: bool = False) -> None:
+    """Save as RGBA. SE billboards add texture RGB × Color as light whatever the alpha, so a flame's RGB is its
+    shape and its alpha a stronger copy, so the body hides the sky; `white` keeps RGB at 1 like WeaponTrail.dds."""
+    rgb = np.ones_like(shape) if white else shape
+    alpha = shape if white else np.clip(shape * FLAME_COVERAGE, 0, 1)
     rgba = np.dstack([rgb, rgb, rgb, alpha])
     Image.fromarray((rgba * 255).round().astype(np.uint8), "RGBA").save(path)
 
@@ -85,7 +101,7 @@ def main() -> None:
         rng = np.random.default_rng(100 + frame)
         save(envelope(rng), out_dir / f"MD_GriffinPlume_{frame}.png")
         save(shock_core(rng), out_dir / f"MD_GriffinShockCore_{frame}.png")
-    save(smoke_lead_in(np.random.default_rng(200)), out_dir / "MD_GriffinSmokeLeadIn.png")
+    save(smoke_lead_in(np.random.default_rng(200)), out_dir / "MD_GriffinSmokeLeadIn.png", white=True)
 
 
 if __name__ == "__main__":

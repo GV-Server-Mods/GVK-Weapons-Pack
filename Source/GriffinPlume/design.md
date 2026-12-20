@@ -16,16 +16,23 @@ The rocket flame on the Griffin missiles (Griffin HE and Griffin Straight, `Core
 
 ## Textures
 
-- 512×64 RGBA, BC7, in `Content/Textures/Particles`. The shape is in alpha and RGB stays near white, so `Color` sets the hue and the glow (values above 1 bloom).
+- 512×64 RGBA, BC7, in `Content/Textures/Particles`. That is finer than the flame covers on screen except from right beside the missile.
+- **How SE blends them** (`Content/Shaders/Transparent/Billboards.hlsl` `CalculateColor`, `OIT/Globals.hlsli`): the pixel is texture × `Color` and is treated as premultiplied. RGB is added as light whatever the alpha; alpha only sets how much background is hidden, and pixels with alpha 0 are skipped.
+  - **The flames:** RGB holds the shape, so the glow fades toward the edges and tip. Alpha is the shape × 1.6 (`FLAME_COVERAGE`), so the body hides the sky.
+  - **What went wrong before:** round 2 had near-white RGB with the shape only in alpha. Every part of the flame glowed equally, out to a hard outline, and orange light over the visible blue sky showed pink.
+  - **The smoke lead-in:** keeps white RGB like `WeaponTrail.dds`, so it matches the trail.
 - **Envelope:** a third of the strip wide at the nozzle. It swells to 62 % at 18 % of its length, then tapers to a point at the end.
 - **Core:** pinches from nozzle width to a first node, then five diamonds. Each diamond is 12 % longer and 12 % narrower than the one before, and 18 % dimmer.
-- **Smoke lead-in:** a single frame. It starts 8 % wide with alpha 0, then eases out to `WeaponTrail.dds`'s profile at 85 % of its length: a tent centred 0.05 off the middle that reaches 0 at 0.73, with peak alpha 0.945. If the trail texture changes, refit `TRAIL_*` in the script.
+- **Smoke lead-in:** a single frame with white RGB, like the trail texture.
+  - It starts at 11 % of the trail's width with alpha 0. From 85 % of its length on, it is `WeaponTrail.dds`'s own cross-section, which the script reads from the file, so it updates if that texture changes.
+  - It's saved without mipmaps (`texconv -m 1`). With mipmaps, at a distance the smaller copies blended the faint start into the end and left a lighter band where the trail joins.
 
 To regenerate (from the repo root):
 
 ```
 python Source/GriffinPlume/tools/make_plume.py <tmp>
-texconv -nologo -f BC7_UNORM -y -o Content/Textures/Particles <tmp>/MD_Griffin*.png
+texconv -nologo -f BC7_UNORM -y -o Content/Textures/Particles <tmp>/MD_GriffinPlume_*.png <tmp>/MD_GriffinShockCore_*.png
+texconv -nologo -f BC7_UNORM -m 1 -y -o Content/Textures/Particles <tmp>/MD_GriffinSmokeLeadIn.png
 ```
 
 `texconv` ships with the SE Mod SDK (`Tools/TexturePacking/Tools`). It writes `.DDS`: rename the files to lower-case `.dds` to match the materials. The materials are in `Content/Data/TransparentMaterials.sbc`.
