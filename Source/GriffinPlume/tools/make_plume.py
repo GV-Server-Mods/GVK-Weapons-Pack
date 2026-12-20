@@ -43,7 +43,7 @@ def envelope(rng: np.random.Generator) -> np.ndarray:
     taper = np.clip(1 - (X - 0.18) / 0.82, 0, 1) ** 0.85
     swell = 0.34 + 0.28 * np.sin(np.clip(X / 0.18, 0, 1) * np.pi / 2)
     half_width = np.where(X < 0.18, swell, 0.62 * taper) * (1 + 0.05 * smooth_noise(rng, WIDTH, 0.047))
-    falloff = (1 - X) ** 1.1 * (0.85 + 0.15 * smooth_noise(rng, WIDTH, 0.031))
+    falloff = (1 - X) ** 0.6 * (0.85 + 0.15 * smooth_noise(rng, WIDTH, 0.031))
     streaks = 1 + 0.12 * smooth_noise(rng, HEIGHT, 0.0625)[:, None]
     return np.clip(cross_profile(half_width, 0.35) * falloff[None, :] * streaks, 0, 1)
 

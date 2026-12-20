@@ -211,7 +211,7 @@ namespace Scripts
                             P0 = Vector(x: 0f, y: 0f, z: 2.45f),
                             P1 = Vector(x: 0f, y: 0f, z: 6.05f),
                             P1RandomOffset = 0.25f,
-                            Color = Color(red: 22f, green: 7f, blue: 1f, alpha: 1f),
+                            Color = Color(red: 36f, green: 12f, blue: 1.8f, alpha: 1f),
                             FactionColor = DontUse,
                             BlendType = Standard,
                             Materials = new[] { "MD_GriffinPlume_0", "MD_GriffinPlume_0", "MD_GriffinPlume_1", "MD_GriffinPlume_1", "MD_GriffinPlume_2", "MD_GriffinPlume_2", "MD_GriffinPlume_3", "MD_GriffinPlume_3", },
@@ -223,7 +223,7 @@ namespace Scripts
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 2.45f),
                             P1 = Vector(x: 0f, y: 0f, z: 4.95f),
-                            Color = Color(red: 16f, green: 12f, blue: 4f, alpha: 1f), // little blue: where it overlaps the orange flame, more blue glows pink
+                            Color = Color(red: 32f, green: 24f, blue: 8f, alpha: 1f), // little blue: where it overlaps the orange flame, more blue glows pink
                             FactionColor = DontUse,
                             BlendType = Standard,
                             Materials = new[] { "MD_GriffinShockCore_0", "MD_GriffinShockCore_0", "MD_GriffinShockCore_1", "MD_GriffinShockCore_1", "MD_GriffinShockCore_2", "MD_GriffinShockCore_2", "MD_GriffinShockCore_3", "MD_GriffinShockCore_3", },
