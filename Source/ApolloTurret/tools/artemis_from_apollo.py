@@ -123,7 +123,7 @@ def assemble(gun_blend: str, out: str) -> None:
     arrived = dict(zip(names, dst.objects))
     for ob in arrived.values():
         main.objects.link(ob)
-        world = ob.matrix_world.copy()
+        world = ob.matrix_basis.copy()  # gun() leaves no parents; appended matrix_world reads identity till evaluated
         ob.parent = root
         ob.matrix_parent_inverse = root.matrix_world.inverted()
         ob.matrix_world = world
