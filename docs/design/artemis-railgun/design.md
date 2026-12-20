@@ -18,7 +18,7 @@ Style baseline: `Source/AvengerTurret` & `Source/GatlingTurret` (vanilla SEUT ma
 - **Sensor pod:** the Apollo's, in the Apollo's spot on the left drum half (the owner: "just reuse the apollo one and keep it in the apollo spot"). Its status light uses the vanilla block-state `Emissive`; the barrel rails and launch ring keep `Emissive3` for WeaponCore's charge glow.
 - **Source:** `ArtemisRailgun_v2_before_freeze.blend`, made by the Apollo branch's `Source/ApolloTurret/tools/artemis_from_apollo.py`: the Apollo's gun built alone, lowered by the Apollo's bore height (0.43 m), its decals joined into the Artemis's decal objects of the same names, and the whole block culled of buried faces. The gun's shapes and decals are described in the Apollo's design doc (`docs/design/apollo-turret/design.md` on that branch); the parts table below is v1's.
 - **Finalize:** `tools/finalize_production.py` reads v2 and writes `ArtemisRailgun_v2_final.blend`. LOD3's sensor box and a fourth collision box (`Col_Pod`) are measured from the pod.
-- **Known limits:** the receiver and its decals stand 10 to 13 cm past the cell's sides (as in v1). LOD switches score 1.8% (worst 3.1%) at 25 m, 5.8% (8.5%) at 50 m and 14.6% (21.4%) at 100 m of the model's pixels changing (v1: 2.2%, 2.4%, 12.9%).
+- **Known limits:** the receiver and its decals stand 10 to 13 cm past the cell's sides (as in v1). LOD switches score 1.8% (worst 3.1%) at 25 m, 6.3% (9.3%) at 50 m and 15.2% (21.3%) at 100 m of the model's pixels changing (v1: 2.2%, 2.4%, 12.9%).
 
 ## 1. Replacement Contract (Fixed by Existing Block)
 
