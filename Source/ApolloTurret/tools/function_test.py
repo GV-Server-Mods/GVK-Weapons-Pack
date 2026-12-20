@@ -13,8 +13,8 @@ faces"). Dummies on the elevation part: muzzle_projectile_1 at the launch ring's
 barrel's tip, where WeaponCore's line-of-sight checks start, and camera; the conveyor and
 terminal detectors stay on the base, and detector_inventory_1 covers the prow's ACCESS 01 hatch (stage 2 decision 6),
 outlined by the hatch's own seam ring split off as AccessHatch_section_1 (se-dev-blender, interaction-highlights,
-"Flush decal-only highlight meshes"). The look test's two collision boxes go on the base, which holds all of a
-vanilla turret's collision. The block's SBC and its WeaponCore definition live in the test mod, written by hand.
+"Flush decal-only highlight meshes"). collision.py's hulls go on the base, which holds all of a vanilla turret's
+collision. The block's SBC and its WeaponCore definition live in the test mod, written by hand.
 `finalize_production.py` runs the same split (`split_turret`) for the real block. Then export in a fresh background
 Blender, subparts first:
 
@@ -30,6 +30,9 @@ import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import collision  # noqa: E402
+
 for _module in list(sys.modules.values()):    # SEUT's popups crash a background Blender (ui::popup_menu_end)
     if hasattr(_module, "show_popup_report"):
         _module.show_popup_report = lambda context, title, text: print("SEUT_POPUP", title, text)
@@ -38,8 +41,7 @@ BASE_ROOT = "Base_Plate"
 AZIMUTH, ELEVATION = "subpart_ApolloAzimuth", "subpart_ApolloElevation"    # the build's marker empties
 AZ_ROOT, EL_ROOT = "Az_Cone", "Barrel_ThreeBlades"
 AZ_SUBPART, EL_SUBPART = "MissileTurretBase1", "MissileTurretBarrels"     # vanilla LargeMissileTurret names
-COLLISION = {"Collision_Plate": (2.20, -2.50, 5.35, -2.50, -1.62),           # as look_test.py
-             "Collision_Turret": (1.65, 0.85, 4.15, -1.62, 0.95)}
+ELEVATION_RANGE = (-15, 45)              # CoreParts/Ballistics_Railgun_Weapons.cs, the Anubis
 CAMERA_AHEAD, CAMERA_ABOVE = 0.35, 0.12   # metres ahead of the drum's front and over the gun's top there
 HATCH = (0.88, 0.64)                      # decals.ACCESS_HATCH: across, along its slope
 HATCH_PAST, HATCH_DEPTH = 0.02, 0.10      # the inventory detector past the hatch's edges, and its depth
@@ -230,25 +232,25 @@ def hatch_section(base: list[bpy.types.Object], frame: Matrix) -> bpy.types.Obje
     return section
 
 
-def add_collision(scene: bpy.types.Scene) -> None:
-    """The look test's boxes; the window shows the scene first, or the rigid body operator crashes Blender."""
+def add_collision(scene: bpy.types.Scene, points: dict[str, list[Vector]]) -> list[bpy.types.Object]:
+    """collision.py's hulls; the window shows the scene first, or the rigid body operator crashes Blender."""
     window().scene = scene
     hkt = seut_collection(scene, 'hkt')
-    for name, (hw, y0, y1, z0, z1) in COLLISION.items():
-        me = bpy.data.meshes.new(name)
-        bm = bmesh.new()
-        m = Matrix.Translation((0.0, (y0 + y1) / 2, (z0 + z1) / 2)) @ Matrix.Diagonal((2 * hw, y1 - y0, z1 - z0, 1.0))
-        bmesh.ops.create_cube(bm, size=1.0, matrix=m)
-        bm.to_mesh(me)
-        bm.free()
-        me.uv_layers.new(name="UVMap")
-        ob = bpy.data.objects.new(name, me)
+    made = []
+    for shape in collision.shapes(points):
+        collision.box_uv(shape.bm)
+        me = bpy.data.meshes.new(shape.name)
+        shape.bm.to_mesh(me)
+        shape.bm.free()
+        ob = bpy.data.objects.new(shape.name, me)
         hkt.objects.link(ob)
+        made.append(ob)
         with bpy.context.temp_override(window=window(), scene=scene, view_layer=scene.view_layers[0],
                                        active_object=ob, object=ob, selected_objects=[ob],
                                        selected_editable_objects=[ob]):
             bpy.ops.rigidbody.object_add()
         ob.rigid_body.collision_shape = 'CONVEX_HULL'
+    return made
 
 
 def wire_highlights(main: bpy.types.Collection) -> None:
@@ -281,6 +283,7 @@ def split_turret(subtype: str, mod: str, out: str) -> Split:
     camera = Vector((0.0, camera_y, top_over(parts[ELEVATION], camera_y) + CAMERA_ABOVE))
     hatch = hatch_frame(parts[""])
     parts[""].append(hatch_section(parts[""], hatch))
+    hull_points = collision.part_points(meshes)     # block space, before the turning parts move
 
     base_scene = configure(base_scene, subtype, 'mainScene', mod, export)
     az_scene = configure(bpy.data.scenes.new("tmp_az"), subtype + "_Azimuth", 'subpart', mod, export)
@@ -310,7 +313,11 @@ def split_turret(subtype: str, mod: str, out: str) -> Split:
     muzzle_ob = new_empty("muzzle_projectile_1", el_main, Matrix.Translation(R180 @ (muzzle - el_pivot)), el_root)
     scope_ob = new_empty("scope", el_main, Matrix.Translation(R180 @ (scope - el_pivot)), el_root)
     camera_ob = new_empty("camera", el_main, Matrix.Translation(R180 @ (camera - el_pivot)), el_root)
-    add_collision(base_scene)
+    hulls = add_collision(base_scene, hull_points)
+    half = Vector((base_scene.seut.bBox_X, base_scene.seut.bBox_Y, base_scene.seut.bBox_Z)) * 1.25
+    report = collision.check(hulls, scope, el_pivot, ELEVATION_RANGE, half)
+    print("FUNCTEST collision %s; scope inside a shape %d times %s, %.2f m clear at closest; outside the block %s" % (
+        report.shapes, len(report.scope_hits), report.scope_hits, report.scope_gap, report.out_of_box))
 
     os.makedirs(os.path.dirname(out), exist_ok=True)
     os.makedirs(export, exist_ok=True)    # SEUT refuses a mod path that does not exist

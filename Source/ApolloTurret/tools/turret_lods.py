@@ -183,12 +183,13 @@ def to_mesh(name: str, parts: list[Part]) -> bpy.types.Mesh:
     return me
 
 
-def shade(ob: bpy.types.Object, scene: bpy.types.Scene) -> None:
-    """Smooth with sharp edges from the angle, then a WeightedNormal, applied (evaluated from the scene's own
-    collection, which the view layer never hides)."""
+def shade(ob: bpy.types.Object, scene: bpy.types.Scene, from_angle: bool = True) -> None:
+    """Smooth with sharp edges from the angle (or the mesh's own, from_angle False), then a WeightedNormal, applied
+    (evaluated from the scene's own collection, which the view layer never hides)."""
     me = ob.data
-    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    me.set_sharp_from_angle(angle=SMOOTH_ANGLE)
+    if from_angle:
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        me.set_sharp_from_angle(angle=SMOOTH_ANGLE)
     mod = ob.modifiers.new("WeightedNormal", 'WEIGHTED_NORMAL')
     mod.mode, mod.weight, mod.keep_sharp = 'FACE_AREA', 100, True
     scene.collection.objects.link(ob)

@@ -42,8 +42,9 @@ def main() -> None:
     for scene in (split.elevation, split.azimuth, split.base):
         turret_lods.build(scene, window)
     link_vanilla_materials(["Construction"])
-    build_stages.build(split.base, proxies, bpy.data.materials["Construction"], turret_lods.seut_col)
     window.scene = split.base
+    build_stages.build(split.base, proxies, bpy.data.materials["Construction"], turret_lods.seut_col,
+                       lambda ob, scene: turret_lods.shade(ob, scene, from_angle=False))
     bpy.ops.wm.save_as_mainfile(filepath=out)
     print("FINALIZE saved %s" % out)
 

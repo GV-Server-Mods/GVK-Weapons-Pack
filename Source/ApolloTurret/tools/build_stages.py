@@ -26,8 +26,11 @@ stage's part hides (the undercut ends inside the foot clamps) loses those faces 
 
 Internals are plain shapes the finished turret hides. None crosses a wall: only flanged pass-throughs and joints
 into frame bars. No decal is ever in a stage (Keen's stages have none either); parts that carry emissive or
-fake-shadow materials go in only as Construction inserts, and bolts and the sensor's lens hoods never. Real parts
-keep their smooth shading, everything built here is flat; box UVs offset from the origin.
+fake-shadow materials go in only as Construction inserts, and bolts and the sensor's lens hoods never. Faces
+wholly inside another closed piece (bar ends in plates, rims in their neighbours) are cut. Box UVs
+offset from the origin, one axis per face, and a face near a tie takes its smooth neighbours' axis, so a curved
+shell gets a few straight seams. Each stage is shaded like the finished model: smooth, sharp where a real part
+marks an edge (the cone's facet creases) and from 35 degrees, then an applied Weighted Normal, so plates stay flat.
 
 `capture` reads the one-scene build (block space, turret at rest) before `function_test.split_turret` moves the
 turret's parts into their own scenes; `build` fills the base scene's BS collections afterwards.
@@ -39,8 +42,11 @@ from typing import Callable
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+
+from cull import inside, islands, probes      # builders/cull.py, on the path finalize_production sets
 
 AXIS = Vector((0.0, 2.5, 0.0))
 BAR = (0.064, 0.056, 0.048)     # square bar size by rank: outline, ribs, braces (different so joints never z-fight)
@@ -53,6 +59,7 @@ MAX_KINKS = 2
 SMALL_LOOP = 0.5                # closed or curling outline runs smaller than this across get no bar
 VOXEL = 0.07                    # a bar is skipped when most of it lies in cells an earlier bar took
 BACK = 0.015                    # a cut real panel's back face, this far behind it
+TIE = 0.15                      # a normal whose two largest parts differ by less than this may take either box axis
 INSIDE = Vector((3.75, 6.25, 2.5)) - Vector((0.004,) * 3)     # the 3x5x2 block's half size, less the model's 4 mm
 DECALS = {"DECAL", "DECAL_NOPREMULT", "DECAL_CUTOUT", "ALPHA_MASKED"}
 Face = bmesh.types.BMFace
@@ -80,11 +87,13 @@ def evaluated(ob: bpy.types.Object, dg: bpy.types.Depsgraph) -> bmesh.types.BMes
     return bm
 
 
-def smooth_by_angle(bm: bmesh.types.BMesh) -> None:
+def smooth_by_angle(bm: bmesh.types.BMesh, flat_is_sharp: bool = True) -> None:
+    """Every face smooth; an edge stays sharp where it is marked, open, at FEATURE or more, or beside a flat face."""
+    for e in bm.edges:
+        e.smooth = (e.smooth and e.is_manifold and e.calc_face_angle(math.pi) < FEATURE
+                    and (not flat_is_sharp or all(f.smooth for f in e.link_faces)))
     for f in bm.faces:
         f.smooth = True
-    for e in bm.edges:
-        e.smooth = e.is_manifold and e.calc_face_angle(math.pi) < FEATURE
 
 
 def append(dst: bmesh.types.BMesh, src: bmesh.types.BMesh) -> None:
@@ -113,19 +122,38 @@ def voxels(points: list[Vector]) -> list[tuple[int, int, int]]:
     return out
 
 
+def projection_axes(bm: bmesh.types.BMesh) -> dict[Face, int]:
+    """Each face's box axis: its normal's largest; a face near a tie takes the axis its smooth neighbours use most."""
+    axis: dict[Face, int] = {}
+    near: dict[Face, set[int]] = {}
+    for f in bm.faces:
+        n = [abs(c) for c in f.normal]
+        axis[f] = max(range(3), key=lambda i: n[i])
+        ties = {i for i in range(3) if n[i] >= n[axis[f]] - TIE}
+        if len(ties) > 1:
+            near[f] = ties
+    for _ in range(3):
+        for f, ties in near.items():
+            votes = dict.fromkeys(ties, 0.0)
+            for e in f.edges:
+                if not e.is_manifold or e.calc_face_angle(math.pi) >= FEATURE:
+                    continue
+                g = next(g for g in e.link_faces if g is not f)
+                if axis[g] in votes:
+                    votes[axis[g]] += g.calc_area()
+            if any(votes.values()):
+                axis[f] = max(votes, key=votes.get)
+    return axis
+
+
 def box_uv(bm: bmesh.types.BMesh, scale: float = 0.40, origin: float = 0.37) -> None:
     uv = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
-    for f in bm.faces:
-        n = f.normal
-        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+    plane = {0: (1, 2), 1: (0, 2), 2: (0, 1)}
+    for f, a in projection_axes(bm).items():
+        u, v = plane[a]
         for loop in f.loops:
             co = loop.vert.co
-            if az >= ax and az >= ay:
-                loop[uv].uv = (co.x * scale + origin, co.y * scale + origin)
-            elif ax >= ay:
-                loop[uv].uv = (co.y * scale + origin, co.z * scale + origin)
-            else:
-                loop[uv].uv = (co.x * scale + origin, co.z * scale + origin)
+            loop[uv].uv = (co[u] * scale + origin, co[v] * scale + origin)
 
 
 def capture(scene: bpy.types.Scene) -> Proxies:
@@ -429,6 +457,7 @@ def panel(src: bmesh.types.BMesh, keep: set[int] | None = None) -> bmesh.types.B
     faces = list(bm.faces)
     rims = [(lp.vert, lp.link_loop_next.vert, f.calc_center_median())
             for f in faces for lp in f.loops if len(lp.edge.link_faces) == 1]
+    sharp = [tuple(e.verts) for e in bm.edges if not e.smooth]
     back = {v: bm.verts.new(v.co - v.normal * BACK) for v in list(bm.verts)}
     for f in faces:
         try:
@@ -436,6 +465,10 @@ def panel(src: bmesh.types.BMesh, keep: set[int] | None = None) -> bmesh.types.B
         except ValueError:
             continue
         nf.smooth = f.smooth
+    for a, b in sharp:          # the back creases where the front does
+        e = bm.edges.get((back[a], back[b]))
+        if e:
+            e.smooth = False
     for a, b, centre in rims:
         try:
             rim = bm.faces.new((b, a, back[a], back[b]))
@@ -921,21 +954,64 @@ def stage_shell(index: int, proxies: Proxies, counts: dict[str, int]) -> bmesh.t
     return out
 
 
+def self_crossing(faces: list[Face]) -> bool:
+    """Two faces of one piece that cross without sharing a corner: a plate whose back folds over itself in a tight
+    corner, whose inside test is wrong."""
+    verts = list(dict.fromkeys(v for f in faces for v in f.verts))
+    index = {v: i for i, v in enumerate(verts)}
+    polys = [[index[v] for v in f.verts] for f in faces]
+    tree = BVHTree.FromPolygons([v.co for v in verts], polys)
+    corners = [set(p) for p in polys]
+    return any(a != b and not corners[a] & corners[b] for a, b in tree.overlap(tree))
+
+
+def buried(bm: bmesh.types.BMesh) -> list[Face]:
+    """Faces wholly inside another closed piece of the stage, which no one can see: the stage is one static mesh,
+    so the finished model's cull test (builders/cull.py) holds without its same-part rule. Only pieces whose
+    faces never cross hide others."""
+    bm.faces.index_update()
+    solids, owner = islands(bm)
+    pieces: dict[int, list[Face]] = {}
+    for f in bm.faces:
+        if owner[f.index] is not None:
+            pieces.setdefault(owner[f.index], []).append(f)
+    sound = [k for k in range(len(solids)) if not self_crossing(pieces[k])]
+    if not sound:
+        return []
+    lo = np.array([solids[k].lo for k in sound])
+    hi = np.array([solids[k].hi for k in sound])
+    out = []
+    for f in bm.faces:
+        pts = probes(f)
+        a = np.array(pts)
+        near = np.nonzero((a.min(0) >= lo).all(1) & (a.max(0) <= hi).all(1))[0]
+        others = [solids[sound[k]] for k in near if sound[k] != owner[f.index]]
+        if others and inside(pts, others):
+            out.append(f)
+    return out
+
+
 def stage_bmesh(index: int, proxies: Proxies) -> bmesh.types.BMesh:
     counts: dict[str, int] = {}
     out = stage_shell(index, proxies, counts)
     before = tri(out)
     internals(out, index, proxies)
     counts["internals"] = tri(out) - before
+    out.normal_update()
+    hidden = buried(out)
+    counts["buried"] = sum(len(f.verts) - 2 for f in hidden)
+    bmesh.ops.delete(out, geom=hidden, context='FACES')
+    box_uv(out)
     bmesh.ops.triangulate(out, faces=out.faces[:])
     out.normal_update()
-    box_uv(out)
+    smooth_by_angle(out, flat_is_sharp=False)       # built shapes are flat-faced: their round ones shade round
     print("BUILD STAGE BS%d: %d triangles %s" % (index, len(out.faces), counts))
     return out
 
 
-def build(scene: bpy.types.Scene, proxies: Proxies, material: bpy.types.Material, seut_col) -> None:
-    """BS1 to BS3 into scene's BS collections, one mesh each."""
+def build(scene: bpy.types.Scene, proxies: Proxies, material: bpy.types.Material, seut_col,
+          shade: Callable[[bpy.types.Object, bpy.types.Scene], None]) -> None:
+    """BS1 to BS3 into scene's BS collections, one mesh each; shade applies a Weighted Normal on its sharp edges."""
     for index in (1, 2, 3):
         col = seut_col(scene, 'bs', index)
         for ob in list(col.objects):
@@ -948,4 +1024,5 @@ def build(scene: bpy.types.Scene, proxies: Proxies, material: bpy.types.Material
         me.materials.append(material)
         ob = bpy.data.objects.new(name, me)
         col.objects.link(ob)
-        print("BUILD STAGE %s: %d triangles" % (name, len(me.polygons)))
+        shade(ob, scene)
+        print("BUILD STAGE %s: %d triangles" % (name, len(ob.data.polygons)))
