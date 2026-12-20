@@ -22,7 +22,7 @@ The rocket flame on the Griffin missiles (Griffin HE and Griffin Straight, `Core
   - **What went wrong before:** round 2 had near-white RGB with the shape only in alpha. Every part of the flame glowed equally, out to a hard outline, and orange light over the visible blue sky showed pink.
   - **The smoke lead-in:** keeps white RGB like `WeaponTrail.dds`, so it matches the trail.
 - **Envelope:** a third of the strip wide at the nozzle. It swells to 62 % at 18 % of its length, then tapers to a point at the end.
-- **Core:** pinches from nozzle width to a first node, then five diamonds. Each diamond is 12 % longer and 12 % narrower than the one before, and 18 % dimmer.
+- **Core:** pinches from nozzle width to a first node, then four diamonds over the first 60 % of the line, about 1.5 m. Each diamond is 10 % longer and 10 % narrower than the one before, and 15 % dimmer. The gaps between diamonds are fully dark, and each diamond dims toward its points. The outer flame's `Color` stays below the core's, so the diamonds stand out (owner, 2026-12-20: "more visible and distinct").
 - **Smoke lead-in:** a single frame with white RGB, like the trail texture.
   - It starts at 11 % of the trail's width with alpha 0. From 85 % of its length on, it is `WeaponTrail.dds`'s own cross-section, which the script reads from the file, so it updates if that texture changes.
   - It's saved without mipmaps (`texconv -m 1`). With mipmaps, at a distance the smaller copies blended the faint start into the end and left a lighter band where the trail joins.

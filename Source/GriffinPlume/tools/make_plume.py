@@ -13,7 +13,7 @@ from PIL import Image
 
 WIDTH, HEIGHT = 1024, 256
 FRAMES = 4
-CELLS = 5
+CELLS = 4
 TRAIL_TEXTURE = Path(__file__).resolve().parents[3] / "Content" / "Textures" / "Particles" / "WeaponTrail.dds"
 FULL_AT = 0.85  # share of the lead-in's length where it reaches the trail's full width and opacity
 START_SCALE = 0.11  # width at the nozzle as a share of the trail's
@@ -49,8 +49,11 @@ def envelope(rng: np.random.Generator) -> np.ndarray:
 
 
 def shock_core(rng: np.random.Generator) -> np.ndarray:
-    """White core: pinches to a first node at the nozzle, then a chain of shrinking diamonds."""
-    cell_lengths = 0.07 * 1.12 ** np.arange(CELLS + 2) * (1 + 0.03 * rng.normal(size=CELLS + 2))
+    """White core: pinches to a first node at the nozzle, then a chain of separate, shrinking diamonds.
+
+    Gaps between diamonds are fully dark and each diamond dims toward its points, so they read as
+    separate blobs over the orange flame instead of one bright band."""
+    cell_lengths = 0.1 * 1.1 ** np.arange(CELLS + 2) * (1 + 0.03 * rng.normal(size=CELLS + 2))
     edges = np.concatenate([[0.0], np.cumsum(cell_lengths)])
     half_width = np.zeros(WIDTH)
     brightness = np.zeros(WIDTH)
@@ -58,14 +61,11 @@ def shock_core(rng: np.random.Generator) -> np.ndarray:
         in_cell = (X >= edges[i]) & (X < edges[i + 1])
         phase = (X[in_cell] - edges[i]) / (edges[i + 1] - edges[i])
         shape = 1 - phase if i == 0 else 1 - np.abs(2 * phase - 1)
-        half_width[in_cell] = 0.32 * 0.88 ** i * shape
-        brightness[in_cell] = 0.82 ** i * (0.9 + 0.1 * rng.random())
+        half_width[in_cell] = 0.5 * 0.9 ** i * shape
+        brightness[in_cell] = 0.85 ** i * (0.9 + 0.1 * rng.random()) * (0.35 + 0.65 * shape)
     end = edges[CELLS + 1]
     brightness *= np.clip((end - X) / 0.05, 0, 1)
-    diamonds = cross_profile(half_width + 0.01, 0.4) * brightness[None, :]
-    spine_fade = np.clip(1 - X / end, 0, 1)
-    spine = cross_profile(0.05 * spine_fade + 1e-3, 0.8) * (0.08 * spine_fade)[None, :]
-    return np.clip(np.maximum(diamonds, spine), 0, 1)
+    return np.clip(cross_profile(half_width + 0.005, 0.25) * brightness[None, :], 0, 1)
 
 
 def trail_profile() -> np.ndarray:
