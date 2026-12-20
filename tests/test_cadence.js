@@ -21,15 +21,15 @@ const r = studio.run(`(() => {
   };
   const gat = cyc('LargeGatlingTurret');
   return {
-    sentinel: dps('SentinelTurret'), gatlings: ['LargeGatlingTurret', 'SmallGatlingGun', 'SmallGatlingGun_Gimbal'].map(dps),
-    avenger: dps('GVK_AvengerGatlingTurret'),
+    sentinel: dps('KharakArsenal_SentinelTurret'), gatlings: ['LargeGatlingTurret', 'SmallGatlingGun', 'SmallGatlingGun_Gimbal'].map(dps),
+    avenger: dps('KharakArsenal_AvengerTurret'),
     gat: { cycle: Math.round(gat.totalCycleSec * 60), spool: Math.round(gat.spoolSec * 60), tps: gat.ticksPerShot, burst: gat.burstRpm },
-    av: (() => { const c = cyc('GVK_AvengerGatlingTurret'); return { tps: c.ticksPerShot, burst: c.burstRpm, perBarrel: c.burstRpmPerBarrel }; })(),
+    av: (() => { const c = cyc('KharakArsenal_AvengerTurret'); return { tps: c.ticksPerShot, burst: c.burstRpm, perBarrel: c.burstRpmPerBarrel }; })(),
     hydra: cyc('ARYXHydraTurret').ticksPerShot,
     oki: (() => { const c = cyc('OKIDesignator'); return { rpm: c.effectiveRps * 60, cycle: c.totalCycleSec }; })(),
     radar: getEngagementRange(W('ARYXSmallRadar'), A(W('ARYXSmallRadar')), false),
     maxRange: getModMaxMetrics().maxRange,
-    uiAvenger: ui('GVK_AvengerGatlingTurret'),
+    uiAvenger: ui('KharakArsenal_AvengerTurret'),
     uiGatling: ui('LargeGatlingTurret'),
     uiGriffin: ui('GVK_GriffinMissileTurret'),
     uiTorpedo: ui('LargeBlockTorpedoLauncher'),
@@ -40,7 +40,8 @@ const r = studio.run(`(() => {
 
 check('Gatlings with spinning barrels: 9 spin-up ticks per reload, cycle 431 -> 440 ticks',
   r.gat.cycle === 440 && r.gat.spool === 9, r.gat);
-check('Sentinel and the other spinning Gatlings land on 1,636 DPS', r.sentinel === 1636 && r.gatlings.every((d) => d === 1636), [r.sentinel, r.gatlings]);
+// The Sentinel's 120-shot bursts (hub GVK-Settings#864) put it 4 DPS above the other spinning Gatlings.
+check('The spinning Gatlings land on 1,636 DPS and the Sentinel on 1,640', r.sentinel === 1640 && r.gatlings.every((d) => d === 1636), [r.sentinel, r.gatlings]);
 check('Avenger (no spinning barrels) is unchanged at 3,987 DPS', r.avenger === 3987, r.avenger);
 check('Burst RPM uses whole ticks: Gatling 2 ticks = 1,800 RPM; Avenger 3 ticks x 2 barrels = 2,400 RPM; Hydra 7 ticks',
   r.gat.tps === 2 && r.gat.burst === 1800 && r.av.tps === 3 && r.av.burst === 2400 && r.av.perBarrel === 1200 && r.hydra === 7, { gat: r.gat, av: r.av, hydra: r.hydra });

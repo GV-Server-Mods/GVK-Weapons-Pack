@@ -751,6 +751,11 @@ function magazineEntries(magSbc, blueprints, curation) {
       mass: m.mass,
       productionTime: b ? b.productionTime : (o.productionTime || 0),
       roleMultiplier: o.roleMultiplier === undefined ? 1 : o.roleMultiplier,
+      // Priced-damage weights (the sheet's ChanceToHit); absent -> 1
+      hitChance: o.hitChance === undefined ? null : o.hitChance,
+      fragHitChance: o.fragHitChance === undefined ? null : o.fragHitChance,
+      // Reference Ammo: the ammo that prices a magazine several ammos share; absent -> the default pick
+      referenceAmmo: o.referenceAmmo || null,
       // Ammo Logistics design inputs (baseline × multiplier per output); absent -> derived from the SBC values
       sizeMult: o.sizeMult || null,
       massMult: o.massMult || null,
@@ -765,6 +770,10 @@ function magazineEntries(magSbc, blueprints, curation) {
   }
   return out;
 }
+
+// Hidden legacy blocks Kharak keeps for grids placed before a block id changed (hub GVK-Settings#869). Each is mounted
+// on the same WeaponCore definition as its renamed block, so the Studio lists the weapon once, under the new id.
+const LEGACY_BLOCKS = new Set(['SentinelTurret', 'GVK_AvengerGatlingTurret', 'ARYXHurricaneCannon']);
 
 // Build the full Studio datasets. csSources: {file: text}; sbc: {magazines, blueprints, cubeBlocks:{file: text}};
 // curation (studio/data/curation.js): {weapons:{[subtypeId]:{id,name,icon}}, magazines:{[subtypeId]:{category,localIcon,...}}}.
@@ -789,6 +798,7 @@ function buildStudioData(csSources, sbc, curation) {
   for (const w of parsed.weapons) {
     const subs = w.subtypeIds.length ? w.subtypeIds : [null];
     subs.forEach((sub, idx) => {
+      if (LEGACY_BLOCKS.has(sub)) return;
       const cur = (curation.weapons || {})[sub] || {};
       const entry = weaponEntry(w, sub, idx, sub ? blocks[sub] : null, magByKey, parsed.defs, ammos, cur);
       const hp = inlineRef(w.def.HardPoint, parsed.defs) || {};

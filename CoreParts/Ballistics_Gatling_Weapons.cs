@@ -123,7 +123,51 @@ namespace Scripts
 			GoHomeToReload = false,
 			DropTargetUntilLoaded = false,
 		};
-		private HardPointAudioDef Ballistics_Gatlings_Hardpoint_Audio = new HardPointAudioDef 
+		// Sentinel only (hub GVK-Settings#864): 120 shots, a 3.2 s pause and a near-instant reload, so a 30-round
+		// Kharak box and a 140-round vanilla box fire the same rhythm.
+		private LoadingDef Ballistics_Gatlings_Sentinel_Loading = new LoadingDef
+		{
+			RateOfFire = 1500,
+			BarrelSpinRate = 0,
+			BarrelsPerShot = 1,
+			TrajectilesPerBarrel = 1,
+			SkipBarrels = 0,
+			ReloadTime = 4,
+			DelayUntilFire = 0,
+			HeatPerShot = 0,
+			MaxHeat = 0,
+			Cooldown = 0f,
+			HeatSinkRate = 0,
+			DegradeRof = false,
+			ShotsInBurst = 120,
+			DelayAfterBurst = 192,
+			FireFull = false,
+			GiveUpAfter = false,
+			DeterministicSpin = false,
+			MagsToLoad = 4,
+			SpinFree = true,
+			StayCharged = false,
+			MaxActiveProjectiles = 0,
+			MaxReloads = 0,
+			GoHomeToReload = false,
+			DropTargetUntilLoaded = false,
+		};
+		// Sentinel only (hub GVK-Settings#864): FireSoundNoBurst = false stops the firing loop in the 3.2 s burst pause.
+		// WeaponCore reads it only when a box holds a full burst (vanilla 140); Kharak's 30-round box makes the pause a reload,
+		// which stops the loop anyway.
+		private HardPointAudioDef Ballistics_Gatlings_Sentinel_Audio = new HardPointAudioDef
+		{
+			PreFiringSound = "",
+			FiringSound = "MD_GatlingLoopFire", // MD_GatlingBlisterFire, WepTurretInteriorFire, ArcWepShipGatlingShot, MD_GatlingLoop
+			FiringSoundPerShot = false,
+			ReloadSound = "",
+			NoAmmoSound = "WepShipGatlingNoAmmo",
+			HardPointRotationSound = "WepTurretGatlingRotate",
+			BarrelRotationSound = "MD_GatlingBarrelLoop",
+			FireSoundEndDelay = 0,
+			FireSoundNoBurst = false,
+		};
+		private HardPointAudioDef Ballistics_Gatlings_Hardpoint_Audio = new HardPointAudioDef
 		{
 			PreFiringSound = "", 
 			FiringSound = "MD_GatlingLoopFire", // MD_GatlingBlisterFire, WepTurretInteriorFire, ArcWepShipGatlingShot, MD_GatlingLoop
@@ -185,7 +229,11 @@ namespace Scripts
 		};
 
 
-		WeaponDefinition SentinelTurret => new WeaponDefinition 
+		// The Sentinel, a Kharak Arsenal gun (hub GVK-Settings#871): this is its source. Kharak Arsenal's
+		// tools/Export-FromServerPack.ps1 copies it, with the helpers and ammo it uses, and keeps only the player mount.
+		// One weapon setup on the player block, the NPC block and the hidden legacy SentinelTurret that Kharak grids placed
+		// before the rename (hub GVK-Settings#869). LargeGatlingTurret below starts from it.
+		WeaponDefinition SentinelTurret => new WeaponDefinition
 		{
             Assignments = new ModelAssignmentsDef
             {
@@ -193,7 +241,7 @@ namespace Scripts
                 {
                     new MountPointDef
                     {
-                        SubtypeId = "SentinelTurret",
+                        SubtypeId = "KharakArsenal_SentinelTurret",
                         SpinPartId = "SentinelBarrel",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
@@ -203,7 +251,17 @@ namespace Scripts
                     },
                     new MountPointDef
                     {
-                        SubtypeId = "SentinelTurret_NPC",
+                        SubtypeId = "KharakArsenal_SentinelTurret_NPC",
+                        SpinPartId = "SentinelBarrel",
+                        MuzzlePartId = "MissileTurretBarrels",
+                        AzimuthPartId = "MissileTurretBase1",
+                        ElevationPartId = "MissileTurretBarrels",
+                        DurabilityMod = 0.5f,
+                        IconName = "None",
+                    },
+                    new MountPointDef
+                    {
+                        SubtypeId = "SentinelTurret",
                         SpinPartId = "SentinelBarrel",
                         MuzzlePartId = "MissileTurretBarrels",
                         AzimuthPartId = "MissileTurretBase1",
@@ -232,8 +290,8 @@ namespace Scripts
                 Ai = Common_Weapons_Hardpoint_Ai_BasicTurret,
                 HardWare = Ballistics_Gatlings_Hardpoint_HardWare,
 				Other = Ballistics_Gatlings_Hardpoint_Other,
-                Loading = Ballistics_Gatlings_Hardpoint_Loading,
-				Audio = Ballistics_Gatlings_Hardpoint_Audio,
+                Loading = Ballistics_Gatlings_Sentinel_Loading,
+				Audio = Ballistics_Gatlings_Sentinel_Audio,
                 Graphics = new HardPointParticleDef
                 {
                     Effect1 = new ParticleDef
@@ -314,6 +372,8 @@ namespace Scripts
 				};
 				weapon.HardPoint.PartName = "CIWS Large";
 				weapon.HardPoint.Graphics = Ballistics_Gatlings_Hardpoint_Graphics;
+				weapon.HardPoint.Loading = Ballistics_Gatlings_Hardpoint_Loading; // keeps the shared reload, not the Sentinel's bursts
+				weapon.HardPoint.Audio = Ballistics_Gatlings_Hardpoint_Audio; // keeps the shared sound, not the Sentinel's silent burst pause
                 return weapon;
             }
         }
@@ -641,6 +701,10 @@ namespace Scripts
             ProhibitSubsystemChanges = false,
         };
 
+        // The Avenger, a Kharak Arsenal gun (hub GVK-Settings#868, #871): these four definitions are its source. Kharak
+        // Arsenal's tools/Export-FromServerPack.ps1 copies them and keeps only the player mount. Each mounts the player
+        // block, the NPC block and the hidden legacy GVK_AvengerGatlingTurret that Kharak grids placed before the
+        // rename, so all three ids fight the same.
         // The sight (radome drum) is the non-firing aim weapon the guns are slaved to (owner, 2026-11-29).
         WeaponDefinition GVK_AvengerGatlingTurret_Aim => new WeaponDefinition
         {
@@ -650,7 +714,7 @@ namespace Scripts
                 {
                     new MountPointDef
                     {
-                        SubtypeId = "GVK_AvengerGatlingTurret",
+                        SubtypeId = "KharakArsenal_AvengerTurret",
                         SpinPartId = "",
                         MuzzlePartId = "AvengerSight",
                         AzimuthPartId = "AvengerAzimuth",
@@ -659,7 +723,16 @@ namespace Scripts
                     },
                     new MountPointDef
                     {
-                        SubtypeId = "GVK_AvengerGatlingTurret_NPC",
+                        SubtypeId = "KharakArsenal_AvengerTurret_NPC",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerSight",
+                        AzimuthPartId = "AvengerAzimuth",
+                        ElevationPartId = "AvengerSight",
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef
+                    {
+                        SubtypeId = "GVK_AvengerGatlingTurret",
                         SpinPartId = "",
                         MuzzlePartId = "AvengerSight",
                         AzimuthPartId = "AvengerAzimuth",
@@ -742,7 +815,7 @@ namespace Scripts
                 {
                     new MountPointDef
                     {
-                        SubtypeId = "GVK_AvengerGatlingTurret",
+                        SubtypeId = "KharakArsenal_AvengerTurret",
                         SpinPartId = "",
                         MuzzlePartId = "AvengerElevCenter",
                         AzimuthPartId = "AvengerAzimuth",
@@ -751,7 +824,16 @@ namespace Scripts
                     },
                     new MountPointDef
                     {
-                        SubtypeId = "GVK_AvengerGatlingTurret_NPC",
+                        SubtypeId = "KharakArsenal_AvengerTurret_NPC",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerElevCenter",
+                        AzimuthPartId = "AvengerAzimuth",
+                        ElevationPartId = "AvengerElevCenter",
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef
+                    {
+                        SubtypeId = "GVK_AvengerGatlingTurret",
                         SpinPartId = "",
                         MuzzlePartId = "AvengerElevCenter",
                         AzimuthPartId = "AvengerAzimuth",
@@ -836,7 +918,7 @@ namespace Scripts
                 {
                     new MountPointDef
                     {
-                        SubtypeId = "GVK_AvengerGatlingTurret",
+                        SubtypeId = "KharakArsenal_AvengerTurret",
                         SpinPartId = "",
                         MuzzlePartId = "AvengerMantletL",
                         AzimuthPartId = "AvengerMantletL",   // the pod rides on AvengerElevCenter; only the mantlet toes in
@@ -845,7 +927,16 @@ namespace Scripts
                     },
                     new MountPointDef
                     {
-                        SubtypeId = "GVK_AvengerGatlingTurret_NPC",
+                        SubtypeId = "KharakArsenal_AvengerTurret_NPC",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerMantletL",
+                        AzimuthPartId = "AvengerMantletL",   // the pod rides on AvengerElevCenter; only the mantlet toes in
+                        ElevationPartId = "AvengerMantletL", // same part: azimuth-only (WeaponController.UpdatePivotPos)
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef
+                    {
+                        SubtypeId = "GVK_AvengerGatlingTurret",
                         SpinPartId = "",
                         MuzzlePartId = "AvengerMantletL",
                         AzimuthPartId = "AvengerMantletL",   // the pod rides on AvengerElevCenter; only the mantlet toes in
@@ -930,7 +1021,7 @@ namespace Scripts
                 {
                     new MountPointDef
                     {
-                        SubtypeId = "GVK_AvengerGatlingTurret",
+                        SubtypeId = "KharakArsenal_AvengerTurret",
                         SpinPartId = "",
                         MuzzlePartId = "AvengerMantletR",
                         AzimuthPartId = "AvengerMantletR",   // the pod rides on AvengerElevCenter; only the mantlet toes in
@@ -939,7 +1030,16 @@ namespace Scripts
                     },
                     new MountPointDef
                     {
-                        SubtypeId = "GVK_AvengerGatlingTurret_NPC",
+                        SubtypeId = "KharakArsenal_AvengerTurret_NPC",
+                        SpinPartId = "",
+                        MuzzlePartId = "AvengerMantletR",
+                        AzimuthPartId = "AvengerMantletR",   // the pod rides on AvengerElevCenter; only the mantlet toes in
+                        ElevationPartId = "AvengerMantletR", // same part: azimuth-only (WeaponController.UpdatePivotPos)
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef
+                    {
+                        SubtypeId = "GVK_AvengerGatlingTurret",
                         SpinPartId = "",
                         MuzzlePartId = "AvengerMantletR",
                         AzimuthPartId = "AvengerMantletR",   // the pod rides on AvengerElevCenter; only the mantlet toes in

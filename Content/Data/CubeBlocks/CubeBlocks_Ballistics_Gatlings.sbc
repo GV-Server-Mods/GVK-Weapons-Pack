@@ -2,14 +2,18 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 	<CubeBlocks>
 		<!-- Player Weapons -->
+		<!-- Player Avenger, a Kharak Arsenal gun (hub GVK-Settings#868, #871): this is its source. Kharak Arsenal's
+		     tools/Export-FromServerPack.ps1 copies it into the public mod and applies that repo's public changes (vanilla parts,
+		     public name, vanilla G-menu tabs). Fix it here, then run the export. Kharak lists it in the Gatlings variant group,
+		     so GuiVisible stays false. -->
 		<Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
 			<Id>
 				<TypeId>ConveyorSorter</TypeId>
-				<SubtypeId>GVK_AvengerGatlingTurret</SubtypeId>
+				<SubtypeId>KharakArsenal_AvengerTurret</SubtypeId>
 			</Id>
 			<DisplayName>*Gatling* Avenger Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\Cubes\GVK_AvengerTurret.dds</Icon>
-			<Description>When you have ammo to spare and one CIWS isn't enough, you use the Avenger. Made by Consty Designs.
+			<Description>When you have ammo to spare and one CIWS isn't enough, you use the Avenger.
 				[Uses 25mm KE]
 			</Description>
 			<CubeSize>Large</CubeSize>
@@ -42,7 +46,7 @@
 				<Model BuildPercentUpperBound="0.67" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS2.mwm"/>
 				<Model BuildPercentUpperBound="1.00" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS3.mwm"/>
 			</BuildProgressModels>
-			<BlockPairName>GVK_AvengerGatlingTurret</BlockPairName>
+			<BlockPairName>KharakArsenal_AvengerTurret</BlockPairName>
 			<MirroringY>Z</MirroringY>
 			<MirroringZ>Y</MirroringZ>
 			<EdgeType>Light</EdgeType>
@@ -61,92 +65,68 @@
 			<GuiVisible>false</GuiVisible>
 			<Public>true</Public>
 		</Definition>
-		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+		<!-- Legacy player Avenger (hub GVK-Settings#868): the id Kharak grids and blueprints placed before the player block became
+		     KharakArsenal_AvengerTurret. Not Public and no "Avenger" in its name, so no G-menu search lists it (see the legacy
+		     SentinelTurret below). The NPC copy has no legacy block (owner, 2026-12-13). Grids, blueprints and projections still load it; the Avenger's WeaponCore definitions mount
+		     it too. Goes away at a season wipe. -->
+		<Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
 			<Id>
-				<TypeId>LargeMissileTurret</TypeId>
-				<SubtypeId>SentinelTurret</SubtypeId>
+				<TypeId>ConveyorSorter</TypeId>
+				<SubtypeId>GVK_AvengerGatlingTurret</SubtypeId>
 			</Id>
-			<DisplayName>*Gatling* Sentinel Turret</DisplayName>
-			<Icon>Textures\GUI\Icons\GVK_GatlingTurret.png</Icon>
-			<Description>Close-in weapon system for defense against small vehicles, ships, personnel, and anti-ship missiles. Extended range and Rate of fire over the basic variant.
+			<DisplayName>*Gatling* Legacy PD Turret</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GVK_AvengerTurret.dds</Icon>
+			<Description>When you have ammo to spare and one CIWS isn't enough, you use this turret.
 				[Uses 25mm KE]
 			</Description>
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="3" y="3" z="3"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\GVK_GatlingTurret\GVK_GatlingTurret.mwm</Model>
+			<Model>Models\GVK_AvengerTurret\GVK_AvengerTurret.mwm</Model>
 			<Components>
-				<Component Subtype="SteelPlate" Count="78"/>
-				<Component Subtype="PrototechMachinery" Count="3"/>
-				<Component Subtype="Construction" Count="470"/>
-				<Component Subtype="SmallTube" Count="93"/>
-				<Component Subtype="Motor" Count="130"/>
-				<Component Subtype="Computer" Count="160"/>
-				<Component Subtype="MetalGrid" Count="240"/>
-				<Component Subtype="SteelPlate" Count="240"/>
+				<Component Subtype="SteelPlate" Count="140"/>
+				<Component Subtype="PrototechMachinery" Count="6"/>
+				<Component Subtype="Construction" Count="830"/>
+				<Component Subtype="SmallTube" Count="170"/>
+				<Component Subtype="Motor" Count="220"/>
+				<Component Subtype="Computer" Count="280"/>
+				<Component Subtype="MetalGrid" Count="420"/>
+				<Component Subtype="SteelPlate" Count="420"/>
 			</Components>
-			<BuildTimeSeconds>81</BuildTimeSeconds>
-			<PCU>3</PCU>
-			<OverlayTexture>Textures\GUI\Screens\camera_overlay.dds</OverlayTexture>
+			<BuildTimeSeconds>142</BuildTimeSeconds>
+			<PCU>6</PCU>
 			<CriticalComponent Subtype="Computer" Index="0"/>
 			<MountPoints>
-				<MountPoint Side="Bottom" StartX="1" StartY="1" EndX="2" EndY="2" Default="true"/>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00"/>
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00"/>
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00"/>
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00"/>
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.66" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.67" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS3.mwm"/>
 			</BuildProgressModels>
-			<VoxelPlacement>
-				<!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
-				<StaticMode>
-					<PlacementMode>OutsideVoxel</PlacementMode>
-					<MaxAllowed>0.2</MaxAllowed>
-					<MinAllowed>0</MinAllowed>
-				</StaticMode>
-				<DynamicMode>
-					<PlacementMode>OutsideVoxel</PlacementMode>
-					<MaxAllowed>0.2</MaxAllowed>
-					<MinAllowed>0.01</MinAllowed>
-				</DynamicMode>
-			</VoxelPlacement>
-			<BlockPairName>GatlingTurretSentinel</BlockPairName>
+			<BlockPairName>GVK_AvengerGatlingTurret_Legacy</BlockPairName>
 			<MirroringY>Z</MirroringY>
 			<MirroringZ>Y</MirroringZ>
 			<EdgeType>Light</EdgeType>
-			<WeaponDefinitionId Subtype="LargeGatlingTurret"/>
-			<InventoryMaxVolume>0.384</InventoryMaxVolume>
+			<EmissiveColorPreset>Default</EmissiveColorPreset>
+			<ResourceSinkGroup>Defense</ResourceSinkGroup>
+			<InventoryMaxVolume>0.144</InventoryMaxVolume>
 			<DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
 			<DamagedSound>ParticleWeapExpl</DamagedSound>
-			<ResourceSinkGroup>Defense</ResourceSinkGroup>
-			<MinElevationDegrees>-20</MinElevationDegrees>
-			<MaxElevationDegrees>90</MaxElevationDegrees>
-			<MinAzimuthDegrees>-180</MinAzimuthDegrees>
-			<MaxAzimuthDegrees>180</MaxAzimuthDegrees>
-			<RotationSpeed>0.002</RotationSpeed>
-			<ElevationSpeed>0.002 </ElevationSpeed>
-			<IdleRotation>true</IdleRotation>
-			<MaxRangeMeters>2000</MaxRangeMeters>
-			<MinFov>0.1</MinFov>
-			<MaxFov>1.04719755</MaxFov>
-			<EmissiveColorPreset>Default</EmissiveColorPreset>
-			<DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+			<DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
 			<DestroySound>WepSmallWarheadExpl</DestroySound>
 			<IsAirTight>false</IsAirTight>
-			<AmmoPullAmountPerTick>3</AmmoPullAmountPerTick>
-			<InventoryFillFactorMin>.25</InventoryFillFactorMin>
-			<InventoryFillFactorMax>.5</InventoryFillFactorMax>
-			<AiEnabled>false</AiEnabled>
-			<TieredUpdateTimes>
-				<unsignedInt>10</unsignedInt>
-				<unsignedInt>0</unsignedInt>
-			</TieredUpdateTimes>
 			<TargetingGroups>
 				<string>Weapons</string>
 			</TargetingGroups>
+			<AiEnabled>false</AiEnabled>
 			<GuiVisible>false</GuiVisible>
-			<Public>true</Public>
+			<Public>false</Public>
 		</Definition>
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
@@ -730,7 +710,7 @@
 		<Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
 			<Id>
 				<TypeId>ConveyorSorter</TypeId>
-				<SubtypeId>GVK_AvengerGatlingTurret_NPC</SubtypeId>
+				<SubtypeId>KharakArsenal_AvengerTurret_NPC</SubtypeId>
 			</Id>
 			<DisplayName>*NPC-Gatling* Avenger Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\Cubes\GVK_AvengerTurret.dds</Icon>
@@ -764,7 +744,7 @@
 				<Model BuildPercentUpperBound="0.67" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS2.mwm"/>
 				<Model BuildPercentUpperBound="1.00" File="Models\GVK_AvengerTurret\GVK_AvengerTurret_BS3.mwm"/>
 			</BuildProgressModels>
-			<BlockPairName>GVK_AvengerGatlingTurret_NPC</BlockPairName>
+			<BlockPairName>KharakArsenal_AvengerTurret_NPC</BlockPairName>
 			<MirroringY>Z</MirroringY>
 			<MirroringZ>Y</MirroringZ>
 			<EdgeType>Light</EdgeType>
@@ -783,16 +763,204 @@
 			<GuiVisible>false</GuiVisible>
 			<Public>true</Public>
 		</Definition>
+		<!-- Player Sentinel, a Kharak Arsenal gun (hub GVK-Settings#871): this is its source. Kharak Arsenal's tools/Export-FromServerPack.ps1
+		     copies it into the public mod and applies that repo's public changes (vanilla parts, public name, vanilla G-menu tabs).
+		     Fix it here, then run the export. Kharak lists it in the Gatlings variant group, so GuiVisible stays false. -->
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
 				<TypeId>LargeMissileTurret</TypeId>
-				<SubtypeId>SentinelTurret_NPC</SubtypeId>
+				<SubtypeId>KharakArsenal_SentinelTurret</SubtypeId>
+			</Id>
+			<DisplayName>*Gatling* Sentinel Turret</DisplayName>
+			<Icon>Textures\GUI\Icons\GVK_GatlingTurret.png</Icon>
+			<Description>Close-in weapon system for defense against small vehicles, ships, personnel, and anti-ship missiles. Extended range and Rate of fire over the basic variant.
+				[Uses 25mm KE]
+			</Description>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="3" y="3" z="3"/>
+			<!-- Placed by the middle of its base (owner, 2026-12-14), like vanilla's 3x3x3 laser antenna. -->
+			<Center x="1" y="0" z="1"/>
+			<ModelOffset x="0" y="0" z="0"/>
+			<Model>Models\GVK_GatlingTurret\GVK_GatlingTurret.mwm</Model>
+			<Components>
+				<Component Subtype="SteelPlate" Count="78"/>
+				<Component Subtype="PrototechMachinery" Count="3"/>
+				<Component Subtype="Construction" Count="470"/>
+				<Component Subtype="SmallTube" Count="93"/>
+				<Component Subtype="Motor" Count="130"/>
+				<Component Subtype="Computer" Count="160"/>
+				<Component Subtype="MetalGrid" Count="240"/>
+				<Component Subtype="SteelPlate" Count="240"/>
+			</Components>
+			<BuildTimeSeconds>81</BuildTimeSeconds>
+			<PCU>3</PCU>
+			<OverlayTexture>Textures\GUI\Screens\camera_overlay.dds</OverlayTexture>
+			<CriticalComponent Subtype="Computer" Index="0"/>
+			<MountPoints>
+				<MountPoint Side="Bottom" StartX="1" StartY="1" EndX="2" EndY="2" Default="true"/>
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.66" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS3.mwm"/>
+			</BuildProgressModels>
+			<VoxelPlacement>
+				<!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
+				<StaticMode>
+					<PlacementMode>OutsideVoxel</PlacementMode>
+					<MaxAllowed>0.2</MaxAllowed>
+					<MinAllowed>0</MinAllowed>
+				</StaticMode>
+				<DynamicMode>
+					<PlacementMode>OutsideVoxel</PlacementMode>
+					<MaxAllowed>0.2</MaxAllowed>
+					<MinAllowed>0.01</MinAllowed>
+				</DynamicMode>
+			</VoxelPlacement>
+			<BlockPairName>GatlingTurretSentinel</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<WeaponDefinitionId Subtype="LargeGatlingTurret"/>
+			<InventoryMaxVolume>0.384</InventoryMaxVolume>
+			<DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+			<DamagedSound>ParticleWeapExpl</DamagedSound>
+			<ResourceSinkGroup>Defense</ResourceSinkGroup>
+			<MinElevationDegrees>-20</MinElevationDegrees>
+			<MaxElevationDegrees>90</MaxElevationDegrees>
+			<MinAzimuthDegrees>-180</MinAzimuthDegrees>
+			<MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+			<RotationSpeed>0.002</RotationSpeed>
+			<ElevationSpeed>0.002 </ElevationSpeed>
+			<IdleRotation>true</IdleRotation>
+			<MaxRangeMeters>2000</MaxRangeMeters>
+			<MinFov>0.1</MinFov>
+			<MaxFov>1.04719755</MaxFov>
+			<EmissiveColorPreset>Default</EmissiveColorPreset>
+			<DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+			<DestroySound>WepSmallWarheadExpl</DestroySound>
+			<IsAirTight>false</IsAirTight>
+			<AmmoPullAmountPerTick>3</AmmoPullAmountPerTick>
+			<InventoryFillFactorMin>.25</InventoryFillFactorMin>
+			<InventoryFillFactorMax>.5</InventoryFillFactorMax>
+			<AiEnabled>false</AiEnabled>
+			<TieredUpdateTimes>
+				<unsignedInt>10</unsignedInt>
+				<unsignedInt>0</unsignedInt>
+			</TieredUpdateTimes>
+			<TargetingGroups>
+				<string>Weapons</string>
+			</TargetingGroups>
+			<GuiVisible>false</GuiVisible>
+			<Public>true</Public>
+		</Definition>
+		<!-- Legacy player Sentinel (hub GVK-Settings#869): the id Kharak grids and blueprints placed before the player block became
+		     KharakArsenal_SentinelTurret. Not Public, so no G-menu search lists it (the game's text search
+		     ignores GuiVisible), and its name leaves out "Sentinel" so Block Restrictions, which makes terminal blocks Public again
+		     for an admin, still leaves a search for "sentinel" with the player block and the NPC copy (every _NPC gun is Public: Block Restrictions bans it for players). Grids, blueprints and projections still
+		     load it (the game keeps non-Public blocks). The Sentinel's WeaponCore definition mounts it too. Goes away at a season wipe. -->
+		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+			<Id>
+				<TypeId>LargeMissileTurret</TypeId>
+				<SubtypeId>SentinelTurret</SubtypeId>
+			</Id>
+			<DisplayName>*Gatling* Legacy Turret</DisplayName>
+			<Icon>Textures\GUI\Icons\GVK_GatlingTurret.png</Icon>
+			<Description>Close-in weapon system for defense against small vehicles, ships, personnel, and anti-ship missiles. Extended range and Rate of fire over the basic variant.
+				[Uses 25mm KE]
+			</Description>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="3" y="3" z="3"/>
+			<!-- Placed by the middle of its base, as the player Sentinel (owner, 2026-12-14). -->
+			<Center x="1" y="0" z="1"/>
+			<ModelOffset x="0" y="0" z="0"/>
+			<Model>Models\GVK_GatlingTurret\GVK_GatlingTurret.mwm</Model>
+			<Components>
+				<Component Subtype="SteelPlate" Count="78"/>
+				<Component Subtype="PrototechMachinery" Count="3"/>
+				<Component Subtype="Construction" Count="470"/>
+				<Component Subtype="SmallTube" Count="93"/>
+				<Component Subtype="Motor" Count="130"/>
+				<Component Subtype="Computer" Count="160"/>
+				<Component Subtype="MetalGrid" Count="240"/>
+				<Component Subtype="SteelPlate" Count="240"/>
+			</Components>
+			<BuildTimeSeconds>81</BuildTimeSeconds>
+			<PCU>3</PCU>
+			<OverlayTexture>Textures\GUI\Screens\camera_overlay.dds</OverlayTexture>
+			<CriticalComponent Subtype="Computer" Index="0"/>
+			<MountPoints>
+				<MountPoint Side="Bottom" StartX="1" StartY="1" EndX="2" EndY="2" Default="true"/>
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.66" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_GatlingTurret\GVK_GatlingTurret_BS3.mwm"/>
+			</BuildProgressModels>
+			<VoxelPlacement>
+				<!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
+				<StaticMode>
+					<PlacementMode>OutsideVoxel</PlacementMode>
+					<MaxAllowed>0.2</MaxAllowed>
+					<MinAllowed>0</MinAllowed>
+				</StaticMode>
+				<DynamicMode>
+					<PlacementMode>OutsideVoxel</PlacementMode>
+					<MaxAllowed>0.2</MaxAllowed>
+					<MinAllowed>0.01</MinAllowed>
+				</DynamicMode>
+			</VoxelPlacement>
+			<BlockPairName>GatlingTurretSentinel_Legacy</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<WeaponDefinitionId Subtype="LargeGatlingTurret"/>
+			<InventoryMaxVolume>0.384</InventoryMaxVolume>
+			<DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+			<DamagedSound>ParticleWeapExpl</DamagedSound>
+			<ResourceSinkGroup>Defense</ResourceSinkGroup>
+			<MinElevationDegrees>-20</MinElevationDegrees>
+			<MaxElevationDegrees>90</MaxElevationDegrees>
+			<MinAzimuthDegrees>-180</MinAzimuthDegrees>
+			<MaxAzimuthDegrees>180</MaxAzimuthDegrees>
+			<RotationSpeed>0.002</RotationSpeed>
+			<ElevationSpeed>0.002 </ElevationSpeed>
+			<IdleRotation>true</IdleRotation>
+			<MaxRangeMeters>2000</MaxRangeMeters>
+			<MinFov>0.1</MinFov>
+			<MaxFov>1.04719755</MaxFov>
+			<EmissiveColorPreset>Default</EmissiveColorPreset>
+			<DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+			<DestroySound>WepSmallWarheadExpl</DestroySound>
+			<IsAirTight>false</IsAirTight>
+			<AmmoPullAmountPerTick>3</AmmoPullAmountPerTick>
+			<InventoryFillFactorMin>.25</InventoryFillFactorMin>
+			<InventoryFillFactorMax>.5</InventoryFillFactorMax>
+			<AiEnabled>false</AiEnabled>
+			<TieredUpdateTimes>
+				<unsignedInt>10</unsignedInt>
+				<unsignedInt>0</unsignedInt>
+			</TieredUpdateTimes>
+			<TargetingGroups>
+				<string>Weapons</string>
+			</TargetingGroups>
+			<GuiVisible>false</GuiVisible>
+			<Public>false</Public>
+		</Definition>
+		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
+			<Id>
+				<TypeId>LargeMissileTurret</TypeId>
+				<SubtypeId>KharakArsenal_SentinelTurret_NPC</SubtypeId>
 			</Id>
 			<DisplayName>*NPC-Gatling* Sentinel Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\GVK_GatlingTurret.png</Icon>
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="3" y="3" z="3"/>
+			<!-- Placed by the middle of its base, as the player Sentinel (owner, 2026-12-14). -->
+			<Center x="1" y="0" z="1"/>
 			<ModelOffset x="0" y="0" z="0"/>
 			<Model>Models\GVK_GatlingTurret\GVK_GatlingTurret.mwm</Model>
 			<Components>

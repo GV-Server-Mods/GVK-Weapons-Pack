@@ -1,0 +1,22 @@
+# Runbook G11 (hub GVK-Settings#845): CoreParts cleanup (GVK_Weapons f92dcd6..6d4822e).
+# A Large Flare Launcher (Flares: an AntiSmart field, strength 99) on the wall of pd-straight-control, against the
+# same Griffin HE (Straight) salvo, the launcher behind the wall. Passes when it fires flares at the salvo. Whether
+# they save the wall varies too much to measure here: 4 to 34 blocks lost in five runs on this and last season's build.
+set player rep:SPRT=-1000
+build atk LargeBlockBatteryBlock ConveyorSorter/GVK_GriffinMissileTurret at=here
+set atk owner=player:None
+set atk/Griffin OnOff=false
+set atk/Griffin WC_PickAmmo=1
+set atk/Griffin item:AmmoMagazine/Missiles_Missile=9
+expect atk/Griffin item:AmmoMagazine/Missiles_Missile=9
+build def LargeBlockArmorBlock@-4,0,0 LargeBlockArmorBlock@-3,0,0 LargeBlockArmorBlock@-2,0,0 LargeBlockArmorBlock@-1,0,0 LargeBlockArmorBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@2,0,0 LargeBlockArmorBlock@3,0,0 LargeBlockArmorBlock@4,0,0 LargeBlockArmorBlock@-4,1,0 LargeBlockArmorBlock@-3,1,0 LargeBlockArmorBlock@-2,1,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@2,1,0 LargeBlockArmorBlock@3,1,0 LargeBlockArmorBlock@4,1,0 LargeBlockArmorBlock@-4,2,0 LargeBlockArmorBlock@-3,2,0 LargeBlockArmorBlock@-2,2,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockArmorBlock@2,2,0 LargeBlockArmorBlock@3,2,0 LargeBlockArmorBlock@4,2,0 LargeBlockArmorBlock@-4,3,0 LargeBlockArmorBlock@-3,3,0 LargeBlockArmorBlock@-2,3,0 LargeBlockArmorBlock@-1,3,0 LargeBlockArmorBlock@0,3,0 LargeBlockArmorBlock@1,3,0 LargeBlockArmorBlock@2,3,0 LargeBlockArmorBlock@3,3,0 LargeBlockArmorBlock@4,3,0 LargeBlockArmorBlock@-4,4,0 LargeBlockArmorBlock@-3,4,0 LargeBlockArmorBlock@-2,4,0 LargeBlockArmorBlock@-1,4,0 LargeBlockArmorBlock@0,4,0 LargeBlockArmorBlock@1,4,0 LargeBlockArmorBlock@2,4,0 LargeBlockArmorBlock@3,4,0 LargeBlockArmorBlock@4,4,0 LargeBlockArmorBlock@-4,5,0 LargeBlockArmorBlock@-3,5,0 LargeBlockArmorBlock@-2,5,0 LargeBlockArmorBlock@-1,5,0 LargeBlockArmorBlock@0,5,0 LargeBlockArmorBlock@1,5,0 LargeBlockArmorBlock@2,5,0 LargeBlockArmorBlock@3,5,0 LargeBlockArmorBlock@4,5,0 LargeBlockArmorBlock@-4,6,0 LargeBlockArmorBlock@-3,6,0 LargeBlockArmorBlock@-2,6,0 LargeBlockArmorBlock@-1,6,0 LargeBlockArmorBlock@0,6,0 LargeBlockArmorBlock@1,6,0 LargeBlockArmorBlock@2,6,0 LargeBlockArmorBlock@3,6,0 LargeBlockArmorBlock@4,6,0 LargeBlockArmorBlock@-4,7,0 LargeBlockArmorBlock@-3,7,0 LargeBlockArmorBlock@-2,7,0 LargeBlockArmorBlock@-1,7,0 LargeBlockArmorBlock@0,7,0 LargeBlockArmorBlock@1,7,0 LargeBlockArmorBlock@2,7,0 LargeBlockArmorBlock@3,7,0 LargeBlockArmorBlock@4,7,0 LargeBlockArmorBlock@-4,8,0 LargeBlockArmorBlock@-3,8,0 LargeBlockArmorBlock@-2,8,0 LargeBlockArmorBlock@-1,8,0 LargeBlockArmorBlock@0,8,0 LargeBlockArmorBlock@1,8,0 LargeBlockArmorBlock@2,8,0 LargeBlockArmorBlock@3,8,0 LargeBlockArmorBlock@4,8,0 LargeBlockBatteryBlock@0,0,-1 LargeDecoy@1,0,-1 LargeFlareLauncher@-2,0,-1 LargeBlockBatteryBlock@-3,0,-1 LargeBlockBatteryBlock@-4,0,-1 at=atk/Griffin+0,0,-2200 noplate
+set def owner=pirate
+wait 2
+set def/Flare item:AmmoMagazine/FlareBox=2
+expect def/Flare item:AmmoMagazine/FlareBox>=1
+# Two more batteries behind the wall: when the salvo took the first one, the launcher lost power before it fired.
+expect def blocks=86
+until def/Flare detail~"Loaded 30x Flares" within=30
+set atk/Griffin OnOff=true
+# The salvo can destroy the launcher later, so this checks it fired while it stood.
+until def/Flare detail!~"Loaded 30x" within=30

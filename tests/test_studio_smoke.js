@@ -148,12 +148,12 @@ studio.run(`
   const tsuA = activeAmmo;
   const tsuMetrics = calculateWeaponMetrics(tsuW);
 
-  // Select Hurricane
-  const hurricane = weaponsDb.find(w => w.subtypeId === 'ARYXHurricaneCannon');
-  selectWeapon(hurricane.id);
-  const hurW = activeWeapon;
+  // Select Thor
+  const thor = weaponsDb.find(w => w.subtypeId === 'KharakArsenal_ThorTurret');
+  selectWeapon(thor.id);
+  const thorW = activeWeapon;
   const hurA = activeAmmo;
-  const hurMetrics = calculateWeaponMetrics(hurW);
+  const hurMetrics = calculateWeaponMetrics(thorW);
 
   // Check Khopesh & Thrasher metrics
   const khoW = weaponsDb.find(w => w.subtypeId === 'KhopeshTurret');
@@ -215,7 +215,7 @@ studio.run(`
         cycle: document.getElementById('hudTelCycle').textContent,
         expectRange: Math.round(activeWeapon.maxTargetDistance).toLocaleString() + ' m'
       };
-      selectWeapon(hurW.id); // later checks expect Hurricane selected
+      selectWeapon(thorW.id); // later checks expect Thor selected
       return out;
     })(),
     railDps: calculateWeaponMetrics(weaponsDb.find(w => w.subtypeId === 'ARYXRailgunTurret')).sustainedDps,
@@ -238,7 +238,7 @@ studio.run(`
     harbAlpha: calculateWeaponMetrics(weaponsDb.find(w => w.subtypeId === 'HarbingerTurret_NPC')).magazineDamage,
     pdMagSize: getShotsPerMag(weaponsDb.find(w => w.subtypeId === 'MA_PDT'), ammosDb['Lasers_AMS']),
     pdAlpha: calculateWeaponMetrics(weaponsDb.find(w => w.subtypeId === 'MA_PDT')).magazineDamage,
-    hurWId: hurW.id,
+    thorWId: thorW.id,
     workbenchSelectVal: document.getElementById('weaponSelectWorkbench').value,
     bannerDisplayWorkbench: (() => { switchWorkspace('ws-workbench'); return document.getElementById('weaponBanner').style.display; })(),
     bannerDisplayTelemetry: (() => { switchWorkspace('ws-telemetry'); return document.getElementById('weaponBanner').style.display; })(),
@@ -268,10 +268,10 @@ check('Tsunami selects LargeCalibreAmmo (155 AP)', lcReport.tsuAmmoRound === 'La
 check('Tsunami has non-zero effective DPS', lcReport.tsuEffectiveDps > 0);
 check('Tsunami has non-zero magazine damage', lcReport.tsuAlpha > 0);
 check('Tsunami has 3.0x heavy armor multiplier', lcReport.tsuArmorMult === 3.0);
-check('Hurricane selects Ballistics_HeavyCannon (480mm)', lcReport.hurAmmoRound === 'Ballistics_HeavyCannon');
-check('Hurricane Magazine Damage is one magazine, not both loaded ones (1 rd * 80k = 80,000 hp)', lcReport.hurMagDamage === 80000, lcReport.hurMagDamage);
-check('Hurricane sustained DPS reflects 80k payload (> 14,000 DPS)', lcReport.hurSustainedDps > 14000);
-check('Hurricane has 2.0x heavy armor multiplier', lcReport.hurArmorMult === 2.0);
+check('Thor selects Ballistics_HeavyCannon (305mm)', lcReport.hurAmmoRound === 'Ballistics_HeavyCannon');
+check('Thor Magazine Damage is one magazine, not both loaded ones (1 rd * 80k = 80,000 hp)', lcReport.hurMagDamage === 80000, lcReport.hurMagDamage);
+check('Thor sustained DPS reflects 80k payload (> 14,000 DPS)', lcReport.hurSustainedDps > 14000);
+check('Thor has 2.0x heavy armor multiplier', lcReport.hurArmorMult === 2.0);
 check('Khopesh has inlined rateOfFire 360 RPM', lcReport.khoRof === 360);
 check('Thrasher has rateOfFire 480 RPM', lcReport.thrRof === 480);
 check('Thrasher sustained DPS (~4500) > Khopesh sustained DPS (~2400)', lcReport.thrDps > lcReport.khoDps);
@@ -322,7 +322,7 @@ check('Point Defense Laser (continuous, no virtual mag) resolves 1 round (100 hp
 
 check('Definition Workbench hides weaponBanner', lcReport.bannerDisplayWorkbench === 'none');
 check('Combat Telemetry displays weaponBanner', lcReport.bannerDisplayTelemetry === 'flex');
-check('Tuning Weapon dropdown matches activeWeapon', lcReport.workbenchSelectVal === lcReport.hurWId);
+check('Tuning Weapon dropdown matches activeWeapon', lcReport.workbenchSelectVal === lcReport.thorWId);
 check('Point defense weapons count is exactly 28 (turreted smart ammo hunters only, no fixed mounts or Gimbals)', lcReport.pdWeaponsCount === 28, lcReport.pdWeaponsCount);
 
 // Definition Workbench cleanup checks
@@ -421,7 +421,7 @@ studio.run(`
       if (!back || !same(back.value, BUNDLED_WC_DEFS.weapons[w.defName].tree)) lost.push(w.defName);
     }
     const bind = (id) => WC_BINDINGS.find((b) => b.id === id);
-    const av = weaponsDb.find((w) => w.subtypeId === 'GVK_AvengerGatlingTurret');
+    const av = weaponsDb.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
     selectWeapon(av.id);
     const rof = document.getElementById('wRateOfFire');
     rof.value = '1500';
@@ -486,7 +486,7 @@ studio.run(`
     const shortCount = amTrackedMags().reduce((n, m) => n + amCompute(m).weapons.filter((w) => w.short).length, 0);
 
     // Workbench: Avenger (MagsToLoad 14, InventorySize 0.9) is below 2.2 x 14 x 30 L = 924 L
-    const av = weaponsDb.find((w) => w.subtypeId === 'GVK_AvengerGatlingTurret');
+    const av = weaponsDb.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
     selectWeapon(av.id);
     selectAmmo('NATO_25x184mm');
     const warnings = [];
@@ -521,11 +521,11 @@ const am = amReport || {};
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 check('Ammo Maths: Gatling = baseline anchor (30 L, 30 kg, 13 s, 1500 / 4500 SC, Mg 4 Fe 53.5 Ni 13.4)',
   !!am.gat && eq([am.gat.vol, am.gat.mass, am.gat.craft, am.gat.price, am.gat.adj, am.gat.recipe], [30, 30, 13, 1500, 4500, 'Magnesium:4 Iron:53.5 Nickel:13.4']));
-check('Ammo Maths: Heavy Cannon = SBC (400 L, 4000 kg, 150 s, 44000 / 132000 SC, 4.5 RUs)',
-  !!am.hc && eq([am.hc.vol, am.hc.mass, am.hc.craft, am.hc.price, am.hc.adj, am.hc.rus], [400, 4000, 150, 44000, 132000, 4.5])
-  && am.hc.recipe === 'GVK_RUs:4.5 Magnesium:93.4 Iron:933.9 Cobalt:140.1 Silver:23.3');
-check('Ammo Maths: Railgun = SBC (130 L, 1300 kg, 38 s, 30000 / 90000 SC, 3.1 RUs, 0% drift)',
-  !!am.rail && eq([am.rail.vol, am.rail.mass, am.rail.craft, am.rail.price, am.rail.adj, am.rail.rus], [130, 1300, 38, 30000, 90000, 3.1])
+check('Ammo Maths: Heavy Cannon = SBC (400 L, 4000 kg, 150 s, 44000 / 132000 SC, 45.1 RUs = 75% of the value)',
+  !!am.hc && eq([am.hc.vol, am.hc.mass, am.hc.craft, am.hc.price, am.hc.adj, am.hc.rus], [400, 4000, 150, 44000, 132000, 45.1])
+  && am.hc.recipe === 'GVK_RUs:45.1 Magnesium:25.3 Iron:253.1 Cobalt:38 Silver:6.3');
+check('Ammo Maths: Railgun = SBC (130 L, 1300 kg, 38 s, 30000 / 90000 SC, 30.8 RUs, 0% drift)',
+  !!am.rail && eq([am.rail.vol, am.rail.mass, am.rail.craft, am.rail.price, am.rail.adj, am.rail.rus], [130, 1300, 38, 30000, 90000, 30.8])
   && Math.abs(am.rail.drift) < 0.01);
 const gl = (am.gatRows || []).find((w) => w.def === 'LargeGatlingTurret'), ga = (am.gatRows || []).find((w) => w.def === 'GVK_AvengerGatlingTurret_L');
 check('Suggested InventorySize is per weapon, ÷ 0.75 WC fill: Gatling N=4 -> 0.36 kL, Avenger L N=7 -> 0.62 kL (short at 0.45)',
@@ -536,7 +536,7 @@ check('Gatling Turret: 0.6 kL live is 66.7% over; conveyors load 15 mags', !!gl 
 check('Torpedo (1,500 L, N=1): suggested 4.4 kL, live 5.5 kL is 25% over, 2 mags', eq(am.torp, { inv: 4.4, live: 5.5, over: 25, held: 2, short: false }), am.torp);
 check('suggestedInventorySize: need 924 L, min 1,232 L, 1.24 kL at fill 0.75', eq(am.sg14, { s: 1.24, need: 924, min: 1232, fill: 0.75 }), am.sg14);
 check('A def with InventoryFillAmount 0.95 sizes to that fill (0.28 kL)', am.fill95 === 0.28, am.fill95);
-check('15 player weapons are short of the conveyor-fill buffer', am.shortCount === 15, am.shortCount);
+check('16 player weapons are short of the conveyor-fill buffer', am.shortCount === 16, am.shortCount);
 check('Workbench flags InventorySize below the 2.2 x MagsToLoad buffer as a lint warning', am.shortWarning === true);
 check('"Use suggested" writes InventorySize into the exported C# and clears the warning',
   am.sugg === 1.24 && /InventorySize = 1\.24f/.test(am.cs || '') && am.noWarnAfterUse);

@@ -19,8 +19,8 @@ const unit = buildData(parseShipCoreGroups(xml));
 check('Parser: empty SubtypeId stays empty, MyObjectBuilder_ stripped, comments skipped',
   JSON.stringify(unit) === JSON.stringify({ upWeapons: { 'LargeGatlingTurret/': 3, 'ConveyorSorter/X': 8 }, relicWeapons: ['ConveyorSorter/X'] }), unit);
 
-check('Data: 66 UP Weapons entries, 11 relic entries',
-  Object.keys(SC.upWeapons).length === 66 && SC.relicWeapons.length === 11, [Object.keys(SC.upWeapons).length, SC.relicWeapons.length]);
+check('Data: 69 UP Weapons entries (66 weapons plus the hidden legacy Sentinel, Avenger and Hurricane), 12 relic entries',
+  Object.keys(SC.upWeapons).length === 69 && SC.relicWeapons.length === 12, [Object.keys(SC.upWeapons).length, SC.relicWeapons.length]);
 check('Data: source names the ShipCore repo and a commit', SC.source.repo === 'GV-Server-Mods/GVK-ShipCoreFramework' && /^[0-9a-f]{40}$/.test(SC.source.commit), SC.source);
 
 const studio = loadStudio();
@@ -54,8 +54,10 @@ check('ARYX Railgun 10, SRBM 14, MAC 12, Torpedo 10: all Relic',
   [r.ARYXRailgunTurret, r.ARYXMissileBattery, r.LargeRailgun, r.LargeBlockTorpedoLauncher].map((x) => x.ups + (x.relic ? 'R' : '')).join() === '10R,14R,12R,10R',
   [r.ARYXRailgunTurret, r.ARYXMissileBattery, r.LargeRailgun, r.LargeBlockTorpedoLauncher]);
 check('NPC copies are not listed: NPC MAC 0 UPs, not Relic', eq(r.LargeRailgun_NPC, { ups: 0, listed: false, relic: false, key: 'ConveyorSorter/LargeRailgun_NPC' }), r.LargeRailgun_NPC);
-check('All 66 UP Weapons entries match a Studio weapon', r.matched === 66, r.matched);
-check('The 11 player Relic Weapons', eq(r.relics, ['ARYXHurricaneCannon', 'ARYXMissileBattery', 'ARYXRailgun', 'ARYXRailgunTurret', 'ARYX_Small_Sidekick_Hangar',
+// The legacy SentinelTurret (hub GVK-Settings#869), GVK_AvengerGatlingTurret (#868) and ARYXHurricaneCannon (#876) keep
+// their UP cost and Relic slot for Kharak grids but are not Studio weapons.
+check('All UP Weapons entries but the legacy Sentinel, Avenger and Hurricane match a Studio weapon', r.matched === 66, r.matched);
+check('The 11 player Relic Weapons', eq(r.relics, ['ARYXMissileBattery', 'ARYXRailgun', 'ARYXRailgunTurret', 'ARYX_Small_Sidekick_Hangar', 'KharakArsenal_ThorTurret',
   'LargeBlockTorpedoLauncher', 'LargeRailgun', 'SmallBlockTorpedoLauncher', 'SmallRailgun', 'lokiCannon1', 'odin']), r.relics);
 check('Player weapons missing from UP Weapons: Interior Turret and the sensors',
   eq(r.unlisted, ['ARYXSmallRadar', 'LargeInteriorTurret', 'OKIDesignator',

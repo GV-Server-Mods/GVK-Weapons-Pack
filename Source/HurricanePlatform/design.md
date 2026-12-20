@@ -5,6 +5,23 @@ An alternate base for the Hurricane turret, built so the owner can compare it wi
 new: the vanilla 5x5x1 Structural Platform Conveyor (`Structural_5_platformConveyor`), dressed in the
 3x3x1 Heavy Turret Mount's style (`Source/HeavyTurretMount`).
 
+## Name and ids (hub GVK-Settings#876)
+
+The Hurricane became the **Thor** when it moved into Kharak Arsenal (owner, 2026-12-16: "Thor for now"). "Hurricane" was
+Aryx Weapon Enterprises' name (its M480 Hurricane), and Kharak Arsenal guns keep no other author's names or ids.
+
+| | |
+|---|---|
+| Player block | `LargeMissileTurret/KharakArsenal_ThorTurret`, "*H.Cannon* Thor Turret"; public name "Thor Heavy Cannon Turret" (Kharak-Arsenal `tools/public-changes.psd1`) |
+| NPC copy | `KharakArsenal_ThorTurret_NPC`, "*NPC-H.Cannon* Thor Turret" |
+| Legacy | `ARYXHurricaneCannon`, hidden, "*H.Cannon* Legacy Turret", until a season wipe; `ARYXHurricaneCannon_NPC` is gone |
+| CoreParts | `ThorTurret` (PartName "Thor Turret"), `ThorTurretAnims`, muzzle particle `MD_480_Muzzle_Thor` |
+| Model files | still `Models\GVK_HurricaneTurret\*` and `GVK_HurricaneTurret.png`: renaming them needs a re-export, and players never see them |
+
+To rename it again, replace `ThorTurret`, `Thor Turret` and `MD_480_Muzzle_Thor` in GVK_Weapons (CubeBlocks, BlockCategories,
+BlockPositions, BlockVariantGroups, BlueprintClasses, CoreParts, Studio curation and icons, tests) and in the repos that place it
+(GVK_Derelicts, GVK_ShipCoreFramework, GVK_Settings Block Restrictions, gvk-server-config), then the public name in Kharak-Arsenal.
+
 ## Block
 
 | | |
@@ -188,12 +205,19 @@ new: the vanilla 5x5x1 Structural Platform Conveyor (`Structural_5_platformConve
   that lie under their surface as modelled (design faults the snap leaves alone, 24 of them 1.2 to 2.5 mm under), and
   one weld-bead triangle that rounds under it. No coplanar solid faces in any subpart scene, as modelled or as
   stored.
+- `subpart_MissileTurretBase1` is turned 180 degrees about Z (2026-12-16, hub GVK-Settings#876), so its dummy's
+  forward is the block's forward. The G-menu ghost draws the main model's first-level subparts at their dummy's full
+  matrix, while the placed turret keeps only its position, so the unturned empty showed the gunhouse backward in the
+  ghost only (the Sentinel's fault, fixed 2026-12-14; Kharak Arsenal's `tests/check_models.js` catches it). The
+  exported `GVK_HurricaneTurret.mwm` had only that dummy's matrix turned in place: a full export stops on older check
+  findings in this file (flat-face tilt on `Platform`, `Pl_Disc` and `Pl_FeedBox`, a z-fight on `Pl_FeedWheels`,
+  decal snap design faults, detector targets without `_section` names), which the next re-export must fix first.
 
 ## Remaining steps (plan, 2026-11-09)
 
 **This base is the Hurricane's model going forward** (owner, 2026-11-09: "I'm extremely happy with the new plinth
 design, I've decided I want to use this model going forward"). The Hurricane's own plinth is superseded. What is left
-to turn this look-only preview into the real `ARYXHurricaneCannon` and `ARYXHurricaneCannon_NPC`, in order. The
+to turn this look-only preview into the real `ARYXHurricaneCannon` and `ARYXHurricaneCannon_NPC` (now the Thor's ids, above), in order. The
 Hurricane's `design.md` already settles the names WeaponCore reads, the subpart chain, the collision shapes, the LOD
 distances, the build stage rules and the SBC changes; these steps apply them to this file. The owner signs off steps
 1, 5, 6 and 9 from renders, and step 11 in game.

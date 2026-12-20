@@ -6,8 +6,8 @@
 			<DisplayName>Gatlings</DisplayName>
 			<Description/>
 			<Blocks>
-				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="GVK_AvengerGatlingTurret"/>
-				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="SentinelTurret"/>
+				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="KharakArsenal_AvengerTurret"/>
+				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_SentinelTurret"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype=""/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="SmallGatlingTurret"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="LargeGatlingTurretReskin"/>
@@ -52,7 +52,7 @@
 			<DisplayName>Heavy Cannons</DisplayName>
 			<Description/>
 			<Blocks>
-				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="ARYXHurricaneCannon"/>
+				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_ThorTurret"/>
 				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="odin"/>
 			</Blocks>
 		</BlockVariantGroup>
@@ -242,8 +242,8 @@
 			<Description/>
 			<Blocks>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="LargeGatlingTurret_NPC"/>
-				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="GVK_AvengerGatlingTurret_NPC"/>
-				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="SentinelTurret_NPC"/>
+				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="KharakArsenal_AvengerTurret_NPC"/>
+				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_SentinelTurret_NPC"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="SmallGatlingTurret_NPC"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="LargeGatlingTurretReskin_NPC"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="SmallGatlingTurretReskin_NPC"/>
@@ -264,7 +264,7 @@
 				<Block Type="MyObjectBuilder_SmallMissileLauncher" Subtype="LargeBlockLargeCalibreGun_NPC"/>
 				<Block Type="MyObjectBuilder_SmallMissileLauncher" Subtype="LargeBlockLargeCalibreGunType2_NPC"/>
 				<Block Type="MyObjectBuilder_SmallMissileLauncher" Subtype="OKI122mmSGfixed_NPC"/>
-				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="ARYXHurricaneCannon_NPC"/>
+				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_ThorTurret_NPC"/>
 				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="odin_NPC"/>
 				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="LargeBlockMediumCalibreTurret_NPC"/>
 				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="LargeBlockMediumCalibreTurretType2_NPC"/>

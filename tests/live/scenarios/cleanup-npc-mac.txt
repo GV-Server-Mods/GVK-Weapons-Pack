@@ -1,0 +1,16 @@
+# Runbook G11 (hub GVK-Settings#845): CoreParts cleanup (GVK_Weapons f92dcd6..6d4822e).
+# The NPC MAC round (LargeRailgunSabot_NPC) spawns LargeRailgunSabot_NPC_Fragment at once and dies (TimedSpawns
+# StartTime 0, ParentDies), so every hit on the wall is the fragment's. Its charge takes about 67 s.
+set player rep:SPRT=-1000
+build gun LargeBlockBatteryBlock LargeRailgun_NPC at=here
+set gun owner=pirate
+build tgt LargeBlockArmorBlock@-4,0,0 LargeBlockArmorBlock@-3,0,0 LargeBlockArmorBlock@-2,0,0 LargeBlockArmorBlock@-1,0,0 LargeBlockArmorBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@2,0,0 LargeBlockArmorBlock@3,0,0 LargeBlockArmorBlock@4,0,0 LargeBlockArmorBlock@-4,1,0 LargeBlockArmorBlock@-3,1,0 LargeBlockArmorBlock@-2,1,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@2,1,0 LargeBlockArmorBlock@3,1,0 LargeBlockArmorBlock@4,1,0 LargeBlockArmorBlock@-4,2,0 LargeBlockArmorBlock@-3,2,0 LargeBlockArmorBlock@-2,2,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockArmorBlock@2,2,0 LargeBlockArmorBlock@3,2,0 LargeBlockArmorBlock@4,2,0 LargeBlockArmorBlock@-4,3,0 LargeBlockArmorBlock@-3,3,0 LargeBlockArmorBlock@-2,3,0 LargeBlockArmorBlock@-1,3,0 LargeBlockArmorBlock@0,3,0 LargeBlockArmorBlock@1,3,0 LargeBlockArmorBlock@2,3,0 LargeBlockArmorBlock@3,3,0 LargeBlockArmorBlock@4,3,0 LargeBlockArmorBlock@-4,4,0 LargeBlockArmorBlock@-3,4,0 LargeBlockArmorBlock@-2,4,0 LargeBlockArmorBlock@-1,4,0 LargeBlockArmorBlock@0,4,0 LargeBlockArmorBlock@1,4,0 LargeBlockArmorBlock@2,4,0 LargeBlockArmorBlock@3,4,0 LargeBlockArmorBlock@4,4,0 LargeBlockArmorBlock@-4,5,0 LargeBlockArmorBlock@-3,5,0 LargeBlockArmorBlock@-2,5,0 LargeBlockArmorBlock@-1,5,0 LargeBlockArmorBlock@0,5,0 LargeBlockArmorBlock@1,5,0 LargeBlockArmorBlock@2,5,0 LargeBlockArmorBlock@3,5,0 LargeBlockArmorBlock@4,5,0 LargeBlockArmorBlock@-4,6,0 LargeBlockArmorBlock@-3,6,0 LargeBlockArmorBlock@-2,6,0 LargeBlockArmorBlock@-1,6,0 LargeBlockArmorBlock@0,6,0 LargeBlockArmorBlock@1,6,0 LargeBlockArmorBlock@2,6,0 LargeBlockArmorBlock@3,6,0 LargeBlockArmorBlock@4,6,0 LargeBlockArmorBlock@-4,7,0 LargeBlockArmorBlock@-3,7,0 LargeBlockArmorBlock@-2,7,0 LargeBlockArmorBlock@-1,7,0 LargeBlockArmorBlock@0,7,0 LargeBlockArmorBlock@1,7,0 LargeBlockArmorBlock@2,7,0 LargeBlockArmorBlock@3,7,0 LargeBlockArmorBlock@4,7,0 LargeBlockArmorBlock@-4,8,0 LargeBlockArmorBlock@-3,8,0 LargeBlockArmorBlock@-2,8,0 LargeBlockArmorBlock@-1,8,0 LargeBlockArmorBlock@0,8,0 LargeBlockArmorBlock@1,8,0 LargeBlockArmorBlock@2,8,0 LargeBlockArmorBlock@3,8,0 LargeBlockArmorBlock@4,8,0 LargeBlockBatteryBlock@0,0,-1 LargeDecoy@1,0,-1 at=gun/Railgun+0,0,-400 noplate
+set tgt owner=player:None
+set tgt dmg=0
+# Key Toggle set while the capacitor charges does not stick: wait for the charge first.
+until gun/Railgun detail~"Charged in" within=10
+until gun/Railgun detail!~"Charged in" within=90
+set gun/Railgun "WC_Shoot Mode"=2
+set gun/Railgun WC_Shoot=true
+until tgt dmg>0 within=10
+took tgt 40000 50000

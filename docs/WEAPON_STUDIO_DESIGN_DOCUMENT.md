@@ -107,7 +107,7 @@ $$\text{Total Lifetime Damage} = \text{BaseDamage} + \text{AreaOfDamage} + \sum_
   $$\text{TotalRounds} = \text{MagSize} \times \text{MagsToLoad}$$
   $$\text{MagazineDamage} = \text{RoundDamage} \times \text{MagSize} \times \text{Trajectiles}, \quad \text{LoadedDamage} = \text{RoundDamage} \times \text{TotalRounds} \times \text{Trajectiles}$$
   $$\text{Alpha} = \text{RoundDamage} \times \min(\max(1, \text{ShotsInBurst}) \times \text{Barrels}, \text{TotalRounds}) \times \text{Trajectiles}$$
-  - **Physical Multi-Magazine Weapons**: Weapons loading multiple magazines (e.g., Cyclone Cannon with $2 \text{ mags} \times 1 \text{ rd} = 2 \text{ rds}$; Hurricane with $2 \text{ mags} \times 1 \text{ rd}$, so Magazine Damage $80{,}000\text{ hp}$ and $160{,}000\text{ hp}$ loaded; Cannon Gun with $4 \text{ mags}$; Gatling Avenger with $14 \text{ mags} \times 100 \text{ rds} = 1{,}400 \text{ rds}$) show one magazine as the headline and the loaded payload, delivered before the reload, in the subline.
+  - **Physical Multi-Magazine Weapons**: Weapons loading multiple magazines (e.g., Cyclone Cannon with $2 \text{ mags} \times 1 \text{ rd} = 2 \text{ rds}$; Thor with $2 \text{ mags} \times 1 \text{ rd}$, so Magazine Damage $80{,}000\text{ hp}$ and $160{,}000\text{ hp}$ loaded; Cannon Gun with $4 \text{ mags}$; Gatling Avenger with $14 \text{ mags} \times 100 \text{ rds} = 1{,}400 \text{ rds}$) show one magazine as the headline and the loaded payload, delivered before the reload, in the subline.
   - **Virtual Magazines for Energy Weapons**:
     - *Recharge/Capacity Beams*: When `AmmoMagazine == "Energy"` and `EnergyMagazineSize > 0` (e.g., Heavy Laser Turret = 240 ticks / $36{,}000\text{ hp}$; Spartan Turret = 480 rds / $72{,}000\text{ hp}$; Harbinger Railgun = 1 round / $1{,}000{,}000\text{ hp}$), `getShotsPerMag` resolves the virtual magazine capacity. Firing the virtual magazine triggers a recharge/reload cycle (`ReloadTime`). Badge indicates `⚡ <N> rds (virtual mag)`.
     - *Derived Energy Magazines*: When `EnergyMagazineSize <= 0` and `ReloadTime > 0`, WC sizes the magazine as $\lceil \text{EnergyCost} \times \text{BaseDamage} \times \frac{\text{RoF}}{3600} \times \text{Barrels} \times \text{Trajectiles} \times \text{ReloadTime} \rceil$ (`AmmoConstants.Energy()`), evaluated in float32 like the C# source (so $2{,}000.0002 \rightarrow 2{,}001$). `WcMath.energy` mirrors this and the charge passes `SessionCharging` needs.
@@ -167,7 +167,7 @@ A block that survives costs the pool $D_{\text{block}} / M$; a block that dies c
 
 #### 5. Sustained Fire Rate & Combat Cycle
 Positioned directly beneath the three hero pillar cards to explain sustained fire rate and duty cycle without repeating redundant cycle formulas in the hero card:
-- **Inlined Loading Rate of Fire**: Evaluates exact `LoadingDef.RateOfFire` values parsed per weapon (e.g. Khopesh Turret at 360 RPM, Thrasher Autocannon at 480 RPM, Hurricane Heavy Cannon at 120 RPM), preventing inverted DPS readings across similar weapon families.
+- **Inlined Loading Rate of Fire**: Evaluates exact `LoadingDef.RateOfFire` values parsed per weapon (e.g. Khopesh Turret at 360 RPM, Thrasher Autocannon at 480 RPM, Thor Heavy Cannon at 120 RPM), preventing inverted DPS readings across similar weapon families.
 - **Duty Cycle Percentage**: Real-time ratio of firing uptime vs reload downtime.
 - **Consumption Rate**:
   - **Physical Munitions**: Computes exact magazine burn rate ($\text{mags/min}$).
@@ -290,7 +290,8 @@ Every output starts from a baseline curve that scales with the magazine's damage
 - The Size/Mass/Craft multipliers in the Curation (`data/curation.js`) were seeded from the Shipped SBC, so the Shipped levers reproduce every tracked magazine's current volume, mass and craft time exactly. Because they're stored, a damage change moves all four outputs along the curves while each magazine keeps its character. A magazine without stored multipliers reads them back from its SBC values.
 - This replaces the sheet's Damage Density, Ammo Density, the Volume Buff and the craft-time override. The size reduction from commit `351d2af` and Plasma's hand-set 72 s are now just those magazines' Size × and Craft × values.
 - **Two-way levers**: Volume, Mass, Craft Time and Server Price each show `× multiplier → target`. Typing a target solves the multiplier (4 decimals) from the curve value; leaving the field shows the value the rounding lands on. The Server Price **Price Tier** dropdown (Standard 1.0, AP 1.1, Railgun 1.2, Missiles 1.25, MIRV 1.5, Custom) sets the multiplier.
-- **Damage Basis** card: Reference Ammo (which AmmoDef supplies the damage per round), `dmg/hit × capacity = dmg/mag` (hover for base / area / fragment parts), the ratio to the Baseline Magazine and the three curve values at that ratio. **✎ Edit damage in Workbench** opens a player weapon firing that AmmoDef with BaseDamage in view; the Baseline Magazine and curve settings link into the Balance Matrix.
+- "dmg" in these curves is the magazine's **Priced Damage**: each round's own damage × **Hit Chance** plus its fragment damage × **Fragment Hit Chance** (the sheet's ChanceToHit; Curation sets Hydra and Griffin 0.75, flak shrapnel 0.25, Falcon guns 0.5, everything else 1). The full pricing method, with worked examples and where the live blueprints differ from it, is in [design/ammo-cost-method.md](design/ammo-cost-method.md).
+- **Damage Basis** card: Reference Ammo (which AmmoDef supplies the damage per round; its default is Curation's `referenceAmmo`, which prices the flak shell on Impact Flak), Hit Chance and Fragment Hit Chance levers, `dmg/hit × capacity = dmg/mag` (hover for base / area / fragment parts), the ratio to the Baseline Magazine and the three curve values at that ratio. **✎ Edit damage in Workbench** opens a player weapon firing that AmmoDef with BaseDamage in view; the Baseline Magazine and curve settings link into the Balance Matrix.
 - Other levers:
   - **Hybrid Round**: defaults to the WC `HybridRound` value.
   - **RUs**: one control on the recipe's RU line: **None**, **Fixed** (a typed quantity, seeded with the auto value) or **Auto from price** (relic ammo, RU Share of the budget).
@@ -311,7 +312,7 @@ Every output starts from a baseline curve that scales with the magazine's damage
 | Server Price | 2 significant figures of Baseline price × Price × (what the player pays) |
 | Recipe Budget | Baseline price × Price × × Assembler Efficiency, rounded at the **price's** 2nd significant figure. **Recipe budget only**: the server's assembler efficiency multiplier reduces ingot use, so the recipe is inflated to match. Players pay the Server Price. |
 | SC / Dmg | Adj ÷ magDmg ÷ Assembler Efficiency. The tab shows its inverse, **Damage / SC** (higher = cheaper damage). |
-| RUs | `ROUND(Adj × RU Share ÷ value(GVK_CUs), 1)` for relic ammo |
+| RUs | `ROUND(Adj × RU Share ÷ value(GVK_RUs), 1)` for relic ammo, so RUs make up the RU Share of the recipe's value |
 | Recipe | `ROUND(baseVal_i ÷ ΣbaseVal × (Adj − RU cost) ÷ value_i, 1)`, where `baseVal_i = ROUND(value_i × weight_i)` |
 | Cargo | mags = ⌊C ÷ Vol⌋; damage = C ÷ Vol × magDmg; weight = C ÷ Vol × Mass |
 
@@ -434,6 +435,7 @@ When modifying or extending the GVK Weapon Studio:
    - `test_cadence.js`, `test_damage.js`: barrel spin-up, fire cadence, flight time and Uranium; the Reference Target headline, area damage vs small grids, Overpen counts, drones and proximity Fragment hits.
    - `test_screen.js`: compare list, share links, labels, PD-only hero, fixed mounts, magazine lines, Roles, Data Core, block durability and weld time.
    - `test_studio_smoke.js`: exporters (lossless round-trip, zero shield output), weapon selection, magazines, footer HUD, Ammo Maths, engagement range.
+   - `test_ammo_cost.js`: the ammo cost method reproduces every tracked magazine's live blueprint, or the magazine is on its list of known differences.
    - `test_ewar_pd.js`, `test_max_range_card.js`: EWAR / point-defense payloads and the Max Range card.
    - `test_detonations.js`: warheads and explosive barrels (no DPS, blast reach, telemetry, comparison table, linter).
    - `test_wc_defaults.js`: Workbench defaults are WC's omitted-field values, and choosing one removes the line from the export.

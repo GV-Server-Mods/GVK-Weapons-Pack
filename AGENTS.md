@@ -13,7 +13,7 @@ Triggers, loaded only when your task hits them:
 - When you read or edit the mod C# (`CoreParts/` WeaponCore definitions, `VisualAmmo/`, `Source/`), load `se-dev-mod`. Add `se-mod-performance` only for code that runs every tick or on many blocks (update loops, damage handlers, grid scans).
 - When you read or edit CoreParts definitions (`CoreParts/`) or work on WeaponCore behavior (targeting, point defense, turrets, ammo, damage, the WeaponCore API, the Studio's WeaponCore math), load `se-dev-weaponcore`. Lint with its `audit_coreparts.py`.
 - When you need an engine signature or behavior the skills don't cover, load `se-dev-game-code` to look it up.
-- When you work on models (`.blend`, `.mwm`, `.fbx`, `.hkt`, the Blender build scripts in `Source/*/tools/` and `builders/`), block icons (`Content/Textures/GUI/Icons`, `Content/Textures/Icons`) in Icon Studio or Blender, SEUT export or the Blender MCP, load `se-dev-seut`.
+- When you work on models (`.blend`, `.mwm`, `.fbx`, `.hkt`, the Blender build scripts in `Source/*/tools/` and `builders/`), block icons (`Content/Textures/GUI/Icons`, `Content/Textures/Icons`) in Icon Studio or Blender, SEUT export or the Blender MCP, load `se-dev-blender`.
 - When you read or edit the Python tools (`Source/*/tools/`, `Source/*/builders/`), load `python-guidelines`.
 - When you read or edit the weapon groups' ship core data (`studio/data/shipcore_groups.js`), load `se-dev-shipcore`.
 - When you write player-facing text (Workshop description, block descriptions, in-game text, release notes), load `elements-of-style`.
@@ -31,6 +31,14 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+## Kharak Arsenal
+
+This repo is the only source of Kharak Arsenal guns (GV-Server-Mods/Kharak-Arsenal, the public weapons mod, hub GVK-Settings#871). Kharak Arsenal is generated from here by its `tools/Export-FromServerPack.ps1`, which copies the guns on its export list and applies its one public-changes file (vanilla parts, public names, vanilla G-menu tabs). Kharak never loads Kharak Arsenal: the same ids twice would clash.
+
+- **Fix a gun here**, with Kharak's values (Prototech parts, `*Gatling*` style names, variant groups), then run the export in Kharak-Arsenal and commit both. Its `-Check` mode fails while the two disagree.
+- **Ids:** every Arsenal gun is `KharakArsenal_<Name>` with a Public `_NPC` copy (hub GVK-Settings#869). The Sentinel is `KharakArsenal_SentinelTurret`, the Avenger `KharakArsenal_AvengerTurret` (hub GVK-Settings#868), the Thor (the Hurricane until then) `KharakArsenal_ThorTurret` (hub GVK-Settings#876). Each gun's WeaponCore definitions mount the player block, the NPC copy and a hidden legacy block on the old player id (the Sentinel's `SentinelTurret`, "*Gatling* Legacy Turret"; the Avenger's `GVK_AvengerGatlingTurret`, "*Gatling* Legacy PD Turret"; the Thor's `ARYXHurricaneCannon`, "*H.Cannon* Legacy Turret"; all go at a season wipe). An old NPC id gets no legacy block: NPC content moves to the new id (owner, 2026-12-13). The export keeps only the player mount.
+- **Adding a gun:** rename its block to `KharakArsenal_<Name>` here (keeping a hidden legacy block on the old id), then add it to Kharak-Arsenal's export list and public-changes file. `tests/test_arsenal_source.js` checks each gun's copies here.
+
 ## Design and reference files
 
-Keep design notes, tool data, final renders, icons and reference images up to about 5 MB each in `Docs/design/<item>/`; put bigger sources (`.blend` work files, high-resolution reference sheets, videos) in `C:\Users\blayl\source\reference\GVK_Weapons\<item>\` and link them from the design doc, never only in a session scratchpad. Full rule: `~/.agents/AGENTS.md` §7.
+Keep the end result, toss the process (owner, 2026-12-14). Each model has one design doc, `Source/<item>/design.md`, rewritten as the item changes: what it is, its key decisions and why, the values that matter, known limits. Beside it go reference images up to about 5 MB each, 1 to 3 hero shots of the finished look, icons and tool data. Review renders (previews, before/after shots, check sheets, the owner's screenshots) and turn-by-turn work notes are session scratch, never in the repo; a decision made from one goes into the design doc as a line. Bigger sources (`.blend` work files, high-resolution reference sheets, videos) go in `C:\Users\blayl\source\reference\GVK_Weapons\<item>\`. Full rule: `~/.agents/AGENTS.md` §7.

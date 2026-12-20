@@ -1,13 +1,18 @@
 """Stages 10 & 11 Production Finalizer for GVK_ArtemisRailgun:
-  - Starts cleanly from frozen `ArtemisRailgun_before_freeze.blend`
-  - Stage 10A: Applies Bevel & WeightedNormal modifiers on Main (NEVER touching vanilla `ConveyorPort_Bottom_section_1`),
+  - Starts from `ArtemisRailgun_v2_before_freeze.blend`: the Artemis with the Apollo's gun (hub GVK-Settings#883),
+    assembled by the Apollo branch's `Source/ApolloTurret/tools/artemis_from_apollo.py`. Its gun parts come shaded and
+    culled from the Apollo's builders, so no shading pass runs on them here.
+  - Stage 10A: Applies any Main modifiers (NEVER touching vanilla `ConveyorPort_Bottom_section_1`),
     removes unparented empty warning (W005) by parenting all Main objects under `Pedestal_Base`, and cleans degenerate faces.
   - Stage 10B: Generates LOD1 (25 m), LOD2 (50 m), LOD3 (100 m) protecting Emissive/Emissive3, `_section_1` highlight
     meshes, and shell vertices under kept decals.
   - Stage 10C: Generates Keen-style `Construction` build stages BS1, BS2, BS3 (flat shading, offset box UVs, zero floating parts).
-  - Stage 11: Builds 7 convex Havok collision hulls strictly inside 1x1x5 cell bounds (zero collision on cheek pods,
-    muzzle_projectile_1 cleanly outside collision), sets mirroring & final SEUT export paths.
-  - Saves `ArtemisRailgun_final.blend`."""
+  - Stage 11: Builds 4 Havok collision shapes strictly inside 1x1x5 cell bounds (the scope
+    clear of them), sets mirroring & final SEUT export paths.
+  - Dummies: `muzzle_projectile_1` moves to the launch ring's centre inside the barrel (the owner, 2026-12-19: "make
+    the projectile muzzle inside the barrel right at the round emissive part"); `scope`, WeaponCore's line-of-sight
+    start, sits 3 cm past the barrel's tip, clear of the barrel's collision box. Both go on BS1 to BS3 too.
+  - Saves `ArtemisRailgun_v2_final.blend`."""
 import math
 import os
 import sys
@@ -24,14 +29,17 @@ if BUILDERS_DIR not in sys.path:
 
 from common import get_dims, z_from_h, link_vanilla_materials, MATERIALS_BLEND
 
-SEUT_SCRIPTS = os.path.expandvars(r"%USERPROFILE%\.agents\skills\se-dev-seut\scripts")
+SEUT_SCRIPTS = os.path.expandvars(r"%USERPROFILE%\.agents\skills\se-dev-blender\scripts")
 if SEUT_SCRIPTS not in sys.path:
     sys.path.insert(0, SEUT_SCRIPTS)
 import drop_degenerate  # noqa: E402
 
 REF_DIR = r"C:\Users\blayl\source\reference\GVK_Weapons\artemis-railgun"
-SRC_BLEND = os.path.join(REF_DIR, "ArtemisRailgun_before_freeze.blend")
-DST_BLEND = os.path.join(REF_DIR, "ArtemisRailgun_final.blend")
+SRC_BLEND = os.path.join(REF_DIR, "ArtemisRailgun_v2_before_freeze.blend")
+DST_BLEND = os.path.join(REF_DIR, "ArtemisRailgun_v2_final.blend")
+RING = "Breech_LaunchRingEmissive"   # the muzzle sits at its centre
+SCOPE_PAST = 0.03                   # the scope ahead of the barrel's tip
+POD_PARTS = ("Receiver_SensorHoods", "Receiver_SensorHousing", "Receiver_SensorYoke")  # the Apollo's sensor pod
 MOD_CONTENT_DIR = os.path.abspath(os.path.join(PROJ_DIR, "..", "..", "Content"))
 EXPORT_DIR = os.path.join(MOD_CONTENT_DIR, "Models", "GVK_ArtemisRailgun")
 os.makedirs(EXPORT_DIR, exist_ok=True)
@@ -135,62 +143,38 @@ def apply_all_modifiers_on_main(sc, vl, main_col):
         if mname != "ConveyorPort_Bottom_section_1":
             drop_degenerate.fix(bpy.data.meshes[mname], tiny, short)
 
-    # se-dev-seut bevels-shading.md pass on Main:
-    # 1. Barrel_ThreeBlades is 100% planar armor facets (zero cylinders) — mark >8 deg sharp + WeightedNormal -> 0.0 deg flat faces!
-    o_bl = bpy.data.objects.get("Barrel_ThreeBlades")
-    if o_bl and o_bl.type == "MESH":
-        o_bl.data.set_sharp_from_angle(angle=math.radians(8.0))
-        bpy.ops.object.select_all(action='DESELECT')
-        o_bl.select_set(True)
-        vl.objects.active = o_bl
-        wn = o_bl.modifiers.new("WeightedNormal", 'WEIGHTED_NORMAL')
-        wn.mode = 'FACE_AREA'
-        wn.weight = 100
-        wn.keep_sharp = True
-        bpy.ops.object.modifier_apply(modifier=wn.name)
-        print("  Shading pass Barrel_ThreeBlades: 8 deg sharp + WeightedNormal")
-
-    # 2. Mixed curved+flat Receiver meshes: sharpen ONLY wide flat-face soft folds (>6 deg) without faceting cylinders
-    for name in ("Receiver_Core", "Receiver_ArmorTrim"):
-        o = bpy.data.objects.get(name)
-        if not o or o.type != "MESH":
-            continue
-        me = o.data
-        bm = bmesh.new()
-        bm.from_mesh(me)
-        bm.faces.ensure_lookup_table()
-        bm.edges.ensure_lookup_table()
-        sharp_marked = 0
-        for e in bm.edges:
-            if len(e.link_faces) != 2:
-                continue
-            f0, f1 = e.link_faces[0], e.link_faces[1]
-            ang = f0.normal.angle(f1.normal, 0.0)
-            if ang <= math.radians(6.0):
-                continue
-            # Only sharpen wide flat-panel folds (never small round cylinder facets or narrow bevel strips)
-            def _is_wide(f):
-                if f.calc_area() <= 0.01:
-                    return False
-                mx = max((ed.calc_length() for ed in f.edges), default=1.0)
-                return (f.calc_area() / mx) > 0.04
-            if _is_wide(f0) and _is_wide(f1):
-                e.smooth = False
-                sharp_marked += 1
-        if sharp_marked:
-            bm.to_mesh(me)
-            bpy.ops.object.select_all(action='DESELECT')
-            o.select_set(True)
-            vl.objects.active = o
-            wn = o.modifiers.new("WeightedNormal", 'WEIGHTED_NORMAL')
-            wn.mode = 'FACE_AREA'
-            wn.weight = 100
-            wn.keep_sharp = True
-            bpy.ops.object.modifier_apply(modifier=wn.name)
-            print(f"  Shading pass {name}: marked {sharp_marked} soft-fold edges sharp + WeightedNormal")
-        bm.free()
-
     print(f"Stage 10A Main ready: {len(main_col.objects)} objects, degenerate cleaned: {len(found)} meshes")
+
+
+def pod_bounds():
+    """World bounds (lo, hi) of the Apollo's sensor pod on the left drum half."""
+    pts = [o.matrix_world @ v.co for n in POD_PARTS for o in (bpy.data.objects[n],) for v in o.data.vertices]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    return lo, hi
+
+
+def place_muzzle_and_scope(vl):
+    """muzzle_projectile_1 to the launch ring's centre, facing as before; scope 3 cm past the barrel's tip."""
+    vl.update()
+    muzzle = bpy.data.objects["muzzle_projectile_1"]
+    ring = bpy.data.objects[RING]
+    pts = [ring.matrix_world @ v.co for v in ring.data.vertices]
+    centre = Vector([(min(p[i] for p in pts) + max(p[i] for p in pts)) / 2 for i in range(3)])
+    barrel = bpy.data.objects["Barrel_ThreeBlades"]
+    tip = min((barrel.matrix_world @ v.co).y for v in barrel.data.vertices)
+    old = muzzle.matrix_world.copy()
+    scope = bpy.data.objects.new("scope", None)
+    scope.empty_display_type, scope.empty_display_size = muzzle.empty_display_type, muzzle.empty_display_size
+    for col in muzzle.users_collection:
+        col.objects.link(scope)
+    scope.parent = muzzle.parent
+    scope.matrix_world = Matrix.LocRotScale(Vector((old.translation.x, tip - SCOPE_PAST, old.translation.z)),
+                                            old.to_quaternion(), None)
+    muzzle.matrix_world = Matrix.LocRotScale(centre, old.to_quaternion(), None)
+    vl.update()
+    print("Dummies: muzzle %s, scope %s" % (tuple(round(c, 3) for c in muzzle.matrix_world.translation),
+                                          tuple(round(c, 3) for c in scope.matrix_world.translation)))
 
 
 def build_lod_collection(sc, vl, main_col, lod_col, lod_name, shell_ratio, keep_decal_names, keep_sections, skip_names=None, keep_emissives=None, cap_capboxes=False):
@@ -446,8 +430,9 @@ def build_lod3_silhouette(sc, vl, main_col, lod_col, d):
         bm.faces.new(tv)
         _tag([f for f in bm.faces if f not in prev], "PaintedMetal_Colorable", smooth=True)
 
-    # 3. Simple top sensor box on right deck (PaintedMetal_Colorable)
-    _box(0.24, 0.42, 0.16, (-0.82, 2.52, z_from_h(1.88)), "PaintedMetal_Colorable")
+    # 3. The Apollo's sensor pod on the left drum half, as one box (PaintedMetal_Colorable)
+    lo, hi = pod_bounds()
+    _box(*(hi - lo), (lo + hi) / 2, "PaintedMetal_Colorable")
 
     # 4. Twin rear capacitor boxes + rear bumpers + angled cheek fairings (PaintedMetal_VeryDark, flat top — no round drums!)
     for sx in (-1.0, 1.0):
@@ -671,10 +656,10 @@ def build_construction_stages(sc, vl, d):
             me.materials.append(mat_con)
         ob = bpy.data.objects.new(name, me)
         col_bs.objects.link(ob)
-        if add_muzzle:
-            src_muz = bpy.data.objects.get("muzzle_projectile_1")
+        for dummy in ("muzzle_projectile_1", "scope") if add_muzzle else ():
+            src_muz = bpy.data.objects.get(dummy)
             if src_muz is not None:
-                muz = bpy.data.objects.new("muzzle_projectile_1", None)
+                muz = bpy.data.objects.new(dummy, None)
                 muz.empty_display_type = src_muz.empty_display_type
                 muz.empty_display_size = src_muz.empty_display_size
                 col_bs.objects.link(muz)
@@ -761,10 +746,11 @@ def build_construction_stages(sc, vl, d):
 
 
 def build_havok_collision(sc, vl, main_col, d):
-    """Build 3 simple Havok collision shapes (1 cylinder + 2 boxes) strictly inside 1x1x5 bounds:
+    """Build 4 simple Havok collision shapes (1 cylinder + 3 boxes) strictly inside 1x1x5 bounds:
       - Col_Drum: 12-seg vertical cylinder covering the round receiver drum & pedestal (R=1.24, h=0.005..1.80)
       - Col_RearBoxes: single BOX covering the twin rear capacitor boxes & breech tail (Y=2.50..6.24)
-      - Col_Barrel: single BOX covering the 3-blade rail barrel & sabot muzzle (Y=-6.20..+1.48)"""
+      - Col_Barrel: single BOX covering the 3-blade rail barrel & sabot muzzle (Y=-6.20..+1.48)
+      - Col_Pod: single BOX over the Apollo's sensor pod, from the drum's top up"""
     hkt_col = seut_col(sc, "hkt", 1, main_col)
     clear_col(hkt_col)
     unhide_collection_and_objects(vl, hkt_col)
@@ -809,7 +795,14 @@ def build_havok_collision(sc, vl, main_col, d):
     _add_bs_box(bm, 0.86, 7.68, 0.92, (0.0, -2.36, zb + 0.04))
     _add_col_obj("Col_Barrel", bm, 'BOX')
 
-    print(f"Stage 11 Collision ready: {len(hkt_col.objects)} shapes (1 cylinder + 2 boxes, strictly inside 1x1x5!)")
+    # 4. Box 3: the Apollo's sensor pod, standing above the drum's cylinder
+    lo, hi = pod_bounds()
+    lo.z = z_from_h(1.795)
+    bm = bmesh.new()
+    _add_bs_box(bm, *(hi - lo), (lo + hi) / 2)
+    _add_col_obj("Col_Pod", bm, 'BOX')
+
+    print(f"Stage 11 Collision ready: {len(hkt_col.objects)} shapes (1 cylinder + 3 boxes, strictly inside 1x1x5!)")
 
 
 def main():
@@ -825,6 +818,7 @@ def main():
 
     # Stage 10A: Apply Main modifiers & clean root/degenerates
     apply_all_modifiers_on_main(sc, vl, main_col)
+    place_muzzle_and_scope(vl)
 
     # Stage 10B: LOD1 (25m), LOD2 (50m), LOD3 (100m)
     print("Building LOD1..LOD3:")
@@ -850,7 +844,7 @@ def main():
     print("Building BS1..BS3:")
     build_construction_stages(sc, vl, d)
 
-    # Stage 11: Havok Collision (7 convex hulls strictly inside 1x1x5)
+    # Stage 11: Havok Collision (4 shapes strictly inside 1x1x5)
     build_havok_collision(sc, vl, main_col, d)
 
     # Configure SEUT scene properties for final production export

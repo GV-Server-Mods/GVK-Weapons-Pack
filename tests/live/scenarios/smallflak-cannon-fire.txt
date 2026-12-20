@@ -1,0 +1,26 @@
+# Runbook G10 (hub GVK-Settings#845): the fixed small Flak Cannon (SmallBlockMediumCalibreGun, "Flak Cannon" in Ballistics_Flak_Weapons.cs),
+# which has no AI, fired through WeaponCore's API. 10-shell clip at 71 a minute: 10 shells over 9 x 60/71 s = 7.6 s, then a 180-tick (3 s) reload.
+# Two clips' worth of shells (20), so it fires one burst, reloads, fires the second and stops.
+# Impact Flak, not Proximity Flak: Proximity is Smart ammo, which WeaponCore holds until the weapon has a target
+# (AmmoConstants.cs:454 RequiresTarget; a player's own trigger skips that). Both use MediumCalibreAmmo; the clip, rate and reload are the weapon's.
+set world GameMode=Survival EnvironmentDamageMultiplier=0
+set player dmgmod=0 helmet=true oxygen=1 energy=1
+build f SmallBlockBatteryBlock SmallBlockMediumCalibreGun at=here+0,0,-20
+wait 3
+set f/Flak WC_PickAmmo=2
+wait 2
+set f/Flak item:AmmoMagazine/MediumCalibreAmmo=20
+expect f/Flak item:AmmoMagazine/MediumCalibreAmmo=20
+until f/Flak detail~"Loaded 10x Impact Flak" within=15
+set f/Flak shots=0
+# No AI: it holds fire until told
+wait 3
+expect f/Flak shots=0 fire=off
+set f/Flak fire=on
+expect f/Flak fire=on
+wait 20
+set f/Flak fire=off
+expect f/Flak shots=20 shots.burst=10
+expect f/Flak shots.burst.s>7.3 shots.burst.s<7.9
+expect f/Flak shots.gap>2.9 shots.gap<4
+expect f/Flak item:AmmoMagazine/MediumCalibreAmmo=0

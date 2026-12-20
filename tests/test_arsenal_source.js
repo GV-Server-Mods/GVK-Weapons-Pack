@@ -1,0 +1,180 @@
+// Kharak Arsenal guns (hub GVK-Settings#871): GVK_Weapons is their only source. Kharak Arsenal, the public mod, is
+// generated from this repo by its tools/Export-FromServerPack.ps1 and never loads on Kharak. These checks cover the
+// Kharak copies here: the player block, the NPC copy and the hidden legacy blocks of the Sentinel, the Avenger and the Thor.
+// Run: node tests/test_arsenal_source.js
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const SP = require('../studio/source_pipeline.js');
+const MS = require('../tools/mod_sources.js');
+
+let passed = 0, failed = 0;
+function check(label, ok, detail) {
+  if (ok) { passed++; console.log('  PASS  ' + label); }
+  else { failed++; console.log('  FAIL  ' + label + (detail === undefined ? '' : ': ' + JSON.stringify(detail))); }
+}
+
+const src = MS.load();
+const built = SP.buildStudioData(src.cs, src.sbc, {});
+check('GVK_Weapons builds with no errors', built.errors.length === 0, built.errors);
+
+const player = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_SentinelTurret');
+const npc = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_SentinelTurret_NPC');
+check('the Studio lists the player and the NPC Sentinel', !!player && !!npc);
+check('the hidden legacy SentinelTurret is not a Studio weapon of its own (hub GVK-Settings#869)',
+  !built.weapons.some((w) => w.subtypeId === 'SentinelTurret'), built.weapons.filter((w) => w.subtypeId === 'SentinelTurret').length);
+
+// One WeaponCore definition (PartName "Sentinel Turret") mounts all three ids, so they fight the same
+const sentinels = SP.parseAll(src.cs).weapons.filter((w) => w.subtypeIds.some((s) => /SentinelTurret/.test(s)));
+const mounts = sentinels.flatMap((w) => w.subtypeIds);
+check('one WeaponCore definition, "Sentinel Turret", mounts the player, NPC and legacy Sentinel once each',
+  sentinels.length === 1 && sentinels[0].name === 'Sentinel Turret' && mounts.slice().sort().join() ===
+    'KharakArsenal_SentinelTurret,KharakArsenal_SentinelTurret_NPC,SentinelTurret',
+  sentinels.map((w) => [w.name, w.subtypeIds]));
+
+const proto = (b) => (b.components || []).filter((c) => c.name === 'PrototechMachinery').reduce((n, c) => n + c.count, 0);
+const gatlingSbc = src.sbc.cubeBlocks['CubeBlocks_Ballistics_Gatlings.sbc'];
+const blocks = SP.parseCubeBlocks(gatlingSbc);
+const defText = (sub) => (gatlingSbc.match(new RegExp('<Definition\\b(?:(?!</Definition>)[\\s\\S])*?<SubtypeId>' + sub +
+  '</SubtypeId>[\\s\\S]*?</Definition>')) || [''])[0];
+const pb = blocks.KharakArsenal_SentinelTurret;
+check('the player Sentinel has Kharak\'s 3 PrototechMachinery, 81 s weld and Kharak name, and is hidden from the vanilla tabs',
+  pb && proto(pb) === 3 && pb.buildTimeSeconds === 81 && pb.displayName === '*Gatling* Sentinel Turret' &&
+    /<GuiVisible>false<\/GuiVisible>/.test(defText('KharakArsenal_SentinelTurret')),
+  pb && [proto(pb), pb.buildTimeSeconds, pb.displayName]);
+const legacy = blocks.SentinelTurret;
+const legacyText = defText('SentinelTurret');
+check('the legacy SentinelTurret has Kharak\'s parts and 81 s weld, is not Public and its name leaves out "Sentinel" (hub GVK-Settings#869)',
+  legacy && legacy.displayName === '*Gatling* Legacy Turret' && proto(legacy) === 3 && legacy.buildTimeSeconds === 81 &&
+  /<GuiVisible>false<\/GuiVisible>/.test(legacyText) && /<Public>false<\/Public>/.test(legacyText),
+  legacy && [legacy.displayName, proto(legacy), legacy.buildTimeSeconds, legacyText.length]);
+const blueprintClasses = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'BlueprintClasses.sbc'), 'utf8');
+check('the assembler\'s Large Blocks tab queues the player Sentinel',
+  /Class="LargeBlocks" BlueprintSubtypeId="LargeMissileTurret\/KharakArsenal_SentinelTurret"/.test(blueprintClasses));
+
+// The game's G-menu text search lists every Public, enabled block whose name matches, whatever its GuiVisible or variant
+// group (MyGuiScreenToolbarConfigBase.AddCubeDefinitionsToBlocks).
+{
+  const searchable = [];
+  for (const text of Object.values(src.sbc.cubeBlocks)) {
+    for (const m of text.matchAll(/<Definition\b[^>]*>(?:(?!<\/Definition>)[\s\S])*?<\/Definition>/g)) {
+      const sub = (m[0].match(/<SubtypeId>([^<]*)<\/SubtypeId>/) || [])[1];
+      const name = (m[0].match(/<DisplayName>([^<]*)<\/DisplayName>/) || [])[1] || '';
+      if (/sentinel/i.test(name) && !/<Public>false<\/Public>/.test(m[0]) && !/<Enabled>false<\/Enabled>/.test(m[0])) searchable.push(sub);
+    }
+  }
+  // Every _NPC gun stays Public: Block Restrictions bans it for players and removes and refunds a captured one (owner, 2026-12-13).
+  check('a G-menu search for "sentinel" lists the player Sentinel and the NPC Sentinel like every other NPC gun, and not the legacy block',
+    searchable.slice().sort().join() === 'KharakArsenal_SentinelTurret,KharakArsenal_SentinelTurret_NPC', searchable);
+  const groups = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'BlockVariantGroups.sbc'), 'utf8');
+  const gatlings = (groups.match(/Subtype="GVK_Ballistics_Gatlings"[\s\S]*?<\/BlockVariantGroup>/) || [''])[0];
+  check('the Gatlings variant group lists the player Sentinel and neither the legacy nor the NPC block',
+    /Subtype="KharakArsenal_SentinelTurret"/.test(gatlings) && !/Subtype="SentinelTurret"/.test(gatlings) && !/_NPC"/.test(gatlings), gatlings.length);
+  const categories = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'BlockCategories.sbc'), 'utf8');
+  check('no G-menu tab lists a Sentinel on its own (it sits inside its Gatlings group)', !/SentinelTurret/.test(categories));
+}
+
+// The Avenger (hub GVK-Settings#868): KharakArsenal_AvengerTurret and its NPC copy, and a hidden legacy block on the old player id.
+// The old NPC id has none: NPC content moves to the new ids with no backwards compatibility (owner, 2026-12-13).
+{
+  const OLD = ['GVK_AvengerGatlingTurret'];
+  const player = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
+  const npc = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret_NPC');
+  check('the Studio lists the player and the NPC Avenger, and not the legacy Avenger',
+    !!player && !!npc && !built.weapons.some((w) => OLD.includes(w.subtypeId)));
+
+  // Four WeaponCore definitions (sight, pod drive, left and right gun) each mount all three ids once, so they fight the same
+  const defs = SP.parseAll(src.cs).weapons.filter((w) => w.subtypeIds.some((s) => /Avenger/.test(s)));
+  const want = ['GVK_AvengerGatlingTurret', 'KharakArsenal_AvengerTurret', 'KharakArsenal_AvengerTurret_NPC'].join();
+  check('the Avenger\'s four WeaponCore definitions each mount the player, NPC and legacy ids once',
+    defs.length === 4 && defs.every((w) => w.subtypeIds.slice().sort().join() === want), defs.map((w) => [w.name, w.subtypeIds]));
+
+  const pb = blocks.KharakArsenal_AvengerTurret;
+  check('the player Avenger has Kharak\'s 6 PrototechMachinery, 142 s weld and Kharak name, and is hidden from the vanilla tabs',
+    pb && proto(pb) === 6 && pb.buildTimeSeconds === 142 && pb.displayName === '*Gatling* Avenger Turret' &&
+      /<GuiVisible>false<\/GuiVisible>/.test(defText('KharakArsenal_AvengerTurret')) && !/Consty/.test(defText('KharakArsenal_AvengerTurret')),
+    pb && [proto(pb), pb.buildTimeSeconds, pb.displayName]);
+  for (const sub of OLD) {
+    const b = blocks[sub];
+    const text = defText(sub);
+    check(`the legacy ${sub} keeps Kharak's parts and weld, is not Public and its name leaves out "Avenger"`,
+      b && proto(b) === 6 && b.buildTimeSeconds === 142 && !/avenger/i.test(b.displayName) &&
+        /<GuiVisible>false<\/GuiVisible>/.test(text) && /<Public>false<\/Public>/.test(text),
+      b && [b.displayName, proto(b), b.buildTimeSeconds]);
+  }
+  check('no block keeps the old NPC id GVK_AvengerGatlingTurret_NPC', !blocks.GVK_AvengerGatlingTurret_NPC);
+  check('the assembler\'s Large Blocks tab queues the player Avenger and not the old id',
+    /Class="LargeBlocks" BlueprintSubtypeId="ConveyorSorter\/KharakArsenal_AvengerTurret"/.test(blueprintClasses) &&
+      !/GVK_AvengerGatlingTurret/.test(blueprintClasses));
+
+  const searchable = [];
+  for (const text of Object.values(src.sbc.cubeBlocks)) {
+    for (const m of text.matchAll(/<Definition\b[^>]*>(?:(?!<\/Definition>)[\s\S])*?<\/Definition>/g)) {
+      const sub = (m[0].match(/<SubtypeId>([^<]*)<\/SubtypeId>/) || [])[1];
+      const name = (m[0].match(/<DisplayName>([^<]*)<\/DisplayName>/) || [])[1] || '';
+      if (/avenger/i.test(name) && !/<Public>false<\/Public>/.test(m[0]) && !/<Enabled>false<\/Enabled>/.test(m[0])) searchable.push(sub);
+    }
+  }
+  check('a G-menu search for "avenger" lists the player and the NPC Avenger, and no legacy block',
+    searchable.slice().sort().join() === 'KharakArsenal_AvengerTurret,KharakArsenal_AvengerTurret_NPC', searchable);
+  const groups = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'BlockVariantGroups.sbc'), 'utf8');
+  const gatlings = (groups.match(/Subtype="GVK_Ballistics_Gatlings"[\s\S]*?<\/BlockVariantGroup>/) || [''])[0];
+  check('the Gatlings variant group lists the player Avenger; no group lists an old Avenger id',
+    /Subtype="KharakArsenal_AvengerTurret"/.test(gatlings) && !/GVK_AvengerGatlingTurret/.test(groups), gatlings.length);
+}
+
+// The Thor (hub GVK-Settings#876), the Hurricane until then: KharakArsenal_ThorTurret and its NPC copy, and a hidden legacy
+// block on the old player id ARYXHurricaneCannon. The old NPC id ARYXHurricaneCannon_NPC has none (owner, 2026-12-13).
+{
+  const hcSbc = src.sbc.cubeBlocks['CubeBlocks_Ballistics_HeavyCannons.sbc'];
+  const hc = SP.parseCubeBlocks(hcSbc);
+  const hcText = (sub) => (hcSbc.match(new RegExp('<Definition\\b(?:(?!</Definition>)[\\s\\S])*?<SubtypeId>' + sub +
+    '</SubtypeId>[\\s\\S]*?</Definition>')) || [''])[0];
+  const player = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_ThorTurret');
+  const npc = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_ThorTurret_NPC');
+  check('the Studio lists the player and the NPC Thor, and not the legacy block',
+    !!player && !!npc && !built.weapons.some((w) => /^ARYXHurricane/.test(w.subtypeId)));
+
+  const defs = SP.parseAll(src.cs).weapons.filter((w) => w.subtypeIds.some((s) => /ThorTurret|ARYXHurricane/.test(s)));
+  check('one WeaponCore definition, "Thor Turret", mounts the player, NPC and legacy ids once each, player first',
+    defs.length === 1 && defs[0].name === 'Thor Turret' &&
+      defs[0].subtypeIds.join() === 'KharakArsenal_ThorTurret,KharakArsenal_ThorTurret_NPC,ARYXHurricaneCannon',
+    defs.map((w) => [w.name, w.subtypeIds]));
+  check('no CoreParts name, PartName or particle keeps Aryx\'s Hurricane name',
+    !/AryxHurricane|"Hurricane Turret"|MD_480_Muzzle_Hurricane/.test(Object.values(src.cs).join('\n')));
+
+  const pb = hc.KharakArsenal_ThorTurret;
+  const frame = (b, sub) => (b.components || []).filter((c) => c.name === sub).reduce((n, c) => n + c.count, 0);
+  check('the player Thor has Kharak\'s Prototech parts (1 Circuitry, 12 Frame), 346 s weld and Kharak name',
+    pb && frame(pb, 'PrototechCircuitry') === 1 && frame(pb, 'PrototechFrame') === 12 && pb.buildTimeSeconds === 346 &&
+      pb.displayName === '*H.Cannon* Thor Turret' && !/hurricane/i.test(hcText('KharakArsenal_ThorTurret').replace(/GVK_HurricaneTurret/g, '')),
+    pb && [pb.buildTimeSeconds, pb.displayName]);
+  const legacy = hc.ARYXHurricaneCannon;
+  const legacyText = hcText('ARYXHurricaneCannon');
+  check('the legacy ARYXHurricaneCannon keeps Kharak\'s parts and weld, is not Public and its name leaves out "Thor" and "Hurricane"',
+    legacy && frame(legacy, 'PrototechFrame') === 12 && legacy.buildTimeSeconds === 346 && !/thor|hurricane/i.test(legacy.displayName) &&
+      /<GuiVisible>false<\/GuiVisible>/.test(legacyText) && /<Public>false<\/Public>/.test(legacyText),
+    legacy && [legacy.displayName, legacy.buildTimeSeconds]);
+  check('no block keeps the old NPC id ARYXHurricaneCannon_NPC', !hc.ARYXHurricaneCannon_NPC);
+  check('the assembler\'s Large Blocks tab queues the player Thor and not the old id',
+    /Class="LargeBlocks" BlueprintSubtypeId="LargeMissileTurret\/KharakArsenal_ThorTurret"/.test(blueprintClasses) &&
+      !/ARYXHurricane/.test(blueprintClasses));
+
+  const searchable = [];
+  for (const text of Object.values(src.sbc.cubeBlocks)) {
+    for (const m of text.matchAll(/<Definition\b[^>]*>(?:(?!<\/Definition>)[\s\S])*?<\/Definition>/g)) {
+      const sub = (m[0].match(/<SubtypeId>([^<]*)<\/SubtypeId>/) || [])[1];
+      const name = (m[0].match(/<DisplayName>([^<]*)<\/DisplayName>/) || [])[1] || '';
+      if (/thor/i.test(name) && !/<Public>false<\/Public>/.test(m[0]) && !/<Enabled>false<\/Enabled>/.test(m[0])) searchable.push(sub);
+    }
+  }
+  check('a G-menu search for "thor" lists the player and the NPC Thor, and no legacy block',
+    searchable.slice().sort().join() === 'KharakArsenal_ThorTurret,KharakArsenal_ThorTurret_NPC', searchable);
+  const groups = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'BlockVariantGroups.sbc'), 'utf8');
+  const heavy = (groups.match(/Subtype="GVK_Ballistics_HeavyCannons"[\s\S]*?<\/BlockVariantGroup>/) || [''])[0];
+  check('the Heavy Cannons variant group starts with the player Thor; no group lists an old Hurricane id',
+    /<Blocks>\s*<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_ThorTurret"\/>/.test(heavy) && !/ARYXHurricane/.test(groups), heavy.length);
+}
+
+console.log(`\n${passed} checks passed${failed ? `, ${failed} failed` : ''}`);
+process.exit(failed ? 1 : 0);

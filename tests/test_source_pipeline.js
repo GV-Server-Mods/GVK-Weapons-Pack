@@ -20,9 +20,9 @@ const { check, done } = require('./studio_harness.js').makeChecker();
 const base = r.ammos['Ballistics_HeavyCannon'] && r.ammos['Ballistics_HeavyCannon'].def;
 const odin = r.ammos['Ballistics_HeavyCannon_Odin'] && r.ammos['Ballistics_HeavyCannon_Odin'].def;
 check('Odin clone ammo exists', !!odin);
-check('base 480mm ammo exists', !!base);
+check('base 305mm ammo exists', !!base);
 if (odin) {
-  check('Odin magazine inherits base 480mm', odin.AmmoMagazine === 'Ballistics_HeavyCannon', odin.AmmoMagazine);
+  check('Odin magazine inherits base 305mm', odin.AmmoMagazine === 'Ballistics_HeavyCannon', odin.AmmoMagazine);
   check('Odin round name', odin.AmmoRound === 'Ballistics_HeavyCannon_Odin', odin.AmmoRound);
   check('Odin mass 2000', odin.Mass === 2000, odin.Mass);
   check('Odin backKickForce 1500000', odin.BackKickForce === 1500000, odin.BackKickForce);
@@ -31,21 +31,35 @@ if (odin) {
   console.log('   info: Odin NpcSafe =', odin.NpcSafe, '| Base NpcSafe =', base && base.NpcSafe);
 }
 if (base && base.Trajectory) {
-  check('base 480mm untouched by clone eval (MaxTrajectory 3300)', base.Trajectory.MaxTrajectory === 3300,
+  check('base 305mm untouched by clone eval (MaxTrajectory 3300)', base.Trajectory.MaxTrajectory === 3300,
     base.Trajectory.MaxTrajectory);
   check('base magazine intact', base.AmmoMagazine === 'Ballistics_HeavyCannon', base.AmmoMagazine);
 }
 
-const hurricane = r.weapons.find((w) => w.subtypeIds.includes('ARYXHurricaneCannon'));
+// In-flight models: a ModelName with a leading backslash loads from the mod (WeaponCore AmmoConstants.cs:1253),
+// so the file must exist under Content, or WeaponCore draws nothing.
+for (const [name, a] of Object.entries(r.ammos)) {
+  const m = a.def && a.def.AmmoGraphics && a.def.AmmoGraphics.ModelName;
+  if (typeof m === 'string' && m.startsWith('\\')) {
+    const f = path.join(__dirname, '..', 'Content', ...m.slice(1).split('\\'));
+    check(`${name} ModelName resolves in Content`, fs.existsSync(f), m);
+  }
+}
+const projModel = '\\Models\\GVK_Ammo\\GVK_HeavyCannonProjectile.mwm';
+check('Thor and Odin rounds fly the GVK 305mm projectile model',
+  base && odin && base.AmmoGraphics.ModelName === projModel && odin.AmmoGraphics.ModelName === projModel,
+  base && base.AmmoGraphics.ModelName);
+
+const thor = r.weapons.find((w) => w.subtypeIds.includes('KharakArsenal_ThorTurret'));
 const odinW = r.weapons.find((w) => w.subtypeIds.includes('odin'));
-check('Hurricane weapon def found', !!hurricane);
+check('Thor weapon def found', !!thor);
 check('Odin weapon def found', !!odinW);
-if (hurricane) {
-  check('Hurricane assignedAmmos = [Ballistics_HeavyCannon]',
-    JSON.stringify(hurricane.assignedAmmos) === '["Ballistics_HeavyCannon"]',
-    JSON.stringify(hurricane.assignedAmmos));
-  check('Hurricane NPC subtype present', hurricane.subtypeIds.includes('ARYXHurricaneCannon_NPC'));
-  check('Hurricane PartName', /hurricane/i.test(hurricane.name), hurricane.name);
+if (thor) {
+  check('Thor assignedAmmos = [Ballistics_HeavyCannon]',
+    JSON.stringify(thor.assignedAmmos) === '["Ballistics_HeavyCannon"]',
+    JSON.stringify(thor.assignedAmmos));
+  check('Thor NPC subtype present', thor.subtypeIds.includes('KharakArsenal_ThorTurret_NPC'));
+  check('Thor PartName', /thor/i.test(thor.name), thor.name);
 }
 if (odinW) {
   check('Odin assignedAmmos = [Ballistics_HeavyCannon_Odin]',
@@ -93,15 +107,15 @@ console.log('built: weapons', built.weapons.length, '| ammos', Object.keys(built
 check('M2 build: zero errors (incl. phantom-magazine scan)', built.errors.length === 0,
   built.errors.slice(0, 4).join(' | '));
 
-const bHur = built.weapons.find((w) => w.subtypeId === 'ARYXHurricaneCannon');
+const bThor = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_ThorTurret');
 const bOdin = built.weapons.find((w) => w.subtypeId === 'odin');
 const bOdinNpc = built.weapons.find((w) => w.subtypeId === 'odin_NPC');
-check('built Hurricane keeps curated id', bHur && bHur.id === 'L__Heavy_Cannon_Hurricane_Turret', bHur && bHur.id);
-check('built Hurricane displayName from SBC', bHur && bHur.displayName === '*H.Cannon* Hurricane Turret',
-  bHur && bHur.displayName);
-check('built Hurricane magazineSize 1 (480mm)', bHur && bHur.magazineSize === 1, bHur && bHur.magazineSize);
-check('built Hurricane ammo = 480mm round', bHur && bHur.ammoName === 'Ballistics_HeavyCannon', bHur && bHur.ammoName);
-check('built Hurricane components from SBC', bHur && bHur.components.length > 5, bHur && bHur.components.length);
+check('built Thor keeps curated id', bThor && bThor.id === 'L__Heavy_Cannon_Thor_Turret', bThor && bThor.id);
+check('built Thor displayName from SBC', bThor && bThor.displayName === '*H.Cannon* Thor Turret',
+  bThor && bThor.displayName);
+check('built Thor magazineSize 1 (305mm)', bThor && bThor.magazineSize === 1, bThor && bThor.magazineSize);
+check('built Thor ammo = 305mm round', bThor && bThor.ammoName === 'Ballistics_HeavyCannon', bThor && bThor.ammoName);
+check('built Thor components from SBC', bThor && bThor.components.length > 5, bThor && bThor.components.length);
 check('built Odin exists', !!bOdin);
 check('built Odin ammo = Odin round', bOdin && bOdin.ammoName === 'Ballistics_HeavyCannon_Odin', bOdin && bOdin.ammoName);
 check('built Odin maxTrajectory 4300 (from clone)', bOdin && bOdin.maxTrajectory === 4300, bOdin && bOdin.maxTrajectory);
@@ -111,7 +125,7 @@ check('built Odin NPC entry exists', !!bOdinNpc, !!bOdinNpc);
 const fragAmmo = built.ammos['NATO_25x184mm_Dual_Fragment'];
 check('NATO_25x184mm_Dual_Fragment hardPointUsable is false', fragAmmo && fragAmmo.hardPointUsable === false, fragAmmo && fragAmmo.hardPointUsable);
 
-const bAvenger = built.weapons.find((w) => w.subtypeId === 'GVK_AvengerGatlingTurret');
+const bAvenger = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
 check('Avenger resolves to NATO_25x184mm',
   bAvenger && JSON.stringify(bAvenger.assignedAmmos) === '["NATO_25x184mm"]',
   bAvenger && JSON.stringify(bAvenger.assignedAmmos));
@@ -142,15 +156,15 @@ check('trajectory.steers follows Smarts Aggressiveness + MaxLateralThrust on eve
 check('Flak PROX does not steer; at least one Smart missile does',
   built.ammos.Ballistics_Flak.trajectory.steers === false && Object.values(built.ammos).some((a) => a.trajectory.guidance === 'Smart' && a.trajectory.steers));
 
-// Magazine parity: the real 480mm magazine must resolve with blueprint data.
+// Magazine parity: the real 305mm magazine must resolve with blueprint data.
 const bMag = built.magazines.find((m) => m.subtypeId === 'Ballistics_HeavyCannon');
-check('built 480mm magazine exists', !!bMag);
+check('built 305mm magazine exists', !!bMag);
 if (bMag) {
-  check('480mm magazine capacity 1', bMag.capacity === 1, bMag.capacity);
-  check('480mm magazine has blueprint + prerequisites',
+  check('305mm magazine capacity 1', bMag.capacity === 1, bMag.capacity);
+  check('305mm magazine has blueprint + prerequisites',
     !!bMag.blueprintSubtype && bMag.prerequisites.length > 0 && bMag.productionTime > 0,
     JSON.stringify([bMag.blueprintSubtype, bMag.prerequisites.length, bMag.productionTime]));
-  check('480mm magazine localIcon from Curation', !!bMag.localIcon, bMag.localIcon);
+  check('305mm magazine localIcon from Curation', !!bMag.localIcon, bMag.localIcon);
 }
 
 // Ammo parity vs bundled for the plain def; for the Odin clone assert the CORRECTED values

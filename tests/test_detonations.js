@@ -27,7 +27,7 @@ const r = studio.run(`(() => {
 
   // Combat Telemetry on the large warhead, benchmarked against a regular gun
   const wh = weaponsDb.find((w) => w.subtypeId === 'LargeWarhead');
-  const gun = weaponsDb.find((w) => w.subtypeId === 'GVK_AvengerGatlingTurret');
+  const gun = weaponsDb.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
   selectWeapon(wh.id);
   benchmarkWeapon = gun;
   benchmarkAmmoKey = getSelectableAmmos(gun)[0];

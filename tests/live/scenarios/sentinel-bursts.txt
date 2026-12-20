@@ -1,0 +1,27 @@
+# Runbook G19 (hub GVK-Settings#864): the Sentinel's 120-shot bursts on Kharak's 30-round 25 mm box.
+# Ballistics_Gatlings_Sentinel_Loading: 120 shots, a 192-tick (3.2 s) pause, a 4-tick reload, 4 boxes a load.
+# With a 30-round box WeaponCore uses shot-delay mode (capacity 30 < 120 shots): the count runs across reloads,
+# and a reload that starts on the 120th shot waits out the pause (WeaponReload.cs:399-404 in WeaponCore 6e01748).
+# The NPC Sentinel shares its WeaponCore definition, and so its loading block, with the player one.
+# 10 boxes: loads of 4, 4 and 2, 300 rounds. Expect a pause every 120 shots: runs 120,120,60.
+set player rep:SPRT=-1000
+build gun LargeBlockBatteryBlock LargeMissileTurret/KharakArsenal_SentinelTurret_NPC at=here
+set gun owner=player:None
+set gun/Sentinel OnOff=false
+set gun/Sentinel item:AmmoMagazine/NATO_25x184mm=10
+expect gun/Sentinel item:AmmoMagazine/NATO_25x184mm=10
+build tgt LargeBlockArmorBlock@-1,0,0 LargeBlockArmorBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockBatteryBlock@0,0,-1 LargeDecoy@1,0,-1 at=gun/Sentinel+0,8,-300 noplate
+# A tiny damage modifier keeps the target standing: WeaponCore never targets a grid that is indestructible,
+# immune or at damage modifier 0 (AiDatabase.cs:390).
+set tgt owner=pirate dmgmod=0.01
+set gun/Sentinel OnOff=true
+# The counter keeps only the weapon's active ammo, which WeaponCore reports once the turret is on; a weapon's
+# first load waits out DelayAfterBurst (3.2 s), so nothing is fired yet.
+wait 1
+set gun/Sentinel shots=0
+until gun/Sentinel shots>=300 within=60
+wait 5
+# Measured 2026-12-12: both pauses 201 ticks (3.35 s), 120 rounds every 439 ticks (16.4 rounds/s).
+expect gun/Sentinel shots=300 shots.runs=120,120,60
+expect gun/Sentinel shots.gap>3.1 shots.gap<3.6
+expect gun/Sentinel item:AmmoMagazine/NATO_25x184mm=0

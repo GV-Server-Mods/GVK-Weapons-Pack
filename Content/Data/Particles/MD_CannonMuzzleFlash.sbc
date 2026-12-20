@@ -475,6 +475,26 @@
 												<Value2D/>
 											</Key>
 											<Key>
+												<Time>0.33</Time>
+												<ValueVector4>
+													<X>0.001</X>
+													<Y>0.001</Y>
+													<Z>0.001</Z>
+													<W>0.5</W>
+												</ValueVector4>
+												<Value2D/>
+											</Key>
+											<Key>
+												<Time>0.66</Time>
+												<ValueVector4>
+													<X>0.001</X>
+													<Y>0.001</Y>
+													<Z>0.001</Z>
+													<W>0.5</W>
+												</ValueVector4>
+												<Value2D/>
+											</Key>
+											<Key>
 												<Time>1</Time>
 												<ValueVector4>
 													<X>0.001</X>

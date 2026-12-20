@@ -2,7 +2,7 @@
 <Definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ParticleEffects>
     <ParticleEffect xsi:type="ParticleEffect">
-      <Id Type="MyObjectBuilder_ParticleEffect" Subtype="MD_480_Muzzle_Hurricane" />
+      <Id Type="MyObjectBuilder_ParticleEffect" Subtype="MD_480_Muzzle_Thor" />
       <ParticleId>-772803996</ParticleId>
       <Length>4</Length>
       <Preload>0</Preload>

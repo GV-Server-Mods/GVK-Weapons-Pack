@@ -151,7 +151,7 @@ namespace Scripts {
                     "muzzle_projectile_1",
                 },
                 Ejector = "",
-                Scope = "muzzle_projectile_1",
+                Scope = "scope",                    // 3 cm past the barrel tip; the muzzle is at the launch ring
             },
             Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef 

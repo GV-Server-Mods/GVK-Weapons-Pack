@@ -33,7 +33,7 @@ Read these design docs in `docs/design/`: why standard approach settings failed 
 | `Content/` | Audio, models, textures and the SBC data |
 | `studio/` | The Weapon Studio web app |
 | `tests/` | Headless Node test suites for the Studio and WeaponCore parity |
-| `tools/` | The CI data gate, the snapshot exporter and `Update-Readme.ps1` |
+| `tools/` | The CI data gate, the snapshot exporter, the Mod Source loader (`mod_sources.js`) and `Update-Readme.ps1` |
 | `docs/` | The Studio design document, architecture decisions, design docs and agent docs |
 | `.github/workflows/` | Deploys the Studio to GitHub Pages |
 
@@ -44,7 +44,13 @@ An MDK2 mod project on .NET Framework 4.8. `dotnet build -c Release` (or Ctrl+Sh
 node tests/run_studio_tests.js          # all Studio and parity test suites
 node tools/validate_studio_data.mjs     # the CI data gate
 node tools/export_snapshots.js          # regenerate the bundled snapshots
+setk test                               # SETestKit: lint, CoreParts unit tests, engine scenarios in tests/live/scenarios
+setk test pd-drunk-pdcoil               # one scenario
 ```
+
+This pack is also the source of [Kharak Arsenal](https://github.com/GV-Server-Mods/Kharak-Arsenal), the public weapons mod: Kharak-Arsenal's own export script, `Export-FromServerPack.ps1` in the Kharak-Arsenal repo's tools folder (not part of this repo), copies the guns on its export list from here and applies its public changes (vanilla parts, public names). Fix a Kharak Arsenal gun here, then run that export from the Kharak-Arsenal repo. The server never loads Kharak Arsenal.
+
+The engine scenarios run WeaponCore in the game's own code, without the game: `wc-load` checks every GVK weapon block is a WeaponCore weapon (and `tests/check_wc_log.js`, run with the unit tests, checks WeaponCore's log from the engine's last load), `pd-*` fire one missile salvo at a wall defended by one point-defence turret (runbook G10), and `cleanup-*` measure each weapon's damage against last season's build (runbook G11). The world is Survival (`setk.ini`), since WeaponCore never uses up ammo in Creative; after changing `[world]`, run `setk sim world`.
 
 ## Design docs
 [docs/design/README.md](docs/design/README.md).

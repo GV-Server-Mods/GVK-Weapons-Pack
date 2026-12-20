@@ -5,31 +5,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import SP from '../studio/source_pipeline.js';
+import MS from './mod_sources.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const csSources = {};
-for (const f of fs.readdirSync(path.join(root, 'CoreParts'))) {
-  // Animation files use C# generics/#region the parser doesn't handle and contribute no studio data.
-  if (f.endsWith('.cs') && !/Animations/.test(f)) {
-    csSources[f] = fs.readFileSync(path.join(root, 'CoreParts', f), 'utf8');
-  }
-}
-const dataDir = path.join(root, 'Content', 'Data');
-const cubeBlocks = {};
-for (const f of fs.readdirSync(path.join(dataDir, 'CubeBlocks'))) {
-  if (f.endsWith('.sbc')) cubeBlocks[f] = fs.readFileSync(path.join(dataDir, 'CubeBlocks', f), 'utf8');
-}
+// GVK_Weapons' CoreParts and SBC (tools/mod_sources.js)
+const { cs: csSources, sbc } = MS.load();
 const curationSrc = fs.readFileSync(path.join(root, 'studio', 'data', 'curation.js'), 'utf8');
 const curation = JSON.parse(curationSrc.slice(curationSrc.indexOf('=') + 1).trim().replace(/;\s*$/, ''));
 
-const built = SP.buildStudioData(csSources, {
-  magazines: [
-    fs.readFileSync(path.join(dataDir, 'AmmoMagazines_Ship.sbc'), 'utf8'),
-    fs.readFileSync(path.join(dataDir, 'AmmoMagazines_Handheld.sbc'), 'utf8'),
-  ],
-  blueprints: fs.readFileSync(path.join(dataDir, 'Blueprints.sbc'), 'utf8'),
-  cubeBlocks,
-}, curation);
+const built = SP.buildStudioData(csSources, sbc, curation);
 
 let fail = 0;
 const die = (msg) => { console.error('GATE FAIL: ' + msg); fail++; };
@@ -46,10 +30,10 @@ gate('zero parse errors (incl. unresolved-magazine scan)', built.errors.length &
 gate('zero unresolved weapon -> ammo references', built.warnings.length && built.warnings.join('\nGATE FAIL: '));
 
 // Spot checks on the pair that started all this — cheap insurance against parser regressions.
-const hurricane = built.weapons.find((w) => w.subtypeId === 'ARYXHurricaneCannon');
+const thor = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_ThorTurret');
 const odin = built.weapons.find((w) => w.subtypeId === 'odin');
-gate('Hurricane resolves to the 480mm round', !hurricane ? 'Hurricane entry missing'
-  : hurricane.ammoName !== 'Ballistics_HeavyCannon' && `Hurricane ammo = ${hurricane.ammoName}`);
+gate('Thor resolves to the 305mm round', !thor ? 'Thor entry missing'
+  : thor.ammoName !== 'Ballistics_HeavyCannon' && `Thor ammo = ${thor.ammoName}`);
 gate('Odin resolves to its clone round (MaxTrajectory 4300)', !odin ? 'Odin entry missing'
   : odin.ammoName !== 'Ballistics_HeavyCannon_Odin' ? `Odin ammo = ${odin.ammoName}`
   : odin.maxTrajectory !== 4300 && `Odin maxTrajectory = ${odin.maxTrajectory}`);

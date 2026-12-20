@@ -20,7 +20,7 @@ const iconDiff = missing.length ? [] : twins.filter((n) => hash(n.icon) !== hash
 check(`Every player weapon shows the same icon image as its NPC twin (${twins.length} pairs)`, twins.length > 40 && iconDiff.length === 0, iconDiff);
 const sameImage = (a, b) => !missing.length && hash(bySub[a].icon) === hash(bySub[b].icon);
 check('Hydra Turret [Large] and CIWS Turret [Large] no longer borrow the Griffin / Sentinel icons',
-  !sameImage('LargeMissileTurret', 'GVK_GriffinMissileTurret') && !sameImage('LargeGatlingTurret', 'SentinelTurret'));
+  !sameImage('LargeMissileTurret', 'GVK_GriffinMissileTurret') && !sameImage('LargeGatlingTurret', 'KharakArsenal_SentinelTurret'));
 
 // --- Class filter bar (the four glossary Classes) ---
 const f = studio.run(`(() => {
@@ -113,7 +113,7 @@ const m = studio.run(`(() => {
   }
   // Quick compare and comparison table: a fixed gun against a turret, then the turret against itself
   const gun = weaponsDb.find((x) => x.subtypeId === 'SmallGatlingGun');
-  const turret = weaponsDb.find((x) => x.subtypeId === 'GVK_AvengerGatlingTurret');
+  const turret = weaponsDb.find((x) => x.subtypeId === 'KharakArsenal_AvengerTurret');
   benchmarkWeapon = turret;
   benchmarkAmmoKey = getSelectableAmmos(turret)[0];
   selectWeapon(gun.id);
@@ -148,7 +148,7 @@ const g = studio.run(`(() => {
     return { sub: w.subtypeId, type: w.type, pd: !!w.pdProjectiles, gimbal: arc.isGimbal, limited: arc.isLimitedArc,
       mount: text('qcMountActive'), azEl: text('outTraverseAzEl'), role: getWeaponRole(w).id };
   };
-  const base = weaponsDb.find((x) => x.subtypeId === 'GVK_AvengerGatlingTurret');
+  const base = weaponsDb.find((x) => x.subtypeId === 'KharakArsenal_AvengerTurret');
   const narrow = Object.assign({}, base, { id: 'TEST_NarrowTurret', subtypeId: 'TEST_NarrowTurret', minAzimuth: -60, maxAzimuth: 60 });
   weaponsDb.push(narrow);
   const out = {

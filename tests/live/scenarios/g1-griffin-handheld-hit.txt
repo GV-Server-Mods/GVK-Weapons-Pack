@@ -1,0 +1,45 @@
+# Runbook G1 (hub GVK-Settings#357): the handheld Griffin loads *L.Missile* Griffin HE (Missiles_Missile),
+# locks a 5x5 enemy battery wall at 300 m and 1,800 m, fires, and hits both walls.
+set player rep:SPRT=-1000
+mark start player
+char player equip AdvancedHandHeldLauncherItem
+set player item:AmmoMagazine/Missiles_Missile=2
+# WeaponCore builds the handheld's AI and finishes the 6.1 s load (ReloadTime 365 ticks), consuming 1 magazine into the tube.
+wait 8
+expect player item:AmmoMagazine/Missiles_Missile=1
+
+build t300 LargeBlockArmorBlock@-2,-2,0 LargeBlockArmorBlock@-1,-2,0 LargeBlockArmorBlock@0,-2,0 LargeBlockArmorBlock@1,-2,0 LargeBlockArmorBlock@2,-2,0 LargeBlockArmorBlock@-2,-1,0 LargeBlockArmorBlock@-1,-1,0 LargeBlockArmorBlock@0,-1,0 LargeBlockArmorBlock@1,-1,0 LargeBlockArmorBlock@2,-1,0 LargeBlockArmorBlock@-2,0,0 LargeBlockArmorBlock@-1,0,0 LargeBlockBatteryBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@2,0,0 LargeBlockArmorBlock@-2,1,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@2,1,0 LargeBlockArmorBlock@-2,2,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockArmorBlock@2,2,0 at=start+0,0,-300 noplate
+set t300 owner=pirate
+wait 2
+expect t300 blocks=25
+set player lock=t300
+wait 1
+expect player lock=t300
+set t300 dmg=0
+set player hand.trace=t300
+set player hand.fire=once
+until player hand.ended>=1 within=25
+until t300 dmg>0 within=5
+took t300 10000
+expect t300 blocks<=24
+remove t300
+# Reload the second magazine (6.1 s)
+wait 8
+expect player item:AmmoMagazine/Missiles_Missile=0
+
+build t1800 LargeBlockArmorBlock@-2,-2,0 LargeBlockArmorBlock@-1,-2,0 LargeBlockArmorBlock@0,-2,0 LargeBlockArmorBlock@1,-2,0 LargeBlockArmorBlock@2,-2,0 LargeBlockArmorBlock@-2,-1,0 LargeBlockArmorBlock@-1,-1,0 LargeBlockArmorBlock@0,-1,0 LargeBlockArmorBlock@1,-1,0 LargeBlockArmorBlock@2,-1,0 LargeBlockArmorBlock@-2,0,0 LargeBlockArmorBlock@-1,0,0 LargeBlockBatteryBlock@0,0,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@2,0,0 LargeBlockArmorBlock@-2,1,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@2,1,0 LargeBlockArmorBlock@-2,2,0 LargeBlockArmorBlock@-1,2,0 LargeBlockArmorBlock@0,2,0 LargeBlockArmorBlock@1,2,0 LargeBlockArmorBlock@2,2,0 at=start+0,0,-1800 noplate
+set t1800 owner=pirate
+wait 2
+expect t1800 blocks=25
+set player lock=t1800
+wait 1
+expect player lock=t1800
+set t1800 dmg=0
+set player hand.trace=t1800
+set player hand.fire=once
+until player hand.ended>=1 within=35
+until t1800 dmg>0 within=5
+took t1800 10000
+expect t1800 blocks<=24
+remove t1800
+wait 1

@@ -1,111 +1,86 @@
-# Gatling Turret: design document
+# Sentinel Gatling Turret: design
 
-Status: draft for owner review. Concept art: owner image (three-quarter front view, beige capsule radome,
-hex plate, A-frame legs, round base disc, front-mounted 6-barrel gatling).
+The model behind the Sentinel: a 3 x 3 x 3 large-grid WeaponCore turret with a 6-barrel gatling under a beige
+capsule radome, on A-frame legs over a round turntable. It is the quality bar for GVK turret models; the Avenger
+copies its barrels, mantlets and power box. Source: `GatlingTurret.blend` (scene `GT_Preview` shows it whole).
 
-## Intent
+## Blocks
 
-Alternative to the vanilla gatling turret, and a replacement model for the Sentinel turret. Missile-turret
-style subpart chain, with a spinning barrel subpart attached to the elevation subpart.
+| Block | Mod | Notes |
+|---|---|---|
+| `KharakArsenal_SentinelTurret` | Kharak Arsenal | The player block |
+| `KharakArsenal_SentinelTurret_NPC` | GVK_Weapons | "*NPC-Gatling* Sentinel Turret" |
+| `SentinelTurret` | GVK_Weapons | Hidden legacy block for grids and blueprints that already hold it |
 
-## Block
+All three use `Models\GVK_GatlingTurret\GVK_GatlingTurret.mwm` and share the CoreParts `PartName` "Sentinel Turret"
+(`CoreParts/Ballistics_Gatling_Weapons.cs`; Kharak Arsenal has an identical copy).
 
 | Item | Value |
 |---|---|
-| Grid | Large |
-| Block size | 3 x 3 x 3 cells (7.5 m cube) |
-| Body | 1 x 1 x 2 cells in the bottom centre column (2.5 m wide, 5 m tall); the base may flare a little past one cell |
-| Mount point | Bottom face, centre cell only |
-| Conveyor | One large conveyor port on that bottom face |
+| Size | 3 x 3 x 3 cells (7.5 m cube); the body fills the bottom centre column, 2.5 m wide |
+| Mount point and conveyor | Bottom face, centre cell only, one large conveyor port |
+| Placement centre | `<Center x="1" y="0" z="1"/>`: placed by the middle of its base (owner, 2026-12-14) |
+| Build stages | BS1 to BS3 at 33 / 66 / 100 % |
+| LODs | LOD1 to LOD3 at 30 / 90 / 220 m, built by `tools/lods.py` from Main |
+| Elevation | -20 to +85 degrees (owner); slight clipping between subparts at the extremes is accepted |
 
-Heights below are measured from the mount face (the bottom of the block).
+## Heights (from the mount face)
 
-## Parts and heights
-
-| Part | Height (m) | Moves with | Notes |
-|---|---|---|---|
-Settled in blockout v7 (`GatlingTurret.blend`, renders `blockout_*.png`):
-
-| Part | Height (m) | Moves with | Notes |
-|---|---|---|---|
-| Mount slab | 0.00 to 0.18 | fixed | Square with cut corners, 2.7 m across (0.1 m overhang per side); yellow conveyor port set into it, surround blended into the slab |
-| Yellow conveyor port | -0.01 to 0.29 | fixed | Vanilla port section, 1.36 m square; reaches up into a round recess under the coin |
-| Azimuth coin | 0.18 to 0.30 | azimuth | Straight-sided disc, 2.7 m across (meets the slab's flat edges); azimuth pivot on its centre at 0.18 |
-| A-frame legs | 0.30 to 1.50 | azimuth | x = +-0.74 to 0.96, feet y = +-0.85, narrowing to the bearing; no pistons |
-| Bearings | 1.05 to 1.65 | azimuth | Round bosses at the leg tops, radius 0.3 |
-| Elevation pivot axis | 1.35 | (axis) | Left to right through the bearings |
-| Trunnion shaft | 1.19 to 1.51 | elevation | Between the bearings |
-| Ammo can | 0.90 to 1.73 | elevation | Front of the housing hung from the plate, 1.24 m wide |
-| Electronics box | 1.05 to 1.73 | elevation | Back of the housing |
-| Gun receiver and mantlet | 1.35 to 2.25 | elevation | Mantlet ring cuts into the radome front |
-| Barrel axis | 1.80 | spin | 6 barrels, cluster radius 0.13 m, y = -0.6 to -3.5 (muzzle 0.25 m inside the block face) |
-| Muzzle dummy | 1.93 | elevation | Tip of the uppermost barrel |
-| Plate | 1.73 to 1.88 | elevation | 8-sided (square with cut corners), 2.3 m across |
-| Radome | 1.88 to 4.53 | elevation | Radius 1.05 m, cylinder plus hemisphere cap |
-| Camera window and dummy | 2.42 | elevation | Radome front, above the mantlet |
-
-Owner's minimum: barrel base at least 1.75 to 2 m above the mount, so it clears blocks in front.
-
-## Subpart chain (WeaponCore)
-
-The block is a WeaponCore `ConveyorSorter`. WeaponCore reads the subpart names from its `MountPoints` entry, so
-the names are ours to pick. Checked in the WeaponCore source (`Coreparts/Definitions/Gatlings.cs`,
-`WeaponState.cs`): the vanilla gatling example uses `AzimuthPartId` `GatlingTurretBase1`, `ElevationPartId`
-`GatlingTurretBase2`, `SpinPartId` and `MuzzlePartId` `GatlingBarrel`, and `HardPoint.Other.RotateBarrelAxis = 3`
-(spin about the spin part's own Z axis; 1 = X, 2 = Y). `Loading.SpinFree` keeps the barrel spinning when not firing.
-
-1. Main scene: plinth, base disc, conveyor port, mountpoint, conveyor highlight.
-2. Azimuth subpart `MissileTurretBase1`: turntable, A-frame legs, pistons. Pivot on the vertical axis through
-   the block centre.
-3. Elevation subpart `MissileTurretBarrels`: cradle, mantlet, hex plate, radome, camera window. Pivot on the
-   leg bearing axis.
-4. Spin subpart (proposed name `GatlingBarrel`): the 6-barrel cluster. Origin on the barrel axis, barrels along
-   the axis WeaponCore spins (Z, value 3). Check the spin axis in game, since SEUT exports subparts facing the
-   other way from main scenes.
-
-WeaponCore does all the animation (azimuth, elevation, barrel spin); the model only supplies the subparts and
-dummies. WeaponCore config (written after the model): `SpinPartId` = the spin subpart, `MuzzlePartId` =
-`MissileTurretBarrels`, `AzimuthPartId` = `MissileTurretBase1`, `ElevationPartId` = `MissileTurretBarrels`,
-`RotateBarrelAxis = 3`, `SpinFree` as wanted, elevation limits from below.
-
-Dummies (owner):
-- One muzzle dummy, `muzzle_projectile_001`, on the elevation subpart (not the spin part, so it does not
-  spin), at the tip of the uppermost barrel, +Y pointing out along the barrel. With the cluster axis at about
-  2.1 m and a cluster radius of about 0.15 m, the muzzle sits at about 2.25 m, which also helps the minimum
-  height.
-- Camera dummy behind the camera window on the elevation subpart.
-
-## Materials (vanilla only, no baking)
-
-| Part | Material | Colorable |
+| Part | Height (m) | Moves with |
 |---|---|---|
-| Radome | `PaintedMetal_Colorable` (takes paint and skins) | yes |
-| Barrels | dark non-colorable gun metal, chosen from the catalog at modelling time | no |
-| Plinth, base, legs, cradle, hex plate | dark worn metal (candidate `PaintedMetalScratched_Darker`) | no |
-| Camera window | glass or screen material from the catalog | no |
-| Details | decals before geometry: vents, hazard stripes, panel lines | per decal |
+| Mount slab, 2.7 m across with cut corners | 0.00 to 0.18 | fixed |
+| Azimuth coin (pivot at 0.18) | 0.18 to 0.30 | azimuth |
+| A-frame legs and bearings | 0.30 to 1.65 | azimuth |
+| Elevation axis, through the bearings | 1.35 | |
+| Ammo can and electronics box | 0.90 to 1.73 | elevation |
+| Barrel axis: 6 barrels on a 0.13 m radius, muzzles 0.25 m inside the block face | 1.80 | spin |
+| Plate, 8-sided, 2.3 m across | 1.73 to 1.88 | elevation |
+| Radome, radius 1.05 m | 1.88 to 4.53 | elevation |
+
+The barrels sit at least 1.75 m above the mount so they clear blocks in front (owner).
+
+## Subparts and dummies
+
+WeaponCore reads the subpart names from the CoreParts entry and does all the motion.
+
+1. Main: slab, conveyor port, mountpoint, conveyor highlight.
+2. Azimuth `MissileTurretBase1`: coin, legs, bearings. Its empty `subpart_MissileTurretBase1` is turned 180 degrees
+   about Z: the placement ghost draws this subpart at the empty's full rotation while the turret code keeps only its
+   position, so an unturned empty shows the ghost backwards. Keep it turned on every export. The ghost never draws
+   the elevation or barrel subparts.
+3. Elevation `MissileTurretBarrels`: cradle, mantlet, plate, radome, camera window. Carries the muzzle and scope
+   dummy `Sentinelmuzzle_1` at the uppermost barrel's tip, so the dummy does not spin.
+4. Spin `SentinelBarrel`: the barrel cluster, spinning about its own Z (`RotateBarrelAxis` 3, `SpinFree`).
+
+Loading: 1500 rounds a minute in 120-shot bursts with a 3.2 s pause, so a 30-round Kharak box and a 140-round
+vanilla box fire the same rhythm (hub GVK-Settings#864). `AimingTolerance` 30.
+
+## Look
+
+| Part | Material | Paintable |
+|---|---|---|
+| Radome | `PaintedMetal_Colorable` | yes |
+| Barrels | `BlackMetal` | no |
+| Slab, legs, cradle, plate | dark worn metal | no |
+| Details | vanilla decals before geometry | per decal |
+
+- **Forward marker** (owner, 2026-12-14): `Az_DecalForwardArrow`, `Atlas2` piece #7 (white triangle), 0.338 x 0.22 m
+  on the hub plate in front of the centre ring, so the placement ghost, which shows only the azimuth subpart, shows
+  which way the gun faces. `tools/lods.py` keeps it in LOD1 and LOD2.
+- **Shading** (2026-12-14): every smooth part carries a Weighted Normal modifier (`FACE_AREA`, keep sharp) at 100,
+  except `El_Radome` at 50, where 100 pulled neighbouring normals up to 8 degrees off. The radome chin's side facet
+  fans shade flat. The electronics box's rounded fin faces shade smooth and its flat panels stay flat; the status
+  lamp shades smooth, sharp by 30 degrees.
+- **Flash hiders:** the ring where each collar steps down to the barrel faces the breech; facing the muzzle, the
+  game hid it and showed a gap.
 
 ## Shared with the Avenger
 
-The Avenger turret's builder (`Source/AvengerTurret/builders/build_equipment.py`, `build_power_box`) copies the
-power box parts (`Prev_El_ElecBox`, `Prev_El_ElecFins`, converter, lamp and their decals) from this file at x1.15.
-Since 2026-12-01 the box's window is a 5.2 cm recess with a `BlackMetal` floor, the fins running down into it
-(owner: the Avenger's 6 cm divided by 1.15), so the Avenger takes the recess from here and does not cut its own.
-Any change to those objects here reaches the Avenger at its next build.
+The Avenger copies the power box (`Prev_El_ElecBox`, `Prev_El_ElecFins`, converter, lamp and their decals) from
+this file at x1.15, with its window a 5.2 cm recess on a `BlackMetal` floor. A change to those objects here reaches
+the Avenger only when its power box is copied again.
 
-## Limits and other plans
+## Known limits
 
-- Elevation range: -20 to +85 degrees (owner). Slight clipping between subparts at the extreme angles is
-  acceptable.
-- Collision: at most 10 shapes per model; plan per subpart at modelling time.
-- LODs: `tools/lods.py` (the Hurricane and Avenger method) builds LOD1 to LOD3 at 30 / 90 / 220 m from Main; rerun
-  it after any change to Main, then export. Since 2026-12-02; the first LODs (25 / 60 m, no LOD3) left the LOD1
-  radome faceted with scrambled shading (owner: "looks like broken trash").
-- Build stages: BS1 to BS3 for the main scene.
-
-## Open questions
-
-1. Elevation range: settled, -20 to +85 degrees.
-2. Muzzles: settled, one dummy on the elevation subpart at the uppermost barrel's tip.
-3. Sentinel turret: settled, WeaponCore. Do you have its existing WeaponCore definition file, so the new
-   model's subpart and dummy names can match it, or will the definition be written fresh?
+- Collision: at most 10 convex shapes per model; subparts have none.
+- Rerun `tools/lods.py` after any change to Main, before export.

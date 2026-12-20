@@ -1,0 +1,20 @@
+# Ammo cost method (docs/design/ammo-cost-method.md, hub GVK-Settings#852): the assembler takes each blueprint's recipe.
+# Railgun 50 mm FeW: relic ammo, 75% of its 90,000 SC recipe in RUs (30.8). 5.56 mm interior: repriced to 25 damage (380 SC).
+# Efficiency 1 so the assembler takes the whole recipe; each ingot is given 0.2 more than the recipe and 0.2 must be left.
+set world GameMode=Survival AssemblerSpeedMultiplier=20 AssemblerEfficiencyMultiplier=1 EnvironmentDamageMultiplier=0
+set player dmgmod=0 helmet=true oxygen=1 energy=1
+build as LargeAssembler LargeBlockBatteryBlock
+until as/Battery working=true within=5
+set as/Assembler inv:0.Ingot/GVK_RUs=31 inv:0.Ingot/Magnesium=3.5 inv:0.Ingot/Iron=33.3 inv:0.Ingot/Uranium=0.4 inv:0.Ingot/Cobalt=5.2 inv:0.Ingot/Silver=1
+expect as/Assembler queue=empty inv:1.AmmoMagazine/SmallRailgunAmmo=0
+queue as/Assembler 007_SmallRailgunAmmo 1
+until as/Assembler inv:1.AmmoMagazine/SmallRailgunAmmo>=1 within=15
+expect as/Assembler inv:0.Ingot/GVK_RUs>0.19 inv:0.Ingot/GVK_RUs<0.21 inv:0.Ingot/Magnesium>0.19 inv:0.Ingot/Magnesium<0.21
+expect as/Assembler inv:0.Ingot/Iron>0.19 inv:0.Ingot/Iron<0.21 inv:0.Ingot/Uranium>0.19 inv:0.Ingot/Uranium<0.21
+expect as/Assembler inv:0.Ingot/Cobalt>0.19 inv:0.Ingot/Cobalt<0.21 inv:0.Ingot/Silver>0.19 inv:0.Ingot/Silver<0.21
+# 5.56 mm interior magazine
+set as/Assembler inv:0.Ingot/Magnesium=1.2 inv:0.Ingot/Iron=10.5 inv:0.Ingot/Nickel=2.8
+queue as/Assembler 002_NATO_5p56x45mmMagazine 1
+until as/Assembler inv:1.AmmoMagazine/NATO_5p56x45mm>=1 within=15
+expect as/Assembler inv:0.Ingot/Magnesium>0.19 inv:0.Ingot/Magnesium<0.21 inv:0.Ingot/Iron>0.19 inv:0.Ingot/Iron<0.21
+expect as/Assembler inv:0.Ingot/Nickel>0.19 inv:0.Ingot/Nickel<0.21

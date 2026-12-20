@@ -227,6 +227,13 @@ _Avoid_: anchor magazine, anchor, reference magazine, Anchor MSRP (for its price
 The ammo-type multiplier on a magazine's server price: Standard, AP, Railgun, Missiles, MIRV or Custom.
 _Avoid_: role, price role
 
+**Priced Damage**:
+The damage per magazine that sets every Baseline: each round's own damage times its Hit Chance, plus its fragments' damage times its Fragment Hit Chance, times the rounds in the magazine.
+_Avoid_: magazine damage (for the priced figure), ChanceToHit
+
+**Hit Chance**:
+The share of a round's own damage that Priced Damage counts (0.75 for Hydra and Griffin, which point defence can stop); **Fragment Hit Chance** is the same for its fragments (0.25 for flak shrapnel, 0.5 for Falcon guns). Both default to 1.
+
 ## Ammo Storage
 
 **Inventory Size**:
