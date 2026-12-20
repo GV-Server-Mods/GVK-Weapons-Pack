@@ -7,7 +7,7 @@ Avenger's levels. Per scene and level, one mesh <scene>_LODn in the scene's LODn
   `floor` triangles kept whole
 - decimated corners take the full part's shading under them (sampler)
 
-    blender -b GatlingTurret.blend --python tools/lods.py
+    blender -b SentinelTurret.blend --python tools/lods.py
 
 Running it again replaces the LOD meshes. Switch distances 30 / 90 / 220 m, as the Avenger's (se-dev-seut
 block-scenes.md, LODs). Switch scores (se-dev-seut scripts/lod_switch.py), 2026-12-02: every switch 1.1% of the
@@ -20,7 +20,7 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUR = os.path.join(os.path.dirname(os.path.dirname(HERE)), "ThorTurret", "tools", "lods.py")
-SCENES = ("GVK_GatlingTurret", "GVK_GatlingTurret_Az", "GVK_GatlingTurret_El", "GVK_GatlingTurret_Barrel")
+SCENES = ("GVK_SentinelTurret", "GVK_SentinelTurret_Az", "GVK_SentinelTurret_El", "GVK_SentinelTurret_Barrel")
 LINES = ("Paneling", "Atlas4")
 LEVELS = {
     1: dict(dist=30, ratio=0.5, floor=150, part=0.04, decal=0.05, drop=()),

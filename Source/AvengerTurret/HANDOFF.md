@@ -65,7 +65,7 @@ Editors, each rerunnable on `AvengerTurret.blend`: `tools/cull_buried.py` (faces
 
 ## 6. References
 
-- **Sentinel (the quality bar):** `Source/GatlingTurret/GatlingTurret.blend` (scene `GT_Preview`) and its `design.md`.
+- **Sentinel (the quality bar):** `Source/SentinelTurret/SentinelTurret.blend` (scene `GT_Preview`) and its `design.md`.
 - **Plinth sources:** `Source/HeavyTurretMount/GVK_HeavyTurretMount_3x3x1.blend`, `Source/ThorTurret/ThorTurret.blend`.
 - **Owner reference photos:** `ref_avenger_high3q.jpg`, `ref_avenger_low3q.png`, `ref_avenger_side.png`, local only until the owner says they can go in a public repo.
 

@@ -1,4 +1,4 @@
-"""Clean Sentinel kitbash helper: appends genuine Keen-grade Sentinel assemblies from GatlingTurret.blend,
+"""Clean Sentinel kitbash helper: appends genuine Keen-grade Sentinel assemblies from SentinelTurret.blend,
 computes exact GT_Preview world matrices (walking parent chains + matrix_basis BEFORE unparenting!),
 deduplicates vanilla material slots (zero .001 duplicates!), bakes transforms into mesh data,
 and preserves Sentinel's baked normals, UVs, and decal shadow flags."""
@@ -43,7 +43,7 @@ def _eval_true_world_matrix(ob):
 
 
 def append_sentinel_objects(src_names, col, name_prefix, part_tag, transform_fn=None, is_decal_fn=None):
-    """Append a list of objects from GatlingTurret.blend (GT_Preview world space), apply optional
+    """Append a list of objects from SentinelTurret.blend (GT_Preview world space), apply optional
     transform_fn(ob_mesh, src_name) in-place, deduplicate vanilla materials, and link into `col`.
 
     Returns dict {src_name: new_object}.

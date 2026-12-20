@@ -6795,7 +6795,7 @@ const BUNDLED_WEAPONS_DATA = [
     }
   },
   {
-    "id": "L__Gatling_Turret",
+    "id": "L__Gatling_Sentinel_Turret",
     "defName": "SentinelTurret",
     "mountIndex": 0,
     "pdProjectiles": true,
@@ -6914,7 +6914,7 @@ const BUNDLED_WEAPONS_DATA = [
         "deconstructType": null
       }
     ],
-    "icon": "icons/L__Gatling_Turret.png",
+    "icon": "icons/L__Gatling_Sentinel_Turret.png",
     "subtypeId": "KharakArsenal_SentinelTurret",
     "blockTypeId": "LargeMissileTurret",
     "blockSubtypeId": "KharakArsenal_SentinelTurret",
@@ -6950,7 +6950,7 @@ const BUNDLED_WEAPONS_DATA = [
     }
   },
   {
-    "id": "L__Gatling_Turret_NPC",
+    "id": "L__Gatling_Sentinel_Turret_NPC",
     "defName": "SentinelTurret",
     "mountIndex": 1,
     "pdProjectiles": true,
@@ -7069,7 +7069,7 @@ const BUNDLED_WEAPONS_DATA = [
         "deconstructType": null
       }
     ],
-    "icon": "icons/L__Gatling_Turret_NPC.png",
+    "icon": "icons/L__Gatling_Sentinel_Turret_NPC.png",
     "subtypeId": "KharakArsenal_SentinelTurret_NPC",
     "blockTypeId": "LargeMissileTurret",
     "blockSubtypeId": "KharakArsenal_SentinelTurret_NPC",

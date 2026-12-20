@@ -176,11 +176,11 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
     /<Blocks>\s*<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_ThorTurret"\/>/.test(heavy) && !/ARYXHurricane/.test(groups), heavy.length);
 }
 
-// Files, folders and model paths carry the Thor's and the 305 mm shell's names; only the save-referenced server ids
-// ARYXHurricaneCannon and Blank_HeavyCannon480mm keep the old ones (owner, 2026-12-20, hub GVK-Settings#876).
+// Files, folders and model paths carry the current names (Thor, 305 mm shell, Sentinel); only the save-referenced server ids
+// such as ARYXHurricaneCannon and Blank_HeavyCannon480mm keep the old ones (owner, 2026-12-20, hub GVK-Settings#876).
 {
   const root = path.join(__dirname, '..');
-  const oldName = /hurricane|480mm|_480_|HeavyCannonProjectile|HeavyCannonShell/i;
+  const oldName = /hurricane|480mm|_480_|HeavyCannonProjectile|HeavyCannonShell|GVK_GatlingTurret|^GatlingTurret(\.blend)?$|L__Gatling_Turret/i;
   const named = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -189,7 +189,7 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
     }
   };
   ['Content', 'CoreParts', 'Source', 'studio'].forEach((d) => walk(path.join(root, d)));
-  check('no file or folder in Content, CoreParts, Source or studio has the old Hurricane or 480mm name', !named.length, named);
+  check('no file or folder in Content, CoreParts, Source or studio has an old Thor (Hurricane, 480mm) or Sentinel (GVK_GatlingTurret) name', !named.length, named);
   const texts = [...Object.values(src.sbc.cubeBlocks), ...Object.values(src.cs),
     ...['AmmoMagazines_Ship.sbc', 'Blueprints.sbc'].map((f) => fs.readFileSync(path.join(root, 'Content', 'Data', f), 'utf8'))];
   const left = texts.join('\n').replace(/<!--[\s\S]*?-->|\/\/[^\n]*/g, '').replace(/ARYXHurricaneCannon|Blank_HeavyCannon480mm/g, '')

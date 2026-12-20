@@ -3,7 +3,7 @@
 ## 2026-11-28 — Gate 1: Design Doc Drafted
 - **Done:**
   - Copied original reference photos to `Source/AvengerTurret/ref_avenger_high3q.jpg` and `Source/AvengerTurret/ref_avenger_low3q.png` and inspected 3x enlarged crops.
-  - Audited `AvengerTurretTest.blend`, `GatlingTurret.blend`, `GVK_AvengerTest*.mwm` dummies, `CubeBlocks_Ballistics_Gatlings.sbc`, `CoreParts/Ballistics_Gatling_Weapons.cs`, and `CoreParts/Ballistics_Gatling_Animations_Vulcan2.cs`.
+  - Audited `AvengerTurretTest.blend`, `SentinelTurret.blend`, `GVK_AvengerTest*.mwm` dummies, `CubeBlocks_Ballistics_Gatlings.sbc`, `CoreParts/Ballistics_Gatling_Weapons.cs`, and `CoreParts/Ballistics_Gatling_Animations_Vulcan2.cs`.
   - Confirmed `HWK_TwinPointDefense_BS1..3.mwm` and `HWK_TwinPointDefense.dds` are used only by `GVK_AvengerGatlingTurret` and `GVK_AvengerGatlingTurret_NPC`.
   - Confirmed live Blender 5.3.0 MCP connection (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`).
   - Drafted `Source/AvengerTurret/design.md` with replacement contract, parts/heights table, material palette, decal plan, collision plan, and 5 open questions.
@@ -53,7 +53,7 @@
 - **Re-built & re-exported:** Re-froze `AvengerTurret_before_freeze.blend`, re-ran `split_subparts.py` + `build_lods_bs_collision.py`, re-exported all 35 `.mwm` files, re-rendered 256×256 GUI icon (`GVK_AvengerTurret.png`), rebuilt & deployed via `dotnet build -c Release`, and re-verified all Studio tests.
 
 ## 2026-11-28 — Sentinel-Kitbash v2 Redesign (All 11 Owner Points) & Re-Deploy
-- **Kitbashed directly from `Source/GatlingTurret/GatlingTurret.blend` (`sentinel_kitbash.py`):**
+- **Kitbashed directly from `Source/SentinelTurret/SentinelTurret.blend` (`sentinel_kitbash.py`):**
   - Exact 1:1-diameter Sentinel 6-barrel clusters (barrels, notches, mid/front clamps, muzzle block, hollow flash hiders, recessed `BlackMattePlastic` bore floors, `Atlas3_Darker` flash-slot decals) extended cleanly to `y_muzzle = -4.12 m` (`barrel_pitch_r = 0.155 m`), plus Sentinel domed bolted mantlets & `0.61 m` dark barrel shrouds.
   - Exact Sentinel `24 cm` octagonal radome plate (`Prev_El_Plate` + `PlateBeams` + `Atlas4_Darker #1` alternating trapezoid pockets on all 4 unbroken sides + `Atlas3_Darker #13` corner dimple pads + `Atlas4_Darker #2` dome collar band).
   - Sentinel open mechanical guts inside the new node-to-node welded A-frame exoskeleton (`Az_ExoFrame`, no grey box spine): Sentinel rear Power Unit Box (vertical fins, power converter, slatted rear vent, glowing white status lamp, 5×5 side grilles, `DANGER HIGH VOLTAGE`), enlarged horizontal `MetalMilitary` Ammo Drum with twin trunnion feed chutes & central yellow-black hazard rotary feed column rising straight from plinth hub, Sentinel left electric drive motor, right hydraulic aux manifold + twin cylinders, rigid `Metal_Dull` conduit pipes + aligned clamps + `PaintedMetal_Colorable` armor guards, and twin armored cable trunks.
@@ -554,7 +554,7 @@ The owner found the radome too busy and picked from a numbered sheet of its seve
 
 ## 2026-12-01 — Power box: Sentinel's recess comes through the kitbash
 
-The Sentinel session put the same window recess into `GatlingTurret.blend`'s own `Prev_El_ElecBox` and `Prev_El_ElecFins` (5.2 cm deep there, so 6 cm at the Avenger's x1.15). The two rebuilds after that (warning signs, radome) recessed the copied box a second time: 12 cm, and the floor sunk again.
+The Sentinel session put the same window recess into `SentinelTurret.blend`'s own `Prev_El_ElecBox` and `Prev_El_ElecFins` (5.2 cm deep there, so 6 cm at the Avenger's x1.15). The two rebuilds after that (warning signs, radome) recessed the copied box a second time: 12 cm, and the floor sunk again.
 
 - **Fix (`build_power_box`):** `_box_recess` runs only on a box without `BlackMetal`, an older Sentinel copy. The Avenger now takes Sentinel's recess and fins as kitbashed: 131 faces, a 6 cm recess, fins from y 1.174 and z 0.489–1.023, the same as its own recess gave.
 - **Checks:** decal snap 0 broken and 0 design faults in every scene; `views.py` renders of the power box show one 6 cm recess.

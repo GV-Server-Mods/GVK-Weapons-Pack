@@ -3,7 +3,7 @@
 The model and WeaponCore setup behind `KharakArsenal_AvengerTurret` ("*Gatling* Avenger Turret") and
 `KharakArsenal_AvengerTurret_NPC`: a 3 x 3 x 3 large-grid point-defence turret with twin 6-barrel gatlings, a squat
 straight-walled radome and an armoured plinth, on vanilla materials and built to the Sentinel's standard
-(`Source/GatlingTurret/design.md`). It replaced the old `HWK_TwinPointDefense` model. Reference photos:
+(`Source/SentinelTurret/design.md`). It replaced the old `HWK_TwinPointDefense` model. Reference photos:
 `ref_avenger_high3q.jpg`, `ref_avenger_low3q.png`, `ref_avenger_side.png`, local only until the owner says they can
 go in a public repo. How to change the frozen model: `HANDOFF.md`.
 

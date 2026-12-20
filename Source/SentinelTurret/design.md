@@ -2,7 +2,9 @@
 
 The model behind the Sentinel: a 3 x 3 x 3 large-grid WeaponCore turret with a 6-barrel gatling under a beige
 capsule radome, on A-frame legs over a round turntable. It is the quality bar for GVK turret models; the Avenger
-copies its barrels, mantlets and power box. Source: `GatlingTurret.blend` (scene `GT_Preview` shows it whole).
+copies its barrels, mantlets and power box. Source: `SentinelTurret.blend` (scene `GT_Preview` shows it whole).
+Until 2026-12-20 its files were named `GatlingTurret` (`GatlingTurret.blend`, `Models\GVK_GatlingTurret`,
+`GVK_GatlingTurret.png`); they were renamed and re-exported unchanged (hub GVK-Settings#876, the owner's naming rule).
 
 ## Blocks
 
@@ -12,7 +14,7 @@ copies its barrels, mantlets and power box. Source: `GatlingTurret.blend` (scene
 | `KharakArsenal_SentinelTurret_NPC` | GVK_Weapons | "*NPC-Gatling* Sentinel Turret" |
 | `SentinelTurret` | GVK_Weapons | Hidden legacy block for grids and blueprints that already hold it |
 
-All three use `Models\GVK_GatlingTurret\GVK_GatlingTurret.mwm` and share the CoreParts `PartName` "Sentinel Turret"
+All three use `Models\GVK_SentinelTurret\GVK_SentinelTurret.mwm` and share the CoreParts `PartName` "Sentinel Turret"
 (`CoreParts/Ballistics_Gatling_Weapons.cs`; Kharak Arsenal has an identical copy).
 
 | Item | Value |

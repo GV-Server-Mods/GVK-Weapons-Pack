@@ -217,14 +217,14 @@ const STUDIO_CURATION = {
       "icon": "icons/SmallBlockMediumCalibreGunType2_NPC.png"
     },
     "KharakArsenal_SentinelTurret": {
-      "id": "L__Gatling_Turret",
+      "id": "L__Gatling_Sentinel_Turret",
       "name": "(L) Gatling Turret",
-      "icon": "icons/L__Gatling_Turret.png"
+      "icon": "icons/L__Gatling_Sentinel_Turret.png"
     },
     "KharakArsenal_SentinelTurret_NPC": {
-      "id": "L__Gatling_Turret_NPC",
+      "id": "L__Gatling_Sentinel_Turret_NPC",
       "name": "(L) Gatling Turret [NPC]",
-      "icon": "icons/L__Gatling_Turret_NPC.png"
+      "icon": "icons/L__Gatling_Sentinel_Turret_NPC.png"
     },
     "LargeGatlingTurret": {
       "id": "L__LargeGatlingTurret",
