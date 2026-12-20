@@ -26,7 +26,8 @@ stage's part hides (the undercut ends inside the foot clamps) loses those faces 
 
 Internals are plain shapes the finished turret hides. None crosses a wall: only flanged pass-throughs and joints
 into frame bars. No decal is ever in a stage (Keen's stages have none either); parts that carry emissive or
-fake-shadow materials go in only as Construction inserts, and bolts and the sensor's lens hoods never. Faces
+fake-shadow materials go in only as Construction inserts, and bolts and the sensor's lens hoods never. Detailed
+parts go in at LOD1's detail (collapsed to half, as turret_lods does), so no stage outweighs the finished turret. Faces
 wholly inside another closed piece (bar ends in plates, rims in their neighbours) are cut. Box UVs
 offset from the origin, one axis per face, and a face near a tie takes its smooth neighbours' axis, so a curved
 shell gets a few straight seams. Each stage is shaded like the finished model: smooth, sharp where a real part
@@ -46,6 +47,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
+import turret_lods
 from cull import inside, islands, probes      # builders/cull.py, on the path finalize_production sets
 
 AXIS = Vector((0.0, 2.5, 0.0))
@@ -60,6 +62,8 @@ SMALL_LOOP = 0.5                # closed or curling outline runs smaller than th
 VOXEL = 0.07                    # a bar is skipped when most of it lies in cells an earlier bar took
 BACK = 0.015                    # a cut real panel's back face, this far behind it
 TIE = 0.15                      # a normal whose two largest parts differ by less than this may take either box axis
+DETAIL = 0.5                    # detailed parts go in at LOD1's detail, so no stage outweighs the finished turret
+DETAIL_FROM = 1000              # parts with fewer triangles keep their own (collapsing the faceted cone flipped a face)
 INSIDE = Vector((3.75, 6.25, 2.5)) - Vector((0.004,) * 3)     # the 3x5x2 block's half size, less the model's 4 mm
 DECALS = {"DECAL", "DECAL_NOPREMULT", "DECAL_CUTOUT", "ALPHA_MASKED"}
 Face = bmesh.types.BMFace
@@ -157,7 +161,7 @@ def box_uv(bm: bmesh.types.BMesh, scale: float = 0.40, origin: float = 0.37) -> 
 
 
 def capture(scene: bpy.types.Scene) -> Proxies:
-    """Every part but the decals, in block space, with a BVH tree each."""
+    """Every part but the decals, in block space, the detailed ones collapsed to DETAIL, with a BVH tree each."""
     dg = bpy.context.evaluated_depsgraph_get()
     proxies = Proxies()
     for ob in scene.objects:
@@ -171,7 +175,13 @@ def capture(scene: bpy.types.Scene) -> Proxies:
         bm.normal_update()
         smooth_by_angle(bm)
         proxies.parts[ob.name] = bm
-        proxies.trees[ob.name] = BVHTree.FromBMesh(bm)
+    for name, bm in list(proxies.parts.items()):
+        part = turret_lods.Part(name, bm, [], False)
+        if tri(bm) >= DETAIL_FROM and turret_lods.needs_decimation(part):
+            turret_lods.decimate(part, DETAIL, None, scene)
+            part.bm.normal_update()
+        proxies.parts[name] = part.bm
+        proxies.trees[name] = BVHTree.FromBMesh(part.bm)
     return proxies
 
 
