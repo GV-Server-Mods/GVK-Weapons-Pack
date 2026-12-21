@@ -1001,6 +1001,22 @@ def buried(bm: bmesh.types.BMesh) -> list[Face]:
     return out
 
 
+def drop_duplicates(out: bmesh.types.BMesh) -> int:
+    """Delete faces with the same corners and facing as an earlier one (a rib two shells both framed would z-fight);
+    returns the triangles dropped."""
+    seen: set = set()
+    dup: list[Face] = []
+    for f in out.faces:
+        key = (frozenset(tuple(round(c, 4) for c in v.co) for v in f.verts), tuple(round(c, 2) for c in f.normal))
+        if key in seen:
+            dup.append(f)
+        else:
+            seen.add(key)
+    dropped = sum(len(f.verts) - 2 for f in dup)
+    bmesh.ops.delete(out, geom=dup, context='FACES')
+    return dropped
+
+
 def stage_bmesh(index: int, proxies: Proxies) -> bmesh.types.BMesh:
     counts: dict[str, int] = {}
     out = stage_shell(index, proxies, counts)
@@ -1008,6 +1024,7 @@ def stage_bmesh(index: int, proxies: Proxies) -> bmesh.types.BMesh:
     internals(out, index, proxies)
     counts["internals"] = tri(out) - before
     out.normal_update()
+    counts["duplicates"] = drop_duplicates(out)
     hidden = buried(out)
     counts["buried"] = sum(len(f.verts) - 2 for f in hidden)
     bmesh.ops.delete(out, geom=hidden, context='FACES')

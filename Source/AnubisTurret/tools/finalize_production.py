@@ -8,7 +8,8 @@ Defaults: subtype GVK_AnubisTurret, the model files' name (the blocks are Kharak
 copy, and the turret's future name is Anubis), and this repo's Content folder as the mod, so the export lands in
 Content/Models/GVK_AnubisTurret. Steps: `build_stages.capture` reads the one-scene build in block space, then
 `function_test.split_turret` makes the base, turning and pitching scenes with their dummies, detectors and collision,
-`turret_lods.build` gives each scene LOD1 to LOD3, and `build_stages.build` fills the base's BS1 to BS3.
+`turret_lods.build` gives each scene LOD1 to LOD3, `build_stages.build` fills the base's BS1 to BS3 and
+`turret_lods.build_stage_lods` gives each stage LOD1 to LOD3.
 """
 import os
 import sys
@@ -45,6 +46,7 @@ def main() -> None:
     window.scene = split.base
     build_stages.build(split.base, proxies, bpy.data.materials["Construction"], turret_lods.seut_col,
                        lambda ob, scene: turret_lods.shade(ob, scene, from_angle=False))
+    turret_lods.build_stage_lods(split.base, build_stages.box_uv)
     bpy.ops.wm.save_as_mainfile(filepath=out)
     print("FINALIZE saved %s" % out)
 

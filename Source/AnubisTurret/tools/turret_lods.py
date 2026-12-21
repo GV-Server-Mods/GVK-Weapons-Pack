@@ -3,10 +3,11 @@
 pieces under a size drop out per level, the rest is decimated with every vertex under a kept decal locked, and
 emissive parts and highlight sections stay whole at every level. Each level is one shell mesh plus its kept
 emissive, section and decal parts as children; the shell is shaded smooth with sharp edges from the angle and a
-WeightedNormal, as the builders shade Main.
+WeightedNormal, as the builders shade Main. `build_stage_lods` gives each build stage the same three levels.
 """
 import math
 from dataclasses import dataclass
+from typing import Callable
 
 import bmesh
 import bpy
@@ -32,6 +33,9 @@ COARSE_AREA = 0.09                  # mean triangle area (m2) from which a part 
 FEW_TRIS = 150                      # parts this small are kept whole
 DECAL_LOCK = 0.012                  # shell vertices this close to a kept decal never move
 WELD = 1000.0                       # position key: 1 mm
+STAGE_THIN = {3: 0.08}              # stage pieces thinner than this across (m) drop out at that level: the 4.8 to
+                                    # 6.4 cm frame bars, under a pixel at 300 m
+STAGE_FEW = {2: FEW_TRIS, 3: 24}    # stage pieces over this many triangles are collapsed at that level, coarse or not
 
 
 @dataclass
@@ -252,6 +256,82 @@ def build_level(scene: bpy.types.Scene, sources: list[bpy.types.Object], level: 
     for part in whole + decals + shell:
         part.bm.free()
     return count
+
+
+def stage_lod_col(scene: bpy.types.Scene, bs: bpy.types.Collection, index: int) -> bpy.types.Collection:
+    """Build stage bs's LOD collection at index, made as SEUT makes BS1_LOD1 when the scene has none."""
+    col = seut_col(scene, 'lod', index, ref=bs)
+    if col is not None:
+        return col
+    col = bpy.data.collections.new("BS%d_LOD%d (%s)" % (bs.seut.type_index, index, scene.seut.subtypeId))
+    seut_col(scene, 'seut').children.link(col)
+    col.seut.scene = scene
+    col.seut.col_type = 'lod'
+    col.seut.type_index = index
+    col.seut.ref_col = bs
+    return col
+
+
+def split(part: Part) -> list[Part]:
+    """part's pieces (pieces()), each a part of its own with its UVs."""
+    src_uv = part.bm.loops.layers.uv.active
+    out: list[Part] = []
+    for group in pieces(part.bm):
+        bm = bmesh.new()
+        uv = bm.loops.layers.uv.new("UVMap")
+        verts: dict[bmesh.types.BMVert, bmesh.types.BMVert] = {}
+        for f in group:
+            for v in f.verts:
+                if v not in verts:
+                    verts[v] = bm.verts.new(v.co)
+            try:
+                nf = bm.faces.new([verts[v] for v in f.verts])
+            except ValueError:    # the same face twice
+                continue
+            nf.smooth = f.smooth
+            if src_uv is not None:
+                for a, b in zip(f.loops, nf.loops):
+                    b[uv].uv = a[src_uv].uv
+        out.append(Part(part.name, bm, part.materials, False))
+    return out
+
+
+def build_stage_lods(scene: bpy.types.Scene, box_uv: Callable[[bmesh.types.BMesh], None]) -> None:
+    """LOD1 to LOD3 of each filled build stage at Main's levels (Keen's newer models give every stage its own LODs at
+    the main model's distances: se-dev-blender block-scenes.md). Per piece, as Main's: small pieces drop out and
+    detailed ones are collapsed; from LOD2 the coarse pieces are collapsed too (STAGE_FEW), and at LOD3 the frame bars
+    drop out (STAGE_THIN). box_uv maps each piece again, as the stage was mapped."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    for bs_index in (1, 2, 3):
+        bs = seut_col(scene, 'bs', bs_index)
+        stage = next((o for o in bs.objects if o.type == 'MESH'), None) if bs else None
+        if stage is None:
+            continue
+        before = mesh_tris(stage.data)
+        for level in LEVELS:
+            col = stage_lod_col(scene, bs, level.index)
+            clear(col)
+            col.seut.lod_distance = level.distance
+            whole = world_part(stage, dg)
+            kept: list[Part] = []
+            for part in split(whole):
+                size = sorted(extent(list(part.bm.faces)))
+                if size[2] < level.min_part or size[1] < STAGE_THIN.get(level.index, 0.0):
+                    part.bm.free()
+                    continue
+                if needs_decimation(part) or tris(part.bm) > STAGE_FEW.get(level.index, math.inf):
+                    decimate(part, level.ratio, None, scene)
+                box_uv(part.bm)
+                kept.append(part)
+            whole.bm.free()
+            name = "%s_BS%d_LOD%d" % (scene.seut.subtypeId, bs_index, level.index)
+            ob = bpy.data.objects.new(name, to_mesh(name, kept))
+            col.objects.link(ob)
+            shade(ob, scene)
+            for part in kept:
+                part.bm.free()
+            print("STAGE LODS %s at %d m: %d of the stage's %d triangles" % (
+                name, level.distance, mesh_tris(ob.data), before))
 
 
 def mesh_tris(me: bpy.types.Mesh) -> int:
