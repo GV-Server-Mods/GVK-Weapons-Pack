@@ -316,7 +316,7 @@ namespace Scripts
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 2.6f),
                             P1 = Vector(x: 0f, y: 0f, z: 6.6f),
-                            Color = Color(red: 0.4f, green: 1f, blue: 2f, alpha: 1f), // glowing blue, the trail's colour
+                            Color = Color(red: 0.2f, green: 0.5f, blue: 1f, alpha: 0.6f), // blue glow, the trail's colour. RGB is fixed light, so it reads dark by day and bright by night (eye adaptation); alpha 0.6 lets the sky through by day
                             FactionColor = DontUse,
                             BlendType = Standard,
                             Materials = new[] { "MD_GriffinSmokeLeadIn", },
@@ -330,7 +330,7 @@ namespace Scripts
                         new Trail // glowing blue smoke (5 s, fades), starting where the lead-in reaches full width; RGB above 1 glows
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 6.6f),
-                            Color = Color(red: 0.4f, green: 1f, blue: 2f, alpha: 1f),
+                            Color = Color(red: 0.2f, green: 0.5f, blue: 1f, alpha: 0.6f),
                             FactionColor = DontUse,
                             BlendType = Standard,
                             Materials = new[] { "WeaponTrail", },
