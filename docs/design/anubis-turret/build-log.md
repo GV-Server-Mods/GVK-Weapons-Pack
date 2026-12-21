@@ -6,7 +6,7 @@ The renders this log names under `renders/`, and the gun contact sheets under `c
 
 ## 2026-12-11: Round 0, first complete build
 
-- Appended the Artemis pre-freeze gun 1:1 and split it: barrel, rails and the whole breech pitch on the Artemis trunnion axles (`Y 2.50`, bore height); the drum halves, booms, bearing housings and top sensor turn. Dropped the Artemis pedestal, the breech saddle post, the keypad and the inventory detector.
+- Appended the Osiris pre-freeze gun 1:1 and split it: barrel, rails and the whole breech pitch on the Osiris trunnion axles (`Y 2.50`, bore height); the drum halves, booms, bearing housings and top sensor turn. Dropped the Osiris pedestal, the breech saddle post, the keypad and the inventory detector.
 - New: base plate (elongated octagon with a forward prow, 45° chamfered edge, dark pads, top seams), octagonal frustum pedestal with panel seams, 120-tooth bull gear, bearing race, turning plate with bolts, conical radome on the gun's right with a stub arm, collar and gusset.
 - Footprint 3 × 2 × 5; reasoning in `design.md`.
 - Sweep: clear from -20° to +20°; the breech reaches the turning plate at +25° (`design.md`, "Elevation range").
@@ -34,8 +34,8 @@ Critic's findings, most important first, and what was done:
 15. Front panel. **Added** stencil lettering "AZIMUTH DRIVE" and a hatch-shaped panel over the hinge lugs.
 16. Radome face. **Changed** to `PaintedMetal_Darker`, 32 segments, emitter nub.
 17. Glow too saturated. **Changed** in the render (it is WeaponCore's `Emissive3` in game).
-18. Two studs floating under the barrel (left from the Artemis saddle post). **Removed**.
-19. Gun-internal differences from the sheet. **Rejected**: the brief keeps the Artemis gun.
+18. Two studs floating under the barrel (left from the Osiris saddle post). **Removed**.
+19. Gun-internal differences from the sheet. **Rejected**: the brief keeps the Osiris gun.
 
 Stack is 0.18 m taller (bore at `Z +0.38`). Sweep still clear from -20 to +20 degrees. Renders: `renders/r01_sheet.png`, `r01_persp.png`, `r01_radome.png`.
 
@@ -47,14 +47,14 @@ Stack is 0.18 m taller (bore at `Z +0.38`). Sweep still clear from -20 to +20 de
 4. See-through slot under the gun, no dark mantlet. **Added** a dark belly on the elevation part, round about the trunnion axis (0.58 m radius), over the saddle ridge.
 5. Gear reads as a plain band, plate too tall and black, pegs. **Changed**: 100 teeth 3.5 cm deep with lighter crowns, 2.60 m across; turning plate 0.13 m, dark grey, 2.44 m, so the teeth show from above; low dome bolts in the plate colour.
 6. Pedestal foot band too wide and black. **Changed** to a 0.05 m grey lip.
-7. Rust-streaked inner walls of the drum slot. **Rejected**: that is the Artemis's own scorch material (`ExhaustPipe`) on the gun the brief keeps; owner's call.
+7. Rust-streaked inner walls of the drum slot. **Rejected**: that is the Osiris's own scorch material (`ExhaustPipe`) on the gun the brief keeps; owner's call.
 8. Stance 0.15 m low. **Changed**: pedestal 1.02 m, ring stack 0.39 m; drum bottom 1.87 m above the mount face (concept 1.88 to 1.91), bore at `Z +0.43`.
 9. Radome size and station. **Changed** to 1.65 m, face 0.55 m ahead of the drum front (two critics measured the Aryx turret's at 1.65 to 1.8 m).
 10. Pedestal outline in the top view (wide front and rear flats). **Compromise**: front and rear flats 1.6 m, side flats 1.24 m (top view 2.2 m, front view 1.2 m).
 11. Plate nose too narrow. **Fixed**: outline tip 1.50 m.
 12. Plate octagon 0.08 m too far forward, hard vertices. **Shifted**; vertices not rounded yet.
 13. Pads not inset. Not changed yet.
-14, 15, 17, 20. Head side face, top sensor, fan pods, the gun itself. **Rejected**: Artemis parts the brief keeps.
+14, 15, 17, 20. Head side face, top sensor, fan pods, the gun itself. **Rejected**: Osiris parts the brief keeps.
 16. Labels faint. **Changed**: larger pedestal lettering, labels on the plate.
 18, 19. Side-view lighting, radome segments. **Changed** in the render; radome already 32 segments.
 
@@ -102,7 +102,7 @@ The critic put the silhouette within about 5% in all three views; its list is su
 8. Pads. **Added** four bolts each.
 9. Line weight. **Settled** at 14 mm in the darker paint (rounds 2 and 3 asked for 1 cm, then 2 to 3 cm).
 
-Rejected: differences inside the gun (muzzle, breech, fans, top sensor) and the rust-streaked slot walls, because the brief keeps the Artemis gun (the streaks are its own `ExhaustPipe` material: a question for the owner); a narrower pedestal foot and a thinner plate (the sheet's own views disagree); a sight tube along the gunhouse top (not on the sheet's top view); trimming the plate to the cell grid (owner's call in stage 2).
+Rejected: differences inside the gun (muzzle, breech, fans, top sensor) and the rust-streaked slot walls, because the brief keeps the Osiris gun (the streaks are its own `ExhaustPipe` material: a question for the owner); a narrower pedestal foot and a thinner plate (the sheet's own views disagree); a sight tube along the gunhouse top (not on the sheet's top view); trimming the plate to the cell grid (owner's call in stage 2).
 
 313 closed parts, none inside out. Sweep clear from -20 to +20 degrees. Top view frame widened to show the whole radome. Renders: `renders/r04_sheet.png`, `r04_persp.png`, `r04_radome.png`.
 
@@ -135,7 +135,7 @@ The critic measured plate length, width and thickness, the axis position, bore h
 7. Radome seams bold (nitpick). **Thinned** to 8 mm.
 8. Plate side bevel in the front view (nitpick). Left: the top view agrees with the model.
 
-The critic also notes the sheet's front view draws the gun about 20% wider against the plate than the Artemis is; the brief keeps the Artemis, so that stays.
+The critic also notes the sheet's front view draws the gun about 20% wider against the plate than the Osiris is; the brief keeps the Osiris, so that stays.
 
 317 closed parts, none inside out. Sweep clear from -20 to +20 degrees. Renders: `renders/r06_sheet.png`, `r06_persp.png`, `r06_radome.png`.
 
@@ -148,7 +148,7 @@ The critic measured the plate, pedestal height and top, gear ring, bore height, 
 
 Nitpicks, not changed: asymmetric front and rear flanks; diagonal pads as light panels (the sheet's top and side views disagree); pedestal panel slots and filled prow triangles (round 4 asked for both); rounder plate corners; gear ring tone (rounds 3 and 4 swung it both ways); a heavier radome bracket.
 
-Rounds 5 to 7 found three, one and no new real differences. `keen_check.py` on the round 6 model: all rows pass except two warnings, smooth shading under 35° (75%, band 83 to 99) and decal cover (92%), the second from the Artemis's own decals.
+Rounds 5 to 7 found three, one and no new real differences. `keen_check.py` on the round 6 model: all rows pass except two warnings, smooth shading under 35° (75%, band 83 to 99) and decal cover (92%), the second from the Osiris's own decals.
 
 Final renders at 160 px/m: `renders/final_top.png`, `final_side.png`, `final_front.png`, `final_persp.png`, `final_radome.png`, `final_sheet.png`.
 
@@ -202,7 +202,7 @@ What changed:
 
 - **Drive removed.** Everything inside the ring (hub, C-plate, motor, pinions, pad, flange bolts) is gone; the ring is one plain 96-sided disc with a plain cap and a 3 cm race under the turning plate. Base triangles 16,536 to 7,860; the model's closed parts 105 to 76. `renders/b02_cap_check.png` shows the whole turret from above and from a low three-quarter angle at 20 down and 45 up: nothing missing or see-through.
 - **Ring teeth are a decal.** The vanilla Atlas4 cell 6 (a band of raised square blocks, eight per repeat) on `Atlas4_Darker`, wrapped round the disc's rim and laid on the part of its top that shows round the turning plate. The owner confirmed this cell. Next-best candidates looked at: Decals_Atlas_A_01 cell 36 (a zipper strip) and Atlas4 cell 1 (recessed trapezoid pockets).
-- **Sheets are not to scale.** Pixel measurements are no longer targets; sizes are set by the 3 x 2 x 5 footprint, the Artemis gun and what looks right.
+- **Sheets are not to scale.** Pixel measurements are no longer targets; sizes are set by the 3 x 2 x 5 footprint, the Osiris gun and what looks right.
 - **Softer plate.** Corner radius 0.14 m in five segments, rim bevel 0.04 m in three, vertical lip 0.115 to 0.06 m.
 - **Seams.** A denser pass over the deck, prow, skirt and every pedestal face; channel round the foot 0.20 to 0.12 m wide; the latch wedges became two low hollow clasps at the front only; bolts smaller.
 
@@ -235,7 +235,7 @@ Owner, 2026-12-12: "For now, Option 3 [45 up like the old Apollo]. I actually do
 
 One setting picks the design: `ANUBIS_VERSION` (`common.VERSION`), A by default. `ANUBIS_RISER` sets A's raise, `ANUBIS_PEDESTAL` A's foot variant, `ANUBIS_BLEND` where the .blend is saved.
 
-**The breech pit (both versions).** Above about 26 degrees the gun's rear end swings down through the drum's floor, the saddle and the turning plate. `builders/breech_pit.py` measures what the gun sweeps from level to 45 degrees (points every 4 cm along every edge of the elevation part, one degree steps), takes the lower convex hull plus 5 cm, and cuts that pit, as wide as the channel between the drum halves, through the saddle, the turning plate and the collar or cone (booleans; cutter `Helper_PitCutter` outside Main) and through the drum's floor (`carve_pit`: the Artemis drum mesh is not closed, so it is split along the pit's planes and the faces inside are deleted; that cut is left open and needs caps before the freeze). The pit turns with the gun, so it lines up at every heading.
+**The breech pit (both versions).** Above about 26 degrees the gun's rear end swings down through the drum's floor, the saddle and the turning plate. `builders/breech_pit.py` measures what the gun sweeps from level to 45 degrees (points every 4 cm along every edge of the elevation part, one degree steps), takes the lower convex hull plus 5 cm, and cuts that pit, as wide as the channel between the drum halves, through the saddle, the turning plate and the collar or cone (booleans; cutter `Helper_PitCutter` outside Main) and through the drum's floor (`carve_pit`: the Osiris drum mesh is not closed, so it is split along the pit's planes and the faces inside are deleted; that cut is left open and needs caps before the freeze). The pit turns with the gun, so it lines up at every heading.
 
 **Version A: fixed eight-sided pedestal, gun raised.** What was raised: the turning plate now stands on a round painted collar (`Az_Collar`, radius 1.235 m, the plate's own) between the fixed ring and the dark bolted plate; drum, cheeks, gun and radome ride up unchanged. The pit stops 2 cm above the fixed ring. Raise needed at 45 degrees, measured the same way as the pit:
 
@@ -297,7 +297,7 @@ The owner picked the turning cone (2026-12-12): "go with the turning cone. Also 
 
 ## 2026-12-12: Seam lines redone to the skill's panel-line rules; pods removed, sensor moved and doubled, radome bracket shortened
 
-The owner, working directly in the workspace chat from here on (2026-12-12): "Delete those two large barrel scope things you added next to the radome. Then take the original artemis sensor scope pair and move that to the other side of the body and double their size. Then shorten radome bracket some so it doesn't stick out so far. Also your footplate seams look kinda trash still, and they are way overcomplicated with unnecessary short thinner lines everywhere. Are you even following the /se-dev-blender skill when making those seam lines? Also why do all of the seam line panels on the pedestal cone have doubled lines?"
+The owner, working directly in the workspace chat from here on (2026-12-12): "Delete those two large barrel scope things you added next to the radome. Then take the original osiris sensor scope pair and move that to the other side of the body and double their size. Then shorten radome bracket some so it doesn't stick out so far. Also your footplate seams look kinda trash still, and they are way overcomplicated with unnecessary short thinner lines everywhere. Are you even following the /se-dev-blender skill when making those seam lines? Also why do all of the seam line panels on the pedestal cone have doubled lines?"
 
 **What was wrong.** The footplate and cone lines did not follow se-dev-blender's panel-line rules (`references/keen-style/panel-lines-bolts.md`, `references/design-detailing.md`). They had short ticks and dashes (the skill: "Draw long unbroken strokes, never dashes"), a second, thinner line weight (Keen uses one, 13 to 23 mm), a doubled outline on every cone panel (the skill: "Double a line only as an accent"; the doubles were copied from a reading of the AI concept sheet), lines that ended in mid-air, and far more line per face than Keen's 2 to 3 m per square metre on a lined face. The critic rounds had been briefed to ask for more density, which pushed the same way. The dense rounds (`f0` to `f2`) are deleted and were never committed.
 
@@ -307,7 +307,7 @@ The owner, working directly in the workspace chat from here on (2026-12-12): "De
 
 **Cone** (`panels.py`, `build_azimuth.py`): five panels (front, two sides, two rear quarters), each a single outline; the front one keeps AZIMUTH DRIVE and four corner bolts. The belt lines, the upright seams between panels, the TRAVERSE LOCK strip and the bolts beside the pit are gone. The cone's paint UVs now wrap round it (`revolved.wrap_uv`), so the paint no longer steps every 90 degrees.
 
-**Model changes.** The two scope pods beside the radome, their clamps and lenses are deleted. The Artemis sensor pair (`Receiver_Sensor*` and `Receiver_ShinyHardware`) is moved from the right drum half's top to the same spot on the left one and doubled about its base centre (`move_sensor`; the change goes into the mesh data, so the objects keep unit scale): now 0.43 x 0.82 x 0.28 m at x +0.86, y 2.49, standing on z 0.98. The radome sits 0.35 m closer to the drum (`RADOME_INNER_X` -1.12, was -1.47; its outer side at 2.87 m from the centre line, was 3.22), which shortens the arm's visible length from 0.85 m to about 0.57 m. The mount's angle is now worked out from the radome's position (47 degrees forward of the gun's right, was 40). The arm is 0.34 m wide (was 0.40) and the base plate 0.52 m wide (was 0.62) and 0.56 m tall, so the plate stays clear of the channel between the drum halves, its bolts clear of the arm, and its top under the drum's top chamfer (it used to poke above the drum top).
+**Model changes.** The two scope pods beside the radome, their clamps and lenses are deleted. The Osiris sensor pair (`Receiver_Sensor*` and `Receiver_ShinyHardware`) is moved from the right drum half's top to the same spot on the left one and doubled about its base centre (`move_sensor`; the change goes into the mesh data, so the objects keep unit scale): now 0.43 x 0.82 x 0.28 m at x +0.86, y 2.49, standing on z 0.98. The radome sits 0.35 m closer to the drum (`RADOME_INNER_X` -1.12, was -1.47; its outer side at 2.87 m from the centre line, was 3.22), which shortens the arm's visible length from 0.85 m to about 0.57 m. The mount's angle is now worked out from the radome's position (47 degrees forward of the gun's right, was 40). The arm is 0.34 m wide (was 0.40) and the base plate 0.52 m wide (was 0.62) and 0.56 m tall, so the plate stays clear of the channel between the drum halves, its bolts clear of the arm, and its top under the drum's top chamfer (it used to poke above the drum top).
 
 **Checks** on the saved build: height 4.14 m; triangles base 6,140, azimuth 21,737, elevation 17,322. Sweep from -20 to +45 degrees in 2.5 degree steps at 8 real headings: all clear. `check_winding.py`: 59 closed parts, 0 inside out.
 
@@ -341,7 +341,7 @@ Left out: the drawing's green circle (the channel's rim edge is already there, a
 
 **Cone and channel.** Cone foot radius 1.74 m (was 1.68), dark channel 1.78 m (was 1.82): 4 cm of channel shows from above. The toothed ring follows the cone (8 cm in under its foot).
 
-**Radome bracket** (`build_radome_mount`). The old angled arm and base plate are gone. A dark foot plate (0.50 x 0.36 m, four bolts) sits on the right drum half 15 degrees forward of the gun's right, where the Artemis's long oval vent decal was; that decal, two panel bolts and the piece of the ring seam under the plate are deleted (`clear_decals_under`). A 0.24 m square beam runs straight out from the plate, turns forward through a cut elbow and ends on the round plate on the radome's back (four bolts). The drum's radius at that height is 1.245 m (the code had 1.12).
+**Radome bracket** (`build_radome_mount`). The old angled arm and base plate are gone. A dark foot plate (0.50 x 0.36 m, four bolts) sits on the right drum half 15 degrees forward of the gun's right, where the Osiris's long oval vent decal was; that decal, two panel bolts and the piece of the ring seam under the plate are deleted (`clear_decals_under`). A 0.24 m square beam runs straight out from the plate, turns forward through a cut elbow and ends on the round plate on the radome's back (four bolts). The drum's radius at that height is 1.245 m (the code had 1.12).
 
 **Turning plate.** Its 16 top bolts are removed; the drum covers them.
 
@@ -854,7 +854,7 @@ Renders: `renders/h35_cone_frontleft.png`, `h35_cone_left.png`, `h35_cone_rearle
 
 The owner on `h35`: "The seams don't match between the gun body and the cone pedestal and the rest of the footplate".
 
-**Cause.** Every seam is the same piece, Atlas4 #3 (34 px across), laid 16 mm wide. The Artemis drum maps all 34 px across those 16 mm: a thin dark core between lighter edges. The footplate and the cone mapped only the middle 15 px (since base round 3, when a critic called the seams faint), so their dark core was about twice as wide and the lines read heavier and darker.
+**Cause.** Every seam is the same piece, Atlas4 #3 (34 px across), laid 16 mm wide. The Osiris drum maps all 34 px across those 16 mm: a thin dark core between lighter edges. The footplate and the cone mapped only the middle 15 px (since base round 3, when a critic called the seams faint), so their dark core was about twice as wide and the lines read heavier and darker.
 
 **Change** (`decals.PANEL_LINE`): the footplate and the cone map all 34 px, as the drum does. Positions and widths are unchanged. The owner saw the before and after (`renders/h36_preview_seams_cone.png`, `h36_preview_seams_deck.png`) and said "Go".
 
@@ -966,7 +966,7 @@ Round h40, built up over fourteen previews the owner steered.
 - Lined with `PaintedMetal_Darker` (BlackMetal read as a hole: "too dark, looks odd").
 - The faces the pit cuts into the cone, turning plate and saddle had no texture mapping (one pixel of the material each); the cutter now carries UVs ("you have missing textures here ... I can see inside surfaces").
 - Decals redone so every line closes or runs edge to edge ("lines just arbitrarily end, they're all the same and its boring"): a seam at each join, a bolt row on the turning plate's band, two hazard bands with a CAUTION MOVING PARTS sign between them, a drain grate on the lower floor, a bolted plate with an access panel on each wall.
-- Under the gun: the open strip the owner marked ("BRO FIX THIS STUPID GAP I CAN SEE THROUGH THE GUN") was the Artemis's floor between the drum halves, a thin open shell 9 cm above the turning plate, cut open by the pit, plus a ring left from its old saddle post with its top deleted. Both are removed; a closed slab at the same height, paint and rounded front edge replaces them (`CHANNEL_FLOOR`, `Az_ChannelFloor`), and the pit cuts a lined edge into it. A cradle and a belly block added on the way were the wrong reading of the mark and are deleted with the saddle ("what the hell is ALL OF THIS", "make this part go away, I never asked for that either"). From the front you now see under the drum to the back of the turret: open air.
+- Under the gun: the open strip the owner marked ("BRO FIX THIS STUPID GAP I CAN SEE THROUGH THE GUN") was the Osiris's floor between the drum halves, a thin open shell 9 cm above the turning plate, cut open by the pit, plus a ring left from its old saddle post with its top deleted. Both are removed; a closed slab at the same height, paint and rounded front edge replaces them (`CHANNEL_FLOOR`, `Az_ChannelFloor`), and the pit cuts a lined edge into it. A cradle and a belly block added on the way were the wrong reading of the mark and are deleted with the saddle ("what the hell is ALL OF THIS", "make this part go away, I never asked for that either"). From the front you now see under the drum to the back of the turret: open air.
 
 **Every turret** (`decals.py`, `import_gun.py`, `build_plate.py`):
 - Every bolt head on the paintable white is 45 mm (`decals.BOLT`): footplate, cone, arm, and the Anubis's copy of the gun's drum, whose bolts were 26 mm; their rows moved off the seams to the cone's spacing (`BOLT_CLEAR`). The gun's dark trim bolts stay 26 mm: a 45 mm head would overhang the booms' strips by 6 mm ("I want all of those rivets on same paintable textures to be similar in size").
@@ -975,7 +975,7 @@ Round h40, built up over fourteen previews the owner steered.
 **Skill checks** (the owner: "check the /se-dev-blender skill for checks on seams and decals and texture UV maps", "don't use fable"):
 - Two zero-area seam pieces on the footplate: the empty-piece filter measured area in a way that lost precision 4 to 5 m from the origin. Fixed in `decals.area`.
 - Footplate shading: the skirt's 12 and 14 degree folds shaded as one soft gradient, and the booleans' faces came flat with unmarked seams, so the pads and ring walls read as faceted curves. `PLATE_SHARP` is 10 degrees and `smooth_by_angle` marks folds on the finished mesh. The look is unchanged (0.14% of pixels differ).
-- The gun's armour trim had one soft 6 degree fold from the Artemis: now hard.
+- The gun's armour trim had one soft 6 degree fold from the Osiris: now hard.
 
 No Fable critic: the owner, "don't use fable its a giant waste".
 
@@ -983,14 +983,14 @@ Renders:
 - Hero shot: `renders/h40_hero_front_left.png` (2400 x 1350, barrel level: "not with the barrel up in the air like that").
 - Previews the owner saw: `h40_preview_steel_*`, `h40_preview_arm_*`, `h40_preview2_arm_*`, `h40_preview2_conduit_zoom.png`, `h40_concept_pedestal.png`, `h40_cone_options.png`, `h40_preview3_cone_*`, `h40_preview4_armour_*`, `h40_preview5_cheek_options.png`, `h40_preview6_armour_*`, `h40_pedestal_compare.png`, `h40_preview7_*`, `h40_preview8_*`, `h40_preview9_*`, `h40_preview10_*`, `h40_preview11_*`, `h40_preview12_gun_chamfers.png`, `h40_preview12b_belly.png`, `h40_preview13_under_gun.png`, `h40_preview14_floor.png`, `h40_check_skirt_before_after.png`, `h40_check_barrel_preview.png`.
 
-## 2026-12-13: Skill check faults fixed: sharp barrel folds, decals draped over folds, Artemis decal art squared
+## 2026-12-13: Skill check faults fixed: sharp barrel folds, decals draped over folds, Osiris decal art squared
 
 The owner, on the skill check report: "thats a dumbass excuse, why would you assume a block that isn't even done yet is correct? how about you ask me?", "all the fixes, not just that one, don't assume anything on another block overrides the skill, ask me", then "do the fixes". Round h41.
 
 **Change:**
 - **Barrel blades** (`import_gun.SOFT_FOLD_PARTS`): their 69 soft folds (up to 11 degrees) are hard edges, as the armour trim's in h40. The look barely changes.
-- **Decals over folds** (`builders/drape.py`, new, run last in `build_all.py`): a flat decal face laid across a fold in its surface, or tilted off it, is cut at the fold and each part laid 1.5 mm off its own face, mitred where they meet. Panel line parts stay welded so their strokes run unbroken; other parts stay separate. Cuts that would leave a strip under 0.3 mm are skipped. 615 faces draped across nine decal objects, most on the Artemis's own panel lines, ports and bolts (some were bent round a curve that is not the surface's).
-- **Stretched Artemis art** (`import_gun.SQUARE_TEXELS`): pieces whose art the Artemis stretched more than 5% are squared in the Anubis's copy: the drum's pill slots and the rear access panel shrink, the MXS-2859-B and OB40-E stencils grow (to 36 and 40 mm tall), and the breech's tall slots narrow as whole slots.
+- **Decals over folds** (`builders/drape.py`, new, run last in `build_all.py`): a flat decal face laid across a fold in its surface, or tilted off it, is cut at the fold and each part laid 1.5 mm off its own face, mitred where they meet. Panel line parts stay welded so their strokes run unbroken; other parts stay separate. Cuts that would leave a strip under 0.3 mm are skipped. 615 faces draped across nine decal objects, most on the Osiris's own panel lines, ports and bolts (some were bent round a curve that is not the surface's).
+- **Stretched Osiris art** (`import_gun.SQUARE_TEXELS`): pieces whose art the Osiris stretched more than 5% are squared in the Anubis's copy: the drum's pill slots and the rear access panel shrink, the MXS-2859-B and OB40-E stencils grow (to 36 and 40 mm tall), and the breech's tall slots narrow as whole slots.
 - **The Anubis's own decals** (`decals.py`, `build_azimuth.py`): bolt heads take their piece's proportions, the hatch slots are 42.3 mm wide (were 40, stretched 6%), and the cone's vent slots 144.7 mm long (were 160) to match the drum's.
 
 **Checks** on the saved h41 build:
@@ -1013,7 +1013,7 @@ Renders: `renders/h41_vents_where.png`, `h41_fixes_barrel.png`, `h41_fixes_breec
 The owner, on `renders/h41_options_vents_stripe_gear.png`: of the cowl vents, "Can you make these cowl vents just use the grated catwalk texture thats already right there?"; of the 60 mm stripe, "This looks better"; of the gear blocks 16 cm apart, "This also looks better". Round h42.
 
 **Change:**
-- **Cowl vents** (`import_gun._relay_vents`, `_grille_box`): the "grated catwalk texture" is the vent grille (`Decals_Atlas_A_01` #30, a grid of pill slots 57.5 x 23 px apart) the Artemis lays round the cowls' inner curve at 0.81 mm per px. Each of the 12 vent pockets on the cowl tops now holds that grille instead of the slatted vent: whole slots along the pocket from mid gap to mid gap and as many whole rows across as fit, centred, so the 314 mm pockets carry 7 x 3 slots and the 136 mm ones 3 x 3, at 0.78 to 0.79 mm per px. The grille faces take the `Decals` material from `Decals_WarningsAndLugBolts`, as the catwalk does. The fill and one-vent options are gone.
+- **Cowl vents** (`import_gun._relay_vents`, `_grille_box`): the "grated catwalk texture" is the vent grille (`Decals_Atlas_A_01` #30, a grid of pill slots 57.5 x 23 px apart) the Osiris lays round the cowls' inner curve at 0.81 mm per px. Each of the 12 vent pockets on the cowl tops now holds that grille instead of the slatted vent: whole slots along the pocket from mid gap to mid gap and as many whole rows across as fit, centred, so the 314 mm pockets carry 7 x 3 slots and the 136 mm ones 3 x 3, at 0.78 to 0.79 mm per px. The grille faces take the `Decals` material from `Decals_WarningsAndLugBolts`, as the catwalk does. The fill and one-vent options are gone.
 - **Hazard stripe** (`build_azimuth.STRIPE_H`, `hazard_band`): 60 mm tall at the piece's own 45 degrees. `STRIPE_STRETCH` is gone, so the breech pit's two hazard bands are at their own 45 degrees too.
 - **Gear band** (`build_base.TOOTH_ASPECT`, `build_gear`): the blocks round the toothed ring under the cone are spaced at their own proportion to the band's height, a whole number round the ring (65, about 16 cm apart); they were squeezed 3 times (200, 5 cm apart).
 
@@ -1052,7 +1052,7 @@ The skill's `keen_check` warned that Keen's blocks shade about 93% of their edge
 **Change:**
 - **Every built part** (`common.finalize`, `KEEN_SMOOTH`, `mark_unbevelled_sharp`, `add_smooth_by_angle`): edges under 35 degrees shade smooth by default (was 30). Before a bevel, only the folds it leaves alone and that pass the part's angle are marked hard; Blender's Smooth by Angle modifier then marks the finished mesh by angle, ahead of the weighted normals, so rounds and chamfers shade by their own angles. The radome shell and slab drop their 25 degree setting (from round 0).
 - **Footplate** (`build_plate`): its booleans go ahead of that modifier, so the plate's own Smooth by Angle step and `harden_soft_folds` are gone; `finalize` marks its unbevelled 10 to 20 degree folds hard (`PLATE_SHARP`). The boolean pieces are shaded smooth (`cut_from_plate`).
-- **Imported gun parts** (`import_gun._keen_shading`): the Artemis's hard marks on bevelled edges and on folds under 35 degrees are cleared and the same modifier added, on every part except the barrel blades and the armour trim, which keep the folds made hard in h41 for the shading check.
+- **Imported gun parts** (`import_gun._keen_shading`): the Osiris's hard marks on bevelled edges and on folds under 35 degrees are cleared and the same modifier added, on every part except the barrel blades and the armour trim, which keep the folds made hard in h41 for the shading check.
 
 **Checks** on the saved h44 build:
 - Height 4.07 m. Triangles unchanged: base about 5,020 to 5,040, azimuth 24,064, elevation 17,612.
@@ -1066,7 +1066,7 @@ The skill's `keen_check` warned that Keen's blocks shade about 93% of their edge
 
 Style warnings 3 and 4 of `keen_check`, put to the owner one at a time. Round h45.
 
-- **Plain big faces** (warning 3): Keen leaves about half its big faces with no decal detail (53%; PASS from 31%); the Anubis leaves 19 of 79 (24%), nearly every other one carrying bolts, rivet rows, stencils or short seam pieces. Shown a map of them (`renders/h45_bigfaces_map.png`) and offered a preview stripping the Artemis detail off the gun's rear boxes (8 faces, which would pass), the owner picked "Keep the detail". The warning stays.
+- **Plain big faces** (warning 3): Keen leaves about half its big faces with no decal detail (53%; PASS from 31%); the Anubis leaves 19 of 79 (24%), nearly every other one carrying bolts, rivet rows, stencils or short seam pieces. Shown a map of them (`renders/h45_bigfaces_map.png`) and offered a preview stripping the Osiris detail off the gun's rear boxes (8 faces, which would pass), the owner picked "Keep the detail". The warning stays.
 - **Warning signs** (warning 4): the two CAUTION MOVING PARTS signs (Atlas2 #17) were 210 mm (rear deck) and 300 mm (gun pit floor) across and about 280 mm from a face edge; Keen's are about 150 mm and 10 to 40 mm from a panel edge. The owner saw a preview of both at 150 mm, tucked 20 mm inside their lines (`renders/h45_preview_signs.png`), and answered "Keep the old gun pit sign, remove the one on the foot". The pit sign stays as it was; the rear deck's sign is gone (`build_plate.marking_decals`, `CAUTION_SIGN` removed). With one 300 mm sign left, both sign warnings stay.
 
 **Checks** on the saved h45 build:
@@ -1079,7 +1079,7 @@ Renders: `renders/h45_bigfaces_map.png`, `renders/h45_preview_signs.png`.
 
 ## 2026-12-13: The conveyor port frame's yellow mapped at Keen's density
 
-Style warning 5 of `keen_check`: the only yellow on the model is the conveyor port frame on the block's bottom (the Artemis's remapped vanilla `Pl_Port_D`, from a Hurricane platform file), mapped at 0.83 UV per metre against Keen's 0.52 to 0.72. The owner picked "Rescale to Keen's" (no preview: plain yellow paint on the underside, no visible change). Round h46.
+Style warning 5 of `keen_check`: the only yellow on the model is the conveyor port frame on the block's bottom (the Osiris's remapped vanilla `Pl_Port_D`, from a Hurricane platform file), mapped at 0.83 UV per metre against Keen's 0.52 to 0.72. The owner picked "Rescale to Keen's" (no preview: plain yellow paint on the underside, no visible change). Round h46.
 
 **Change** (`import_gun._rescale_port_yellow`, `PORT_YELLOW_UPM`): the frame's yellow UVs are scaled about their centre so their area-weighted median density is 0.70 UV per metre.
 
@@ -1199,7 +1199,7 @@ The owner: "we should put the same clamps on the back side next to the gun pit t
 - `cone_clamps.py`: a U clamp and a box clamp on one seam each side of the breech pit (about 144 degrees), the box clamp's side a step's width off the pit line where it is nearest, so its step opens onto that line; an upright seam from step to step. A corner bolt that would crowd the pit-side panel bolt is left out.
 - The foot band's stripe was cut wherever a clamp's step lay a clamp's width across: the step's test used the frame's radial distance, not the true radius. Measured by the true radius, it then also matched the cone's far side, so each step cut the lines and bolts opposite it (beside the front clamps, opposite the rear ones, and the reverse): the test now takes only the step's own side.
 - 5 cm everywhere: the steps round the foot clamps stand 5 cm off the panels' 2 cm gap, the steps' heights 5 cm along the slope; the pit lines 4.5 cm out from the pit walls (5 cm along the face, 4.8 at the foot; `PIT_FRAME`); the cone's front seams at 28 degrees (from 30), under the drum's; the side vents stay on their facets.
-- `import_gun.py`: the drum halves' frame lines move from the Artemis's 8.5 cm to 5 cm from the drum's edges (top and bottom 3.5 cm, uprights to 28 and 152 degrees, 5.04 cm from the canyon's corners) before the corner chamfers, the bolts within 10 cm inside a line with it. The canyon walls' lines stay on their material border; the right top line still passes under the radome mount.
+- `import_gun.py`: the drum halves' frame lines move from the Osiris's 8.5 cm to 5 cm from the drum's edges (top and bottom 3.5 cm, uprights to 28 and 152 degrees, 5.04 cm from the canyon's corners) before the corner chamfers, the bolts within 10 cm inside a line with it. The canyon walls' lines stay on their material border; the right top line still passes under the radome mount.
 - `build_azimuth.py`: the pit's two hazard bands removed; its CAUTION MOVING PARTS sign kept.
 
 **Checks** on the saved h55 build:
@@ -1218,7 +1218,7 @@ The owner: "can we look at using the keen seam on all of the painted surfaces? I
 **Change:**
 - `decals.py`: painted faces' lines are `Decals_Atlas_A_01` #58 on `PanelingColorable` (the atlas's paintable variant; on plain `Decals` it is a fixed grey that ignores paint), 37 mm (`SEAM_W`). Each line material keeps its own width: the dark faces' Atlas4 #3 and the radome shell's #58 on `Decals` stay 16 mm (`THIN_W`). A line's corner chamfer is about half its width: 17.5 mm (`CORNER_CUT`; at 7.5 mm a 37 mm line's inner edge folds over itself on a square corner), 7.5 mm on the 16 mm lines.
 - Bolts keep their old clearance from the wider line: the cone's corner bolts and the radome arm's ring bolts 5.55 cm from a line's middle (4.5 before), the footplate's 6.05 cm (5.0 before); the gun's drum bolts slide clear by the same 14.5 mm (`decals.BOLT_CLEAR`).
-- `import_gun.py`: the Artemis drum's painted lines (Atlas4 #3, 17 mm) are redrawn on the same centre lines as the Anubis's, before their corners are chamfered; all 502 faces, the tips' halves widened about the line's middle in their texture. Its dark lines stay.
+- `import_gun.py`: the Osiris drum's painted lines (Atlas4 #3, 17 mm) are redrawn on the same centre lines as the Anubis's, before their corners are chamfered; all 502 faces, the tips' halves widened about the line's middle in their texture. Its dark lines stay.
 - `drape.py` finds a line by its material's line piece.
 
 **Checks** on the saved h56 build:
@@ -1379,7 +1379,7 @@ The owner, of h64: "center the hatch in the new panel. Also you have an inconsis
 - The line across the neck's end and its two 45 degree turns out are one line now, and the strip lines end in its corners, so the mitre between the line across and the turn out lies on their bisector, as the owner drew it. In h64 the strip line ran on into the turn out and the line across ended on it.
 - The wrong angle itself: a line ending on another cuts that line's face under its point, and `grooves.tidy_classic_seams` moved each piece's U on its own (0.15 against 0.74), so the groove jumped along the cut and read as a joint at a slant. The pieces of one laid face now turn and move as one (`grooves._laid_faces`: faces that share corners carrying the same UV and the same U direction).
 - Corners: every line corner of 45 degrees or more that is no join is chamfered now. Two kinds were not:
-  - The gun drum frame's lower corners (the Artemis's lines, 64 mm 45 degree cuts): both ends' chamfers took 45% of the short cut, leaving four short steps that read as round beside the large cuts above. A chamfer now reaches at most 17.5% of either run (`import_gun.CHAMFER_SHARE`).
+  - The gun drum frame's lower corners (the Osiris's lines, 64 mm 45 degree cuts): both ends' chamfers took 45% of the short cut, leaving four short steps that read as round beside the large cuts above. A chamfer now reaches at most 17.5% of either run (`import_gun.CHAMFER_SHARE`).
   - The prow panel's two front corners: a 45 degree corner on the sloping top turns 44.4 degrees, under the 44.5 the chamfer started at; it starts at 44 now (`decals.SHARP_TURN`). No other corner lies between.
   - The two corners where a line ends (the strip lines in the line across) stay sharp, as every join does.
 - The cone's upright seams' points on the top clamps' steps (at 28 and 90 degrees each side): four faced into the cone, so they would not show in game. `cone_clamps.add_tip` tested the new triangle's normal before Blender had worked it out; it now winds each from its stem's edge. Found by the groove check once the pieces were grouped.
@@ -1584,7 +1584,7 @@ The owner picked "Hidden faces first": the buried-face cull and the whole-model 
 - `builders/cull.py` is the build's last step (`build_all.py`). It applies every Main mesh's modifiers, then cuts each face whose corners, centre and side and fan-triangle middles, nudged 0.5 mm out, all lie inside another closed solid of the same moving part. A decal face goes only when wholly inside one. Screens and the interaction highlight meshes (`*_section_*`) are never cut, since the game outlines the whole mesh: the first build cut 694 of the conveyor port's 750 faces. The builders stay the source of truth; nothing is frozen.
 - It cut 7,471 triangles. The most: the cone's clamp bolts (1,128), the breech's yoke shaft (784), the cone's undercut (694), the radome's conduit fittings (546), the cone's top clamps (540) and the breech's dorsal core (522); all 104 of the sensor aperture's. At the toe slabs, the 2 line faces wholly under a slab went; 6 more lie 60 to 70% under one and still show a sliver, so they stay (cutting them would add triangles).
 - Z-fighting fixes: the radome arm's three conduit fittings overlap, so the two side conduits' flanges and nuts are 4 mm shorter than the middle one's (`build_azimuth.FITTING_SIDE_SHORT`). The terminal screen stands 3.5 mm off its panel, 1.5 mm plus the game's 2 mm position step plus 0.5 mm (`terminal.SCREEN_LIFT`; it was 1.5 mm). The drum's first facet behind each boom's tangent line lay under 1.5 mm off the boom's flat side over 7 cm: where the side covers it, it is sunk 3 mm into the boom over a 4 mm slope and the cull takes it (`import_gun._sink_drum_under_booms`). A first try moved the booms' sides' front edges 86 mm back instead, which showed 86 mm more white drum beside each boom: dropped.
-- Tools: `tools/zfight_scan.py` (the Avenger's scan for this model; a face on a decal atlas material counts as a decal, so the Artemis's painted ammo hatch 1.5 mm off its cowl is no find; `--packed` rounds as the game does) and `tools/check_buried.py` (the cull's test again on a built file).
+- Tools: `tools/zfight_scan.py` (the Avenger's scan for this model; a face on a decal atlas material counts as a decal, so the Osiris's painted ammo hatch 1.5 mm off its cowl is no find; `--packed` rounds as the game does) and `tools/check_buried.py` (the cull's test again on a built file).
 
 **Checks** on the h76 build:
 - Triangles: base 8,265, azimuth 26,653, elevation 15,747 (h73: 8,351, 31,876, 17,853).
@@ -1600,7 +1600,7 @@ The owner picked "Hidden faces first": the buried-face cull and the whole-model 
 
 ## 2026-12-16: The conveyor port opened from below
 
-Of a rough preview (`h76_port_now_vs_open.png`: the plate as it was, and with a box cut under the port), the owner picked "Open the plate": the base's bottom conveyor port shows from below as a vanilla port and the Artemis's do.
+Of a rough preview (`h76_port_now_vs_open.png`: the plate as it was, and with a box cut under the port), the owner picked "Open the plate": the base's bottom conveyor port shows from below as a vanilla port and the Osiris's do.
 
 **Change:** `build_plate.build_port_pocket` cuts a pocket of the port's outline (the convex hull of its corners seen from below, the eight-sided frame) from 5 cm under the plate's bottom up to the port's top, 23 cm up, before the shrouds and the decals (`footplate.py`). Its walls and roof lie on the port's sides and top, facing them, so nothing flickers; the strip of wall under the frame, 13 to 23 mm, is dark metal, as the plate's other cuts are.
 
@@ -1754,7 +1754,7 @@ The owner, of the h85 block in game: "overall the model looks great, but some of
 
 - The game draws decals in a fixed order, whatever their height: the 0.5 mm lift (`OVER_SEAM`) put the hinges and recesses on top only in Blender. `builders/overlays.py` cuts each line away under every decal laid over it (27 in all: hinges, #36 recesses, the cone's clamp bolts, the radome's pulls, the underside's dark #36s), under what the game draws of it: the convex hull of its texels at least half opaque, one texel off its rounded ends, clipped to the line faces it meets. Line area left under them 0.44 mm² (109,257 mm² in h85); cutting along the decals' quads instead left 1,400 more triangles.
 - #49 drew in game as a wide doubled line, a dark rim each side of a light middle, where Blender shows a thin dark gap. The owner picked both in game: `ANUBIS_GAP_LINE` builds the gap lines as Keen's thin panel line (`thin`, Atlas4 #3 on `Atlas4_Colorable`, 16 mm; the default), #49 (`gap`) or the classic seam (anything else).
-- Decal variants follow the metal under them, the three the owner picked: the #36 recesses on the hatches' outlines and the fold lines are paintable (`seam_recess` and the hatch recesses default to `DETAILS`); the vent slots on the dark skirt pads are the dark piece; the gun's Artemis decals are matched to the faces under them after the buried-face cull (`import_gun.match_hosts`: dark pieces on paint to `Atlas3_Colorable`, dark lines on the barrel's steel to `Atlas4_Chrome`; matched before the cull, hidden steel faces under the barrel blades gave 36 wrong picks). Left as they were: the dark deck ring's classic seam (h74, h75), the drum seams' four run-ons on to the dark slabs (h84), the cone's 12 steel bores, and the four jack points, which lie on paint (`keen_check` names the larger region's material, dark there).
+- Decal variants follow the metal under them, the three the owner picked: the #36 recesses on the hatches' outlines and the fold lines are paintable (`seam_recess` and the hatch recesses default to `DETAILS`); the vent slots on the dark skirt pads are the dark piece; the gun's Osiris decals are matched to the faces under them after the buried-face cull (`import_gun.match_hosts`: dark pieces on paint to `Atlas3_Colorable`, dark lines on the barrel's steel to `Atlas4_Chrome`; matched before the cull, hidden steel faces under the barrel blades gave 36 wrong picks). Left as they were: the dark deck ring's classic seam (h74, h75), the drum seams' four run-ons on to the dark slabs (h84), the cone's 12 steel bores, and the four jack points, which lie on paint (`keen_check` names the larger region's material, dark there).
 - `tools/look_test.py --subtype` names the block, so A and B go side by side in the test mod with h85.
 
 **Checks** on h86 A (B where it differs): triangles base 8,546 (8,644), azimuth 26,722 (26,729), elevation 15,747; `zfight_scan.py` 0 same, 0 flush, packed 12; `check_buried.py` 0; shading, scene, winding, sweep, decal facing and own-surface fit as h85; grooves 1,526 (1,635) faces, 0 reversed; mitres 1,433 (1,431)/7/2; plate decal faces off their surface 236 of 904 (966); overlaps 78 (86), all 1 to 117 mm² of line under decals' clear corners; `keen_check` 40 PASS, 7 WARN, 4 INFO, decal variant match 94% (89% in h85), line variant 90%, its region host misreading the barrel blades' steel. Export: both 0 missing faces. `setk lint` on the mod: PASS (2 definitions, 3 models).
@@ -1763,7 +1763,7 @@ The owner, of the h85 block in game: "overall the model looks great, but some of
 
 The owner, of the h86 look test: "now the seam on the access panels looks more like a rounded bead roll, and the keen seams look more like a hard V shape groove, but not really separate panels. A the access panel seams look thinner but cleaner and more like a panel split (I like them). B, is just looks like all keen seams", then "I kinda just want to use them everywhere, can you do a version with all those and also use the verydark metal #36 decals?"
 
-- `ANUBIS_PAINT_LINE=thin` (decals.py; default `classic`, the current look) lays every painted line as Keen's thin panel line, Atlas4 #3 on `Atlas4_Colorable`, 16 mm: `SEAMS` and `SEAM_W` follow it, so the chamfers (`CORNER_CUT`, 7.5 mm), the bolts beside a line (`BOLT_IN`, `BOLT_INSET`, now worked out from `SEAM_W`) and the gun's lines (`import_gun._keen_lines`, kept on the Artemis's own material at 16 mm) go with it. `grooves` lays only the classic seam's faces. The radome's fixed white keeps its 16 mm classic seam: Atlas4 #3 has no fixed light variant (Darker there was "too contrasted", 2026-12-13).
+- `ANUBIS_PAINT_LINE=thin` (decals.py; default `classic`, the current look) lays every painted line as Keen's thin panel line, Atlas4 #3 on `Atlas4_Colorable`, 16 mm: `SEAMS` and `SEAM_W` follow it, so the chamfers (`CORNER_CUT`, 7.5 mm), the bolts beside a line (`BOLT_IN`, `BOLT_INSET`, now worked out from `SEAM_W`) and the gun's lines (`import_gun._keen_lines`, kept on the Osiris's own material at 16 mm) go with it. `grooves` lays only the classic seam's faces. The radome's fixed white keeps its 16 mm classic seam: Atlas4 #3 has no fixed light variant (Darker there was "too contrasted", 2026-12-13).
 - The #36 recesses laid on lines (`LINE_RECESS`: the hatches', the fold lines', the prow's and tail's middle ones, the cone's rear pulls) are `Atlas3_Darker`, Atlas3's darkest, with the thin line, and paintable with the classic seam.
 - `overlays.clear_left_under`: on the first C build a 4 mm wedge of line (2,242 mm²) stayed under the prow's middle #36, where the thin line's edge lay on the recess's wide edge and the cut's snap left a piece; every line face whose middle still lies under a decal after the cuts is now deleted (1 in C, 0 in A).
 - Look test C, `GVK_ApolloLookTestC` ("Apollo Look Test C (thin lines everywhere)"), is in `Mods\GVK_ApolloTest` beside h85, A and B.
@@ -1838,13 +1838,13 @@ The owner: "I want to add a 2nd conveyor hub on the bottom of the turret, this o
 
 **Checks** on h93 (the default build): triangles base 9,560 (the second port's frame 750 faces), azimuth 26,627, elevation 15,644; shading, scene PASS; winding 0 (3 closed parts checked); `check_buried.py` 0; 0 faces facing inward; sweep clear from -20 to +45; decal fit ConeClamps 241/0, Pit 91/0, Radome 530/0, Rotor 209/0, plate 960/260 generic (its own fit 957/0); grooves 0 faces; mitres 1,546/4/0; overlaps 74; `zfight_scan.py` 0 same, 0 flush, 7 back (the two new: the second port's sides on its pocket's walls, as the first's); line area under decals 0.80 mm²; `keen_check` 39 PASS, 8 WARN, 4 INFO. Both detectors on the base, 1.39 x 1.39 x 0.29 m, 0.115 m inside the bottom face, each linked to its own frame. Export: decals 418 snapped, 0 design faults, 0 missing faces. `setk lint` on the mod: PASS (2 definition files, 11 models).
 
-# 2026-12-18: Stage 2 decisions settled, the turning plate's flagged faces, the Artemis issue (h93)
+# 2026-12-18: Stage 2 decisions settled, the turning plate's flagged faces, the Osiris issue (h93)
 
-The owner asked what was left before the freeze, then picked: check the 4 faces every look test flags on the turning plate, go through the six stage 2 decisions, and file a hub issue for bringing the Anubis's gun back to the Artemis ("I want to update the Artemis gun to use the latest from this model"; after the freeze, once, from the finished gun).
+The owner asked what was left before the freeze, then picked: check the 4 faces every look test flags on the turning plate, go through the six stage 2 decisions, and file a hub issue for bringing the Anubis's gun back to the Osiris ("I want to update the Artemis gun to use the latest from this model"; after the freeze, once, from the finished gun).
 
 - The 4 faces are no fault: line pieces at the rear of the turning plate (x +-0.59, y 4.36 to 4.40) that the export's snap moves onto the game's grid. As the game stores them they stand 1.02 to 1.06 mm off their surface; only Blender's unrounded copy has them 0.06 to 0.09 mm off. In the real block the turning plate is a subpart with its own origin and a finer grid.
 - Decisions (stage1-report.md): elevation -15 to +45; the radome shell fixed white; the drum's inner walls kept (the owner: "it isn't rusty, it is heat tempering or bluing"); mount points on the whole plate; new subtypes with the old one a hidden legacy block in this pack and only the new ones in the public mod; an inventory detector on the prow's ACCESS 01 hatch.
-- Hub GVK-Settings#883: the Artemis takes the Anubis's gun after the Anubis's freeze; GVK-Weapons-Pack#65 (the Artemis model) is still open.
+- Hub GVK-Settings#883: the Osiris takes the Anubis's gun after the Anubis's freeze; GVK-Weapons-Pack#65 (the Osiris model) is still open.
 - Look test J in game, the owner: "J looks fabulous" (I's fixes and the second port).
 
 # 2026-12-18: Seam view distance audit (h94)
@@ -1874,7 +1874,7 @@ The owner, of look test J in game: "I want to give a little more attention to th
 
 # 2026-12-19: Look test K (h95)
 
-The owner picked look test K before the freeze, then the Artemis work (hub #883, which also takes this pod, twice the Artemis's own size).
+The owner picked look test K before the freeze, then the Osiris work (hub #883, which also takes this pod, twice the Osiris's own size).
 
 - Look test K (`GVK_ApolloLookTestK`) exported to `Mods\GVK_ApolloTest` from the h95 build: J with the reworked top sensor pod and h94's paintable radome pulls. A look test block has no status, so the light shows no status colour.
 
@@ -1910,7 +1910,7 @@ The owner, before the freeze: "what if we run into issues with the emissives or 
 
 - Assembly check: the three scenes put back together match the build to 0.002 mm on all 81 meshes.
 - Export (the look tests' exporter, subparts first): every decal snapped, 0 design faults, 0 degenerate faces after the lift, 0 missing faces, names OK. Read back from the `.mwm` files: the muzzle and camera face forward on the pitching part, `subpart_MissileTurretBarrels` 1.22 m over the turning part's origin, `subpart_MissileTurretBase1` on the axis 0.79 m under the block's centre.
-- Test mod `Mods\GVK_ApolloTest`: the block `GVK_ApolloTestTurret` (LargeMissileTurret, 3x2x5, whole-plate bottom mount, M's icon) beside M, and `Data/Scripts/CoreParts` with a copy of the Aryx turret's WeaponCore definition (rates, -15 to +45, Small Railgun Ammo, sounds; `PartName` "Anubis Test Turret") and the Artemis's charge glow (`ArtemisRailgunAnims`) on the pitching part's `Emissive3`. `setk lint`: PASS (3 definition files, 4 models); `setk check`: scripts PASS; `audit_coreparts.py`: 0 errors, 0 warnings.
+- Test mod `Mods\GVK_ApolloTest`: the block `GVK_ApolloTestTurret` (LargeMissileTurret, 3x2x5, whole-plate bottom mount, M's icon) beside M, and `Data/Scripts/CoreParts` with a copy of the Aryx turret's WeaponCore definition (rates, -15 to +45, Small Railgun Ammo, sounds; `PartName` "Anubis Test Turret") and the Osiris's charge glow (`OsirisRailgunAnims`) on the pitching part's `Emissive3`. `setk lint`: PASS (3 definition files, 4 models); `setk check`: scripts PASS; `audit_coreparts.py`: 0 errors, 0 warnings.
 - In game, the owner (2026-12-19): "everything works" (placement facing, turning and pitch, ports and use points, firing from the tip with the charge glow, camera, collision). Its `.blend`: `C:\Users\blayl\source\reference\GVK_Weapons\anubis-turret\look-test\GVK_ApolloTestTurret_h97.blend`.
 - Except the sensor's status light, the owner: "its always white". The test block's SBC had no `EmissiveColorPreset`, so the game never sets the status colours (`MyCubeBlock.cs:810`, `UsesEmissivePreset`) and `Emissive` stays at its unset white; the Aryx turret's SBC has none either. Added `<EmissiveColorPreset>Default</EmissiveColorPreset>` (the game sets it on every subpart, `MyEntity.SetEmissivePartsForSubparts`). `setk lint`: PASS.
 
@@ -1918,10 +1918,10 @@ The owner, before the freeze: "what if we run into issues with the emissives or 
 
 The owner: "status light works now, go freeze it". The h97 build is saved as `C:\Users\blayl\source\reference\GVK_Weapons\anubis-turret\AnubisTurret_before_freeze.blend` (Blender's save remaps the material library path to the new folder; it reopens with both libraries found, 0 missing materials, 104 objects). From now on that `.blend` is the model's source, edited by hand; the builders in `Source/AnubisTurret/builders/` are retired and kept for the record (a run rebuilds h97). Stage 2 makes the subpart scenes from it with `tools/function_test.py`, given the block's SubtypeId. `AnubisTurret.blend` beside it is an older build (2026-12-15).
 
-# 2026-12-19: The Artemis takes the Anubis's gun (hub GVK-Settings#883)
+# 2026-12-19: The Osiris takes the Anubis's gun (hub GVK-Settings#883)
 
-The owner: "bring just about everything over from the apollo's main gun from above the cone pedestal including the top body vents and textures, literally everything except for the radome and its arm and fixings", the pod where the Anubis has it ("keep it in the anubis spot"). The retired builders get one switch for it, `ANUBIS_ARTEMIS_GUN=1` (`common.ARTEMIS_GUN`): no radome, so no line is cut under its mount, and no buried-face cull or cap drop; a run without it still rebuilds h97. `tools/artemis_from_anubis.py` keeps that build's gun (the turning and pitching parts less the cone, the turning plate and their decals, plus the drum's closed channel floor), lowers it by `Z_BORE`, joins each decal part's two halves, and puts it on the Artemis's own bottom bracket, keypad, ammo hatch, bottom port and dummies; the breech saddle post's bolts go, as on the Anubis, and the whole block is culled as one part (4,345 triangles). Saved as `C:\Users\blayl\source\reference\GVK_Weapons\artemis-railgun\ArtemisRailgun_v2_before_freeze.blend`: 36 meshes, 31,679 triangles.
+The owner: "bring just about everything over from the apollo's main gun from above the cone pedestal including the top body vents and textures, literally everything except for the radome and its arm and fixings", the pod where the Anubis has it ("keep it in the anubis spot"). The retired builders get one switch for it, `ANUBIS_OSIRIS_GUN=1` (`common.OSIRIS_GUN`): no radome, so no line is cut under its mount, and no buried-face cull or cap drop; a run without it still rebuilds h97. `tools/osiris_from_anubis.py` keeps that build's gun (the turning and pitching parts less the cone, the turning plate and their decals, plus the drum's closed channel floor), lowers it by `Z_BORE`, joins each decal part's two halves, and puts it on the Osiris's own bottom bracket, keypad, ammo hatch, bottom port and dummies; the breech saddle post's bolts go, as on the Anubis, and the whole block is culled as one part (4,345 triangles). Saved as `C:\Users\blayl\source\reference\GVK_Weapons\osiris-railgun\OsirisRailgun_v2_before_freeze.blend`: 36 meshes, 31,679 triangles.
 
-The first assembly joined no decals: `dst.objects = names` handed the load the same list, which it fills with the loaded objects, so every name lookup missed, and `not mesh.polygons` is never true for a mesh (use `len(...) == 0`). Five Artemis decal objects were left empty beside `.001` copies (scene check W013). The load now gets a copy of the list, and `join()` updates the view layer, selects the parts and checks the joined face count. In game the channel floor stood 0.43 m up in the open channel (the owner: "why is this big plate floating in the middle here?"): `Az_ChannelFloor`, built in the Anubis's coordinates, is the one gun part whose drop sat in its object transform, and an appended object's `matrix_world` reads identity until evaluated, so the assembly reset it to its Anubis height. The assembly now reads `matrix_basis` (the gun build leaves no parents), and the floor lies on the Artemis's base. After the cull the pedestal trim's 8 bottom faces, 1 mm inside the base's bottom (a flush pair since the first Artemis), are dropped; the cull runs first, as it needs the trim closed.
+The first assembly joined no decals: `dst.objects = names` handed the load the same list, which it fills with the loaded objects, so every name lookup missed, and `not mesh.polygons` is never true for a mesh (use `len(...) == 0`). Five Osiris decal objects were left empty beside `.001` copies (scene check W013). The load now gets a copy of the list, and `join()` updates the view layer, selects the parts and checks the joined face count. In game the channel floor stood 0.43 m up in the open channel (the owner: "why is this big plate floating in the middle here?"): `Az_ChannelFloor`, built in the Anubis's coordinates, is the one gun part whose drop sat in its object transform, and an appended object's `matrix_world` reads identity until evaluated, so the assembly reset it to its Anubis height. The assembly now reads `matrix_basis` (the gun build leaves no parents), and the floor lies on the Osiris's base. After the cull the pedestal trim's 8 bottom faces, 1 mm inside the base's bottom (a flush pair since the first Osiris), are dropped; the cull runs first, as it needs the trim closed.
 
-`check_buried.py`, `zfight_scan.py` and `check_winding.py` read the scene's `subtypeId` instead of the Anubis's name (`check_winding.py -- --all` checks every Main mesh but the decals, as the Artemis's names carry no prefix). On v2: shading and scene checks pass, buried 0, z-fight 0 same and 0 flush (packed: 5 decal pairs on the barrel tip and rear cap, in the first Artemis too, cleared by the export's snap), 44 closed parts with 0 inside out, overlaps 0, `seam_joints` 0 broken and 6 sharp 53-degree turns on the receiver's front outline, the same six as the frozen Anubis. Finalize, export and the test block `GVK_ArtemisTestRailgun` are logged on the Artemis branch (`docs/design/artemis-railgun/build-log.md`, fe0480a).
+`check_buried.py`, `zfight_scan.py` and `check_winding.py` read the scene's `subtypeId` instead of the Anubis's name (`check_winding.py -- --all` checks every Main mesh but the decals, as the Osiris's names carry no prefix). On v2: shading and scene checks pass, buried 0, z-fight 0 same and 0 flush (packed: 5 decal pairs on the barrel tip and rear cap, in the first Osiris too, cleared by the export's snap), 44 closed parts with 0 inside out, overlaps 0, `seam_joints` 0 broken and 6 sharp 53-degree turns on the receiver's front outline, the same six as the frozen Anubis. Finalize, export and the test block `GVK_OsirisTestRailgun` are logged on the Osiris branch (`docs/design/osiris-railgun/build-log.md`, fe0480a).

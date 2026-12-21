@@ -16,7 +16,7 @@
 				<string>LargeMissileTurret/LargeCalibreTurret</string>
 				<string>LargeMissileTurret/KharakArsenal_ThorTurret</string>
 				<string>LargeMissileTurret/LargeBlockMediumCalibreTurret</string>
-				<string>ConveyorSorter/ARYXRailgun</string>
+				<string>ConveyorSorter/KharakArsenal_OsirisRailgun</string>
 				<string>ConveyorSorter/LargeRailgun</string>
 				<string>InteriorTurret/LargeInteriorTurret</string>
 				<string>LargeMissileTurret/(null)</string>
@@ -49,7 +49,7 @@
 				<string>LargeMissileTurret/LargeCalibreTurret</string>
 				<string>LargeMissileTurret/KharakArsenal_ThorTurret</string>
 				<string>LargeMissileTurret/LargeBlockMediumCalibreTurret</string>
-				<string>ConveyorSorter/ARYXRailgun</string>
+				<string>ConveyorSorter/KharakArsenal_OsirisRailgun</string>
 				<string>ConveyorSorter/LargeRailgun</string>
 				<string>InteriorTurret/LargeInteriorTurret</string>
 				<string>LargeMissileTurret/(null)</string>
@@ -84,7 +84,7 @@
 				<string>LargeMissileTurret/LargeCalibreTurret</string>
 				<string>LargeMissileTurret/KharakArsenal_ThorTurret</string>
 				<string>LargeMissileTurret/LargeBlockMediumCalibreTurret</string>
-				<string>ConveyorSorter/ARYXRailgun</string>
+				<string>ConveyorSorter/KharakArsenal_OsirisRailgun</string>
 				<string>ConveyorSorter/LargeRailgun</string>
 				<string>InteriorTurret/LargeInteriorTurret</string>
 				<string>LargeMissileTurret/(null)</string>
@@ -116,7 +116,7 @@
 				<string>LargeGatlingTurret/LargeAutoCannonTurret</string>
 				<string>LargeMissileTurret/LargeCalibreTurret</string>
 				<string>LargeMissileTurret/LargeBlockMediumCalibreTurret</string>
-				<string>ConveyorSorter/ARYXRailgun</string>
+				<string>ConveyorSorter/KharakArsenal_OsirisRailgun</string>
 				<string>LargeMissileTurret/(null)</string>
 				<string>ConveyorSorter/GVK_GriffinMissileLauncher</string>
 				<string>SmallMissileLauncher/LargeBlockTorpedoLauncher</string>

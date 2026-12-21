@@ -1,7 +1,7 @@
 """Decal quads on the vanilla atlases: panel seams, sunken bolts, slots and lettering.
 
-Every piece is a flat face 1.5 mm off its surface with UVs on a vanilla decal material, as on the Artemis
-(Source/ArtemisRailgun/builders/build_decals.py). Nothing here adds depth: real steps stay in the part builders.
+Every piece is a flat face 1.5 mm off its surface with UVs on a vanilla decal material, as on the Osiris
+(Source/OsirisRailgun/builders/build_decals.py). Nothing here adds depth: real steps stay in the part builders.
 """
 import math
 import os
@@ -30,7 +30,7 @@ BOLT = 0.045                # every bolt head, across: the owner chose 45 mm ove
 BOLT_CLEAR = 0.0145         # a bolt head's edge from a line's edge beside it: a head 45 mm from a 16 mm line's middle
 SEAM_U_PER_M = 0.5          # the line texture repeats along U
 
-PANEL_LINE = (0.0, 0.4834, 1.0, 0.5166)             # Atlas4 #3, all 34 px across, as the Artemis drum lays its seams
+PANEL_LINE = (0.0, 0.4834, 1.0, 0.5166)             # Atlas4 #3, all 34 px across, as the Osiris drum lays its seams
 SUNKEN_BOLT = (0.9399, 0.7520, 0.9990, 0.8105)      # Atlas3 #14, domed head in a counterbore
 PILL_SLOT = (0.0049, 0.6929, 0.0586, 0.8071)        # Atlas3 #15, 110 x 234 px
 LONG_SLOT = (0.0049, 0.4429, 0.0586, 0.6826)        # Atlas3 #20, 110 x 491 px

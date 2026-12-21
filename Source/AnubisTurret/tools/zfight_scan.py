@@ -22,7 +22,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-ROOT = bpy.context.scene.seut.subtypeId  # GVK_AnubisTurret, or GVK_ArtemisRailgun (one part)
+ROOT = bpy.context.scene.seut.subtypeId  # GVK_AnubisTurret, or GVK_OsirisRailgun (one part)
 PARTS = ("subpart_AnubisElevation", "subpart_AnubisAzimuth", ROOT)
 DECAL = ("Atlas", "ButtonsAtlas", "Decals", "Paneling", "TextAtlas")
 SAME, FLUSH = 0.0003, 0.0015

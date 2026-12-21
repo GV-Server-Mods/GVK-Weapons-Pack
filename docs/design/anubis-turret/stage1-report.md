@@ -6,7 +6,7 @@ Hub: GV-Server-Mods/GVK-Settings#866. Branch `Blaylock1988/hub-866-apollo-turret
 
 ![front](hero_front.png)
 
-The Anubis is the Artemis railgun, unchanged and at Artemis scale, pitching on the Artemis's own trunnions between its two drum halves. The drum, the rear booms and the radome turn on a round paintable cone (version B), which stands over a fixed toothed ring sunk in the footplate. The footplate is the concept's arrowhead made 20% wider and longer about the turning axis (h89), 9.47 x 5.29 m on the floor, with armoured shrouds over the prow and the tail, dark pads round its foot, Keen's Terminal keypad screen on the tail shroud and the Artemis's conveyor port underneath. The white conical radome (1.75 m across) sits on the gun's right on a bolted arm.
+The Anubis is the Osiris railgun, unchanged and at Osiris scale, pitching on the Osiris's own trunnions between its two drum halves. The drum, the rear booms and the radome turn on a round paintable cone (version B), which stands over a fixed toothed ring sunk in the footplate. The footplate is the concept's arrowhead made 20% wider and longer about the turning axis (h89), 9.47 x 5.29 m on the floor, with armoured shrouds over the prow and the tail, dark pads round its foot, Keen's Terminal keypad screen on the tail shroud and the Osiris's conveyor port underneath. The white conical radome (1.75 m across) sits on the gun's right on a bolted arm.
 
 - **Footprint:** 3 wide x 2 high x 5 long cells; the turning axis 2.5 m behind the block centre. Only the rear booms' outer corners leave the block, 0.20 m on the diagonals.
 - **Elevation:** clear from -20 to +45 degrees (`tools/sweep_check.py`; first contact at +47.5). A breech pit cut down the cone's rear makes room for the breech.
@@ -33,7 +33,7 @@ Hero shots: `hero_front.png`, `hero_rear.png`, `hero_top.png` in this folder. Ev
 
 The owner decided on 2026-12-11 that the new Anubis is a brand new block and the old one is removed from the mod.
 
-- `Content/Data/CubeBlocks/CubeBlocks_Ballistics_Railguns.sbc`: subtypes `ARYXRailgunTurret` (line 8) and `ARYXRailgunTurret_NPC` (line 189), models `Models\AWERailTurret\LG_ARYXRailgunTurret_Base*.mwm` with build stages; the Ares descriptions (lines 128, 385) name "the Anubis and Artemis".
+- `Content/Data/CubeBlocks/CubeBlocks_Ballistics_Railguns.sbc`: subtypes `ARYXRailgunTurret` (line 8) and `ARYXRailgunTurret_NPC` (line 189), models `Models\AWERailTurret\LG_ARYXRailgunTurret_Base*.mwm` with build stages; the Ares descriptions (lines 128, 385) name "the Anubis and Osiris".
 - `Content/Data/BlockVariantGroups.sbc` lines 79 and 275; `Content/Data/BlueprintClasses.sbc` line 92.
 - `CoreParts/Ballistics_Railgun_Weapons.cs`: SubtypeIds at lines 26 and 35, `PartName = "Anubis Turret"` at line 71.
 - Weapon Studio data: `studio/data/curation.js`, `shipcore_groups.js`, `wc_defs_data.js`, `weapons_data.js`, `weapons_db.json`.
@@ -44,7 +44,7 @@ The owner decided on 2026-12-11 that the new Anubis is a brand new block and the
 
 1. **Elevation limits: -15 to +45 degrees**, as the Aryx turret's WeaponCore definition, so its gameplay doesn't change (the model clears -20).
 2. **Radome shell: fixed white** (`PlasticWhite`), as now; its panel lines take the block's paint (h92). Sheet `h93_radome_shell_paint.png`.
-3. **The drum's inner walls: kept.** The Artemis's `ExhaustPipe` on the slot's walls is heat tempering, or bluing, not rust (the owner). Sheet `h93_drum_slot_walls.png`.
+3. **The drum's inner walls: kept.** The Osiris's `ExhaustPipe` on the slot's walls is heat tempering, or bluing, not rust (the owner). Sheet `h93_drum_slot_walls.png`.
 4. **Mount points: the whole plate.** Four rectangles on the bottom face stepped to the footplate's outline, in metres about the block's centre (x across, y along, front -y): x +-0.78 from y -3.52 to 5.95; x +-1.59 from -1.6 to 5.6; x +-2.1 from 0 to 4.5; x +-2.6 from 1.57 to 3.43. All take in the centre cell, so Aryx turret installs attach. Sheet `h93_mount_points.png`.
 5. **Retiring the old block:** new subtypes, with the old ones hidden for backwards compatibility in this pack; only the new subtypes in the public mod (the owner). As for the Sentinel and the Thor (gvk-wiki decision 2026-12-13, Kharak Arsenal block ids): a `KharakArsenal_<Name>` player id and its `_NPC` copy, and `ARYXRailgunTurret` kept as a hidden, non-Public legacy block on the same WeaponCore definition until a season wipe. The Sentinel and the Thor kept no legacy block for their old NPC id; whether `ARYXRailgunTurret_NPC` gets one is settled in stage 2. The name (Anubis, or Anubis when the railguns move to Kharak Arsenal; Horus until the owner swapped the two names on 2026-12-20) is settled with that move. A placed legacy block keeps its type (`LargeMissileTurret`).
 6. **Inventory: on the ACCESS hatch.** A `detector_inventory` over the prow's ACCESS 01 hatch decal, outlined by a flush decal-only highlight mesh (se-dev-blender, interaction-highlights).

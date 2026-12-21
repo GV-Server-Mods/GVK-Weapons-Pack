@@ -1,4 +1,4 @@
-"""Master Stage 3 + Stage 4 Modular Builder for Artemis Fixed Railgun (GVK_ArtemisRailgun).
+"""Master Stage 3 + Stage 4 Modular Builder for Osiris Fixed Railgun (GVK_OsirisRailgun).
 
 Rebuilds the entire refined model cleanly from individual per-part builders (pipeline.md rules 1-3):
   - build_kitbash.py        (Stage 3: slimmed vanilla bottom conveyor port + side terminal keypad + detectors)
@@ -8,7 +8,7 @@ Rebuilds the entire refined model cleanly from individual per-part builders (pip
   - build_barrel.py         (Stage 4D: 3-blade railgun barrel, flank inlays, coil clamps, Emissive3 rails)
 
 Run headless via:
-    blender.exe -b --python Source/ArtemisRailgun/builders/build_all.py
+    blender.exe -b --python Source/OsirisRailgun/builders/build_all.py
 """
 import math
 import os
