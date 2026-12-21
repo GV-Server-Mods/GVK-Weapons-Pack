@@ -14,10 +14,10 @@ The Tuukka heavy missile's exhaust flame (`CoreParts/Missiles_HeavyMissile_Ammos
 
 ## Trail smoke frames
 
-Streaked GPU particles keep their animation but lose rotation, so the smoke is drawn into the atlas as frames that read well stretched along the flight path. `tools/make_smoke_frames.py` draws them into `Content/Textures/Particles/Atlas_D_Greyscaled_01.dds` (8192², BC7, 14 mips; the mod's other emitters use cells 0–63 and 137; the flame discs use 208–211, drawn by `../GriffinPlume/tools/make_plume_disc.py`, run after this script).
+Streaked GPU particles keep their animation but lose rotation, so the smoke is drawn into the atlas as frames that read well stretched along the flight path. `tools/make_smoke_frames.py` draws them into `Content/Textures/Particles/Atlas_D_Greyscaled_01.dds` (8192², BC7, 14 mips; the mod's other emitters use cells 0–63, 137 and 224–243, and every cell outside 64–127 and 144–211 that no particle uses is blank (`../ParticleAtlas/design.md` has the map); the flame discs use 208–211, drawn by `../GriffinPlume/tools/make_plume_disc.py`, run after this script).
 
 - **Streak sets A and B** (cells 144–175 and 176–207, 32 frames each): the texture's top is the thruster end. A frame starts at full width (0.85 of the cell) hard against the top and evens out to the cell's centre as it fades; streaks already look thin at spawn, so it never starts small (owner, 2026-12-21). Its envelope is smooth all round so the top and bottom don't show a pattern, and its sides wobble ±30 % so a stretched streak keeps some plume detail. Flat grey tone (0.85); the editor's color sets the shade.
-- **Billow puff sets** (B at cell 64, A at 96): round, unstreaked puffs from an earlier round, kept for the owner to switch between. Unrotated oblong puffs read as stair steps when the missile climbs, so they were dropped (owner, 2026-12-21).
+- **Billow puff sets** (B at cell 64, A at 96: the billow block 64–127): round, unstreaked puffs from an earlier round, kept for the owner to switch between. Unrotated oblong puffs read as stair steps when the missile climbs, so they were dropped (owner, 2026-12-21).
 - Frames are premultiplied (RGB = grey × density). Straight RGB draws every particle as a grey square.
 - Frame time: the shown frame is `(life − age) / frameTime` modulo the frame count, so a frame time too short for the longest-lived puff wraps it back to the first frame. The owner's save uses 0.07.
 

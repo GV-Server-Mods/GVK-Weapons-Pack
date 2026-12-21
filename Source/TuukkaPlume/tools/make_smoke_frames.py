@@ -1,4 +1,5 @@
-"""Draw the Tuukka trail smoke frames into the free cells of Atlas_D_Greyscaled_01 (16 x 16 cells of 512 px).
+"""Draw the Tuukka trail smoke frames into cells 64-127 (billows) and 144-207 (streaks) of Atlas_D_Greyscaled_01.
+The sheet is 16 x 16 cells of 512 px; every other cell is blank or used by another particle (Source/ParticleAtlas/design.md).
 
 GPU particles pick a frame by age and play each sequence once over a particle's life, so every particle of one age
 shows the same frame; a second emitter on a second set adds variety.
