@@ -316,7 +316,7 @@ namespace Scripts
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 2.6f),
                             P1 = Vector(x: 0f, y: 0f, z: 6.6f),
-                            Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 1f),
+                            Color = Color(red: 0.4f, green: 1f, blue: 2f, alpha: 1f), // glowing blue, the trail's colour
                             FactionColor = DontUse,
                             BlendType = Standard,
                             Materials = new[] { "MD_GriffinSmokeLeadIn", },
@@ -327,10 +327,10 @@ namespace Scripts
                     },
                     AdvTrails = new[]
                     {
-                        new Trail // the old trail's look (white, 5 s, fades), starting where the lead-in reaches full width
+                        new Trail // glowing blue smoke (5 s, fades), starting where the lead-in reaches full width; RGB above 1 glows
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 6.6f),
-                            Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 1f),
+                            Color = Color(red: 0.4f, green: 1f, blue: 2f, alpha: 1f),
                             FactionColor = DontUse,
                             BlendType = Standard,
                             Materials = new[] { "WeaponTrail", },
