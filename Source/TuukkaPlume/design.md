@@ -5,16 +5,17 @@ The Tuukka heavy missile's exhaust flame (`CoreParts/Missiles_HeavyMissile_Ammos
 ## Layout
 
 - **Model:** `mediumMissile01_model.mwm`, z −2.48 to +2.53 (+Z = back), about 0.48 m across. Both flame lines start at z 2.55.
-- **Outer flame:** `MD_TuukkaPlume_0..7`, 10 m long (z 2.55 to 12.55), `Width` 1.1, peach 20/10/4.5, tip jitter 0.3 m. The plume fills 0.22 of the strip at the nozzle (about the missile's width) and 0.9 at its widest, 72 % along (about 2 m across).
+- **Outer flame:** `MD_TuukkaPlume_0..7`, 10 m long (z 2.55 to 12.55), `Width` 1.1, peach 20/10/4.5, tip jitter 0.6 m. The plume fills 0.22 of the strip at the nozzle (about the missile's width) and 0.9 at its widest, 72 % along (about 2 m across).
 - **Core:** the same frames, 7.5 m long, `Width` 0.55, white-hot 40/34/26.
-- **Smoke and light:** the particle `MD_HeavyMissileSmoke` keeps its billowing smoke puffs ("side Smoke") and its light. Its own flame emitter ("Trail_Smoke") is off. The puffs stay because a line trail could start in the wrong spot once WeaponCore lets the nose drift off the flight path (owner, 2026-12-20). In hard turns the puffs spread apart, since they spawn once a tick about 4.5 m apart; in gradual turns they read as one plume. The ammo particle has `DisableCameraCulling = true`: without it WeaponCore stops the effect whenever the missile leaves the screen, so the smoke vanished and restarted each time the player looked away and back (owner, 2026-12-20).
+- **Smoke and light:** the particle `MD_HeavyMissileSmoke` keeps its launch cloud ("side Smoke": 300 puffs a second for the first 0.1 s), its trail smoke ("Trail_Smoke") and its light. Each Trail_Smoke puff used to start white-hot (emissivity 300, intensity 50), turn orange and then dark grey, so the emitter was both flame and trail. Now a puff starts invisible and fades in to dark grey (0.05, alpha 0.6) by 8 % of its life, about where the line flame ends, so the trail starts behind the flame. The particle trail stays because a line trail could start in the wrong spot once WeaponCore lets the nose drift off the flight path (owner, 2026-12-20). In hard turns the puffs spread apart, since they spawn once a tick about 4.5 m apart; in gradual turns they read as one plume. The ammo particle has `DisableCameraCulling = true`: without it WeaponCore stops the effect whenever the missile leaves the screen, so the smoke vanished and restarted each time the player looked away and back (owner, 2026-12-20).
 
 ## Flowing texture
 
 The owner liked how the particle flame looked pushed away from the missile rather than placed on it. A line is pinned to the missile, so the motion is in the texture: 8 frames, one per tick, looping every 8 ticks.
 
-- Two layers of billow noise slide away from the nozzle, 3.2 noise cells per loop (about 17 m/s along the flame). They cross-fade half a loop apart and each resets while it is invisible, so the loop has no seam. The mix is rescaled so the billows don't pulse in strength.
-- The billows move the plume's edges and its inside brightness; the overall shape stays put.
+- Billows, edge bulges and lengthwise streaks slide away from the nozzle, 4 noise cells per loop (half a cell a frame). Each is two layers that cross-fade half a loop apart, each resetting while it is invisible, so the loop has no seam. The mix is rescaled so the billows don't pulse in strength.
+- A flicker layer, different every frame, varies brightness by ±15 % and width by ±6 %.
+- The first version (billows ±30 %, starting halfway along, no streaks or flicker) looked "too even and smooth" and not animated in game (owner, 2026-12-20). Billows are now ±55 % and start near the nozzle, and edges bulge up to 45 %. The strip's outer 10 % fades out so big billows never get cut flat.
 - 1024×256 RGBA, BC7, premultiplied (RGB = shape, alpha = shape × 1.6), about 350 KB each (2.8 MB in all). A fine grain of up to one 8-bit step (triangular dither) covers the flame, since `Color` multiplies the texture up to 40× and the steps could show as rings in faint areas; empty pixels stay 0, so the strip adds no haze. Generator: `tools/make_plume.py <out_dir>`, then `texconv -f BC7_UNORM` and rename to lowercase `.dds`.
 
 ## Tuning

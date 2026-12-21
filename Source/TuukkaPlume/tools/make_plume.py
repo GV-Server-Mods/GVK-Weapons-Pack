@@ -19,7 +19,7 @@ FRAMES = 8
 FLAME_COVERAGE = 1.6
 NOZZLE_HALF_WIDTH = 0.22  # share of the strip's half-width at the nozzle: about the missile's diameter at Width 1.1
 PEAK_AT = 0.72  # share of the length where the plume is widest
-FLOW_CELLS = 3.2  # how many billow cells each layer slides back over one loop
+FLOW_CELLS = 4  # how many billow cells each layer slides back over one loop (half a cell a frame)
 
 X = np.linspace(0.0, 1.0, WIDTH)
 Y = np.linspace(-1.0, 1.0, HEIGHT)[:, None]
@@ -66,25 +66,36 @@ class PlumeNoise:
     edges_b: NoiseGrid
     billows_a: NoiseGrid
     billows_b: NoiseGrid
+    streaks_a: NoiseGrid
+    streaks_b: NoiseGrid
+    flicker: list[NoiseGrid]
 
     @classmethod
     def random(cls, rng: np.random.Generator) -> "PlumeNoise":
         return cls(NoiseGrid.random(rng, 14, 6), NoiseGrid.random(rng, 14, 6),
-                   NoiseGrid.random(rng, 18, 5), NoiseGrid.random(rng, 18, 5))
+                   NoiseGrid.random(rng, 18, 5), NoiseGrid.random(rng, 18, 5),
+                   NoiseGrid.random(rng, 5, 14), NoiseGrid.random(rng, 5, 14),
+                   [NoiseGrid.random(rng, 10, 4) for _ in range(FRAMES)])
 
 
 def plume(noise: PlumeNoise, frame: int) -> np.ndarray:
-    """Widen from nozzle width to a soft, rounded, billowing end; brightest at the nozzle."""
+    """Widen from nozzle width to a soft, rounded, billowing end; brightest at the nozzle.
+
+    Billows and lengthwise streaks flow back; a flicker layer, new each frame, keeps it from looking even."""
     edges = flowing(noise.edges_a, noise.edges_b, frame)
     billows = flowing(noise.billows_a, noise.billows_b, frame)
+    streaks = flowing(noise.streaks_a, noise.streaks_b, frame)
+    flicker = noise.flicker[frame].sample(0)
     grow = np.clip(X / PEAK_AT, 0, 1)
     half_width = NOZZLE_HALF_WIDTH + (0.9 - NOZZLE_HALF_WIDTH) * (1 - (1 - grow) ** 1.6)
-    half_width = half_width * (1 + 0.1 * X * edges[HEIGHT // 2])
+    half_width = half_width * (1 + 0.18 * X * edges[HEIGHT // 2] + 0.06 * flicker[HEIGHT // 2])
     r = np.abs(Y) / half_width[None, :]
-    body = np.clip(1 - r ** 2 + 0.25 * edges * X[None, :], 0, 1) ** 0.7
+    strip_edge = np.clip((1 - np.abs(Y)) / 0.2, 0, 1)  # billows fade before the strip's edge instead of being cut flat
+    body = np.clip(1 - r ** 2 + 0.45 * edges * X[None, :] ** 0.7, 0, 1) ** 0.7 * strip_edge
     fade_end = np.clip((1 - X) / (1 - PEAK_AT), 0, 1) ** 2.2
     brightness = (1 - 0.55 * X) * fade_end
-    mottling = 1 + 0.3 * billows * np.clip(X * 2, 0, 1)[None, :]
+    mottling = (1 + 0.55 * billows * np.clip(X * 5, 0, 1)[None, :]
+                + 0.25 * streaks * np.clip(X * 3, 0, 1)[None, :] + 0.15 * flicker)
     return np.clip(body * brightness[None, :] * mottling, 0, 1)
 
 

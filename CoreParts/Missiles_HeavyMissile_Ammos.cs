@@ -345,7 +345,7 @@ namespace Scripts
                         UseColorFade = true,
                     },
                 },
-                AdvancedLines = new AdvBillboardsDef // flame from the nozzle; the model runs -2.48 to +2.53 m (+Z = back). The particle keeps the smoke and light; its flame emitter is off
+                AdvancedLines = new AdvBillboardsDef // flame from the nozzle; the model runs -2.48 to +2.53 m (+Z = back). The particle keeps the launch smoke, trail smoke and light; its trail puffs no longer glow as flame
                 {
                     Enable = true,
                     UseModelRotation = true,
@@ -355,7 +355,7 @@ namespace Scripts
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 2.55f),
                             P1 = Vector(x: 0f, y: 0f, z: 12.55f),
-                            P1RandomOffset = 0.3f,
+                            P1RandomOffset = 0.6f, // tip flicker, 6 % of the length
                             Color = Color(red: 20f, green: 10f, blue: 4.5f, alpha: 1f),
                             FactionColor = DontUse,
                             BlendType = Standard,
