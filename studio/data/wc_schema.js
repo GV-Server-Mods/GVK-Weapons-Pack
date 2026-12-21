@@ -2782,7 +2782,7 @@ window.GVK_WC_SCHEMA = {
     "TrajectoryDef.TotalAcceleration": "0 means no limit",
     "TrailDef.AlwaysDraw": "Prevents this tracer from being culled.  Only use if you have a reason too (very long tracers/trails).",
     "TrailDef.Textures": "WeaponLaser, ProjectileTrailLine, WarpBubble, etc..",
-    "WeaponDefinition.Animations": "AryxRailgunAnims",
+    "WeaponDefinition.Animations": "AnubisTurretAnims",
     "DamageScaleDef.SelfDamage": "Whether to damage the weapon's own grid.",
     "DamageScaleDef.VoxelHitModifier": "Voxel damage multiplier; defaults to 1 if zero or less.",
     "ObjectsHitDef.MaxObjectsHit": "0 = disabled",

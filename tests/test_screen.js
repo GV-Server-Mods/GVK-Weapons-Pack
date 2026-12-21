@@ -24,7 +24,7 @@ const r = studio.run(`(() => {
   const badge = (id, k) => getWeaponSpecialtyBadge(Wid(id), ammosDb[k || getSelectableAmmos(Wid(id))[0]]);
   out.badges = {};
   for (const [id, k] of [['L__Cannon_Turret', 'LargeCalibreAmmo'], ['L__Flak_Turret', 'Ballistics_Flak'], ['L__Heavy_Laser_Turret'], ['L__SRBM_Turret'],
-    ['L__MAC_Gun'], ['L__Railgun_Turret'], ['L__LargeBlockTorpedoLauncher'], ['L__Drone_Bay'], ['L__PD_Laser'], ['L__OKIDesignator'], ['L__Chaingun_Turret']]) out.badges[id] = badge(id, k);
+    ['L__MAC_Gun'], ['L__Railgun_Anubis_Turret'], ['L__LargeBlockTorpedoLauncher'], ['L__Drone_Bay'], ['L__PD_Laser'], ['L__OKIDesignator'], ['L__Chaingun_Turret']]) out.badges[id] = badge(id, k);
   out.droneBadges = getSelectableAmmos(Wid('L__Drone_Bay')).map((k) => badge('L__Drone_Bay', k));
   out.badBadges = [];
   for (const w of getFilterableWeapons()) for (const k of getSelectableAmmos(w)) {
@@ -81,7 +81,7 @@ check('Compare list: 75 player weapons plus the placeholder, every rebuild', eq(
 check('Compare list selection is the benchmark (XFEL-H for the default Avenger)', r.bench[0] === r.bench[1] && r.bench[0] === 'L__Heavy_Laser_Turret', r.bench);
 check('Specialty badges', eq(r.badges, {
   L__Cannon_Turret: '🔩 Kinetic · Anti-Heavy ×3', L__Flak_Turret: '🎯 Anti-Missile Screen (101m)', L__Heavy_Laser_Turret: '⚡ Energy · Anti-Systems',
-  L__SRBM_Turret: '🧨 Fragments (10×)', L__MAC_Gun: '🪡 Overpen (100 blk)', L__Railgun_Turret: '🪡 Overpen (9 blk)', L__LargeBlockTorpedoLauncher: '💥 Blast (25m)',
+  L__SRBM_Turret: '🧨 Fragments (10×)', L__MAC_Gun: '🪡 Overpen (100 blk)', L__Railgun_Anubis_Turret: '🪡 Overpen (9 blk)', L__LargeBlockTorpedoLauncher: '💥 Blast (25m)',
   L__Drone_Bay: '🤖 Drone Deployment', L__PD_Laser: '🎯 Point Defense Only', L__OKIDesignator: '📡 Sensor / Utility', L__Chaingun_Turret: '🔩 Kinetic · Anti-Armor ×1.5'
 }), r.badges);
 check('Drone bay: every ammo is Drone Deployment', r.droneBadges.length > 1 && r.droneBadges.every((b) => b === '🤖 Drone Deployment'), r.droneBadges);
@@ -118,7 +118,7 @@ check('Support role: flares and sensors; PD, Odin and Loki unchanged', eq(r.role
   L__PD_Laser: 'pd', L__Heavy_Cannon_Odin_Turret: 'breaker', L__Loki_Plasma_Turret: 'artillery'
 }) && r.roleLabels.length === 9 && r.roleLabels[8] === 'Support', [r.roles, r.roleLabels]);
 check('Data Core fitted on the 15 weapons over 2 km', eq(r.dc.fitted, ['L__ARYXCycloneCannon', 'L__GVK_CycloneCannonTurret', 'L__LargeCalibreTurretType2', 'L__Cannon_Turret',
-  'L__Heavy_Cannon_Thor_Turret', 'L__Heavy_Cannon_Odin_Turret', 'L__Railgun_Turret', 'L__Loki_Plasma_Turret', 'L__Tuukka_Missile_Turret', 'L__Missile_Turret',
+  'L__Heavy_Cannon_Thor_Turret', 'L__Heavy_Cannon_Odin_Turret', 'L__Railgun_Anubis_Turret', 'L__Loki_Plasma_Turret', 'L__Tuukka_Missile_Turret', 'L__Missile_Turret',
   'L__Missile_Launcher', 'L__SRBM_Turret', 'L__LargeBlockTorpedoLauncher', 'S__SmallBlockTorpedoLauncher',
   'L__Drone_Bay']) && !r.dc.extra, r.dc);
 check('Data Core missing on the OKI Designator and the three radars (targeting over 2 km, no Data Core)',

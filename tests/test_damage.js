@@ -41,7 +41,7 @@ const r = studio.run(`(() => {
   out.he155Small = at(0, () => prof('LargeCalibreTurret', 'LargeCalibreAmmoHE').byTarget.Small.heavy);
   // Overpen badge = matrix chip
   out.badges = [badge('LargeRailgun', 'LargeRailgunSabot'), badge('SmallRailgun', 'SmallRailgunAmmo_Ares'),
-    badge('ARYXRailgunTurret', 'SmallRailgunAmmo'), badge('LargeRailgun_NPC', 'LargeRailgunSabot_NPC')];
+    badge('KharakArsenal_AnubisTurret', 'SmallRailgunAmmo'), badge('LargeRailgun_NPC', 'LargeRailgunSabot_NPC')];
   out.npcMacPen = getAmmoDamageDetailed(ammosDb.LargeRailgunSabot_NPC, 0, Wp('LargeRailgun_NPC')).penBlocks;
   out.badgeMismatch = [];
   for (const w of weaponsDb) {

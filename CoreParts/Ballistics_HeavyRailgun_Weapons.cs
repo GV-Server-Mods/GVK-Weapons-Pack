@@ -127,7 +127,7 @@ namespace Scripts {
 			{
                 HeavyRailgunAmmo,
             },
-            Animations = Harbinger_Emissive,// AryxRailgunAnims
+            Animations = Harbinger_Emissive,// AnubisTurretAnims
         };
     }
 }

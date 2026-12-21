@@ -15,12 +15,34 @@ using static Scripts.Structure.WeaponDefinition.HardPointDef.HardwareDef.Hardwar
 
 namespace Scripts {   
     partial class Parts {
-        WeaponDefinition AryxRailgunTurret => new WeaponDefinition 
+        // The Anubis (hub GVK-Settings#866). It mounts the player block, the NPC block and the hidden legacy
+        // ARYXRailgunTurret that Kharak grids placed before the new model; the old ARYXRailgunTurret_NPC is gone (owner,
+        // 2026-12-19: NPC grids use KharakArsenal_AnubisTurret_NPC). The legacy block's old model has no scope dummy, so
+        // WeaponCore aims it from its muzzle.
+        WeaponDefinition AnubisTurret => new WeaponDefinition 
 		{
             Assignments = new ModelAssignmentsDef 
             {
                 MountPoints = new[] 
 				{
+                    new MountPointDef 
+					{
+                        SubtypeId = "KharakArsenal_AnubisTurret",
+                        SpinPartId = "None",
+                        MuzzlePartId = "MissileTurretBarrels",
+                        AzimuthPartId = "MissileTurretBase1",
+                        ElevationPartId = "MissileTurretBarrels",
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef 
+					{
+                        SubtypeId = "KharakArsenal_AnubisTurret_NPC",
+                        SpinPartId = "None",
+                        MuzzlePartId = "MissileTurretBarrels",
+                        AzimuthPartId = "MissileTurretBase1",
+                        ElevationPartId = "MissileTurretBarrels",
+                        DurabilityMod = 0.5f,
+                    },
                     new MountPointDef 
 					{
                         SubtypeId = "ARYXRailgunTurret",
@@ -30,22 +52,13 @@ namespace Scripts {
                         ElevationPartId = "MissileTurretBarrels",
                         DurabilityMod = 0.5f,
                     },
-                    new MountPointDef 
-					{
-                        SubtypeId = "ARYXRailgunTurret_NPC",
-                        SpinPartId = "Boomsticks",
-                        MuzzlePartId = "MissileTurretBarrels",
-                        AzimuthPartId = "MissileTurretBase1",
-                        ElevationPartId = "MissileTurretBarrels",
-                        DurabilityMod = 0.5f,
-                    },
                 },
                 Muzzles = new [] 
 				{
-                    "muzzle_projectile_1",
+                    "muzzle_projectile_1",          // at the launch ring inside the barrel
                 },
                 Ejector = "",
-                Scope = "muzzle_projectile_1",
+                Scope = "scope",                    // the barrel tip
             },
             Targeting = new TargetingDef  
             {
@@ -68,7 +81,7 @@ namespace Scripts {
             },
             HardPoint = new HardPointDef 
             {
-                PartName = "Apollo Turret",
+                PartName = "Anubis Turret",
                 DeviateShotAngle = 0.01f,
                 AimingTolerance = 1f,
                 AimLeadingPrediction = Advanced,
@@ -118,7 +131,7 @@ namespace Scripts {
 			{
                 SmallRailgunAmmo,
             },
-            Animations = AryxRailgunAnims,
+            Animations = AnubisTurretAnims,
         };
 
         WeaponDefinition AryxRailgun => new WeaponDefinition 

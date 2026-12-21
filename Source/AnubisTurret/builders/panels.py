@@ -1,0 +1,62 @@
+"""The pedestal's panel marks as decals. They are drawn on a patch: a flat pedestal face (version A, FlatPatch) or a
+span of the turning cone (version B, revolved.ConePatch). A patch is addressed by (s, t) fractions, s across and t
+from the foot to the top.
+"""
+from common import Face
+from decals import CORNER_CUT, Decals
+
+CORNER = CORNER_CUT     # a small chamfer across each corner of a panel outline that turns 45 degrees or more. They
+                        # turned sharp for a while at the owner's word, who then asked for the chamfer on every
+                        # seam (2026-12-12)
+# Outlines in patch fractions, counter-clockwise.
+FLAT_PANEL = [(0.10, 0.07), (0.20, 0.07), (0.27, 0.19), (0.73, 0.19), (0.80, 0.07), (0.90, 0.07), (0.90, 0.93),
+              (0.70, 0.93), (0.66, 0.86), (0.34, 0.86), (0.30, 0.93), (0.10, 0.93)]
+DIAG_PANEL = [(0.10, 0.07), (0.90, 0.07), (0.90, 0.55), (0.76, 0.70), (0.76, 0.93), (0.10, 0.93)]
+FRONT_PANEL = [(0.22, 0.10), (0.78, 0.10), (0.78, 0.38), (0.89, 0.53), (0.89, 0.88), (0.77, 0.88), (0.72, 0.94),
+               (0.28, 0.94), (0.23, 0.88), (0.11, 0.88), (0.11, 0.53), (0.22, 0.38)]
+
+
+class FlatPatch:
+    """A flat quad face; mirrored swaps left and right so a panel can be handed."""
+
+    def __init__(self, face: Face, mirrored: bool = False):
+        self.face, self.mirrored = face, mirrored
+
+    def at(self, s: float, t: float):
+        return self.face.at(1 - s if self.mirrored else s, t)
+
+    def loop(self, dec: Decals, st, cut: float = 0.0, inset: float = 0.0, width: float | None = None) -> None:
+        dec.loop([self.at(s, t) for s, t in st], self.face.nrm, inset=inset, cut=cut, width=width)
+
+    def seam(self, dec: Decals, st, width: float | None = None) -> None:
+        dec.seam([self.at(s, t) for s, t in st], self.face.nrm, width=width)
+
+    def tick(self, dec: Decals, s: float, t: float, across: bool, length: float, width: float | None = None) -> None:
+        along = self.at(s + 0.05, t) - self.at(s - 0.05, t) if across else self.at(s, t + 0.05) - self.at(s, t - 0.05)
+        dec.tick(self.at(s, t), self.face.nrm, along, length, width)
+
+    def bolt(self, dec: Decals, s: float, t: float) -> None:
+        dec.bolt(self.at(s, t), self.face.nrm)
+
+    def text(self, dec: Decals, s: float, t: float, string: str, height: float) -> None:
+        up = (self.face.at(0.5, 1) - self.face.at(0.5, 0)).normalized()
+        dec.text(self.at(s, t), self.face.nrm, up, string, height)
+
+
+def flat_panel(dec: Decals, patch) -> None:
+    """A side panel: one notched outline."""
+    patch.loop(dec, FLAT_PANEL, cut=CORNER)
+
+
+def diag_panel(dec: Decals, patch) -> None:
+    """A rear quarter panel: one stepped outline."""
+    patch.loop(dec, DIAG_PANEL, cut=CORNER)
+
+
+def front_panel(dec: Decals, patch) -> None:
+    """The front panel, the drive's access cover: one keyhole outline, its stencil and a bolt inside each of its
+    four outer corners."""
+    patch.loop(dec, FRONT_PANEL, cut=CORNER)
+    patch.text(dec, 0.5, 0.80, "AZIMUTH DRIVE", 0.035)
+    for s, t in ((0.27, 0.14), (0.73, 0.14), (0.16, 0.83), (0.84, 0.83)):
+        patch.bolt(dec, s, t)

@@ -218,10 +218,10 @@ studio.run(`
       selectWeapon(thorW.id); // later checks expect Thor selected
       return out;
     })(),
-    railDps: calculateWeaponMetrics(weaponsDb.find(w => w.subtypeId === 'ARYXRailgunTurret')).sustainedDps,
-    railShotDmg: (() => { const w = weaponsDb.find(x => x.subtypeId === 'ARYXRailgunTurret'); return getAmmoDamageDetailed(ammosDb[getSelectableAmmos(w)[0] || w.ammoName]).total; })(),
+    railDps: calculateWeaponMetrics(weaponsDb.find(w => w.subtypeId === 'KharakArsenal_AnubisTurret')).sustainedDps,
+    railShotDmg: (() => { const w = weaponsDb.find(x => x.subtypeId === 'KharakArsenal_AnubisTurret'); return getAmmoDamageDetailed(ammosDb[getSelectableAmmos(w)[0] || w.ammoName]).total; })(),
     railCycle: (() => {
-      const w = weaponsDb.find(x => x.subtypeId === 'ARYXRailgunTurret');
+      const w = weaponsDb.find(x => x.subtypeId === 'KharakArsenal_AnubisTurret');
       const p = getFireCycleParams(w, ammosDb[getSelectableAmmos(w)[0] || w.ammoName], false);
       const c = computeFireCycle(p);
       return { D: p.delayUntilFire, wait: Math.max(p.reloadTicks, (p.energy || p.hybrid) ? p.chargeTicks : 0),

@@ -7,7 +7,7 @@ window.GVK_ANIMATION_DEFS = [
   "Harbinger_Emissive",
   "LargeRailgunAnimation",
   "MACTurretAnimation",
-  "AryxRailgunAnims",
+  "AnubisTurretAnims",
   "SmallRailgunAnimation",
   "Lasers_Plasma_Animations_Loki",
   "missileBattery01anim",
