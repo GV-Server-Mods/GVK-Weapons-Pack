@@ -1,4 +1,4 @@
-"""The twin sensor pod on the gun's left drum half, after move_sensor has placed and doubled the Artemis's (h95).
+"""The twin sensor pod on the gun's left drum half, after move_sensor has placed and doubled the Osiris's (h95).
 
 - The bracket (the dark base plate, the saddle bridge on it and the base's four bolts) slides 45 mm toward the box
   pod (the owner: "I want it's bracket evenly distributed", 2026-12-18). Centred on the pods' outer edges (9 mm)
@@ -28,7 +28,7 @@ LENS_DOME = ((0.35, 0.0030), (0.35, 0.0012), (0.20, 0.0004))  # the lens bulges 
                             # as the open end of a tube)
 LENS_UV = 0.50              # the lens spans this share of the texture: its glossy middle, clear of the rough ring
 BRACKET_SHIFT = 0.045       # the bracket's slide toward the box pod
-LIGHT_SIZE = (0.130, 0.016)  # the box pod's light, wide and high (the Artemis's doubled: 0.100 by 0.012)
+LIGHT_SIZE = (0.130, 0.016)  # the box pod's light, wide and high (the Osiris's doubled: 0.100 by 0.012)
 
 
 @dataclass

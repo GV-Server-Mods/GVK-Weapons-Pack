@@ -1,13 +1,13 @@
-"""Bring the Artemis gun into the Anubis scene and split it between the turret's parts.
+"""Bring the Osiris gun into the Anubis scene and split it between the turret's parts.
 
-The Artemis pre-freeze objects (live Bevel/WeightedNormal modifiers, vanilla materials) are appended, lifted by
+The Osiris pre-freeze objects (live Bevel/WeightedNormal modifiers, vanilla materials) are appended, lifted by
 Z_BORE and parented:
-  - elevation: barrel, emissive rails and the whole coaxial breech (it pitches on the Artemis trunnion axles);
+  - elevation: barrel, emissive rails and the whole coaxial breech (it pitches on the Osiris trunnion axles);
   - azimuth: the split drum (gunhouse), rear capacitor/fan booms, trunnion bearing housings, top sensor;
   - base: the slimmed vanilla bottom conveyor port and its detector (moved down to the new mount face), and a copy
     of both under the block's centre cell (h93).
 Decal objects are split per face: faces in the central channel above the channel floor ride the elevation part.
-The Artemis pedestal, the breech saddle post (the breech now hangs on its trunnions), and the subpart-borne
+The Osiris pedestal, the breech saddle post (the breech now hangs on its trunnions), and the subpart-borne
 keypad and detectors are dropped; stage 2 puts the interaction points on the base.
 """
 import math
@@ -18,7 +18,7 @@ import bpy
 import bmesh
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-from common import (ARTEMIS_BLEND, KEEN_SMOOTH, PORT_YS, PORTS, Z_BORE, Z_BOTTOM, add_smooth_by_angle,
+from common import (OSIRIS_BLEND, KEEN_SMOOTH, PORT_YS, PORTS, Z_BORE, Z_BOTTOM, add_smooth_by_angle,
                     link_vanilla_materials, unique)
 from decals import BOLT, BOLT_CLEAR, SEAM_W, SEAMS, SHARP_TURN, SUNKEN_BOLT, corner_cut, line_piece
 
@@ -32,47 +32,47 @@ AZ = ["Receiver_ArmorTrim", "Receiver_Core", "Receiver_Cowls", "Receiver_SensorA
 BASE = ["ConveyorPort_Bottom_section_1", "detector_conveyor_1"]
 DECALS = ["Decals_BoxPanelLines", "Decals_DarkPortsBoltsVents", "Decals_DrumPanelsAndBolts", "Decals_DrumSeams",
           "Decals_StencilsAndSigns", "Decals_WarningsAndLugBolts"]
-ROOT = "GVK_ArtemisRailgun"
+ROOT = "GVK_OsirisRailgun"
 CHANNEL_X = 0.535       # drum channel half-width is 0.54; blades reach 0.53
 CHANNEL_HALF = 0.545    # the channel's walls
-CHANNEL_FLOOR_Z = -0.70  # Artemis coords: breech bottom -0.51, channel floor discs from -0.905 down
-PEDESTAL_Z = -1.07       # Artemis coords: below the drum bottom (-1.06) is the dropped Artemis pedestal
-# The Artemis's bolt heads are 26 mm, the Anubis's BOLT. In the Anubis's copy those on the paintable drum grow to
+CHANNEL_FLOOR_Z = -0.70  # Osiris coords: breech bottom -0.51, channel floor discs from -0.905 down
+PEDESTAL_Z = -1.07       # Osiris coords: below the drum bottom (-1.06) is the dropped Osiris pedestal
+# The Osiris's bolt heads are 26 mm, the Anubis's BOLT. In the Anubis's copy those on the paintable drum grow to
 # BOLT, each about its centre, and slide straight away from the nearest other decal until they keep BOLT_CLEAR from
 # it. The dark ones keep their size: most stand on the booms' narrow strips, which a 45 mm head overhangs by 6 mm.
 BOLT_DECALS = ["Decals_DrumPanelsAndBolts"]
-# The Artemis lays dark bolts and handle pockets on the breech's paint, and dark lines over the barrel blades' bare
+# The Osiris lays dark bolts and handle pockets on the breech's paint, and dark lines over the barrel blades' bare
 # steel. In the Anubis's copy each decal face takes the variant of the metal under it (se-dev-blender, keen-style/
 # materials.md, "Decal variant follows the host"; the owner picked it of the h85 look test, 2026-12-17).
 HOST_VARIANTS = {("Atlas3_Darker", "PaintedMetal_Colorable"): "Atlas3_Colorable",
                  ("Atlas4_Darker", "Chrome"): "Atlas4_Chrome"}
 HOST_REACH = 0.006           # a decal's host: the first face within this of it, back along its normal (matched
                              # after the buried-face cull: under the blades' dark faces lie steel ones it takes)
-# The Artemis's panel lines are one quad per straight run, mitred where two meet. In the Anubis's copy each corner
+# The Osiris's panel lines are one quad per straight run, mitred where two meet. In the Anubis's copy each corner
 # that turns SHARP_TURN or more gets the small chamfer the Anubis's own lines have (the owner: "Can you add the small
 # chamfers on those seams on the gun body too? those 90 degree corners", 2026-12-13).
 SEAM_DECALS = ["Decals_BoxPanelLines", "Decals_DrumSeams"]
 # A chamfer reaches at most this share of either run it joins, so a short run between two cut corners keeps a
-# straight middle twice as long as their chamfers. At 0.45 the Artemis's small 45 degree cuts on the drum frame's lower
+# straight middle twice as long as their chamfers. At 0.45 the Osiris's small 45 degree cuts on the drum frame's lower
 # corners (64 mm) became four like steps and read as round beside its large cuts above (the owner: "you have an
 # inconsistent mix of faceted seam corners and non-faceted. Make it consistent", 2026-12-15).
 CHAMFER_SHARE = 0.175
 SEAM_V = (0.4834, 0.5166)   # the Atlas4 line piece's v, across a line
-# The Artemis's painted lines are that piece 17 mm across on Atlas4_Colorable. In the Anubis's copy they are the Anubis's
+# The Osiris's painted lines are that piece 17 mm across on Atlas4_Colorable. In the Anubis's copy they are the Anubis's
 # own: its paint line (decals.PAINT_LINE) on SEAMS, SEAM_W across about the same centre line (the owner: "Keen seam,
 # 37 mm", 2026-12-14). The dark ones stay.
-ARTEMIS_SEAMS = "Atlas4_Colorable"
-ARTEMIS_SEAM_W = 0.017
+OSIRIS_SEAMS = "Atlas4_Colorable"
+OSIRIS_SEAM_W = 0.017
 KEEN_V = (line_piece(SEAMS)[1], line_piece(SEAMS)[3])
 NODE = 0.002                 # line ends closer than this meet
-# The Artemis frames each drum half's round side with lines 8.5 cm in from its edges. In the Anubis's copy they stand
+# The Osiris frames each drum half's round side with lines 8.5 cm in from its edges. In the Anubis's copy they stand
 # 5 cm in, as the cone's lines do from theirs (the owner: "I want those seam lines on the cone and on the gun to have
 # the same distance from edges and features", then "5 cm, as the cone", 2026-12-14), the uprights over the cone's
-# front seams; the bolts just inside a line move with it. In Artemis coordinates, degrees from the front each way.
+# front seams; the bolts just inside a line move with it. In Osiris coordinates, degrees from the front each way.
 DRUM_AXIS_Y = 2.5
 DRUM_SIDE_R = 1.2475         # the drum's 1.246 and the decals' 1.5 mm lift
 DRUM_ON = 0.004              # a decal corner this close to that radius lies on the round side
-# The Artemis's booms (Prongs_Hull) run into the drum's rear with their flat sides tangent to its round side, at its
+# The Osiris's booms (Prongs_Hull) run into the drum's rear with their flat sides tangent to its round side, at its
 # 1.246 m radius, from the tangent line back: over the drum's first 7 cm facet the boom's side lay under 1.5 mm off
 # it and flickered (z-fight scan, h76). In the Anubis's copy, that facet is sunk DRUM_SINK into the boom wherever the
 # boom's flat side covers it, over a DRUM_SINK_RIM slope, so the buried-face cull takes it; the drum and the boom look
@@ -85,18 +85,18 @@ DRUM_ROWS = ((0.345, 0.38), (-0.945, -0.98))        # the top and bottom lines: 
 DRUM_UPRIGHTS = ((29.70, 28.0), (150.30, 152.0))    # the front and rear lines, 5.04 cm from the canyon's corners
 DRUM_LINE = 0.0105           # a corner this close to a line's middle is on it (half its 17 mm and 2 mm)
 DRUM_BOLT_IN = 0.10          # a bolt this close inside a line moves with it
-# The Artemis's armour trim folds 6 degrees between wide flat faces and shades the fold smooth, a soft gradient across
-# them (the skill's shading_check: "flat-face tilt/soft fold", on the Artemis's own file too). The Anubis's copy marks
+# The Osiris's armour trim folds 6 degrees between wide flat faces and shades the fold smooth, a soft gradient across
+# them (the skill's shading_check: "flat-face tilt/soft fold", on the Osiris's own file too). The Anubis's copy marks
 # each such fold beside a wide face sharp. Wide as shading_check counts it: over WIDE_AREA and WIDE_ACROSS across.
 # The blades fault the same way, but their smoothing runs on round each corner through near-flat faces, so there
-# every fold of SOFT_FOLD is made sharp (the owner, on leaving them as the Artemis has them: "why would you assume a
+# every fold of SOFT_FOLD is made sharp (the owner, on leaving them as the Osiris has them: "why would you assume a
 # block that isn't even done yet is correct?", then "do the fixes", 2026-12-13).
 SOFT_FOLD_PARTS = {"Receiver_ArmorTrim": True, "Barrel_ThreeBlades": False}    # part: only folds beside a wide face
 SOFT_FOLD = (3.5, 30.0)      # degrees
-PORT_YELLOW_UPM = 0.70       # the conveyor port frame's yellow, UV per metre: the Artemis's remapped vanilla port had
+PORT_YELLOW_UPM = 0.70       # the conveyor port frame's yellow, UV per metre: the Osiris's remapped vanilla port had
                              # 0.83, Keen's frames 0.52 to 0.72 (keen_check; the owner's pick, 2026-12-13)
 WIDE_AREA, WIDE_ACROSS = 0.01, 0.04
-# Artemis decals mapped off their piece's own proportions (the skill's keen_check: "decal stretch"), squared in the
+# Osiris decals mapped off their piece's own proportions (the skill's keen_check: "decal stretch"), squared in the
 # Anubis's copy. Each entry: object, the piece's uv box, and how: "shrink" the face along its long-texel side about its
 # centre, "grow" it across (v) about its centre line, so a code laid over several faces stays one line, or "narrow" a
 # piece laid round a curve in strips across (u) toward its middle, along its own curved sheet.
@@ -108,13 +108,13 @@ SQUARE_TEXELS = [
     ("Decals_DrumPanelsAndBolts", (0.0049, 0.4429, 0.0586, 0.6826), "narrow"),   # Atlas3 #20 tall slots, 0.60
 ]
 SQUARE_WITHIN = 0.05         # texels this close to square are left as they are
-# The cowls' vents: the Artemis lays the slatted vent (Atlas3 #24, 236 x 492 px) along runs of quads round the cowl
+# The cowls' vents: the Osiris lays the slatted vent (Atlas3 #24, 236 x 492 px) along runs of quads round the cowl
 # tops' curved edge, stretched 3 times on its 314 mm runs and 1.3 times on its 136 mm ones. They are laid again as the
-# vent grille (Decals #30) the Artemis lays round the cowls' inner curve, whole slots in rows along each run at about
+# vent grille (Decals #30) the Osiris lays round the cowls' inner curve, whole slots in rows along each run at about
 # that grille's scale (the owner: "Can you make these cowl vents just use the grated catwalk texture thats already
 # right there?").
 SLATTED_VENT = (0.6924, 0.4424, 0.8076, 0.6826)
-GRILLE_HOST = "Decals_WarningsAndLugBolts"     # the Artemis decals that carry the grille, and its material
+GRILLE_HOST = "Decals_WarningsAndLugBolts"     # the Osiris decals that carry the grille, and its material
 GRILLE_MATERIAL = "Decals"
 ATLAS_PX = 2048
 GRILLE_CORNER = (1472, 384)     # #30's top left corner on its atlas, px from the atlas's top left
@@ -128,7 +128,7 @@ GRILLE_SCALE = 0.000814         # metres per px on the cowls' inner curve
 @dataclass
 class _Line:
     """One straight run of a panel line: its face and, at each end (lower u first), its two corners as (point, uv),
-    lower v first, in Artemis coordinates."""
+    lower v first, in Osiris coordinates."""
     face: bmesh.types.BMFace
     ends: list[list[tuple[Vector, Vector]]]
     nrm: Vector
@@ -150,12 +150,12 @@ class _Line:
 
 
 def _in_saddle(c):
-    """Breech saddle post, its struts and centre trim (Artemis coords): replaced by the trunnion hanging."""
+    """Breech saddle post, its struts and centre trim (Osiris coords): replaced by the trunnion hanging."""
     return abs(c.x) < 0.30 and -0.93 < c.z < -0.35 and 2.15 < c.y < 2.85
 
 
 def _in_channel_floor(c):
-    """The drum's floor between its halves and the flange the saddle post stood on (Artemis coords): an open shell
+    """The drum's floor between its halves and the flange the saddle post stood on (Osiris coords): an open shell
     that showed its inside where the breech pit cuts it. The Anubis builds it closed (Az_ChannelFloor)."""
     return abs(c.x) < CHANNEL_HALF and -1.07 < c.z < -0.88 and 1.5 < c.y < 3.0
 
@@ -179,7 +179,7 @@ def _is_bolt(face, uv) -> bool:
 
 
 def _other_decals(objs, world) -> BVHTree:
-    """Every Artemis decal face but the bolt heads, in Artemis coordinates."""
+    """Every Osiris decal face but the bolt heads, in Osiris coordinates."""
     verts, polys = [], []
     for n in DECALS:
         bm = bmesh.new()
@@ -226,7 +226,7 @@ def _bevelled(edge, bevel, weight) -> bool:
 
 
 def _keen_shading(ob) -> None:
-    """Shade a part as finalize does: unmark the Artemis's hard edges that its bevel replaces or that fold under
+    """Shade a part as finalize does: unmark the Osiris's hard edges that its bevel replaces or that fold under
     KEEN_SMOOTH, and let Smooth by Angle, ahead of the weighted normals, mark the finished mesh by angle."""
     bevel = next((m for m in ob.modifiers if m.type == 'BEVEL'), None)
     bm = bmesh.new()
@@ -454,7 +454,7 @@ def _square_texels(objs) -> None:
 
 
 def _match_bolts(objs, world) -> None:
-    """The Artemis's bolt heads grown to BOLT and slid clear of the lines beside them (BOLT_CLEAR)."""
+    """The Osiris's bolt heads grown to BOLT and slid clear of the lines beside them (BOLT_CLEAR)."""
     others = _other_decals(objs, world)
     need = BOLT / 2 + BOLT_CLEAR
     for n in BOLT_DECALS:
@@ -584,7 +584,7 @@ def _cut_corner(a: _Line, ea: int, b: _Line, eb: int) -> list[Corner] | None:
 
 
 def _add_face(bm, uv, inv: Matrix, corners: list[Corner], nrm: Vector, like) -> None:
-    """A new face like an old one on corners (Artemis coordinates), wound to face nrm."""
+    """A new face like an old one on corners (Osiris coordinates), wound to face nrm."""
     pts = [p for p, _ in corners]
     if sum((p.cross(q) for p, q in zip(pts, pts[1:] + pts[:1])), Vector()).dot(nrm) < 0:
         corners = corners[::-1]
@@ -721,15 +721,15 @@ def _widen(f, uv, factor: float) -> bool:
 
 
 def _keen_lines(objs) -> None:
-    """The Artemis's painted lines redrawn as the Anubis's paint line, SEAM_W across."""
+    """The Osiris's painted lines redrawn as the Anubis's paint line, SEAM_W across."""
     seams = bpy.data.materials[SEAMS]
     for n in SEAM_DECALS:
         me = objs[n].data
         names = [m.name.split(".")[0] if m else "" for m in me.materials]
-        if ARTEMIS_SEAMS not in names:
+        if OSIRIS_SEAMS not in names:
             continue
-        source = names.index(ARTEMIS_SEAMS)
-        if SEAMS == ARTEMIS_SEAMS:
+        source = names.index(OSIRIS_SEAMS)
+        if SEAMS == OSIRIS_SEAMS:
             target = source
         else:
             me.materials.append(seams)
@@ -739,7 +739,7 @@ def _keen_lines(objs) -> None:
         uv = bm.loops.layers.uv.active
         faces = [f for f in bm.faces if f.material_index == source and _on_band(f, uv, SEAM_V)]
         bmesh.ops.split_edges(bm, edges=unique(e for f in faces for e in f.edges))
-        widened = sum(_widen(f, uv, SEAM_W / ARTEMIS_SEAM_W) for f in faces)
+        widened = sum(_widen(f, uv, SEAM_W / OSIRIS_SEAM_W) for f in faces)
         for f in faces:
             for loop in f.loops:
                 share = (loop[uv].uv.y - SEAM_V[0]) / (SEAM_V[1] - SEAM_V[0])
@@ -751,7 +751,7 @@ def _keen_lines(objs) -> None:
 
 
 def _chamfer_seams(objs, world) -> None:
-    """The Artemis panel lines' sharp corners cut off as on the Anubis's own lines."""
+    """The Osiris panel lines' sharp corners cut off as on the Anubis's own lines."""
     for n in SEAM_DECALS:
         bm = bmesh.new()
         bm.from_mesh(objs[n].data)
@@ -796,7 +796,7 @@ def _second_port(objs: dict, col, move: Matrix, world: dict) -> None:
 
 def import_gun(col, base_root, az_root, el_root):
     names = ELEV + AZ + BASE + DECALS + [ROOT]
-    with bpy.data.libraries.load(ARTEMIS_BLEND, link=False) as (src, dst):
+    with bpy.data.libraries.load(OSIRIS_BLEND, link=False) as (src, dst):
         dst.objects = [n for n in names if n in src.objects]
     objs = {o.name: o for o in dst.objects if o is not None}
     for o in objs.values():
@@ -804,7 +804,7 @@ def import_gun(col, base_root, az_root, el_root):
     bpy.context.view_layer.update()
     world = {n: o.matrix_world.copy() for n, o in objs.items()}
 
-    # Saddle post, channel floor and pedestal decals go first, in Artemis coordinates.
+    # Saddle post, channel floor and pedestal decals go first, in Osiris coordinates.
     _keep_faces(objs["Receiver_Core"], lambda c: not _in_saddle(c) and not _in_channel_floor(c))
     _keep_faces(objs["Receiver_ArmorTrim"], lambda c: not _in_saddle(c))
     for n in DECALS:
