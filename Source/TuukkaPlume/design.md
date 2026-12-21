@@ -13,13 +13,14 @@ The Tuukka heavy missile's exhaust flame (`CoreParts/Missiles_HeavyMissile_Ammos
 
 The owner liked how the particle flame looked pushed away from the missile rather than placed on it. A line is pinned to the missile, so the motion is in the texture: 8 frames, one per tick, looping every 8 ticks.
 
-- Billows, edge bulges and lengthwise streaks slide away from the nozzle, 4 noise cells per loop (half a cell a frame). Each is two layers that cross-fade half a loop apart, each resetting while it is invisible, so the loop has no seam. The mix is rescaled so the billows don't pulse in strength.
-- A flicker layer, different every frame, varies brightness by ±15 % and width by ±6 %.
-- The first version (billows ±30 %, starting halfway along, no streaks or flicker) looked "too even and smooth" and not animated in game (owner, 2026-12-20). Billows are now ±55 % and start near the nozzle, and edges bulge up to 45 %. The strip's outer 10 % fades out so big billows never get cut flat.
+- The flame is drawn as fast exhaust: thin streaks along its length (noise 3 cells long × 30 across, ±60 % brightness, also raggedizing the sides), long billows (6 × 9 cells, ±30 %), nearly straight sides, and a tail where the streaks end at different lengths. Round, puffy billows (18 × 5 cells) animated fine but "don't convey high velocity" at 250 m/s (owner, 2026-12-20).
+- Everything slides away from the nozzle half a cell a frame, so longer cells flow faster: about 50 m/s for the billows and 100 m/s for the streaks (the round billows flowed about 17 m/s). Each noise is two layers that cross-fade half a loop apart, each resetting while it is invisible, so the loop has no seam. The mix is rescaled so it doesn't pulse in strength.
+- A flicker layer, different every frame, varies brightness by ±12 % and width by ±4 %.
+- Earlier rounds: billows ±30 % starting halfway along looked "too even and smooth" (owner, 2026-12-20). The strip's outer 10 % across and last 8 % along fade out, so nothing gets cut flat.
 - 1024×256 RGBA, BC7, premultiplied (RGB = shape, alpha = shape × 1.6), about 350 KB each (2.8 MB in all). A fine grain of up to one 8-bit step (triangular dither) covers the flame, since `Color` multiplies the texture up to 40× and the steps could show as rings in faint areas; empty pixels stay 0, so the strip adds no haze. Generator: `tools/make_plume.py <out_dir>`, then `texconv -f BC7_UNORM` and rename to lowercase `.dds`.
 
 ## Tuning
 
 - **Length:** the lines' `P1` z. **Thickness:** `Width`. **Brightness and tint:** `Color`.
-- **Flow speed:** `FLOW_CELLS` in the generator (more = faster; past about 0.5 cell a frame it strobes).
+- **Flow speed:** longer noise cells along the flame in `PlumeNoise.random`; `FLOW_CELLS` past 4 (half a cell a frame) strobes.
 - **Smoke puffs and light:** in Digi's particle editor.
