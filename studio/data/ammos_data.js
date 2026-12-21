@@ -6637,7 +6637,7 @@ const BUNDLED_AMMOS_DATA = {
     "graphics": {
       "visualProbability": 1,
       "tracer": {
-        "enable": true,
+        "enable": false,
         "length": 20,
         "width": 0.6,
         "color": {

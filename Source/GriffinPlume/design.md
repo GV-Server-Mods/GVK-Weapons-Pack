@@ -17,6 +17,10 @@ The rocket flame on the Griffin missiles (Griffin HE and Griffin Straight, `Core
   - **Timing:** `Length` 30 s with `Loop` off. That outlasts the Griffin's 20 s life, and key times are seconds, so the fade plays once. WeaponCore plays the effect only while the missile is on screen (it restarts when the missile comes back on screen), and the effect stops drawing beyond 1,200 m.
   - **Launch smoke:** the owner also turned off the light inside `MD_GriffinLaunchSmoke`, a strong red light at intensity 50.
   - **Tuning:** tune lights in the particle editor in game, not by numbers. Agent-picked values were too bright, with a hard edge, and then too soft.
+- **Harpoon torpedo** (`CoreParts/Missiles_Torpedo_Ammos.cs`, owner, 2026-12-20: "same issues and fixes as the griffin", "in the torpedo colors"): the same textures and setup, scaled 1.6× for Keen's `Torpedo_Heavy` model, which is centred on its origin and runs z −2.4 to +2.4, about 0.7 m across.
+  - **Flame:** outer flame z 2.45 to 8.25, `Width` 0.48, blue 7/16/24; core z 2.45 to 6.45, `Width` 0.35, white-cyan 24/34/40.
+  - **Smoke:** it keeps the old trail's white glow (color 1/1/1, 300 ticks). The lead-in runs z 2.6 to 6.6, and the trail starts there, `Width` 1.
+  - **Light:** `MD_HarpoonFlameLight` is the owner's Griffin light with color 0.3/0.65/1, at `Offset` z 3. It replaced `MD_BulletGlowBigBlue` (range 50, intensity 200).
 - **Why not a tracer:** a WeaponCore tracer starts at the projectile's origin, which is this model's nose, so it ran through the body. A tracer also stretches with speed.
 
 ## Textures

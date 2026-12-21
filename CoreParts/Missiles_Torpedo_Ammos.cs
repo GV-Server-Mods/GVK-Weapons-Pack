@@ -34,6 +34,8 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Trace
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
+using static VRageRender.MyBillboard.BlendTypeEnum;
 
 namespace Scripts
 {
@@ -232,8 +234,8 @@ namespace Scripts
                 {
                     Ammo = new ParticleDef
                     {
-                        Name = "MD_BulletGlowBigBlue",
-                        Offset = Vector(x: 0, y: 0, z: 0),
+                        Name = "MD_HarpoonFlameLight", // blue copy of the Griffin's flame light; plays while the torpedo is on screen
+                        Offset = Vector(x: 0, y: 0, z: 3f), // just behind the nozzle (Keen's Torpedo_Heavy runs z -2.4 to +2.4, +Z = back)
                         Extras = new ParticleOptionDef
                         {
                             Scale = 1,
@@ -258,7 +260,7 @@ namespace Scripts
 					DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
-                        Enable = true,
+                        Enable = false, // replaced by AdvancedLines: a tracer starts at the model's centre and runs through the body
                         Length = 20f,
                         Width = 0.6f,
                         Color = Color(red: 9f, green: 21f, blue: 30f, alpha: 1f),
@@ -268,7 +270,7 @@ namespace Scripts
                     },
                     Trail = new TrailDef
                     {
-                        Enable = true,
+                        Enable = false, // replaced by AdvancedLines
 						AlwaysDraw = true,
 						Textures = new[] {"WeaponTrail",},
                         DecayTime = 300,
@@ -279,8 +281,69 @@ namespace Scripts
                         UseColorFade = true,
                     },
                 },
+                AdvancedLines = new AdvBillboardsDef // the Griffin's flame and smoke (Source/GriffinPlume), scaled 1.6x for the torpedo and colored blue; the nozzle is at z 2.4 (+Z = back)
+                {
+                    Enable = true,
+                    UseModelRotation = true,
+                    AdvLines = new[]
+                    {
+                        new Line // outer flame: blue plume that tapers to a point; Materials steps one entry per tick, so 4 frames at 2 ticks each
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.45f),
+                            P1 = Vector(x: 0f, y: 0f, z: 8.25f),
+                            P1RandomOffset = 0.4f,
+                            Color = Color(red: 7f, green: 16f, blue: 24f, alpha: 1f), // kept below the core so the diamonds stand out
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_GriffinPlume_0", "MD_GriffinPlume_0", "MD_GriffinPlume_1", "MD_GriffinPlume_1", "MD_GriffinPlume_2", "MD_GriffinPlume_2", "MD_GriffinPlume_3", "MD_GriffinPlume_3", },
+                            Width = 0.48f, // half the plume's widest point; the nozzle end is a third of it
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                        new Line // core: white-cyan shock diamonds; no tip jitter so the diamonds stay put
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.45f),
+                            P1 = Vector(x: 0f, y: 0f, z: 6.45f),
+                            Color = Color(red: 24f, green: 34f, blue: 40f, alpha: 1f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_GriffinShockCore_0", "MD_GriffinShockCore_0", "MD_GriffinShockCore_1", "MD_GriffinShockCore_1", "MD_GriffinShockCore_2", "MD_GriffinShockCore_2", "MD_GriffinShockCore_3", "MD_GriffinShockCore_3", },
+                            Width = 0.35f,
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                        new Line // smoke lead-in: fades in and widens from the nozzle to the trail's start, hiding the trail's hard square end; Color and Width match the trail. WeaponCore has no age gate for lines, so at launch it draws behind the launcher too: kept short (4 m) for that
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.6f),
+                            P1 = Vector(x: 0f, y: 0f, z: 6.6f),
+                            Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 1f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_GriffinSmokeLeadIn", },
+                            Width = 1f,
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                    },
+                    AdvTrails = new[]
+                    {
+                        new Trail // the old trail's look (white, 5 s, fades), starting where the lead-in reaches full width
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 6.6f),
+                            Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 1f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "WeaponTrail", },
+                            Width = 1f,
+                            WidthFade = false,
+                            ColorFade = true,
+                            DelayBetweenSpawns = 1,
+                            TimeRendered = 300,
+                        },
+                    },
+                },
             },
-            AmmoAudio = new AmmoAudioDef 
+            AmmoAudio = new AmmoAudioDef
 			{
                 TravelSound = "MXA_Archer_Travel",
                 HitSound = "HWR_FireyExplosion",
