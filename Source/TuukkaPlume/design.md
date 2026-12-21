@@ -1,0 +1,24 @@
+# Tuukka flame
+
+The Tuukka heavy missile's exhaust flame (`CoreParts/Missiles_HeavyMissile_Ammos.cs`, hub GVK-Settings#893). The owner asked for a long, bright, white-to-peach solid-motor plume like a real anti-air missile's, with no shock diamonds (2026-12-20). The Griffin's flame is in `../GriffinPlume/design.md`; the shader and WeaponCore rules there apply here too.
+
+## Layout
+
+- **Model:** `mediumMissile01_model.mwm`, z −2.48 to +2.53 (+Z = back), about 0.48 m across. Both flame lines start at z 2.55.
+- **Outer flame:** `MD_TuukkaPlume_0..7`, 10 m long (z 2.55 to 12.55), `Width` 1.1, peach 20/10/4.5, tip jitter 0.3 m. The plume fills 0.22 of the strip at the nozzle (about the missile's width) and 0.9 at its widest, 72 % along (about 2 m across).
+- **Core:** the same frames, 7.5 m long, `Width` 0.55, white-hot 40/34/26.
+- **Smoke and light:** the particle `MD_HeavyMissileSmoke` keeps its billowing smoke puffs ("side Smoke") and its light. Its own flame emitter ("Trail_Smoke") is off. The puffs stay because a line trail could start in the wrong spot once WeaponCore lets the nose drift off the flight path (owner, 2026-12-20). In hard turns the puffs spread apart, since they spawn once a tick about 4.5 m apart; in gradual turns they read as one plume.
+
+## Flowing texture
+
+The owner liked how the particle flame looked pushed away from the missile rather than placed on it. A line is pinned to the missile, so the motion is in the texture: 8 frames, one per tick, looping every 8 ticks.
+
+- Two layers of billow noise slide away from the nozzle, 3.2 noise cells per loop (about 17 m/s along the flame). They cross-fade half a loop apart and each resets while it is invisible, so the loop has no seam. The mix is rescaled so the billows don't pulse in strength.
+- The billows move the plume's edges and its inside brightness; the overall shape stays put.
+- 1024×256 RGBA, BC7, premultiplied (RGB = shape, alpha = shape × 1.6), about 350 KB each (2.8 MB in all). Generator: `tools/make_plume.py <out_dir>`, then `texconv -f BC7_UNORM` and rename to lowercase `.dds`.
+
+## Tuning
+
+- **Length:** the lines' `P1` z. **Thickness:** `Width`. **Brightness and tint:** `Color`.
+- **Flow speed:** `FLOW_CELLS` in the generator (more = faster; past about 0.5 cell a frame it strobes).
+- **Smoke puffs and light:** in Digi's particle editor.

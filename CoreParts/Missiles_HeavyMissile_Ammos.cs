@@ -34,6 +34,8 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Trace
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
+using static VRageRender.MyBillboard.BlendTypeEnum;
 
 namespace Scripts
 {
@@ -340,6 +342,39 @@ namespace Scripts
                         CustomWidth = 0.5f,
                         UseWidthVariance = false,
                         UseColorFade = true,
+                    },
+                },
+                AdvancedLines = new AdvBillboardsDef // flame from the nozzle; the model runs -2.48 to +2.53 m (+Z = back). The particle keeps the smoke and light; its flame emitter is off
+                {
+                    Enable = true,
+                    UseModelRotation = true,
+                    AdvLines = new[]
+                    {
+                        new Line // outer flame: 10 m peach plume that widens and billows; 8 frames, one per tick, with billows flowing back
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.55f),
+                            P1 = Vector(x: 0f, y: 0f, z: 12.55f),
+                            P1RandomOffset = 0.3f,
+                            Color = Color(red: 20f, green: 10f, blue: 4.5f, alpha: 1f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_TuukkaPlume_0", "MD_TuukkaPlume_1", "MD_TuukkaPlume_2", "MD_TuukkaPlume_3", "MD_TuukkaPlume_4", "MD_TuukkaPlume_5", "MD_TuukkaPlume_6", "MD_TuukkaPlume_7", },
+                            Width = 1.1f, // half-width of the strip; the plume fills 0.22 of it at the nozzle and 0.9 at its widest (about 2 m)
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                        new Line // core: white-hot centre, same frames, three quarters the length and half the width
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.55f),
+                            P1 = Vector(x: 0f, y: 0f, z: 10.05f),
+                            Color = Color(red: 40f, green: 34f, blue: 26f, alpha: 1f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_TuukkaPlume_0", "MD_TuukkaPlume_1", "MD_TuukkaPlume_2", "MD_TuukkaPlume_3", "MD_TuukkaPlume_4", "MD_TuukkaPlume_5", "MD_TuukkaPlume_6", "MD_TuukkaPlume_7", },
+                            Width = 0.55f,
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
                     },
                 },
             },
