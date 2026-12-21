@@ -451,7 +451,7 @@
               </ValueVector3>
             </Property>
             <Property AnimationType="Const" Name="Array offset" Type="Int">
-              <ValueInt>137</ValueInt>
+              <ValueInt>112</ValueInt>
             </Property>
             <Property AnimationType="Const" Name="Array modulo" Type="Int">
               <ValueInt>1</ValueInt>
@@ -687,7 +687,7 @@
               <Keys />
             </Property>
             <Property AnimationType="Const" Name="Material" Type="MyTransparentMaterial">
-              <ValueString>Atlas_D_Greyscaled_01</ValueString>
+              <ValueString>Atlas_E_01</ValueString>
             </Property>
             <Property AnimationType="Const" Name="OIT weight factor" Type="Float">
               <ValueFloat>1</ValueFloat>
@@ -3034,7 +3034,7 @@
               </ValueVector3>
             </Property>
             <Property AnimationType="Const" Name="Array offset" Type="Int">
-              <ValueInt>9</ValueInt>
+              <ValueInt>28</ValueInt>
             </Property>
             <Property AnimationType="Const" Name="Array modulo" Type="Int">
               <ValueInt>0</ValueInt>

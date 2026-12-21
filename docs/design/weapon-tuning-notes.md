@@ -38,7 +38,7 @@ Why some values in the CoreParts definitions are what they are. These notes were
 
 ## Smart missile steering
 
-`MaxLateralThrust` is 0.99 on the Tuukka HE (`Missiles_HeavyMissile_Ammos.cs`), the Longsword MIRV (`Missiles_Siege_Ammos.cs`) and Griffin HE (Straight) (`Missiles_LightMissile_Ammo.cs`); it was 1 until 2026-12-20 (hub GVK-Settings#893). On the Workshop WeaponCore (`0b0b547`) the field is a turn limit in radians per tick: with `SteeringLimit = 0`, a value of 1 or more leaves the round with no thrust or steering after launch. Keep it under 1 on any Smart ammo with `SteeringLimit = 0` (se-dev-weaponcore `references/quirks.md` §8). The other missiles, torpedoes and drones already sit below 1 (0.5 to 0.8).
+`MaxLateralThrust` is 0.99 on the Tuukka HE (`Missiles_HeavyMissile_Ammos.cs`), the Longsword MIRV (`Missiles_Siege_Ammos.cs`) and Griffin HE (Straight) (`Missiles_LightMissile_Ammo.cs`); it was 1 until 2026-12-20 (hub GVK-Settings#893). Workshop WeaponCore `0b0b547`/`edc89ad` briefly made it a turn limit in radians per tick, so 1 or more stalled a round with `SteeringLimit = 0`; `4da52ab` (live 2026-12-21) reverted that, so the field works as on master again and no under-1 rule applies (se-dev-weaponcore `references/quirks.md` §8). The 0.99 values can stay. The new build drops Smart ammo without `DegreesPerSecLimit` (field 29) to 1 m/s at its speed cap (`Projectiles/Projectile.cs:924`, hub GVK-Settings#896). The other missiles, torpedoes and drones already sit below 1 (0.5 to 0.8).
 
 ## Shared definitions
 
