@@ -33,7 +33,9 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Facti
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
+using static VRageRender.MyBillboard.BlendTypeEnum;
 
 namespace Scripts
 {
@@ -115,10 +117,10 @@ namespace Scripts
 				TotalAcceleration = 0,
 				Smarts = new SmartsDef
                 {
-                    SteeringLimit = 0,
+                    SteeringLimit = 90, // advanced steering: the nose follows the flight path (WC edc89ad); below 90 the weave eats the turn
                     Inaccuracy = 15f,
                     Aggressiveness = 3f,
-                    MaxLateralThrust = 0.5,
+                    MaxLateralThrust = 0.08, // not read while SteeringLimit > 0
                     NavAcceleration = 0,
                     TrackingDelay = 20,
                     AccelClearance = false,
@@ -150,12 +152,12 @@ namespace Scripts
                 {
 					Ammo = new ParticleDef
                     {
-                        Name = "", // MD_GriffinTrailSmoke
-                        Offset = Vector(x: 0, y: 0, z: 0f),
+                        Name = "MD_GriffinFlameLight", // flickering orange point light only; plays while the missile is on screen
+                        Offset = Vector(x: 0, y: 0, z: 3f), // just behind the nozzle (model runs 0 to 2.44 m behind its origin, +Z = back)
 						DisableCameraCulling = false,
                         Extras = new ParticleOptionDef
                         {
-                            Scale = 0.5f,
+                            Scale = 1f,
                         },
                     },
                     Hit = new ParticleDef
@@ -178,7 +180,7 @@ namespace Scripts
 					DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
-                        Enable = true,
+                        Enable = false, // replaced by AdvancedLines: a tracer starts at the model's nose and runs through the body
                         Length = 10f,
                         Width = 0.3f,
                         Color = Color(red: 30f, green: 6f, blue: 1.5f, alpha: 1f),
@@ -187,7 +189,7 @@ namespace Scripts
                     },
                     Trail = new TrailDef
                     {
-                        Enable = true,
+                        Enable = false, // replaced by AdvancedLines
 						AlwaysDraw = false,
 						Textures = new[] {"WeaponTrail",},
                         DecayTime = 60,
@@ -196,6 +198,67 @@ namespace Scripts
                         CustomWidth = 1.5f,
                         UseWidthVariance = false,
                         UseColorFade = true,
+                    },
+                },
+                AdvancedLines = new AdvBillboardsDef // flame and smoke start at the nozzle; the model runs 0 to 2.44 m behind its origin (+Z = back)
+                {
+                    Enable = true,
+                    UseModelRotation = true,
+                    AdvLines = new[]
+                    {
+                        new Line // outer flame: orange plume that tapers to a point; Materials steps one entry per tick, so 4 frames at 2 ticks each
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.45f),
+                            P1 = Vector(x: 0f, y: 0f, z: 6.05f),
+                            P1RandomOffset = 0f, // no tip wobble (owner, 2026-12-21)
+                            Color = Color(red: 24f, green: 8f, blue: 1.2f, alpha: 1f), // kept below the core so the diamonds stand out
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_GriffinPlume_0", "MD_GriffinPlume_0", "MD_GriffinPlume_1", "MD_GriffinPlume_1", "MD_GriffinPlume_2", "MD_GriffinPlume_2", "MD_GriffinPlume_3", "MD_GriffinPlume_3", },
+                            Width = 0.3f, // half the plume's widest point; the nozzle end is a third of it
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                        new Line // core: white-hot shock diamonds; no tip jitter so the diamonds stay put
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.45f),
+                            P1 = Vector(x: 0f, y: 0f, z: 4.95f),
+                            Color = Color(red: 40f, green: 32f, blue: 10f, alpha: 1f), // little blue: where it overlaps the orange flame, more blue glows pink
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_GriffinShockCore_0", "MD_GriffinShockCore_0", "MD_GriffinShockCore_1", "MD_GriffinShockCore_1", "MD_GriffinShockCore_2", "MD_GriffinShockCore_2", "MD_GriffinShockCore_3", "MD_GriffinShockCore_3", },
+                            Width = 0.22f,
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                        new Line // smoke lead-in: fades in and widens from the nozzle to the trail's start, hiding the trail's hard square end; Color and Width match the trail. WeaponCore has no age gate for lines, so at launch it draws behind the launcher too: kept short (2.5 m) for that
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.6f),
+                            P1 = Vector(x: 0f, y: 0f, z: 5.1f),
+                            Color = Color(red: 0.1f, green: 0.075f, blue: 0.075f, alpha: 0.75f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_GriffinSmokeLeadIn", },
+                            Width = 1f,
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                    },
+                    AdvTrails = new[]
+                    {
+                        new Trail // smoke, starting where the lead-in reaches full width; thinner and longer (owner, 2026-12-20): Width 1.5 to 1, 60 to 120 ticks
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 5.1f),
+                            Color = Color(red: 0.1f, green: 0.075f, blue: 0.075f, alpha: 0.75f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "WeaponTrail", },
+                            Width = 1f,
+                            WidthFade = false,
+                            ColorFade = true,
+                            DelayBetweenSpawns = 1,
+                            TimeRendered = 120,
+                        },
                     },
                 },
             },
@@ -223,7 +286,7 @@ namespace Scripts
                 missile.Trajectory.AccelPerSec = 225f;
                 missile.Trajectory.Smarts.Inaccuracy = 2f;
                 missile.Trajectory.Smarts.Aggressiveness = 4f;
-                missile.Trajectory.Smarts.MaxLateralThrust = 0.99;
+                missile.Trajectory.Smarts.MaxLateralThrust = 0.05;
                 missile.Trajectory.Smarts.OffsetRatio = 0f;
                 missile.Trajectory.Smarts.OffsetTime = 0;
                 missile.Trajectory.Smarts.OffsetMinRange = 0;
