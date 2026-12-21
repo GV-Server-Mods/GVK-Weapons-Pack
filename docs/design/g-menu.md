@@ -4,7 +4,7 @@ covers:
   - Content/Data/BlockVariantGroups.sbc
   - Content/Data/BlockCategories.sbc
   - Content/Data/BlockPositions.sbc
-checked: 2026-11-28
+checked: 2026-12-21
 ---
 
 # G menu layout
@@ -18,10 +18,12 @@ Status: **applied and checked in game 2026-11-22** (owner: "E19 passes"). The pi
 - **Home position** comes from `<BlockPositions>`, keyed by the primary's `BlockPairName`. A block with no position fills the first empty slot from row 0. Mods can add or move positions. Items past the column count (8) wrap onto the next line.
 - **Category tabs** draw every listed pair as its own icon, even with `GuiVisible` false. List only each group's primary, with `StrictSearch` true.
 
-## What is wrong today
+## What was wrong before the cleanup (2026-11-22)
 
-1. The 22 groups already exist and the GVK tabs already list one primary each. But only Gatlings (`GatlingTurret`, X 1) and Warheads (`Warhead`, X 2) have a Home position; the other 20 group icons land in the first empty slots from row 0.
-2. **71 `_NPC` weapon copies** (53 pairs) are `Public` true and in no group, so each is a loose Home icon. They must stay public: MES's weapon randomizer skips non-public blocks (`WeaponRandomizer.cs:180`), and GVK spawns use it.
+The plan below is applied; this is the state it fixed.
+
+1. The 22 groups already existed and the GVK tabs already listed one primary each. But only Gatlings (`GatlingTurret`, X 1) and Warheads (`Warhead`, X 2) had a Home position; the other 20 group icons landed in the first empty slots from row 0.
+2. **71 `_NPC` weapon copies** were `Public` true and in no group, so each was a loose Home icon. They must stay public: MES's weapon randomizer skips non-public blocks (`WeaponRandomizer.cs:180`), and GVK spawns use it.
 3. The Heavy Turret Mount (`Conveyor/GVK_HeavyTurretMount_3x3x1`) has no group and no position.
 4. Keen's Large Blocks and Small Blocks tabs get every GVK group member (43 and 33 entries), so each shows as its own icon.
 
@@ -29,8 +31,8 @@ Status: **applied and checked in game 2026-11-22** (owner: "E19 passes"). The pi
 
 ### Variant groups (`BlockVariantGroups.sbc`)
 
-- Player groups unchanged.
-- **New group `GVK_NPC_Weapons`, "NPC Weapons"** (owner, 2026-11-22: one NPC group icon). All 71 `_NPC` blocks, in player-group order, with `LargeGatlingTurret/LargeGatlingTurret_NPC` first so the primary is the NPC Gatling Turret (pair `GatlingTurret_NPC`, both sizes). One + icon; admins cycle it to reach any NPC block. MES is unaffected (it never reads variant groups).
+- Player groups unchanged, except that the Kharak Arsenal guns list their new ids: Gatlings (`KharakArsenal_AvengerTurret`, `KharakArsenal_SentinelTurret`), Heavy Cannons (`KharakArsenal_ThorTurret`), Railguns (`KharakArsenal_AnubisTurret`, `KharakArsenal_OsirisRailgun`). The Railguns group icon is the Anubis (`GVK_AnubisTurret.dds`). The hidden legacy blocks stay out of every group.
+- **New group `GVK_NPC_Weapons`, "NPC Weapons"** (owner, 2026-11-22: one NPC group icon). All 69 `_NPC` blocks (71 until the Crusader torpedoes, `Missile_Torpedo_Large_NPC` and `Missile_Torpedo_Small_NPC`, were removed on 2026-11-26; the Sentinel, Avenger, Thor, Anubis and Osiris NPC copies are now `KharakArsenal_*_NPC`), in player-group order, with `LargeGatlingTurret/LargeGatlingTurret_NPC` first so the primary is the NPC Gatling Turret (pair `GatlingTurret_NPC`, both sizes). One + icon; admins cycle it to reach any NPC block. MES is unaffected (it never reads variant groups).
 
 ### Home positions (new `BlockPositions.sbc`)
 
@@ -41,7 +43,7 @@ All on Keen's weapons row, **Y 24** (Keen's: Rocket Launcher 0, Gatling Turret 1
 | 0 | Gatlings | `GatlingTurret` |
 | 1 | Autocannons | `AutoCannonTurret` |
 | 2 | Light Cannons | `LargeCalibreTurret` |
-| 3 | Heavy Cannons | `KharakArsenal_ThorTurret` (the Hurricane's `AryxHurricaneCannon` until hub GVK-Settings#876) |
+| 3 | Heavy Cannons | `KharakArsenal_ThorTurret` (the Hurricane's `ARYXHurricaneCannon` until hub GVK-Settings#876) |
 | 4 | Flak | `MediumCalibreTurret` |
 | 5 | Railguns | `Railgun` |
 | 6 | MACs | `LargeRailgun` |
