@@ -68,38 +68,39 @@ def shock_core(rng: np.random.Generator) -> np.ndarray:
     return np.clip(cross_profile(half_width + 0.005, 0.25) * brightness[None, :], 0, 1)
 
 
-def trail_profile() -> np.ndarray:
-    """Return WeaponTrail.dds's alpha across its width (averaged along it), sampled on Y."""
-    alpha = np.asarray(Image.open(TRAIL_TEXTURE).convert("RGBA")).astype(float)[..., 3] / 255
-    rows = np.linspace(-1.0, 1.0, alpha.shape[0])
-    return np.interp(Y[:, 0], rows, alpha.mean(axis=1))
+def trail_profile(channel: int) -> np.ndarray:
+    """Return one channel of WeaponTrail.dds across its width (averaged along it), sampled on Y."""
+    values = np.asarray(Image.open(TRAIL_TEXTURE).convert("RGBA")).astype(float)[..., channel] / 255
+    rows = np.linspace(-1.0, 1.0, values.shape[0])
+    return np.interp(Y[:, 0], rows, values.mean(axis=1))
 
 
-def smoke_lead_in(rng: np.random.Generator) -> np.ndarray:
-    """Smoke that fades in and widens from the nozzle; from 85 % on it is WeaponTrail.dds's own cross-section."""
-    profile = trail_profile()
-    centre = float((Y[:, 0] * profile).sum() / profile.sum())
+def smoke_lead_in(rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """Return (light, cover): smoke that fades in and widens from the nozzle; from FULL_AT on it is WeaponTrail.dds's
+    own cross-section, light and coverage both, so the trail joins without a seam.
+
+    Light ramps up with the fade-in, so the faint start adds no reddish haze."""
+    light_profile, cover_profile = trail_profile(0), trail_profile(3)
+    centre = float((Y[:, 0] * cover_profile).sum() / cover_profile.sum())
     ease = 1 - (1 - np.clip(X / FULL_AT, 0, 1)) ** 2
     scale = START_SCALE + (1 - START_SCALE) * ease
-    source_y = centre + (Y - centre) / scale[None, :]
-    shape = np.interp(source_y.ravel(), Y[:, 0], profile, left=0, right=0).reshape(source_y.shape)
-    opacity = np.clip(X / FULL_AT, 0, 1)
-    billow = 1 + 0.15 * smooth_noise(rng, WIDTH, 0.039) * (1 - ease)
-    return np.clip(shape * opacity[None, :] * billow[None, :], 0, 1)
+    source_y = (centre + (Y - centre) / scale[None, :]).ravel()
+    light = np.interp(source_y, Y[:, 0], light_profile, left=0, right=0).reshape(HEIGHT, WIDTH)
+    cover = np.interp(source_y, Y[:, 0], cover_profile, left=0, right=0).reshape(HEIGHT, WIDTH)
+    opacity = np.clip(X / FULL_AT, 0, 1)[None, :]
+    billow = 1 + 0.15 * smooth_noise(rng, WIDTH, 0.039)[None, :] * (1 - ease)[None, :]
+    return np.clip(light * opacity, 0, 1), np.clip(cover * opacity * billow, 0, 1)
 
 
-def save(shape: np.ndarray, path: Path, smoke: bool = False) -> None:
-    """Save as RGBA. SE billboards add texture RGB × Color as light whatever the alpha, so a flame's RGB is its
-    shape and its alpha a stronger copy, so the body hides the sky. Smoke ramps RGB up with the fade-in to 1 at
-    FULL_AT, like WeaponTrail.dds, so its faint start adds no reddish haze."""
-    if smoke:
-        rgb = np.broadcast_to(np.clip(X / FULL_AT, 0, 1)[None, :], shape.shape)
-        alpha = shape
-    else:
-        rgb = shape
-        alpha = np.clip(shape * FLAME_COVERAGE, 0, 1)
-    rgba = np.dstack([rgb, rgb, rgb, alpha])
+def save_rgba(light: np.ndarray, cover: np.ndarray, path: Path) -> None:
+    rgba = np.dstack([light, light, light, cover])
     Image.fromarray((rgba * 255).round().astype(np.uint8), "RGBA").save(path)
+
+
+def save(shape: np.ndarray, path: Path) -> None:
+    """Save a flame. SE billboards add texture RGB × Color as light whatever the alpha, so its RGB is its shape and
+    its alpha a stronger copy, so the body hides the sky."""
+    save_rgba(shape, np.clip(shape * FLAME_COVERAGE, 0, 1), path)
 
 
 def main() -> None:
@@ -109,7 +110,7 @@ def main() -> None:
         rng = np.random.default_rng(100 + frame)
         save(envelope(rng), out_dir / f"MD_GriffinPlume_{frame}.png")
         save(shock_core(rng), out_dir / f"MD_GriffinShockCore_{frame}.png")
-    save(smoke_lead_in(np.random.default_rng(200)), out_dir / "MD_GriffinSmokeLeadIn.png", smoke=True)
+    save_rgba(*smoke_lead_in(np.random.default_rng(200)), out_dir / "MD_GriffinSmokeLeadIn.png")
 
 
 if __name__ == "__main__":

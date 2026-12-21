@@ -29,11 +29,11 @@ The rocket flame on the Griffin missiles (Griffin HE and Griffin Straight, `Core
 - **How SE blends them** (`Content/Shaders/Transparent/Billboards.hlsl` `CalculateColor`, `OIT/Globals.hlsli`): the pixel is texture × `Color` and is treated as premultiplied. RGB is added as light whatever the alpha; alpha only sets how much background is hidden, and pixels with alpha 0 are skipped.
   - **The flames:** RGB holds the shape, so the glow fades toward the edges and tip. Alpha is the shape × 1.6 (`FLAME_COVERAGE`), so the body hides the sky.
   - **What went wrong before:** round 2 had near-white RGB with the shape only in alpha. Every part of the flame glowed equally, out to a hard outline, and orange light over the visible blue sky showed pink.
-  - **The smoke lead-in:** keeps white RGB like `WeaponTrail.dds`, so it matches the trail.
+  - **The smoke lead-in:** takes its RGB and alpha from `WeaponTrail.dds`, so it matches the trail. Both used to keep RGB full white to the edge with only alpha fading, which showed hard edges in game (owner, 2026-12-20); both now fade RGB to 0 too (`../WeaponTrail/design.md`).
 - **Envelope:** a third of the strip wide at the nozzle. It swells to 62 % at 18 % of its length, then tapers to a point at the end.
 - **Core:** pinches from nozzle width to a first node, then four diamonds over the first 60 % of the line, about 1.5 m. Each diamond is 10 % longer and 10 % narrower than the one before, and 15 % dimmer. The gaps between diamonds are fully dark, and each diamond dims toward its points. The outer flame's `Color` stays below the core's, so the diamonds stand out (owner, 2026-12-20: "more visible and distinct").
-- **Smoke lead-in:** a single frame with white RGB, like the trail texture.
-  - It starts at 11 % of the trail's width with alpha 0. From 70 % of its length on, it is `WeaponTrail.dds`'s own cross-section, which the script reads from the file, so it updates if that texture changes.
+- **Smoke lead-in:** a single frame whose light and coverage are the trail texture's, ramping up with the fade-in.
+  - It starts at 11 % of the trail's width with alpha 0. From 70 % of its length on, it is `WeaponTrail.dds`'s own cross-section (RGB and alpha), which the script reads from the file, so it updates if that texture changes: regenerate the lead-in after changing the trail.
   - It's saved without mipmaps (`texconv -m 1`). With mipmaps, at a distance the smaller copies blended the faint start into the end and left a lighter band where the trail joins.
 
 To regenerate (from the repo root):
