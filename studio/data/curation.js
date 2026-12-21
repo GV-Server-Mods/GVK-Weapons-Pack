@@ -352,14 +352,14 @@ const STUDIO_CURATION = {
       "icon": "icons/L__MAC_Gun_NPC.png"
     },
     "KharakArsenal_AnubisTurret": {
-      "id": "L__Railgun_Turret",
-      "name": "(L) Railgun Turret",
-      "icon": "icons/L__Railgun_Turret.png"
+      "id": "L__Railgun_Anubis_Turret",
+      "name": "(L) Railgun Anubis Turret",
+      "icon": "icons/L__Railgun_Anubis_Turret.png"
     },
     "KharakArsenal_AnubisTurret_NPC": {
-      "id": "L__Railgun_Turret_NPC",
-      "name": "(L) Railgun Turret [NPC]",
-      "icon": "icons/L__Railgun_Turret_NPC.png"
+      "id": "L__Railgun_Anubis_Turret_NPC",
+      "name": "(L) Railgun Anubis Turret [NPC]",
+      "icon": "icons/L__Railgun_Anubis_Turret_NPC.png"
     },
     "ARYXRailgun": {
       "id": "L__Railgun_Gun",

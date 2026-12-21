@@ -1,7 +1,7 @@
 """Stages 10 & 11 Production Finalizer for GVK_ArtemisRailgun:
-  - Starts from `ArtemisRailgun_v2_before_freeze.blend`: the Artemis with the Apollo's gun (hub GVK-Settings#883),
-    assembled by the Apollo branch's `Source/ApolloTurret/tools/artemis_from_apollo.py`. Its gun parts come shaded and
-    culled from the Apollo's builders, so no shading pass runs on them here.
+  - Starts from `ArtemisRailgun_v2_before_freeze.blend`: the Artemis with the Anubis's gun (hub GVK-Settings#883),
+    assembled by the Anubis branch's `Source/AnubisTurret/tools/artemis_from_anubis.py`. Its gun parts come shaded and
+    culled from the Anubis's builders, so no shading pass runs on them here.
   - Stage 10A: Applies any Main modifiers (NEVER touching vanilla `ConveyorPort_Bottom_section_1`),
     removes unparented empty warning (W005) by parenting all Main objects under `Pedestal_Base`, and cleans degenerate faces.
   - Stage 10B: Generates LOD1 (25 m), LOD2 (50 m), LOD3 (100 m) protecting Emissive/Emissive3, `_section_1` highlight
@@ -39,7 +39,7 @@ SRC_BLEND = os.path.join(REF_DIR, "ArtemisRailgun_v2_before_freeze.blend")
 DST_BLEND = os.path.join(REF_DIR, "ArtemisRailgun_v2_final.blend")
 RING = "Breech_LaunchRingEmissive"   # the muzzle sits at its centre
 SCOPE_PAST = 0.03                   # the scope ahead of the barrel's tip
-POD_PARTS = ("Receiver_SensorHoods", "Receiver_SensorHousing", "Receiver_SensorYoke")  # the Apollo's sensor pod
+POD_PARTS = ("Receiver_SensorHoods", "Receiver_SensorHousing", "Receiver_SensorYoke")  # the Anubis's sensor pod
 MOD_CONTENT_DIR = os.path.abspath(os.path.join(PROJ_DIR, "..", "..", "Content"))
 EXPORT_DIR = os.path.join(MOD_CONTENT_DIR, "Models", "GVK_ArtemisRailgun")
 os.makedirs(EXPORT_DIR, exist_ok=True)
@@ -147,7 +147,7 @@ def apply_all_modifiers_on_main(sc, vl, main_col):
 
 
 def pod_bounds():
-    """World bounds (lo, hi) of the Apollo's sensor pod on the left drum half."""
+    """World bounds (lo, hi) of the Anubis's sensor pod on the left drum half."""
     pts = [o.matrix_world @ v.co for n in POD_PARTS for o in (bpy.data.objects[n],) for v in o.data.vertices]
     lo = Vector([min(p[i] for p in pts) for i in range(3)])
     hi = Vector([max(p[i] for p in pts) for i in range(3)])
@@ -430,7 +430,7 @@ def build_lod3_silhouette(sc, vl, main_col, lod_col, d):
         bm.faces.new(tv)
         _tag([f for f in bm.faces if f not in prev], "PaintedMetal_Colorable", smooth=True)
 
-    # 3. The Apollo's sensor pod on the left drum half, as one box (PaintedMetal_Colorable)
+    # 3. The Anubis's sensor pod on the left drum half, as one box (PaintedMetal_Colorable)
     lo, hi = pod_bounds()
     _box(*(hi - lo), (lo + hi) / 2, "PaintedMetal_Colorable")
 
@@ -750,7 +750,7 @@ def build_havok_collision(sc, vl, main_col, d):
       - Col_Drum: 12-seg vertical cylinder covering the round receiver drum & pedestal (R=1.24, h=0.005..1.80)
       - Col_RearBoxes: single BOX covering the twin rear capacitor boxes & breech tail (Y=2.50..6.24)
       - Col_Barrel: single BOX covering the 3-blade rail barrel & sabot muzzle (Y=-6.20..+1.48)
-      - Col_Pod: single BOX over the Apollo's sensor pod, from the drum's top up"""
+      - Col_Pod: single BOX over the Anubis's sensor pod, from the drum's top up"""
     hkt_col = seut_col(sc, "hkt", 1, main_col)
     clear_col(hkt_col)
     unhide_collection_and_objects(vl, hkt_col)
@@ -795,7 +795,7 @@ def build_havok_collision(sc, vl, main_col, d):
     _add_bs_box(bm, 0.86, 7.68, 0.92, (0.0, -2.36, zb + 0.04))
     _add_col_obj("Col_Barrel", bm, 'BOX')
 
-    # 4. Box 3: the Apollo's sensor pod, standing above the drum's cylinder
+    # 4. Box 3: the Anubis's sensor pod, standing above the drum's cylinder
     lo, hi = pod_bounds()
     lo.z = z_from_h(1.795)
     bm = bmesh.new()

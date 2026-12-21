@@ -16,7 +16,7 @@ namespace Scripts
 							SmallMissileLauncher,
 							LargeMissileTurret,
 							SmallGatlingTurret,
-							AryxRailgunTurret, 
+							AnubisTurret, 
 							AryxRailgun,
 							AryxRailgun_NPC,
 							SmallBlockRailgun,

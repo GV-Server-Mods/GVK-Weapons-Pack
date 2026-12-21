@@ -9,9 +9,9 @@ namespace Scripts
 {
     partial class Parts
     {
-        // The Apollo (hub GVK-Settings#866): the charge glow on the new model's Emissive3 barrel rails and launch ring,
+        // The Anubis (hub GVK-Settings#866): the charge glow on the new model's Emissive3 barrel rails and launch ring,
         // on the elevation subpart. The legacy ARYXRailgunTurret's old model has no Emissive3, so only its wind-up shows.
-        private AnimationDef AryxRailgunAnims => new AnimationDef
+        private AnimationDef AnubisTurretAnims => new AnimationDef
         {
             EventParticles = new Dictionary<PartAnimationSetDef.EventTriggers, EventParticle[]>
             {
@@ -26,7 +26,7 @@ namespace Scripts
                         ForceStop = false,
                         Particle = new ParticleDef
                         {
-                            Name = "Aryx_Railgun_windup_effect",
+                            Name = "MD_Railgun_Windup",
                             Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
                             Extras = new ParticleOptionDef
                             {
@@ -227,7 +227,7 @@ namespace Scripts
                         ForceStop = false,
                         Particle = new ParticleDef
                         {
-                            Name = "Aryx_Railgun_windup_effect",
+                            Name = "MD_Railgun_Windup",
                             Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
                             Extras = new ParticleOptionDef
                             {

@@ -2,16 +2,17 @@
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 	<CubeBlocks>
 		<!-- Player Weapons -->
-		<!-- Player Apollo (hub GVK-Settings#866): the new model, on the id it will keep when the railguns move to Kharak
-		     Arsenal as the Anubis. Kharak shows it in the Railguns variant group (GuiVisible false here; the group shows it). -->
+		<!-- Player Anubis, a Kharak Arsenal gun (the Apollo until hub GVK-Settings#866, #871): this is its source. Kharak
+		     Arsenal's tools/Export-FromServerPack.ps1 copies it. Kharak shows it in the Railguns variant group (GuiVisible false
+		     here; the group shows it). -->
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
 				<TypeId>LargeMissileTurret</TypeId>
 				<SubtypeId>KharakArsenal_AnubisTurret</SubtypeId>
 			</Id>
-			<DisplayName>*Railgun* Apollo Turret</DisplayName>
+			<DisplayName>*Railgun* Anubis Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\GVK_AnubisTurret.dds</Icon>
-			<Description>A turreted version of the Artemis railgun, excells at long range, but very poor at short range. 45 degree elevation range. Designed by ARYX Weapon Enterprises.
+			<Description>A turreted version of the Artemis railgun, excells at long range, but very poor at short range. 45 degree elevation range.
 				[Uses 50mm FeW + Energy]
 			</Description>
 			<CubeSize>Large</CubeSize>
@@ -66,10 +67,10 @@
 			<GuiVisible>false</GuiVisible>
 			<Public>true</Public>
 		</Definition>
-		<!-- Legacy player Apollo (hub GVK-Settings#866): the id Kharak grids and blueprints placed before the new model, kept on
-		     its old model. Not Public and no "Apollo" in its name, so no G-menu search lists it (see the legacy SentinelTurret).
+		<!-- Legacy player Anubis (hub GVK-Settings#866): the id Kharak grids and blueprints placed as the Aryx Apollo, kept on
+		     its old model. Not Public and no "Anubis" in its name, so no G-menu search lists it (see the legacy SentinelTurret).
 		     The NPC copy has no legacy block: NPC grids use KharakArsenal_AnubisTurret_NPC (owner, 2026-12-19). Grids, blueprints
-		     and projections still load it; the Apollo's WeaponCore definition mounts it too. Goes away at a season wipe. -->
+		     and projections still load it; the Anubis's WeaponCore definition mounts it too. Goes away at a season wipe. -->
 		<Definition xsi:type="MyObjectBuilder_LargeTurretBaseDefinition">
 			<Id>
 				<TypeId>LargeMissileTurret</TypeId>
@@ -197,7 +198,7 @@
 			</Id>
 			<DisplayName>*Railgun* Ares Gun</DisplayName>
 			<Icon>Textures\GUI\Icons\Cubes\RailGun.dds</Icon>
-			<Description>The Ares railgun is the little sibling of the Apollo and Artemis. Its reduced size means lower projectile speed and damage.
+			<Description>The Ares railgun is the little sibling of the Anubis and Artemis. Its reduced size means lower projectile speed and damage.
 				[Uses 50mm FeW + Energy]
 			</Description>
 			<CubeSize>Small</CubeSize>
@@ -260,7 +261,7 @@
 				<TypeId>LargeMissileTurret</TypeId>
 				<SubtypeId>KharakArsenal_AnubisTurret_NPC</SubtypeId>
 			</Id>
-			<DisplayName>*NPC-Railgun* Apollo Turret</DisplayName>
+			<DisplayName>*NPC-Railgun* Anubis Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\GVK_AnubisTurret.dds</Icon>
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
@@ -461,7 +462,7 @@
 			</Id>
 			<DisplayName>*Railgun* 200mm Ares Gun</DisplayName>
 			<Icon>Textures\GUI\Icons\Cubes\RailGun.dds</Icon>
-			<Description>The Ares railgun is the little sibling of the Apollo and Artemis. Its reduced size means lower projectile speed and damage.
+			<Description>The Ares railgun is the little sibling of the Anubis and Artemis. Its reduced size means lower projectile speed and damage.
 				[Uses 50mm FeW + Energy]
 			</Description>
 			<CubeSize>Small</CubeSize>

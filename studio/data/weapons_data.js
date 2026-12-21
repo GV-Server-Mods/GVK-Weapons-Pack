@@ -11069,12 +11069,12 @@ const BUNDLED_WEAPONS_DATA = [
     }
   },
   {
-    "id": "L__Railgun_Turret",
-    "defName": "AryxRailgunTurret",
+    "id": "L__Railgun_Anubis_Turret",
+    "defName": "AnubisTurret",
     "mountIndex": 0,
     "pdProjectiles": false,
     "pdSmartOnly": false,
-    "name": "(L) Railgun Turret",
+    "name": "(L) Railgun Anubis Turret",
     "grid": "Large",
     "type": "Turret",
     "isHandheld": false,
@@ -11200,14 +11200,14 @@ const BUNDLED_WEAPONS_DATA = [
         "deconstructType": null
       }
     ],
-    "icon": "icons/L__Railgun_Turret.png",
+    "icon": "icons/L__Railgun_Anubis_Turret.png",
     "subtypeId": "KharakArsenal_AnubisTurret",
     "blockTypeId": "LargeMissileTurret",
     "blockSubtypeId": "KharakArsenal_AnubisTurret",
     "ammoName": "SmallRailgunAmmo",
     "buildTimeSeconds": 165,
     "pcu": 12,
-    "assignedAnimation": "AryxRailgunAnims",
+    "assignedAnimation": "AnubisTurretAnims",
     "assignedAmmos": [
       "SmallRailgunAmmo"
     ],
@@ -11224,10 +11224,10 @@ const BUNDLED_WEAPONS_DATA = [
       "other": "Common_Weapons_Hardpoint_Other_NoRestrictionRadius",
       "graphics": null
     },
-    "displayName": "*Railgun* Apollo Turret",
+    "displayName": "*Railgun* Anubis Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "A turreted version of the Artemis railgun, excells at long range, but very poor at short range. 45 degree elevation range. Designed by ARYX Weapon Enterprises.\n\t\t\t\t[Uses 50mm FeW + Energy]",
+    "description": "A turreted version of the Artemis railgun, excells at long range, but very poor at short range. 45 degree elevation range.\n\t\t\t\t[Uses 50mm FeW + Energy]",
     "criticalComponent": "Computer",
     "size": {
       "x": 3,
@@ -11236,12 +11236,12 @@ const BUNDLED_WEAPONS_DATA = [
     }
   },
   {
-    "id": "L__Railgun_Turret_NPC",
-    "defName": "AryxRailgunTurret",
+    "id": "L__Railgun_Anubis_Turret_NPC",
+    "defName": "AnubisTurret",
     "mountIndex": 1,
     "pdProjectiles": false,
     "pdSmartOnly": false,
-    "name": "(L) Railgun Turret [NPC]",
+    "name": "(L) Railgun Anubis Turret [NPC]",
     "grid": "Large",
     "type": "Turret",
     "isHandheld": false,
@@ -11367,14 +11367,14 @@ const BUNDLED_WEAPONS_DATA = [
         "deconstructType": null
       }
     ],
-    "icon": "icons/L__Railgun_Turret_NPC.png",
+    "icon": "icons/L__Railgun_Anubis_Turret_NPC.png",
     "subtypeId": "KharakArsenal_AnubisTurret_NPC",
     "blockTypeId": "LargeMissileTurret",
     "blockSubtypeId": "KharakArsenal_AnubisTurret_NPC",
     "ammoName": "SmallRailgunAmmo",
     "buildTimeSeconds": 165,
     "pcu": 12,
-    "assignedAnimation": "AryxRailgunAnims",
+    "assignedAnimation": "AnubisTurretAnims",
     "assignedAmmos": [
       "SmallRailgunAmmo"
     ],
@@ -11391,7 +11391,7 @@ const BUNDLED_WEAPONS_DATA = [
       "other": "Common_Weapons_Hardpoint_Other_NoRestrictionRadius",
       "graphics": null
     },
-    "displayName": "*NPC-Railgun* Apollo Turret",
+    "displayName": "*NPC-Railgun* Anubis Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
     "description": "",
@@ -11716,7 +11716,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*Railgun* Ares Gun",
     "gridSize": "Small",
     "cubeSize": "Small",
-    "description": "The Ares railgun is the little sibling of the Apollo and Artemis. Its reduced size means lower projectile speed and damage.\n\t\t\t\t[Uses 50mm FeW + Energy]",
+    "description": "The Ares railgun is the little sibling of the Anubis and Artemis. Its reduced size means lower projectile speed and damage.\n\t\t\t\t[Uses 50mm FeW + Energy]",
     "criticalComponent": "Computer",
     "size": {
       "x": 1,

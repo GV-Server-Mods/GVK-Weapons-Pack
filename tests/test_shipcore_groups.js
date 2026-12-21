@@ -19,7 +19,7 @@ const unit = buildData(parseShipCoreGroups(xml));
 check('Parser: empty SubtypeId stays empty, MyObjectBuilder_ stripped, comments skipped',
   JSON.stringify(unit) === JSON.stringify({ upWeapons: { 'LargeGatlingTurret/': 3, 'ConveyorSorter/X': 8 }, relicWeapons: ['ConveyorSorter/X'] }), unit);
 
-check('Data: 70 UP Weapons entries (66 weapons plus the hidden legacy Sentinel, Avenger, Thor and Apollo), 13 relic entries',
+check('Data: 70 UP Weapons entries (66 weapons plus the hidden legacy Sentinel, Avenger, Thor and Anubis), 13 relic entries',
   Object.keys(SC.upWeapons).length === 70 && SC.relicWeapons.length === 13, [Object.keys(SC.upWeapons).length, SC.relicWeapons.length]);
 check('Data: source names the ShipCore repo and a commit', SC.source.repo === 'GV-Server-Mods/GVK-ShipCoreFramework' && /^[0-9a-f]{40}$/.test(SC.source.commit), SC.source);
 
@@ -50,13 +50,13 @@ check('Cyclone 155 8 UPs; Odin 14 UPs and Relic', eq(r.GVK_CycloneCannonTurret, 
   && r.odin.ups === 14 && r.odin.relic, [r.GVK_CycloneCannonTurret, r.odin]);
 check('Empty-SubtypeId vanilla blocks match: Gatling Turret 3, Gatling Gun 1',
   eq(r.LargeGatlingTurret, { ups: 3, listed: true, relic: false, key: 'LargeGatlingTurret/' }) && r.SmallGatlingGun.ups === 1, [r.LargeGatlingTurret, r.SmallGatlingGun]);
-check('Apollo 10, SRBM 14, MAC 12, Torpedo 10: all Relic',
+check('Anubis 10, SRBM 14, MAC 12, Torpedo 10: all Relic',
   [r.KharakArsenal_AnubisTurret, r.ARYXMissileBattery, r.LargeRailgun, r.LargeBlockTorpedoLauncher].map((x) => x.ups + (x.relic ? 'R' : '')).join() === '10R,14R,12R,10R',
   [r.KharakArsenal_AnubisTurret, r.ARYXMissileBattery, r.LargeRailgun, r.LargeBlockTorpedoLauncher]);
 check('NPC copies are not listed: NPC MAC 0 UPs, not Relic', eq(r.LargeRailgun_NPC, { ups: 0, listed: false, relic: false, key: 'ConveyorSorter/LargeRailgun_NPC' }), r.LargeRailgun_NPC);
 // The legacy SentinelTurret (hub GVK-Settings#869), GVK_AvengerGatlingTurret (#868), ARYXHurricaneCannon (#876) and ARYXRailgunTurret (#866) keep
 // their UP cost and Relic slot for Kharak grids but are not Studio weapons.
-check('All UP Weapons entries but the legacy Sentinel, Avenger, Thor and Apollo match a Studio weapon', r.matched === 66, r.matched);
+check('All UP Weapons entries but the legacy Sentinel, Avenger, Thor and Anubis match a Studio weapon', r.matched === 66, r.matched);
 check('The 11 player Relic Weapons', eq(r.relics, ['ARYXMissileBattery', 'ARYXRailgun', 'ARYX_Small_Sidekick_Hangar', 'KharakArsenal_AnubisTurret', 'KharakArsenal_ThorTurret',
   'LargeBlockTorpedoLauncher', 'LargeRailgun', 'SmallBlockTorpedoLauncher', 'SmallRailgun', 'lokiCannon1', 'odin']), r.relics);
 check('Player weapons missing from UP Weapons: Interior Turret and the sensors',

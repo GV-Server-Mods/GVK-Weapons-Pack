@@ -15,11 +15,11 @@ using static Scripts.Structure.WeaponDefinition.HardPointDef.HardwareDef.Hardwar
 
 namespace Scripts {   
     partial class Parts {
-        // The Apollo (hub GVK-Settings#866). It mounts the player block, the NPC block and the hidden legacy
+        // The Anubis (hub GVK-Settings#866). It mounts the player block, the NPC block and the hidden legacy
         // ARYXRailgunTurret that Kharak grids placed before the new model; the old ARYXRailgunTurret_NPC is gone (owner,
         // 2026-12-19: NPC grids use KharakArsenal_AnubisTurret_NPC). The legacy block's old model has no scope dummy, so
         // WeaponCore aims it from its muzzle.
-        WeaponDefinition AryxRailgunTurret => new WeaponDefinition 
+        WeaponDefinition AnubisTurret => new WeaponDefinition 
 		{
             Assignments = new ModelAssignmentsDef 
             {
@@ -81,7 +81,7 @@ namespace Scripts {
             },
             HardPoint = new HardPointDef 
             {
-                PartName = "Apollo Turret",
+                PartName = "Anubis Turret",
                 DeviateShotAngle = 0.01f,
                 AimingTolerance = 1f,
                 AimLeadingPrediction = Advanced,
@@ -131,7 +131,7 @@ namespace Scripts {
 			{
                 SmallRailgunAmmo,
             },
-            Animations = AryxRailgunAnims,
+            Animations = AnubisTurretAnims,
         };
 
         WeaponDefinition AryxRailgun => new WeaponDefinition 
