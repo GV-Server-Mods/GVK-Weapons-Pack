@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from breech_pit import LINER, Profile, carve_pit, cut_pit, measure_pit, pit_outline
 from build_plate import HalfSpace, Round
 from common import (AXIS_Y, CONE_BOTTOM, CONE_BOTTOM_R, ROTOR_BOTTOM, ROTOR_TOP, TURNING_PLATE_H, VERSION, Z_BORE,
-                    ARTEMIS_GUN, finalize, add_box, add_cyl, add_prism, loft_loops, offset_poly, unique)
+                    OSIRIS_GUN, finalize, add_box, add_cyl, add_prism, loft_loops, offset_poly, unique)
 from decals import (ACCESS_HATCH, ACCESS_PANEL, BOLT, CAUTION_MOVING, DARK_BANDS, DARK_DETAILS, DETAILS, DL,
                     HANDLE_POCKET, HATCH_CHAMFER, HATCH_CUT, HATCH_RECESS, HATCH_SLOT, HAZARD, HAZARD_PAIRS, HINGE, KEYED_BORE,
                     LINE_RECESS, LONG_RECESS, OVER_SEAM, VENT_COVER, faceted,
@@ -27,17 +27,17 @@ from sensor_pod import sensor_pod
 
 ROTOR_R = 1.235             # inside the gear's tooth roots, so the teeth show from above
 PIT_TOP = Z_BORE - 0.57     # what the gun sweeps below this height is cut away as the breech pit
-# The drum's floor between its halves, rebuilt closed: the Artemis's is an open shell 9 cm over the turning plate,
+# The drum's floor between its halves, rebuilt closed: the Osiris's is an open shell 9 cm over the turning plate,
 # so where the breech pit cuts it, and round the flange its saddle post left, it showed its inside (the owner:
 # "missing and inverted textures letting me see inside parts that are not meant to be seen", 2026-12-13).
-CHANNEL_FLOOR = (Z_BORE - 0.97, 0.935)      # its top, as the Artemis's; its front edge's radius round the turning
-                                            # axis, as the Artemis's lip
-DRUM = "Receiver_Core"      # the Artemis drum (gunhouse) halves and their floor, on the azimuth part
+CHANNEL_FLOOR = (Z_BORE - 0.97, 0.935)      # its top, as the Osiris's; its front edge's radius round the turning
+                                            # axis, as the Osiris's lip
+DRUM = "Receiver_Core"      # the Osiris drum (gunhouse) halves and their floor, on the azimuth part
 COLLAR_SEAMS = (32.5, 92.5, 147.5)          # upright seams, degrees each way from the front; the pit is behind
 # Version B's cone takes its seams from the drum above it (the owner: "follow the seams on the barrel body of the
 # gun rather than 5 arbitrary mismatched panels"): the drum has a belt seam 0.08 m above its foot, upright seams
 # at 28 and 152 degrees each way, bolts just inside its belts about 3.7 degrees in from the upright seams (import_gun
-# moves the Artemis's lines to 5 cm from the drum's edges, as the cone's).
+# moves the Osiris's lines to 5 cm from the drum's edges, as the cone's).
 CONE_TOP = ROTOR_TOP - TURNING_PLATE_H
 CONE_SEGS = 90                              # 4 degree facets: every bolt below is on a facet's middle
 CONE_SEAMS = (28.0, 90.0)                   # the clamp columns each way from the front (the upright seams until h70):
@@ -165,7 +165,7 @@ HATCH_VENT = 0.22                           # a rectangular vent hole (Atlas3 #3
                                             # (the owner: "remove the 3 angled pill vents, I want a rectangular
                                             # looking vent hole")
 HATCH_PULL = 0.32                           # a #36 pull on each of the hatch's seams, reaching into it
-DRUM_R = 1.245              # the Artemis drum (gunhouse) radius at the height of its side vents
+DRUM_R = 1.245              # the Osiris drum (gunhouse) radius at the height of its side vents
 # The radome's mount: a foot plate on the right drum half where its long side vent was, a beam straight out from
 # it and an elbow forward to the round plate on the radome's back.
 MOUNT_DEG = 15.0            # the foot's place on the drum, forward of the gun's right
@@ -214,7 +214,7 @@ FITTING = (0.016, 0.012, 0.014, 0.035)  # at each end a round flange on the plat
                                 # and this thick, then a hex gland nut this much wider at its corners and this long
 FITTING_SIDE_SHORT = 0.004      # the data cables' flanges and nuts this much shorter than the power conduit's, which
                                 # they overlap: level with its, their caps flickered (z-fight scan, h76)
-# The Artemis sensor pair, moved from the right drum half's top to the left one's and doubled in size.
+# The Osiris sensor pair, moved from the right drum half's top to the left one's and doubled in size.
 SENSOR = ("Receiver_SensorAperture", "Receiver_SensorHoods", "Receiver_SensorHousing", "Receiver_SensorScanner",
           "Receiver_SensorYoke", "Receiver_ShinyHardware")
 SENSOR_SCALE = 2.0
@@ -457,7 +457,7 @@ def build_rotor(col, parent):
 
 def build_breech_pit(parts, parent, elevation):
     """Cut the pit the gun's rear end swings into at high elevation through the turning parts under it: the drum's
-    floor between its halves, the turning plate and the collar or cone, and carve it out of the Artemis drum. In A it
+    floor between its halves, the turning plate and the collar or cone, and carve it out of the Osiris drum. In A it
     stops just above the fixed ring. It is as wide as the channel between the drum halves."""
     bpy.context.view_layer.update()
     top = PIT_TOP
@@ -655,7 +655,7 @@ def wall_plate(dec: Decals, side: int, joint: FloorPoint, tip: FloorPoint,
 
 
 def build_channel_floor(col, parent):
-    """The drum's floor between its halves, from the turning plate up to the Artemis's floor height: a closed slab, so
+    """The drum's floor between its halves, from the turning plate up to the Osiris's floor height: a closed slab, so
     the breech pit cuts a lined edge into it. Nothing stands on it under the gun (the owner: "I don't want any of
     this crap you added here under the gun", "make this part go away, I never asked for that either", 2026-12-13)."""
     top, radius = CHANNEL_FLOOR
@@ -886,7 +886,7 @@ def _cut_at_foot(bm: bmesh.types.BMesh, to_foot: Matrix) -> None:
 
 
 def clear_decals_under(frame: Matrix) -> None:
-    """Delete the Artemis decal faces the mount's foot plate covers (the long side vent and two panel bolts). A line
+    """Delete the Osiris decal faces the mount's foot plate covers (the long side vent and two panel bolts). A line
     running under the plate is cut at its sides first, so it ends at the plate's edge as if it ran on beneath it:
     deleting its pieces whole by their middles left the drum's top seam 9 and 11 mm short of the plate (h83, the
     owner: lines appear "to pass under something like the radome mount")."""
@@ -1188,7 +1188,7 @@ def at_height(p: Vector, z: float) -> Vector:
 
 
 def move_sensor() -> None:
-    """Move the Artemis sensor pair to the same spot on the left drum half and enlarge it about its base centre.
+    """Move the Osiris sensor pair to the same spot on the left drum half and enlarge it about its base centre.
     The change goes into the mesh data, so the objects keep unit scale."""
     parts = [bpy.data.objects[name] for name in SENSOR]
     corners = [ob.matrix_world @ Vector(c) for ob in parts for c in ob.bound_box]
@@ -1210,7 +1210,7 @@ def build_azimuth(col, parent, elevation):
     outline = build_breech_pit(parts, parent, elevation)
     if VERSION == "B":
         pit_decals(col, parent, outline)
-    if not ARTEMIS_GUN:
+    if not OSIRIS_GUN:
         build_radome(col, parent)
     meet_prongs()
     move_sensor()

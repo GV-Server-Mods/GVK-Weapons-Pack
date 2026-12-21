@@ -1,4 +1,4 @@
-"""Build stages BS1 to BS3 for the Artemis, on the Anubis's stage builder (Source/AnubisTurret/tools/build_stages.py:
+"""Build stages BS1 to BS3 for the Osiris, on the Anubis's stage builder (Source/AnubisTurret/tools/build_stages.py:
 cells, real panels closed into plates, frame bars, braces, the buried-face cut, box UVs and shading).
 
 The gun is the Anubis's, lowered by the Anubis's bore height (DZ), so its shells take the Anubis's cuts and cells

@@ -1,6 +1,6 @@
-"""Stages 10 & 11 Production Finalizer for GVK_ArtemisRailgun:
-  - Starts from `ArtemisRailgun_v2_before_freeze.blend`: the Artemis with the Anubis's gun (hub GVK-Settings#883),
-    assembled by `Source/AnubisTurret/tools/artemis_from_anubis.py`. Its gun parts come shaded and culled from the
+"""Stages 10 & 11 Production Finalizer for GVK_OsirisRailgun:
+  - Starts from `OsirisRailgun_v2_before_freeze.blend`: the Osiris with the Anubis's gun (hub GVK-Settings#883),
+    assembled by `Source/AnubisTurret/tools/osiris_from_anubis.py`. Its gun parts come shaded and culled from the
     Anubis's builders, so no shading pass runs on them here.
   - Stage 10A: Applies any Main modifiers (NEVER touching vanilla `ConveyorPort_Bottom_section_1`),
     removes unparented empty warning (W005) by parenting all Main objects under `Pedestal_Base`, and cleans degenerate faces.
@@ -12,7 +12,7 @@
   - Dummies: `muzzle_projectile_1` moves to the launch ring's centre inside the barrel (the owner, 2026-12-19: "make
     the projectile muzzle inside the barrel right at the round emissive part"); `scope`, WeaponCore's line-of-sight
     start, sits 3 cm past the barrel's tip, clear of the barrel's collision box. Both go on BS1 to BS3 too.
-  - Saves `ArtemisRailgun_v2_final.blend`. Export: `blender -b ArtemisRailgun_v2_final.blend --python
+  - Saves `OsirisRailgun_v2_final.blend`. Export: `blender -b OsirisRailgun_v2_final.blend --python
     Source/AnubisTurret/tools/export_turret.py -- --sbc none`."""
 import math
 import os
@@ -38,14 +38,14 @@ import drop_degenerate  # noqa: E402
 import stages  # noqa: E402  (puts the Anubis's tools on the path)
 import turret_lods  # noqa: E402
 
-REF_DIR = r"C:\Users\blayl\source\reference\GVK_Weapons\artemis-railgun"
-SRC_BLEND = os.path.join(REF_DIR, "ArtemisRailgun_v2_before_freeze.blend")
-DST_BLEND = os.path.join(REF_DIR, "ArtemisRailgun_v2_final.blend")
+REF_DIR = r"C:\Users\blayl\source\reference\GVK_Weapons\osiris-railgun"
+SRC_BLEND = os.path.join(REF_DIR, "OsirisRailgun_v2_before_freeze.blend")
+DST_BLEND = os.path.join(REF_DIR, "OsirisRailgun_v2_final.blend")
 RING = "Breech_LaunchRingEmissive"   # the muzzle sits at its centre
 SCOPE_PAST = 0.03                   # the scope ahead of the barrel's tip
 POD_PARTS = ("Receiver_SensorHoods", "Receiver_SensorHousing", "Receiver_SensorYoke")  # the Anubis's sensor pod
 MOD_CONTENT_DIR = os.path.abspath(os.path.join(PROJ_DIR, "..", "..", "Content"))
-EXPORT_DIR = os.path.join(MOD_CONTENT_DIR, "Models", "GVK_ArtemisRailgun")
+EXPORT_DIR = os.path.join(MOD_CONTENT_DIR, "Models", "GVK_OsirisRailgun")
 os.makedirs(EXPORT_DIR, exist_ok=True)
 
 
@@ -120,7 +120,7 @@ def apply_all_modifiers_on_main(sc, vl, main_col):
                 print(f"WARN apply {o.name}.{m.name}: {exc}")
 
     # Reparent all Main children directly under Pedestal_Base (eliminates W005 unparented-empty warning!)
-    old_root = bpy.data.objects.get("GVK_ArtemisRailgun")
+    old_root = bpy.data.objects.get("GVK_OsirisRailgun")
     new_root = bpy.data.objects.get("Pedestal_Base")
     if old_root and new_root and old_root.type == "EMPTY":
         # Detach new_root cleanly at world identity
@@ -259,7 +259,7 @@ def build_havok_collision(sc, vl, main_col, d):
 
 def main():
     bpy.ops.wm.open_mainfile(filepath=SRC_BLEND)
-    sc = bpy.data.scenes["GVK_ArtemisRailgun"]
+    sc = bpy.data.scenes["GVK_OsirisRailgun"]
     win = bpy.context.window or bpy.context.window_manager.windows[0]
     win.scene = sc
     vl = sc.view_layers[0]
@@ -286,7 +286,7 @@ def main():
     # Configure SEUT scene properties for final production export
     s = sc.seut
     s.sceneType = "mainScene"
-    s.subtypeId = "GVK_ArtemisRailgun"
+    s.subtypeId = "GVK_OsirisRailgun"
     s.gridScale = "large"
     s.bBox_X, s.bBox_Y, s.bBox_Z = 1, 5, 1
     s.mod_path = MOD_CONTENT_DIR

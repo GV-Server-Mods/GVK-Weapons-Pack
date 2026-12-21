@@ -1,26 +1,26 @@
-"""Give the Artemis the Anubis's gun (hub GVK-Settings#883): everything of the Anubis above its cone pedestal except
+"""Give the Osiris the Anubis's gun (hub GVK-Settings#883): everything of the Anubis above its cone pedestal except
 the radome, its arm and fixings (the owner, 2026-12-19: "literally everything except for the radome and its arm and
-fixings"), on the Artemis's own bottom bracket, control panel, ammo hatch, bottom port and dummies.
+fixings"), on the Osiris's own bottom bracket, control panel, ammo hatch, bottom port and dummies.
 
 1. Build the Anubis's gun alone: no radome, so no line is cut under its mount, and no buried-face cull.
 
-    set ANUBIS_ARTEMIS_GUN=1 & set ANUBIS_BLEND=<work>/G.blend & blender -b --python builders/build_all.py
+    set ANUBIS_OSIRIS_GUN=1 & set ANUBIS_BLEND=<work>/G.blend & blender -b --python builders/build_all.py
 
 2. Keep the gun's parts of that build (the turning and pitching parts less the cone, turning plate and their
-   decals, plus the drum's channel floor), lowered by Z_BORE back to the Artemis's height, each part's two decal
+   decals, plus the drum's channel floor), lowered by Z_BORE back to the Osiris's height, each part's two decal
    halves joined again:
 
-    blender -b <work>/G.blend --python tools/artemis_from_anubis.py -- gun <work>/G2.blend
+    blender -b <work>/G.blend --python tools/osiris_from_anubis.py -- gun <work>/G2.blend
 
-3. Put them on the Artemis: its gun parts, the breech saddle post's bolts and its gun decals go (its pedestal's
-   decals stay), the Anubis's parts come in under its root, each decal part joined into the Artemis's object of
+3. Put them on the Osiris: its gun parts, the breech saddle post's bolts and its gun decals go (its pedestal's
+   decals stay), the Anubis's parts come in under its root, each decal part joined into the Osiris's object of
    that name, and the whole block is culled as one part (builders/cull.py):
 
-    blender -b ArtemisRailgun_before_freeze.blend --python tools/artemis_from_anubis.py -- assemble <work>/G2.blend
-        <reference>/artemis-railgun/ArtemisRailgun_v2_before_freeze.blend
+    blender -b OsirisRailgun_before_freeze.blend --python tools/osiris_from_anubis.py -- assemble <work>/G2.blend
+        <reference>/osiris-railgun/OsirisRailgun_v2_before_freeze.blend
 
 The Anubis's pod stays where the Anubis has it, on the left drum half (the owner: "just reuse the apollo one and keep
-it in the apollo spot"). The Artemis's finalize script (its branch, tools/finalize_production.py) takes it from there.
+it in the apollo spot"). The Osiris's finalize script (its branch, tools/finalize_production.py) takes it from there.
 """
 import os
 import sys
@@ -38,9 +38,9 @@ GUN_PARTS = ("subpart_AnubisAzimuth", "subpart_AnubisElevation")
 ANUBIS_ONLY = ("Az_", "Base_", "Helper_", "Decals_Plate", "Decals_Rotor", "Decals_Pit", "Decals_Gear",
                "Decals_ConeClamps", "Decals_Radome")
 ANUBIS_KEPT = {"Az_ChannelFloor"}           # the drum's closed floor under the breech, which hangs on its trunnions
-ARTEMIS_OWN = {"AmmoHatch_L_section_1"}     # the same mesh in both; the Artemis's own is wired to its detector
-ARTEMIS_ROOT = "GVK_ArtemisRailgun"
-ARTEMIS_GUN = [n for n in ELEV + AZ if n not in ARTEMIS_OWN] + ["Receiver_LockdownBolts"]
+OSIRIS_OWN = {"AmmoHatch_L_section_1"}     # the same mesh in both; the Osiris's own is wired to its detector
+OSIRIS_ROOT = "GVK_OsirisRailgun"
+OSIRIS_GUN = [n for n in ELEV + AZ if n not in OSIRIS_OWN] + ["Receiver_LockdownBolts"]
 
 
 def in_gun(ob: bpy.types.Object) -> bool:
@@ -51,7 +51,7 @@ def in_gun(ob: bpy.types.Object) -> bool:
 
 
 def kept(ob: bpy.types.Object) -> bool:
-    if ob.type != 'MESH' or ob.hide_render or ob.name in ARTEMIS_OWN or not in_gun(ob):
+    if ob.type != 'MESH' or ob.hide_render or ob.name in OSIRIS_OWN or not in_gun(ob):
         return False
     return ob.name in ANUBIS_KEPT or not ob.name.startswith(ANUBIS_ONLY)
 
@@ -91,7 +91,7 @@ def gun(out: str) -> None:
             join(halves, base)
     bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=False, do_recursive=True)
     names = sorted(o.name for o in bpy.data.objects)
-    print("ARTEMIS gun %d objects: %s" % (len(names), names))
+    print("OSIRIS gun %d objects: %s" % (len(names), names))
     bpy.ops.wm.save_as_mainfile(filepath=out, relative_remap=True)
 
 
@@ -111,12 +111,12 @@ def drop_hidden_trim() -> int:
 
 
 def assemble(gun_blend: str, out: str) -> None:
-    root = bpy.data.objects[ARTEMIS_ROOT]
+    root = bpy.data.objects[OSIRIS_ROOT]
     main = root.users_collection[0]
-    for name in ARTEMIS_GUN:
+    for name in OSIRIS_GUN:
         bpy.data.objects.remove(bpy.data.objects[name], do_unlink=True)
     pedestal = {n: _keep_faces(bpy.data.objects[n], lambda c: c.z <= PEDESTAL_Z) for n in DECALS}
-    print("ARTEMIS pedestal decal faces kept %s" % pedestal)
+    print("OSIRIS pedestal decal faces kept %s" % pedestal)
     with bpy.data.libraries.load(gun_blend, link=False) as (src, dst):
         names = list(src.objects)
         dst.objects = list(names)       # the load swaps each name in this list for its object
@@ -138,14 +138,14 @@ def assemble(gun_blend: str, out: str) -> None:
             join([own, arrived[n]], n)
     bpy.context.view_layer.update()
     cut = cull_buried(main)
-    print("ARTEMIS buried tris cut %d %s" % (sum(cut.values()), cut))
-    print("ARTEMIS hidden trim faces dropped %d" % drop_hidden_trim())   # after the cull, which needs the trim closed
+    print("OSIRIS buried tris cut %d %s" % (sum(cut.values()), cut))
+    print("OSIRIS hidden trim faces dropped %d" % drop_hidden_trim())   # after the cull, which needs the trim closed
     meshes = [o for o in main.all_objects if o.type == 'MESH' and not o.hide_render]
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in meshes)
-    print("ARTEMIS %d meshes, %d triangles" % (len(meshes), tris))
+    print("OSIRIS %d meshes, %d triangles" % (len(meshes), tris))
     bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=False, do_recursive=True)
     bpy.ops.wm.save_as_mainfile(filepath=out, relative_remap=True)
-    print("ARTEMIS saved", out)
+    print("OSIRIS saved", out)
 
 
 def main() -> None:

@@ -1,6 +1,6 @@
-# Artemis Fixed Railgun (`ARYXRailgun`): Design Document
+# Osiris Fixed Railgun (`KharakArsenal_OsirisRailgun`): Design Document
 
-Status: **v2 (2026-12-19): the Anubis's gun on the Artemis's bracket, control panel and ports (hub GVK-Settings#883), in GVK_Weapons since PR #65. LODs, build stages and stage LODs redone 2026-12-21 on the Anubis's builders (hub GVK-Settings#849 branch).**
+Status: **v2 (2026-12-19): the Anubis's gun on the Osiris's bracket, control panel and ports (hub GVK-Settings#883), in GVK_Weapons since PR #65. LODs, build stages and stage LODs redone 2026-12-21 on the Anubis's builders. The Artemis until 2026-12-21, when it moved to Kharak Arsenal as the Osiris (hub GVK-Settings#849).**
 References:
 - `ref_concept_sheet.png` (Top View, Right Side View, Isometric View; barrel pointing right, conical radome omitted)
 - `ref_dok_marked.jpg` (Deserts of Kharak in-game render with owner markup: clean chamfered side cheeks, symmetric curved-front cowls, no conical radome, no overhanging far-cheek lump)
@@ -14,14 +14,15 @@ Style baseline: `Source/AvengerTurret` & `Source/SentinelTurret` (vanilla SEUT m
 - **Receiver top & terminal:** Keep the small shoulder sensor boxes on the receiver roof + add a dedicated vanilla **side terminal keypad** (`detector_terminal_1`) on the receiver cheek. (v2 replaces the sensor boxes with the Anubis's pod; the keypad stays.)
 
 ### v2: the Anubis's gun (2026-12-19, hub GVK-Settings#883)
-- **What came over:** everything of the Anubis above its cone pedestal except the radome, its arm and fixings (the owner: "literally everything except for the radome and its arm and fixings"): drum, breech, barrel, prongs, top body vents, decals and materials. The Artemis keeps its own bottom bracket (pedestal), control panel and keypad on the right, ammo hatch, bottom conveyor port and dummies.
+- **What came over:** everything of the Anubis above its cone pedestal except the radome, its arm and fixings (the owner: "literally everything except for the radome and its arm and fixings"): drum, breech, barrel, prongs, top body vents, decals and materials. The Osiris keeps its own bottom bracket (pedestal), control panel and keypad on the right, ammo hatch, bottom conveyor port and dummies.
 - **Sensor pod:** the Anubis's, in the Anubis's spot on the left drum half (the owner: "just reuse the apollo one and keep it in the apollo spot"). Its status light uses the vanilla block-state `Emissive`; the barrel rails and launch ring keep `Emissive3` for WeaponCore's charge glow.
-- **Source:** `ArtemisRailgun_v2_before_freeze.blend`, made by the Anubis branch's `Source/AnubisTurret/tools/artemis_from_anubis.py`: the Anubis's gun built alone, lowered by the Anubis's bore height (0.43 m), its decals joined into the Artemis's decal objects of the same names, and the whole block culled of buried faces. The gun's shapes and decals are described in the Anubis's design doc (`docs/design/anubis-turret/design.md` on that branch); the parts table below is v1's.
-- **Finalize:** `tools/finalize_production.py` reads v2 and writes `ArtemisRailgun_v2_final.blend`: LODs, build stages and their LODs, collision, dummies. The fourth collision box (`Col_Pod`) is measured from the pod.
+- **Source:** `OsirisRailgun_v2_before_freeze.blend`, made by the Anubis branch's `Source/AnubisTurret/tools/osiris_from_anubis.py`: the Anubis's gun built alone, lowered by the Anubis's bore height (0.43 m), its decals joined into the Osiris's decal objects of the same names, and the whole block culled of buried faces. The gun's shapes and decals are described in the Anubis's design doc (`docs/design/anubis-turret/design.md` on that branch); the parts table below is v1's.
+- **Finalize:** `tools/finalize_production.py` reads v2 and writes `OsirisRailgun_v2_final.blend`: LODs, build stages and their LODs, collision, dummies. The fourth collision box (`Col_Pod`) is measured from the pod.
 - **LODs** (2026-12-21, the Anubis's `turret_lods.py`, the same gun so the same LODs): LOD1 to LOD3 at 40, 120 and 300 m, 19,921 / 9,483 / 3,707 triangles of Main's 31,667. Worst switch (`lod_switch.py`) 2.1%, 6.2% and 3.0% of the model's pixels (the hand-built v1 LODs at 25 / 50 / 100 m reached 21.3%).
 - **Build stages** (2026-12-21, `tools/stages.py` on the Anubis's `build_stages.py`, the careful pass the Anubis got; the owner approved the renders): the gun's shells are the Anubis's, moved down by its bore height, cut into cells; a stage plates some cells with the finished faces closed into 15 mm plates and frames the rest with square bars, so every stage keeps the gun's whole outline. That matters more on a fixed gun: a stage uses Main's collision, so a stage without its barrel would leave an invisible wall. BS1: the pedestal with its port, the channel floor and the whole breech on its trunnions (without it the yoke shaft's covered faces show as holes), both ends of the barrel's blades plated with frames between (a tip left as bars read as loose sticks), frames over the cowls and capacitor boxes; inside, the ammo trunk, an ammo box behind the ammo hatch with its feed, a circuit rack and empty capacitor cans. BS2: more plating and braces, the blades plated but one band behind the tip. BS3: everything plated but two cowl hatches (the deck under the sight is plated), capacitors, sight and trim in. Triangles 17,335 / 20,570 / 21,273, all under the finished gun's 31,667. A ray scan finds no see-through spot in any stage, and the z-fight scan finds none (a rib both the cowl and the capacitor box framed is built once). The shading check's remaining flags are curved parts once triangulated (the breech drum and rear cap, under 9 degrees) and 6 thin faces at the barrel's root; Main and the LODs pass. A critic round's coil-strip "speckle" was the Construction texture at a distance (clean up close).
 - **Build stage LODs** (the owner, 2026-12-21): each stage has LOD1 to LOD3 at 40, 120 and 300 m (`turret_lods.build_stage_lods`), as Keen's newer models do: 12,054 / 9,228 / 2,782 (BS1), 13,578 / 9,874 / 3,285 (BS2), 13,131 / 8,382 / 2,547 (BS3). Worst switch 4.4% (BS1 at 300 m, where the frame bars drop out).
 - **Collision:** four simple shapes (`Col_Drum` cylinder, `Col_RearBoxes`, `Col_Barrel`, `Col_Pod`), shared by every stage.
+- **Blocks** (hub GVK-Settings#849): player `KharakArsenal_OsirisRailgun` ("*Railgun* Osiris Gun") and NPC `KharakArsenal_OsirisRailgun_NPC`. The old player id `ARYXRailgun` stays as a hidden, non-Public legacy block ("*Railgun* Legacy Gun") on the same model, so Kharak's grids and blueprints keep working until a season wipe; the old NPC id `ARYXRailgun_NPC` is gone (NPC grids use the new NPC id). WeaponCore definition `OsirisRailgun` ("Osiris Railgun") mounts the player and legacy blocks; `OsirisRailgun_NPC` mounts the NPC block with the NPC ammo. The player block keeps BlockPairName `Railgun`, the Ares's, for the size switch; Kharak Arsenal sets its own.
 - **Known limits:** the receiver and its decals stand 10 to 13 cm past the cell's sides (as in v1).
 
 ## 1. Replacement Contract (Fixed by Existing Block)
@@ -29,8 +30,8 @@ Style baseline: `Source/AvengerTurret` & `Source/SentinelTurret` (vanilla SEUT m
 | Contract Item | Fixed Value |
 |---|---|
 | Block Type | `MyObjectBuilder_ConveyorSorterDefinition` (fixed WeaponCore weapon) |
-| SubtypeIds | `ARYXRailgun`, `ARYXRailgun_NPC` |
-| BlockPairName | `Railgun`, `Railgun_NPC` |
+| SubtypeIds | `KharakArsenal_OsirisRailgun`, `KharakArsenal_OsirisRailgun_NPC`; hidden legacy `ARYXRailgun` |
+| BlockPairName | `Railgun`, `Railgun_NPC`; legacy `KharakArsenal_OsirisRailgun_Legacy` |
 | Grid & Size | Large grid, `1 × 1 × 5` cells (`2.50 m W × 2.50 m H × 12.50 m L`; `X, Z in [-1.25, +1.25]`, `Y in [-6.25, +6.25]`) |
 | Center | `<Center x="0" y="0" z="3"/>` (or keep `z="4"`; confirm at SBC pass) |
 | Mount Points | Bottom of Cell 3 (default, `0,3..1,4`); the capacitor boxes' back ends (Back, `0..0.28` and `0.72..1` by `0.33..0.67`); the drum's and the boxes' sides (Left `3.28..3.72` by `0..0.67` and `3.5..5` by `0.32..0.68`; Right the same from the back, `1.28..1.72` and `0..1.5`). No Top, and no Bottom under the boxes (owner, 2026-12-19: "it should not be able to mount from the top, or the areas underneath the capacitor boxes on the back"). Left and Bottom count from the front, Right and Top from the back (`MyCubeBlockDefinition.m_mountPointTransforms`). |
@@ -39,8 +40,7 @@ Style baseline: `Source/AvengerTurret` & `Source/SentinelTurret` (vanilla SEUT m
 | Terminal Keypad | 1 side terminal keypad on receiver cheek, `detector_terminal_1` + `_section` highlight mesh |
 | Subparts | None (`MuzzlePartId = AzimuthPartId = ElevationPartId = "None"`) |
 | CoreParts Dummies | `muzzle_projectile_1` at the launch ring's centre inside the barrel (`Y = +0.11`, firing `-Y`; the charge and muzzle effects start there; the owner, 2026-12-19: "make the projectile muzzle inside the barrel right at the round emissive part"); `scope` 3 cm past the barrel's tip (`Y = -6.23`), clear of `Col_Barrel`, as WeaponCore's `Scope` (line-of-sight checks). Both on BS1 to BS3. |
-| Shared Legacy Assets | `Models\AWERailgun\ARYX_Railgun*.mwm` referenced only by `ARYXRailgun` & `ARYXRailgun_NPC`; safe to replace |
-| Export Path | `Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun*.mwm` + `Textures\GUI\Icons\GVK_ArtemisRailgun.dds` (v2 icon from SE Icon Studio, the owner, 2026-12-19: Keen's railgun camera, 20 degrees up and 147 around) |
+| Export Path | `Models\GVK_OsirisRailgun\GVK_OsirisRailgun*.mwm` + `Textures\GUI\Icons\GVK_OsirisRailgun.dds` (v2 icon from SE Icon Studio, the owner, 2026-12-19: Keen's railgun camera, 20 degrees up and 147 around) |
 
 ## 2. Coordinate System & Parts Table
 
@@ -84,7 +84,7 @@ Bore centerline: `X = 0.00 m`, `Z = -0.05 m` (`h_bore = 1.20 m`).
 
 
 ## Source & Reference Files
-- **Blender source files (outside git):** `C:\Users\blayl\source\reference\GVK_Weapons\artemis-railgun\` (v2: `ArtemisRailgun_v2_before_freeze.blend`, `ArtemisRailgun_v2_final.blend`; v1: `ArtemisRailgun.blend`, `ArtemisRailgun_before_freeze.blend`, `ArtemisRailgun_final.blend`)
-- **Reference images & owner markups (outside git):** `C:\Users\blayl\source\reference\GVK_Weapons\artemis-railgun\refs\`
-- **Reproducible builders & finalizer (in repo):** `Source/ArtemisRailgun/builders/` (v1's gun) and `Source/ArtemisRailgun/tools/finalize_production.py` (v2); v2's assembly is the Anubis branch's `Source/AnubisTurret/tools/artemis_from_anubis.py`
-- **Hero render (in repo):** `docs/design/artemis-railgun/hero_artemis_railgun.png`
+- **Blender source files (outside git):** `C:\Users\blayl\source\reference\GVK_Weapons\osiris-railgun\` (v2: `OsirisRailgun_v2_before_freeze.blend`, `OsirisRailgun_v2_final.blend`; v1: `OsirisRailgun.blend`, `OsirisRailgun_before_freeze.blend`, `OsirisRailgun_final.blend`)
+- **Reference images & owner markups (outside git):** `C:\Users\blayl\source\reference\GVK_Weapons\osiris-railgun\refs\`
+- **Reproducible builders & finalizer (in repo):** `Source/OsirisRailgun/builders/` (v1's gun) and `Source/OsirisRailgun/tools/finalize_production.py` (v2); v2's assembly is the Anubis branch's `Source/AnubisTurret/tools/osiris_from_anubis.py`
+- **Hero render (in repo):** `docs/design/osiris-railgun/hero_osiris_railgun.png`

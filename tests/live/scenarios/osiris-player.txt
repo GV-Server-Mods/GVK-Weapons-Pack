@@ -1,0 +1,22 @@
+# Hub GVK-Settings#849: the Osiris, KharakArsenal_OsirisRailgun (the Artemis until then), on its model GVK_OsirisRailgun with
+# Kharak's name, 8 Prototech Frames and 55 s weld. It sits in the Railguns variant group; its NPC copy is
+# KharakArsenal_OsirisRailgun_NPC. WeaponCore runs it as "Osiris Railgun", and it fires the Small Railgun Sabot on command.
+expect world def.errors=none
+expect def:ConveyorSorter/KharakArsenal_OsirisRailgun DisplayName="*Railgun* Osiris Gun" Public=true
+expect def:ConveyorSorter/KharakArsenal_OsirisRailgun Model~GVK_OsirisRailgun Icon~GVK_OsirisRailgun
+expect def:ConveyorSorter/KharakArsenal_OsirisRailgun Components="SteelPlatex140, PrototechFramex8, MetalGridx40, PowerCellx14, Superconductorx27, Motorx27, Reactorx34, Computerx100, SteelPlatex200"
+expect def:ConveyorSorter/KharakArsenal_OsirisRailgun_NPC DisplayName="*NPC-Railgun* Osiris Gun" Model~GVK_OsirisRailgun
+set player rep:SPRT=-1000
+build gun ConveyorSorter/KharakArsenal_OsirisRailgun LargeBlockBatteryBlock*4 at=here
+until gun/Battery working=true within=5
+# WeaponCore runs the gun: its WC_ controls exist only then
+until gun/KharakArsenal_OsirisRailgun WC_Grids=true within=10
+expect gun/KharakArsenal_OsirisRailgun wc.parts="Osiris Railgun"
+set gun owner=player:None
+set gun/KharakArsenal_OsirisRailgun item:AmmoMagazine/SmallRailgunAmmo=2
+expect gun/KharakArsenal_OsirisRailgun item:AmmoMagazine/SmallRailgunAmmo=2
+set gun/KharakArsenal_OsirisRailgun shots=0
+# A fixed gun fires on command: Key Toggle shoot mode, then Shoot on
+set gun/KharakArsenal_OsirisRailgun "WC_Shoot Mode"=2
+set gun/KharakArsenal_OsirisRailgun WC_Shoot=true
+until gun/KharakArsenal_OsirisRailgun shots>=1 within=200

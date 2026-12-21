@@ -77,7 +77,7 @@
 			<Description/>
 			<Blocks>
 				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_AnubisTurret"/>
-				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="ARYXRailgun"/>
+				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="KharakArsenal_OsirisRailgun"/>
 				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="SmallRailgun"/>
 			</Blocks>
 		</BlockVariantGroup>
@@ -273,7 +273,7 @@
 				<Block Type="MyObjectBuilder_SmallMissileLauncherReload" Subtype="SmallBlockMediumCalibreGun_NPC"/>
 				<Block Type="MyObjectBuilder_SmallMissileLauncherReload" Subtype="SmallBlockMediumCalibreGunType2_NPC"/>
 				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KharakArsenal_AnubisTurret_NPC"/>
-				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="ARYXRailgun_NPC"/>
+				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="KharakArsenal_OsirisRailgun_NPC"/>
 				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="SmallRailgun_NPC"/>
 				<Block Type="MyObjectBuilder_ConveyorSorter" Subtype="LargeRailgun_NPC"/>
 				<Block Type="MyObjectBuilder_InteriorTurret" Subtype="LargeInteriorTurret_NPC"/>
