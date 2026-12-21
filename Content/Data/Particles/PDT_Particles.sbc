@@ -436,8 +436,14 @@
 								</Key>
 							</Keys>
 						</Property>
-						<Property Name="Range var" AnimationType="Const" Type="Float">
-							<ValueFloat>0</ValueFloat>
+						<Property Name="Range var" AnimationType="Animated" Type="Float">
+							<Keys>
+								<Key>
+									<Time>0</Time>
+									<ValueFloat>0</ValueFloat>
+									<Value2D/>
+								</Key>
+							</Keys>
 						</Property>
 						<Property Name="Intensity" AnimationType="Animated" Type="Float">
 							<Keys>
