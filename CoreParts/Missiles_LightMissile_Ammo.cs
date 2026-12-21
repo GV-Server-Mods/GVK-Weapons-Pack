@@ -239,25 +239,25 @@ namespace Scripts
                             FactionColor = DontUse,
                             BlendType = Standard,
                             Materials = new[] { "MD_GriffinSmokeLeadIn", },
-                            Width = 1.5f,
+                            Width = 1f,
                             TimeRendered = 1,
                             AccelerationSizeMultiplier = 1f,
                         },
                     },
                     AdvTrails = new[]
                     {
-                        new Trail // smoke, starting where the lead-in reaches full width
+                        new Trail // smoke, starting where the lead-in reaches full width; thinner and longer (owner, 2026-12-20): Width 1.5 to 1, 60 to 120 ticks
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 5.1f),
                             Color = Color(red: 0.1f, green: 0.075f, blue: 0.075f, alpha: 0.75f),
                             FactionColor = DontUse,
                             BlendType = Standard,
                             Materials = new[] { "WeaponTrail", },
-                            Width = 1.5f,
+                            Width = 1f,
                             WidthFade = false,
                             ColorFade = true,
                             DelayBetweenSpawns = 1,
-                            TimeRendered = 60,
+                            TimeRendered = 120,
                         },
                     },
                 },
