@@ -1,13 +1,12 @@
 # Hub GVK-Settings#849: the hidden legacy ARYXRailgun, the id Kharak grids carried before the Osiris
 # (KharakArsenal_OsirisRailgun), is on the Osiris's model, is not Public and fires like the Osiris: it is mounted on the same
-# WeaponCore definition ("Osiris Railgun"). The old NPC id ARYXRailgun_NPC is gone.
+# WeaponCore definition ("Osiris Railgun", checked by tests/test_arsenal_source.js). The old NPC id ARYXRailgun_NPC is gone.
 expect def:ConveyorSorter/ARYXRailgun DisplayName="*Railgun* Legacy Gun" Public=false GuiVisible=false
 expect def:ConveyorSorter/ARYXRailgun Model~GVK_OsirisRailgun
 set player rep:SPRT=-1000
 build gun ConveyorSorter/ARYXRailgun LargeBlockBatteryBlock*4 at=here
 until gun/Battery working=true within=5
 until gun/ARYXRailgun WC_Grids=true within=10
-expect gun/ARYXRailgun wc.parts="Osiris Railgun"
 set gun owner=player:None
 set gun/ARYXRailgun item:AmmoMagazine/SmallRailgunAmmo=2
 expect gun/ARYXRailgun item:AmmoMagazine/SmallRailgunAmmo=2

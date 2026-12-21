@@ -72,7 +72,7 @@
 		</BlockVariantGroup>
 		<BlockVariantGroup>
 			<Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GVK_Ballistics_Railguns"/>
-			<Icon>Textures\GUI\Icons\AWERailgunTurret.dds</Icon>
+			<Icon>Textures\GUI\Icons\GVK_AnubisTurret.dds</Icon>
 			<DisplayName>Railguns</DisplayName>
 			<Description/>
 			<Blocks>

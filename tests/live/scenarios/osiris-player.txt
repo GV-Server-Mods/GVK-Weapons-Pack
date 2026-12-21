@@ -1,6 +1,6 @@
 # Hub GVK-Settings#849: the Osiris, KharakArsenal_OsirisRailgun (the Artemis until then), on its model GVK_OsirisRailgun with
 # Kharak's name, 8 Prototech Frames and 55 s weld. It sits in the Railguns variant group; its NPC copy is
-# KharakArsenal_OsirisRailgun_NPC. WeaponCore runs it as "Osiris Railgun", and it fires the Small Railgun Sabot on command.
+# KharakArsenal_OsirisRailgun_NPC. WeaponCore runs it ("Osiris Railgun", checked by tests/test_arsenal_source.js), and it fires the Small Railgun Sabot on command.
 expect world def.errors=none
 expect def:ConveyorSorter/KharakArsenal_OsirisRailgun DisplayName="*Railgun* Osiris Gun" Public=true
 expect def:ConveyorSorter/KharakArsenal_OsirisRailgun Model~GVK_OsirisRailgun Icon~GVK_OsirisRailgun
@@ -11,7 +11,6 @@ build gun ConveyorSorter/KharakArsenal_OsirisRailgun LargeBlockBatteryBlock*4 at
 until gun/Battery working=true within=5
 # WeaponCore runs the gun: its WC_ controls exist only then
 until gun/KharakArsenal_OsirisRailgun WC_Grids=true within=10
-expect gun/KharakArsenal_OsirisRailgun wc.parts="Osiris Railgun"
 set gun owner=player:None
 set gun/KharakArsenal_OsirisRailgun item:AmmoMagazine/SmallRailgunAmmo=2
 expect gun/KharakArsenal_OsirisRailgun item:AmmoMagazine/SmallRailgunAmmo=2
