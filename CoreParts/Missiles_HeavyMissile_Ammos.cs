@@ -311,6 +311,7 @@ namespace Scripts
                     {
                         Name = "MD_HeavyMissileSmoke", //MD_BulletGlowMedRed
                         Offset = Vector(x: 0, y: 0, z: 0f),
+                        DisableCameraCulling = true, // keep playing off screen: WeaponCore otherwise stops the effect when the missile leaves view, wiping the smoke already drawn (AvShot.cs 352-357)
                         Extras = new ParticleOptionDef
                         {
                             Scale = 0.5f,

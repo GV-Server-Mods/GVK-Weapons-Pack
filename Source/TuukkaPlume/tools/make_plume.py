@@ -88,19 +88,26 @@ def plume(noise: PlumeNoise, frame: int) -> np.ndarray:
     return np.clip(body * brightness[None, :] * mottling, 0, 1)
 
 
-def save(shape: np.ndarray, path: Path) -> None:
-    """Save as premultiplied RGBA: RGB is the shape, alpha a stronger copy so the body hides the sky."""
+def save(shape: np.ndarray, path: Path, rng: np.random.Generator) -> None:
+    """Save as premultiplied RGBA: RGB is the shape, alpha a stronger copy so the body hides the sky.
+
+    The flame's Color multiplies the texture up to 40x, so 8-bit steps would show as rings in faint areas;
+    a fine grain of up to one step either way (triangular dither) breaks them up."""
     alpha = np.clip(shape * FLAME_COVERAGE, 0, 1)
-    rgba = np.dstack([shape, shape, shape, alpha])
-    Image.fromarray((rgba * 255).round().astype(np.uint8), "RGBA").save(path)
+    rgba = np.dstack([shape, shape, shape, alpha]) * 255
+    grain = (rng.random(shape.shape) - rng.random(shape.shape)) * (shape * 255 >= 2)  # none outside the flame: empty pixels stay 0
+    rgba[..., :3] += grain[..., None]
+    rgba[..., 3] += grain
+    Image.fromarray(np.clip(rgba.round(), 0, 255).astype(np.uint8), "RGBA").save(path)
 
 
 def main() -> None:
     out_dir = Path(sys.argv[1])
     out_dir.mkdir(parents=True, exist_ok=True)
     noise = PlumeNoise.random(np.random.default_rng(300))
+    grain_rng = np.random.default_rng(400)
     for frame in range(FRAMES):
-        save(plume(noise, frame), out_dir / f"MD_TuukkaPlume_{frame}.png")
+        save(plume(noise, frame), out_dir / f"MD_TuukkaPlume_{frame}.png", grain_rng)
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ The Tuukka heavy missile's exhaust flame (`CoreParts/Missiles_HeavyMissile_Ammos
 - **Model:** `mediumMissile01_model.mwm`, z −2.48 to +2.53 (+Z = back), about 0.48 m across. Both flame lines start at z 2.55.
 - **Outer flame:** `MD_TuukkaPlume_0..7`, 10 m long (z 2.55 to 12.55), `Width` 1.1, peach 20/10/4.5, tip jitter 0.3 m. The plume fills 0.22 of the strip at the nozzle (about the missile's width) and 0.9 at its widest, 72 % along (about 2 m across).
 - **Core:** the same frames, 7.5 m long, `Width` 0.55, white-hot 40/34/26.
-- **Smoke and light:** the particle `MD_HeavyMissileSmoke` keeps its billowing smoke puffs ("side Smoke") and its light. Its own flame emitter ("Trail_Smoke") is off. The puffs stay because a line trail could start in the wrong spot once WeaponCore lets the nose drift off the flight path (owner, 2026-12-20). In hard turns the puffs spread apart, since they spawn once a tick about 4.5 m apart; in gradual turns they read as one plume.
+- **Smoke and light:** the particle `MD_HeavyMissileSmoke` keeps its billowing smoke puffs ("side Smoke") and its light. Its own flame emitter ("Trail_Smoke") is off. The puffs stay because a line trail could start in the wrong spot once WeaponCore lets the nose drift off the flight path (owner, 2026-12-20). In hard turns the puffs spread apart, since they spawn once a tick about 4.5 m apart; in gradual turns they read as one plume. The ammo particle has `DisableCameraCulling = true`: without it WeaponCore stops the effect whenever the missile leaves the screen, so the smoke vanished and restarted each time the player looked away and back (owner, 2026-12-20).
 
 ## Flowing texture
 
@@ -15,7 +15,7 @@ The owner liked how the particle flame looked pushed away from the missile rathe
 
 - Two layers of billow noise slide away from the nozzle, 3.2 noise cells per loop (about 17 m/s along the flame). They cross-fade half a loop apart and each resets while it is invisible, so the loop has no seam. The mix is rescaled so the billows don't pulse in strength.
 - The billows move the plume's edges and its inside brightness; the overall shape stays put.
-- 1024×256 RGBA, BC7, premultiplied (RGB = shape, alpha = shape × 1.6), about 350 KB each (2.8 MB in all). Generator: `tools/make_plume.py <out_dir>`, then `texconv -f BC7_UNORM` and rename to lowercase `.dds`.
+- 1024×256 RGBA, BC7, premultiplied (RGB = shape, alpha = shape × 1.6), about 350 KB each (2.8 MB in all). A fine grain of up to one 8-bit step (triangular dither) covers the flame, since `Color` multiplies the texture up to 40× and the steps could show as rings in faint areas; empty pixels stay 0, so the strip adds no haze. Generator: `tools/make_plume.py <out_dir>`, then `texconv -f BC7_UNORM` and rename to lowercase `.dds`.
 
 ## Tuning
 
