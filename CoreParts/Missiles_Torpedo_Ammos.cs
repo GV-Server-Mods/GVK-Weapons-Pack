@@ -109,10 +109,10 @@ namespace Scripts
 				TotalAcceleration = 0,
                 Smarts = new SmartsDef
                 {
-                    SteeringLimit = 0,
+                    SteeringLimit = 90, // advanced steering: the nose follows the flight path (WC edc89ad); 90 keeps the full turn
                     Inaccuracy = 0f,
                     Aggressiveness = 3f,
-                    MaxLateralThrust = 0.5f,
+                    MaxLateralThrust = 0.5f, // not read while SteeringLimit > 0
                     NavAcceleration = 3f,
                     TrackingDelay = 100, // 200
                     AccelClearance = false,
@@ -125,7 +125,7 @@ namespace Scripts
                     KeepAliveAfterTargetLoss = true,
                     ScanRange = 2000,
                     NoSteering = false,
-                    MinTurnSpeed = 50,
+                    MinTurnSpeed = 50, // m/s; at 50 m/s² thrust the path bends at most about 1 degree a tick here, so no launch jerk
                     AltNavigation = false,
                 },
 				Approaches = new []
