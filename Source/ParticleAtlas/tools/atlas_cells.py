@@ -1,6 +1,7 @@
 """List the cells of Atlas_D_Greyscaled_01 that particles use, and compare two atlases cell by cell.
 
   python atlas_cells.py used                       cells the particle .sbc files point at, and the unused ones
+                                                   (layers on another atlas, such as the game's Atlas_E_01, are skipped)
   python atlas_cells.py compare NEW.dds BASELINE.dds [--keep 64-127] [--check NEWCELLS=FILE.dds:REFCELLS ...]
 
 `compare` decodes both files with texconv (SE Mod SDK, or the TEXCONV environment variable), then checks every used
