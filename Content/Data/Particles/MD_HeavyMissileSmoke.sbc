@@ -227,17 +227,17 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>0.3</ValueFloat>
+                        <ValueFloat>0.6</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.5153451</Time>
-                        <ValueFloat>1</ValueFloat>
+                        <ValueFloat>2</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.9941769</Time>
-                        <ValueFloat>1.5</ValueFloat>
+                        <ValueFloat>3</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
