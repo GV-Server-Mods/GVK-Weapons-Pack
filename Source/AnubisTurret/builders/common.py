@@ -1,8 +1,8 @@
 """Shared dimensions and bmesh helpers for the Anubis railgun turret (GVK_AnubisTurret).
 
 Block: large grid 3 x 2 x 5 cells (7.50 W x 5.00 H x 12.50 L m), origin at the block centre.
-Blender axes as in the Artemis: -Y = front (muzzle), +X = the gun's left, -X = the gun's right, Z up.
-The Artemis gun keeps its own X/Y coordinates (drum centre Y = +2.50 becomes the azimuth axis) and is
+Blender axes as in the Osiris: -Y = front (muzzle), +X = the gun's left, -X = the gun's right, Z up.
+The Osiris gun keeps its own X/Y coordinates (drum centre Y = +2.50 becomes the azimuth axis) and is
 lifted by Z_BORE so the turret's base plate sits on the block's bottom face (z = -2.50).
 """
 import math
@@ -13,13 +13,13 @@ from mathutils import Matrix, Vector
 
 MATERIALS_BLEND = r"C:\SE_Assets\Materials\Materials.blend"
 REF_DIR = r"C:\Users\blayl\source\reference\GVK_Weapons"
-ARTEMIS_BLEND = os.path.join(REF_DIR, "artemis-railgun", "ArtemisRailgun_before_freeze.blend")
+OSIRIS_BLEND = os.path.join(REF_DIR, "osiris-railgun", "OsirisRailgun_before_freeze.blend")
 BLEND_PATH = os.environ.get("ANUBIS_BLEND", os.path.join(REF_DIR, "anubis-turret", "AnubisTurret.blend"))
 SUBTYPE_ID = "GVK_AnubisTurret"
 
 # ---- Block and turret stack (metres) -------------------------------------------------------------
 Z_BOTTOM = -2.50            # block bottom face = base plate underside (mount face)
-AXIS_Y = 2.50               # azimuth axis and trunnion axis Y (the Artemis drum centre)
+AXIS_Y = 2.50               # azimuth axis and trunnion axis Y (the Osiris drum centre)
 PORT_YS = (AXIS_Y, 0.0)     # the bottom conveyor ports: under the axis, and under the block's centre cell, where the
                             # Aryx turret's lay (h93, the owner: "This will allow the gun to be backwards compatible
                             # with old Apollo install swaps")
@@ -47,11 +47,11 @@ VERSION = os.environ.get("ANUBIS_VERSION", "B")
 RISER = float(os.environ.get("ANUBIS_RISER", "0.66" if VERSION == "A" else "0.0"))
 # The pedestal foot variant (env ANUBIS_PEDESTAL), a key of build_base.PEDESTALS
 PEDESTAL = os.environ.get("ANUBIS_PEDESTAL", "long410" if VERSION == "C" else "sheet")
-# The gun for the Artemis (env ANUBIS_ARTEMIS_GUN=1, hub GVK-Settings#883; tools/artemis_from_anubis.py): no radome,
-# so no lines are cut under its mount, and no buried-face cull or cap drop, as the Artemis culls its own assembly.
-ARTEMIS_GUN = os.environ.get("ANUBIS_ARTEMIS_GUN") == "1"
+# The gun for the Osiris (env ANUBIS_OSIRIS_GUN=1, hub GVK-Settings#883; tools/osiris_from_anubis.py): no radome,
+# so no lines are cut under its mount, and no buried-face cull or cap drop, as the Osiris culls its own assembly.
+OSIRIS_GUN = os.environ.get("ANUBIS_OSIRIS_GUN") == "1"
 ROTOR_BOTTOM = -0.76        # bearing race gap, 0.03 m
-ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Artemis drum bottom (1.87 m above the mount face)
+ROTOR_TOP = -0.63 + RISER   # rotating plate under the drum = the Osiris drum bottom (1.87 m above the mount face)
 TURNING_PLATE_H = 0.13      # the dark plate under the drum; in A the collar and in B the cone carry it
 # The cone's foot 6 cm further out, its top unchanged (the owner: "I want the outer radius of the bottom of the cone
 # pedestal to reach out a littler further (maintain proportions still)", then of 6, 12 and 18 cm: "+6 cm", h90)
@@ -68,7 +68,7 @@ FOOT_RING_SINK = 0.01       # the ring's top this far up inside the cone's foot 
                             # above it and the underside of the cone pedestal", h90)
 FOOT_TEETH_CLEAR = 0.018    # the teeth band's top under the cone's foot, as with the gap
 MAX_ELEVATION = 45.0        # degrees up; the breech pit is cut for this
-ART_DRUM_BOTTOM = -1.06     # Artemis drum bottom relative to its bore
+ART_DRUM_BOTTOM = -1.06     # Osiris drum bottom relative to its bore
 Z_BORE = ROTOR_TOP - ART_DRUM_BOTTOM   # = 0.43: gun bore and trunnion height
 PIVOT = (0.0, AXIS_Y, Z_BORE)
 

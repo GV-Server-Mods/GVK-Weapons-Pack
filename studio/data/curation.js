@@ -361,10 +361,10 @@ const STUDIO_CURATION = {
       "name": "(L) Railgun Anubis Turret [NPC]",
       "icon": "icons/L__Railgun_Anubis_Turret_NPC.png"
     },
-    "ARYXRailgun": {
-      "id": "L__Railgun_Gun",
-      "name": "(L) Railgun Gun",
-      "icon": "icons/L__Railgun_Gun.png"
+    "KharakArsenal_OsirisRailgun": {
+      "id": "L__Railgun_Osiris_Gun",
+      "name": "(L) Railgun Osiris Gun",
+      "icon": "icons/L__Railgun_Osiris_Gun.png"
     },
     "SmallRailgun": {
       "id": "S__Railgun_Gun",
@@ -376,10 +376,10 @@ const STUDIO_CURATION = {
       "name": "(S) Railgun Gun [NPC]",
       "icon": "icons/S__Railgun_Gun_NPC.png"
     },
-    "ARYXRailgun_NPC": {
-      "id": "L__Railgun_Gun_NPC",
-      "name": "(L) Railgun Gun [NPC]",
-      "icon": "icons/L__Railgun_Gun_NPC.png"
+    "KharakArsenal_OsirisRailgun_NPC": {
+      "id": "L__Railgun_Osiris_Gun_NPC",
+      "name": "(L) Railgun Osiris Gun [NPC]",
+      "icon": "icons/L__Railgun_Osiris_Gun_NPC.png"
     },
     "FlareGunItem": {
       "id": "L__FlareGunItem",

@@ -12,7 +12,7 @@
 			</Id>
 			<DisplayName>*Railgun* Anubis Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\GVK_AnubisTurret.dds</Icon>
-			<Description>A turreted version of the Artemis railgun, excells at long range, but very poor at short range. 45 degree elevation range.
+			<Description>A turreted version of the Osiris railgun, excells at long range, but very poor at short range. 45 degree elevation range.
 				[Uses 50mm FeW + Energy]
 			</Description>
 			<CubeSize>Large</CubeSize>
@@ -78,7 +78,7 @@
 			</Id>
 			<DisplayName>*Railgun* Legacy Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\AWERailgunTurret.dds</Icon>
-			<Description>A turreted version of the Artemis railgun, excells at long range, but very poor at short range. 45 degree elevation range. Designed by ARYX Weapon Enterprises.
+			<Description>A turreted version of the Osiris railgun, excells at long range, but very poor at short range. 45 degree elevation range. Designed by ARYX Weapon Enterprises.
 				[Uses 50mm FeW + Energy]
 			</Description>
 			<CubeSize>Large</CubeSize>
@@ -130,21 +130,24 @@
 			<GuiVisible>false</GuiVisible>
 			<Public>false</Public>
 		</Definition>
+		<!-- Player Osiris, a Kharak Arsenal gun (the Artemis until hub GVK-Settings#849, #871): this is its source. Kharak
+		     Arsenal's tools/Export-FromServerPack.ps1 copies it. Its BlockPairName stays Railgun, the Ares's, for the size
+		     switch; Kharak Arsenal gives it its own. -->
 		<Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
 			<Id>
 				<TypeId>ConveyorSorter</TypeId>
-				<SubtypeId>ARYXRailgun</SubtypeId>
+				<SubtypeId>KharakArsenal_OsirisRailgun</SubtypeId>
 			</Id>
-			<DisplayName>*Railgun* Artemis Gun</DisplayName>
-			<Description>The Artemis railgun is a high velelocity kinetic round with incredible penetration capabilities. Designed by ARYX Weapon Enterprises.
+			<DisplayName>*Railgun* Osiris Gun</DisplayName>
+			<Description>The Osiris railgun is a high velocity kinetic round with incredible penetration capabilities.
 				[Uses 50mm FeW + Energy]
 			</Description>
-			<Icon>Textures\GUI\Icons\GVK_ArtemisRailgun.dds</Icon>
+			<Icon>Textures\GUI\Icons\GVK_OsirisRailgun.dds</Icon>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="1" y="1" z="5"/>
 			<Center x="0" y="0" z="3"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun.mwm</Model>
+			<Model>Models\GVK_OsirisRailgun\GVK_OsirisRailgun.mwm</Model>
 			<Components>
 				<Component Subtype="SteelPlate" Count="140"/>
 				<Component Subtype="PrototechFrame" Count="8"/>
@@ -169,9 +172,9 @@
 				<MountPoint Side="Right" StartX="0.0" StartY="0.32" EndX="1.5" EndY="0.68"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.67" File="Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_OsirisRailgun\GVK_OsirisRailgun_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.67" File="Models\GVK_OsirisRailgun\GVK_OsirisRailgun_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_OsirisRailgun\GVK_OsirisRailgun_BS3.mwm"/>
 			</BuildProgressModels>
 			<BlockPairName>Railgun</BlockPairName>
 			<MirroringY>Z</MirroringY>
@@ -191,6 +194,71 @@
 			<GuiVisible>false</GuiVisible>
 			<Public>true</Public>
 		</Definition>
+		<!-- Legacy player Osiris (hub GVK-Settings#849): the id Kharak grids and blueprints placed as the Artemis, on the
+		     Osiris's model. Not Public and no "Osiris" in its name, so no G-menu search lists it (see the legacy SentinelTurret).
+		     The NPC copy has no legacy block: NPC grids use KharakArsenal_OsirisRailgun_NPC. Grids, blueprints and projections
+		     still load it; the Osiris's WeaponCore definition mounts it too. Goes away at a season wipe. -->
+		<Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
+			<Id>
+				<TypeId>ConveyorSorter</TypeId>
+				<SubtypeId>ARYXRailgun</SubtypeId>
+			</Id>
+			<DisplayName>*Railgun* Legacy Gun</DisplayName>
+			<Description>The Osiris railgun is a high velocity kinetic round with incredible penetration capabilities.
+				[Uses 50mm FeW + Energy]
+			</Description>
+			<Icon>Textures\GUI\Icons\GVK_OsirisRailgun.dds</Icon>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5"/>
+			<Center x="0" y="0" z="3"/>
+			<ModelOffset x="0" y="0" z="0"/>
+			<Model>Models\GVK_OsirisRailgun\GVK_OsirisRailgun.mwm</Model>
+			<Components>
+				<Component Subtype="SteelPlate" Count="140"/>
+				<Component Subtype="PrototechFrame" Count="8"/>
+				<Component Subtype="MetalGrid" Count="40"/>
+				<Component Subtype="PowerCell" Count="14"/>
+				<Component Subtype="Superconductor" Count="27"/>
+				<Component Subtype="Motor" Count="27"/>
+				<Component Subtype="Reactor" Count="34"/>
+				<Component Subtype="Computer" Count="100"/>
+				<Component Subtype="SteelPlate" Count="200"/>
+			</Components>
+			<BuildTimeSeconds>55</BuildTimeSeconds>
+			<PCU>8</PCU>
+			<CriticalComponent Subtype="Computer" Index="0"/>
+			<MountPoints>
+				<MountPoint Side="Bottom" StartX="0.0" StartY="3.0" EndX="1.0" EndY="4.0" Default="true"/>
+				<MountPoint Side="Back" StartX="0.0" StartY="0.33" EndX="0.28" EndY="0.67"/>
+				<MountPoint Side="Back" StartX="0.72" StartY="0.33" EndX="1.0" EndY="0.67"/>
+				<MountPoint Side="Left" StartX="3.28" StartY="0.0" EndX="3.72" EndY="0.67"/>
+				<MountPoint Side="Left" StartX="3.5" StartY="0.32" EndX="5.0" EndY="0.68"/>
+				<MountPoint Side="Right" StartX="1.28" StartY="0.0" EndX="1.72" EndY="0.67"/>
+				<MountPoint Side="Right" StartX="0.0" StartY="0.32" EndX="1.5" EndY="0.68"/>
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_OsirisRailgun\GVK_OsirisRailgun_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.67" File="Models\GVK_OsirisRailgun\GVK_OsirisRailgun_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_OsirisRailgun\GVK_OsirisRailgun_BS3.mwm"/>
+			</BuildProgressModels>
+			<BlockPairName>KharakArsenal_OsirisRailgun_Legacy</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<IsAirTight>false</IsAirTight>
+			<InventoryMaxVolume>0.284</InventoryMaxVolume>
+			<DamageEffectId>213</DamageEffectId>
+			<DamageEffectName>Damage_WeapExpl_Damaged_Blue</DamageEffectName>
+			<DamagedSound>ParticleWeapExpl</DamagedSound>
+			<DestroyEffect>BlockDestroyedExplosion_Large_Blue</DestroyEffect>
+			<!--<WeaponDefinitionId Subtype="Ballistics_Railgun"/>-->
+			<ResourceSinkGroup>Defense</ResourceSinkGroup>
+			<EmissiveColorPreset>Default</EmissiveColorPreset>
+			<UsesDeformation>false</UsesDeformation>
+			<DeformationRatio>0.5</DeformationRatio>
+			<GuiVisible>false</GuiVisible>
+			<Public>false</Public>
+		</Definition>
 		<Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
 			<Id>
 				<TypeId>ConveyorSorter</TypeId>
@@ -198,7 +266,7 @@
 			</Id>
 			<DisplayName>*Railgun* Ares Gun</DisplayName>
 			<Icon>Textures\GUI\Icons\Cubes\RailGun.dds</Icon>
-			<Description>The Ares railgun is the little sibling of the Anubis and Artemis. Its reduced size means lower projectile speed and damage.
+			<Description>The Ares railgun is the little sibling of the Anubis and Osiris. Its reduced size means lower projectile speed and damage.
 				[Uses 50mm FeW + Energy]
 			</Description>
 			<CubeSize>Small</CubeSize>
@@ -328,15 +396,15 @@
 		<Definition xsi:type="MyObjectBuilder_ConveyorSorterDefinition">
 			<Id>
 				<TypeId>ConveyorSorter</TypeId>
-				<SubtypeId>ARYXRailgun_NPC</SubtypeId>
+				<SubtypeId>KharakArsenal_OsirisRailgun_NPC</SubtypeId>
 			</Id>
-			<DisplayName>*NPC-Railgun* Artemis Gun</DisplayName>
-			<Icon>Textures\GUI\Icons\GVK_ArtemisRailgun.dds</Icon>
+			<DisplayName>*NPC-Railgun* Osiris Gun</DisplayName>
+			<Icon>Textures\GUI\Icons\GVK_OsirisRailgun.dds</Icon>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="1" y="1" z="5"/>
 			<Center x="0" y="0" z="3"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun.mwm</Model>
+			<Model>Models\GVK_OsirisRailgun\GVK_OsirisRailgun.mwm</Model>
 			<Components>
 				<Component Subtype="SteelPlate" Count="140"/>
 				<Component Subtype="PrototechFrame" Count="8">
@@ -366,9 +434,9 @@
 				<MountPoint Side="Right" StartX="0.0" StartY="0.32" EndX="1.5" EndY="0.68"/>
 			</MountPoints>
 			<BuildProgressModels>
-				<Model BuildPercentUpperBound="0.33" File="Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun_BS1.mwm"/>
-				<Model BuildPercentUpperBound="0.67" File="Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun_BS2.mwm"/>
-				<Model BuildPercentUpperBound="1.00" File="Models\GVK_ArtemisRailgun\GVK_ArtemisRailgun_BS3.mwm"/>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_OsirisRailgun\GVK_OsirisRailgun_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.67" File="Models\GVK_OsirisRailgun\GVK_OsirisRailgun_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_OsirisRailgun\GVK_OsirisRailgun_BS3.mwm"/>
 			</BuildProgressModels>
 			<BlockPairName>Railgun_NPC</BlockPairName>
 			<MirroringY>Z</MirroringY>
@@ -462,7 +530,7 @@
 			</Id>
 			<DisplayName>*Railgun* 200mm Ares Gun</DisplayName>
 			<Icon>Textures\GUI\Icons\Cubes\RailGun.dds</Icon>
-			<Description>The Ares railgun is the little sibling of the Anubis and Artemis. Its reduced size means lower projectile speed and damage.
+			<Description>The Ares railgun is the little sibling of the Anubis and Osiris. Its reduced size means lower projectile speed and damage.
 				[Uses 50mm FeW + Energy]
 			</Description>
 			<CubeSize>Small</CubeSize>

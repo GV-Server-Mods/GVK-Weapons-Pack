@@ -212,7 +212,7 @@ namespace Scripts
             },
         };
 
-        private AnimationDef ArtemisRailgunAnims => new AnimationDef
+        private AnimationDef OsirisRailgunAnims => new AnimationDef
         {
             EventParticles = new Dictionary<PartAnimationSetDef.EventTriggers, EventParticle[]>
             {

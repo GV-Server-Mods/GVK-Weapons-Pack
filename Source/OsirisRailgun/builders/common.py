@@ -1,4 +1,4 @@
-"""Shared dimensions, material helpers, and bmesh utilities for Artemis Fixed Railgun (GVK_ArtemisRailgun)."""
+"""Shared dimensions, material helpers, and bmesh utilities for Osiris Fixed Railgun (GVK_OsirisRailgun)."""
 import math
 import os
 import bpy
@@ -6,10 +6,10 @@ import bmesh
 from mathutils import Matrix, Vector
 
 MATERIALS_BLEND = r"C:\SE_Assets\Materials\Materials.blend"
-PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Source/ArtemisRailgun
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Source/OsirisRailgun
 REPO_DIR = os.path.dirname(os.path.dirname(PROJECT_DIR))
-BLEND_PATH = os.path.join(PROJECT_DIR, "ArtemisRailgun.blend")
-SUBTYPE_ID = "GVK_ArtemisRailgun"
+BLEND_PATH = os.path.join(PROJECT_DIR, "OsirisRailgun.blend")
+SUBTYPE_ID = "GVK_OsirisRailgun"
 
 # Block bounding box: 1x1x5 large grid (2.50 x 12.50 x 2.50 m)
 # X in [-1.25, +1.25], Y in [-6.25, +6.25] (-Y = Front/muzzle, +Y = Back/prongs), Z in [-1.25, +1.25]
@@ -85,7 +85,7 @@ def ensure_seut_scene(subtype_id=SUBTYPE_ID):
     """Create or retrieve a clean 1x1x5 large-grid SEUT main scene."""
     sc = bpy.data.scenes.get(subtype_id)
     if sc is None:
-        sc = bpy.data.scenes.new("tmp_artemis")
+        sc = bpy.data.scenes.new("tmp_osiris")
         win = bpy.context.window
         if win:
             win.scene = sc

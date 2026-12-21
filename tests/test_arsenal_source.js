@@ -1,6 +1,7 @@
 // Kharak Arsenal guns (hub GVK-Settings#871): GVK_Weapons is their only source. Kharak Arsenal, the public mod, is
 // generated from this repo by its tools/Export-FromServerPack.ps1 and never loads on Kharak. These checks cover the
-// Kharak copies here: the player block, the NPC copy and the hidden legacy blocks of the Sentinel, the Avenger and the Thor.
+// Kharak copies here: the player block, the NPC copy and the hidden legacy blocks of the Sentinel, the Avenger, the Thor,
+// the Anubis and the Osiris.
 // Run: node tests/test_arsenal_source.js
 'use strict';
 const fs = require('fs');
@@ -233,12 +234,74 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
       !/ARYXRailgunTurret/.test(groups), railguns.length);
 }
 
-// Files, folders and model paths carry the current names (Thor, 305 mm shell, Sentinel, Anubis); only the save-referenced
-// server ids such as ARYXHurricaneCannon, Blank_HeavyCannon480mm and ARYXRailgunTurret keep the old ones (owner, 2026-12-20,
+// The Osiris (hub GVK-Settings#849), the Artemis until then: KharakArsenal_OsirisRailgun and its NPC copy, and a hidden
+// legacy block on the old player id ARYXRailgun, all on the Osiris's model. The old NPC id ARYXRailgun_NPC has none. The
+// NPC copy keeps its own WeaponCore definition for the NPC ammo.
+{
+  const rgSbc = src.sbc.cubeBlocks['CubeBlocks_Ballistics_Railguns.sbc'];
+  const rg = SP.parseCubeBlocks(rgSbc);
+  const rgText = (sub) => (rgSbc.match(new RegExp('<Definition\\b(?:(?!</Definition>)[\\s\\S])*?<SubtypeId>' + sub +
+    '</SubtypeId>[\\s\\S]*?</Definition>')) || [''])[0];
+  const player = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_OsirisRailgun');
+  const npc = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_OsirisRailgun_NPC');
+  check('the Studio lists the player and the NPC Osiris, and not the legacy block',
+    !!player && !!npc && !built.weapons.some((w) => w.subtypeId === 'ARYXRailgun'));
+
+  const defs = SP.parseAll(src.cs).weapons.filter((w) => w.subtypeIds.some((s) => /OsirisRailgun|^ARYXRailgun(_NPC)?$/.test(s)))
+    .map((w) => [w.defName, w.name, w.subtypeIds.join()]);
+  check('"Osiris Railgun" mounts the player and legacy ids, player first; OsirisRailgun_NPC mounts only the NPC id',
+    JSON.stringify(defs.sort()) === JSON.stringify([['OsirisRailgun', 'Osiris Railgun', 'KharakArsenal_OsirisRailgun,ARYXRailgun'],
+      ['OsirisRailgun_NPC', 'Osiris Railgun', 'KharakArsenal_OsirisRailgun_NPC']]), defs);
+  check('no CoreParts member, PartName or comment keeps the Artemis name', !/artemis/i.test(Object.values(src.cs).join('\n')));
+
+  const part = (b, sub) => (b.components || []).filter((c) => c.name === sub).reduce((n, c) => n + c.count, 0);
+  const pb = rg.KharakArsenal_OsirisRailgun;
+  check('the player Osiris has Kharak\'s 8 Prototech Frames, 55 s weld and Kharak name, on its own model, paired with the Ares',
+    pb && part(pb, 'PrototechFrame') === 8 && pb.buildTimeSeconds === 55 && pb.displayName === '*Railgun* Osiris Gun' &&
+      /Models\\GVK_OsirisRailgun\\GVK_OsirisRailgun\.mwm/.test(rgText('KharakArsenal_OsirisRailgun')) &&
+      /<BlockPairName>Railgun<\/BlockPairName>/.test(rgText('KharakArsenal_OsirisRailgun')) &&
+      !/artemis|ARYX Weapon/i.test(rgText('KharakArsenal_OsirisRailgun')),
+    pb && [pb.buildTimeSeconds, pb.displayName]);
+  const legacy = rg.ARYXRailgun;
+  const legacyText = rgText('ARYXRailgun');
+  check('the legacy ARYXRailgun keeps Kharak\'s parts and weld on the Osiris model, is not Public, has its own pair name and leaves out "Osiris" and "Artemis"',
+    legacy && part(legacy, 'PrototechFrame') === 8 && legacy.buildTimeSeconds === 55 && !/osiris|artemis/i.test(legacy.displayName) &&
+      /GVK_OsirisRailgun\.mwm/.test(legacyText) && /<BlockPairName>KharakArsenal_OsirisRailgun_Legacy<\/BlockPairName>/.test(legacyText) &&
+      /<GuiVisible>false<\/GuiVisible>/.test(legacyText) && /<Public>false<\/Public>/.test(legacyText),
+    legacy && [legacy.displayName, legacy.buildTimeSeconds]);
+  check('no block keeps the old NPC id ARYXRailgun_NPC', !rg.ARYXRailgun_NPC);
+  check('the assembler\'s Large Blocks tab queues the player Osiris and not the old id',
+    /Class="LargeBlocks" BlueprintSubtypeId="ConveyorSorter\/KharakArsenal_OsirisRailgun"/.test(blueprintClasses) &&
+      !/"ConveyorSorter\/ARYXRailgun"/.test(blueprintClasses));
+  const categories = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'BlockCategories.sbc'), 'utf8');
+  check('the G-menu tabs list the player Osiris and never the old ids',
+    (categories.match(/<string>ConveyorSorter\/KharakArsenal_OsirisRailgun<\/string>/g) || []).length === 4 &&
+      !/ConveyorSorter\/ARYXRailgun(_NPC)?</.test(categories));
+
+  const searchable = { osiris: [], artemis: [] };
+  for (const text of Object.values(src.sbc.cubeBlocks)) {
+    for (const m of text.matchAll(/<Definition\b[^>]*>(?:(?!<\/Definition>)[\s\S])*?<\/Definition>/g)) {
+      const sub = (m[0].match(/<SubtypeId>([^<]*)<\/SubtypeId>/) || [])[1];
+      const name = (m[0].match(/<DisplayName>([^<]*)<\/DisplayName>/) || [])[1] || '';
+      if (/<Public>false<\/Public>/.test(m[0]) || /<Enabled>false<\/Enabled>/.test(m[0])) continue;
+      for (const word of Object.keys(searchable)) if (new RegExp(word, 'i').test(name)) searchable[word].push(sub);
+    }
+  }
+  check('a G-menu search for "osiris" lists the player and the NPC Osiris, and one for "artemis" lists nothing',
+    searchable.osiris.slice().sort().join() === 'KharakArsenal_OsirisRailgun,KharakArsenal_OsirisRailgun_NPC' && !searchable.artemis.length,
+    searchable);
+  const groups = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'BlockVariantGroups.sbc'), 'utf8');
+  const railguns = (groups.match(/Subtype="GVK_Ballistics_Railguns"[\s\S]*?<\/BlockVariantGroup>/) || [''])[0];
+  check('the Railguns variant group lists the player Osiris; no group lists ARYXRailgun or ARYXRailgun_NPC',
+    /Subtype="KharakArsenal_OsirisRailgun"\/>/.test(railguns) && !/Subtype="ARYXRailgun(_NPC)?"/.test(groups), railguns.length);
+}
+
+// Files, folders and model paths carry the current names (Thor, 305 mm shell, Sentinel, Anubis, Osiris); only the
+// save-referenced server ids such as ARYXHurricaneCannon, Blank_HeavyCannon480mm, ARYXRailgunTurret and ARYXRailgun keep the old ones (owner, 2026-12-20,
 // hub GVK-Settings#876).
 {
   const root = path.join(__dirname, '..');
-  const oldName = /hurricane|480mm|_480_|HeavyCannonProjectile|HeavyCannonShell|GVK_GatlingTurret|^GatlingTurret(\.blend)?$|L__Gatling_Turret|Vulcan2|apollo|Aryx_Railgun_windup_effect|^L__Railgun_Turret/i;
+  const oldName = /hurricane|480mm|_480_|HeavyCannonProjectile|HeavyCannonShell|GVK_GatlingTurret|^GatlingTurret(\.blend)?$|L__Gatling_Turret|Vulcan2|apollo|artemis|Aryx_Railgun_windup_effect|^L__Railgun_Turret|^L__Railgun_Gun(_NPC)?\.png$/i;
   const named = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -250,11 +313,11 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
   // docs/design by its tracked files only: a local folder of review renders outside git may keep an old name
   const docs = require('child_process').execFileSync('git', ['ls-files', 'docs/design'], { cwd: root, encoding: 'utf8' });
   docs.split(/\r?\n/).filter((f) => f.split('/').some((part) => oldName.test(part))).forEach((f) => named.push(f));
-  check('no file or folder in Content, CoreParts, Source, studio, docs/design or the scenarios has an old Thor (Hurricane, 480mm), Sentinel (GVK_GatlingTurret), Avenger (Vulcan2) or Anubis (Apollo) name', !named.length, named);
+  check('no file or folder in Content, CoreParts, Source, studio, docs/design or the scenarios has an old Thor (Hurricane, 480mm), Sentinel (GVK_GatlingTurret), Avenger (Vulcan2), Anubis (Apollo) or Osiris (Artemis) name', !named.length, named);
   const texts = [...Object.values(src.sbc.cubeBlocks), ...Object.values(src.cs),
     ...['AmmoMagazines_Ship.sbc', 'Blueprints.sbc'].map((f) => fs.readFileSync(path.join(root, 'Content', 'Data', f), 'utf8'))];
   const left = texts.join('\n').replace(/<!--[\s\S]*?-->|\/\/[^\n]*/g, '').replace(/ARYXHurricaneCannon|Blank_HeavyCannon480mm/g, '')
-    .match(/[\w\\]*(?:Hurricane|480mm|MD_480_|Apollo|Aryx_Railgun_windup_effect)[\w.]*/gi) || [];
+    .match(/[\w\\]*(?:Hurricane|480mm|MD_480_|Apollo|Artemis|Aryx_Railgun_windup_effect)[\w.]*/gi) || [];
   check('no CoreParts member keeps the Avenger\'s old GVK_AvengerGatlingTurret name (the legacy block id aside)',
     !/GVK_AvengerGatlingTurret(?!")\w*/.test(Object.values(src.cs).join('\n').replace(/\/\/[^\n]*/g, '')));
   check('Kharak\'s blocks, magazines, blueprints and CoreParts (comments aside) name the old ones only in the kept server ids', !left.length, left);

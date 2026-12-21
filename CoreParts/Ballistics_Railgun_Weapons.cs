@@ -134,13 +134,25 @@ namespace Scripts {
             Animations = AnubisTurretAnims,
         };
 
-        WeaponDefinition AryxRailgun => new WeaponDefinition 
+        // The Osiris (hub GVK-Settings#849). It mounts the player block and the hidden legacy ARYXRailgun
+        // that Kharak grids placed before the rename; the NPC block has its own definition below (NPC ammo), and the old
+        // ARYXRailgun_NPC is gone (NPC grids use KharakArsenal_OsirisRailgun_NPC).
+        WeaponDefinition OsirisRailgun => new WeaponDefinition
 		{
-            Assignments = new ModelAssignmentsDef 
+            Assignments = new ModelAssignmentsDef
             {
-                MountPoints = new[] 
+                MountPoints = new[]
 				{
-                    new MountPointDef 
+                    new MountPointDef
+					{
+                        SubtypeId = "KharakArsenal_OsirisRailgun",
+                        SpinPartId = "Boomsticks",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                    },
+                    new MountPointDef
 					{
                         SubtypeId = "ARYXRailgun",
                         SpinPartId = "Boomsticks",
@@ -149,15 +161,6 @@ namespace Scripts {
                         ElevationPartId = "None",
                         DurabilityMod = 0.5f,
                     },
-                    /*new MountPointDef 
-					{
-                        SubtypeId = "ARYXRailgun_NPC",
-                        SpinPartId = "Boomsticks", // For weapons with a spinning barrel such as Gatling Guns
-                        MuzzlePartId = "None",
-                        AzimuthPartId = "None",
-                        ElevationPartId = "None",
-                        DurabilityMod = 0.5f,
-                    },*/
                 },
                 Muzzles = new [] 
 				{
@@ -169,7 +172,7 @@ namespace Scripts {
             Targeting = Common_Weapons_Targeting_Fixed_NoTargeting,
             HardPoint = new HardPointDef 
             {
-                PartName = "Artemis Railgun",
+                PartName = "Osiris Railgun",
                 DeviateShotAngle = 0.01f,
                 AimingTolerance = 30f,
                 AimLeadingPrediction = Accurate,
@@ -217,7 +220,7 @@ namespace Scripts {
 			{
                 SmallRailgunAmmo,
             },
-            Animations = ArtemisRailgunAnims,
+            Animations = OsirisRailgunAnims,
         };
 
         WeaponDefinition SmallBlockRailgun => new WeaponDefinition
@@ -301,12 +304,24 @@ namespace Scripts {
         };
 
 		//NPC Weapons with auto-aim
-		WeaponDefinition AryxRailgun_NPC
+		WeaponDefinition OsirisRailgun_NPC
         {
             get
             {
-                var weapon = AryxRailgun;
-                weapon.Assignments.MountPoints[0].SubtypeId = "ARYXRailgun_NPC";
+                var weapon = OsirisRailgun;
+                // The NPC block alone: the legacy block stays on OsirisRailgun
+                weapon.Assignments.MountPoints = new[]
+                {
+                    new MountPointDef
+                    {
+                        SubtypeId = "KharakArsenal_OsirisRailgun_NPC",
+                        SpinPartId = "Boomsticks",
+                        MuzzlePartId = "None",
+                        AzimuthPartId = "None",
+                        ElevationPartId = "None",
+                        DurabilityMod = 0.5f,
+                    },
+                };
                 weapon.Ammos = new[]
                 {
                     SmallRailgunAmmo_NPC,

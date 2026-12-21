@@ -11227,7 +11227,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*Railgun* Anubis Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "A turreted version of the Artemis railgun, excells at long range, but very poor at short range. 45 degree elevation range.\n\t\t\t\t[Uses 50mm FeW + Energy]",
+    "description": "A turreted version of the Osiris railgun, excells at long range, but very poor at short range. 45 degree elevation range.\n\t\t\t\t[Uses 50mm FeW + Energy]",
     "criticalComponent": "Computer",
     "size": {
       "x": 3,
@@ -11403,12 +11403,12 @@ const BUNDLED_WEAPONS_DATA = [
     }
   },
   {
-    "id": "L__Railgun_Gun",
-    "defName": "AryxRailgun",
+    "id": "L__Railgun_Osiris_Gun",
+    "defName": "OsirisRailgun",
     "mountIndex": 0,
     "pdProjectiles": false,
     "pdSmartOnly": false,
-    "name": "(L) Railgun Gun",
+    "name": "(L) Railgun Osiris Gun",
     "grid": "Large",
     "type": "Fixed",
     "isHandheld": false,
@@ -11528,14 +11528,14 @@ const BUNDLED_WEAPONS_DATA = [
         "deconstructType": null
       }
     ],
-    "icon": "icons/L__Railgun_Gun.png",
-    "subtypeId": "ARYXRailgun",
+    "icon": "icons/L__Railgun_Osiris_Gun.png",
+    "subtypeId": "KharakArsenal_OsirisRailgun",
     "blockTypeId": "ConveyorSorter",
-    "blockSubtypeId": "ARYXRailgun",
+    "blockSubtypeId": "KharakArsenal_OsirisRailgun",
     "ammoName": "SmallRailgunAmmo",
     "buildTimeSeconds": 55,
     "pcu": 8,
-    "assignedAnimation": "ArtemisRailgunAnims",
+    "assignedAnimation": "OsirisRailgunAnims",
     "assignedAmmos": [
       "SmallRailgunAmmo"
     ],
@@ -11552,10 +11552,10 @@ const BUNDLED_WEAPONS_DATA = [
       "other": "Common_Weapons_Hardpoint_Other_NoRestrictionRadius",
       "graphics": null
     },
-    "displayName": "*Railgun* Artemis Gun",
+    "displayName": "*Railgun* Osiris Gun",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "The Artemis railgun is a high velelocity kinetic round with incredible penetration capabilities. Designed by ARYX Weapon Enterprises.\n\t\t\t\t[Uses 50mm FeW + Energy]",
+    "description": "The Osiris railgun is a high velocity kinetic round with incredible penetration capabilities.\n\t\t\t\t[Uses 50mm FeW + Energy]",
     "criticalComponent": "Computer",
     "size": {
       "x": 1,
@@ -11716,7 +11716,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*Railgun* Ares Gun",
     "gridSize": "Small",
     "cubeSize": "Small",
-    "description": "The Ares railgun is the little sibling of the Anubis and Artemis. Its reduced size means lower projectile speed and damage.\n\t\t\t\t[Uses 50mm FeW + Energy]",
+    "description": "The Ares railgun is the little sibling of the Anubis and Osiris. Its reduced size means lower projectile speed and damage.\n\t\t\t\t[Uses 50mm FeW + Energy]",
     "criticalComponent": "Computer",
     "size": {
       "x": 1,
@@ -11886,12 +11886,12 @@ const BUNDLED_WEAPONS_DATA = [
     }
   },
   {
-    "id": "L__Railgun_Gun_NPC",
-    "defName": "AryxRailgun_NPC",
+    "id": "L__Railgun_Osiris_Gun_NPC",
+    "defName": "OsirisRailgun_NPC",
     "mountIndex": 0,
     "pdProjectiles": false,
     "pdSmartOnly": false,
-    "name": "(L) Railgun Gun [NPC]",
+    "name": "(L) Railgun Osiris Gun [NPC]",
     "grid": "Large",
     "type": "Fixed",
     "isHandheld": false,
@@ -12011,14 +12011,14 @@ const BUNDLED_WEAPONS_DATA = [
         "deconstructType": null
       }
     ],
-    "icon": "icons/L__Railgun_Gun_NPC.png",
-    "subtypeId": "ARYXRailgun_NPC",
+    "icon": "icons/L__Railgun_Osiris_Gun_NPC.png",
+    "subtypeId": "KharakArsenal_OsirisRailgun_NPC",
     "blockTypeId": "ConveyorSorter",
-    "blockSubtypeId": "ARYXRailgun_NPC",
+    "blockSubtypeId": "KharakArsenal_OsirisRailgun_NPC",
     "ammoName": "SmallRailgunAmmo_NPC",
     "buildTimeSeconds": 55,
     "pcu": 8,
-    "assignedAnimation": "ArtemisRailgunAnims",
+    "assignedAnimation": "OsirisRailgunAnims",
     "assignedAmmos": [
       "SmallRailgunAmmo_NPC"
     ],
@@ -12036,7 +12036,7 @@ const BUNDLED_WEAPONS_DATA = [
       "other": "Common_Weapons_Hardpoint_Other_NoRestrictionRadius",
       "graphics": null
     },
-    "displayName": "*NPC-Railgun* Artemis Gun",
+    "displayName": "*NPC-Railgun* Osiris Gun",
     "gridSize": "Large",
     "cubeSize": "Large",
     "description": "",

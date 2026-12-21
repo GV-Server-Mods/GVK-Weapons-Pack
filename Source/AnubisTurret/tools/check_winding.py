@@ -2,7 +2,7 @@
 
     blender.exe -b AnubisTurret.blend --python check_winding.py -- [--all]
 
---all checks every mesh in the scene's Main collection but the decals (the Artemis, whose names carry no prefix).
+--all checks every mesh in the scene's Main collection but the decals (the Osiris, whose names carry no prefix).
 Prints WINDING lines: one per inside-out part, then a summary. Open parts (flat lettering) are skipped.
 """
 import sys
