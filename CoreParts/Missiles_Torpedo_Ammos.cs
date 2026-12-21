@@ -1,4 +1,4 @@
-﻿using static Scripts.Structure.WeaponDefinition;
+using static Scripts.Structure.WeaponDefinition;
 using static Scripts.Structure.WeaponDefinition.AmmoDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.EjectionDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.EjectionDef.SpawnType;
@@ -281,7 +281,7 @@ namespace Scripts
                         UseColorFade = true,
                     },
                 },
-                AdvancedLines = new AdvBillboardsDef // the Griffin's flame and smoke (Source/GriffinPlume), scaled 1.6x for the torpedo and colored blue; the nozzle is at z 2.4 (+Z = back)
+                AdvancedLines = new AdvBillboardsDef // the Griffin's flame and smoke (Source/GriffinPlume), flame about 2.2x the Griffin's for the torpedo and colored blue; the nozzle is at z 2.4 (+Z = back)
                 {
                     Enable = true,
                     UseModelRotation = true,
@@ -290,25 +290,25 @@ namespace Scripts
                         new Line // outer flame: blue plume that tapers to a point; Materials steps one entry per tick, so 4 frames at 2 ticks each
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 2.45f),
-                            P1 = Vector(x: 0f, y: 0f, z: 8.25f),
-                            P1RandomOffset = 0.4f,
+                            P1 = Vector(x: 0f, y: 0f, z: 11.05f),
+                            P1RandomOffset = 0.6f,
                             Color = Color(red: 7f, green: 16f, blue: 24f, alpha: 1f), // kept below the core so the diamonds stand out
                             FactionColor = DontUse,
                             BlendType = Standard,
                             Materials = new[] { "MD_GriffinPlume_0", "MD_GriffinPlume_0", "MD_GriffinPlume_1", "MD_GriffinPlume_1", "MD_GriffinPlume_2", "MD_GriffinPlume_2", "MD_GriffinPlume_3", "MD_GriffinPlume_3", },
-                            Width = 0.48f, // half the plume's widest point; the nozzle end is a third of it
+                            Width = 0.65f, // half the plume's widest point; the nozzle end is a third of it
                             TimeRendered = 1,
                             AccelerationSizeMultiplier = 1f,
                         },
                         new Line // core: white-cyan shock diamonds; no tip jitter so the diamonds stay put
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 2.45f),
-                            P1 = Vector(x: 0f, y: 0f, z: 6.45f),
+                            P1 = Vector(x: 0f, y: 0f, z: 8.05f),
                             Color = Color(red: 24f, green: 34f, blue: 40f, alpha: 1f),
                             FactionColor = DontUse,
                             BlendType = Standard,
                             Materials = new[] { "MD_GriffinShockCore_0", "MD_GriffinShockCore_0", "MD_GriffinShockCore_1", "MD_GriffinShockCore_1", "MD_GriffinShockCore_2", "MD_GriffinShockCore_2", "MD_GriffinShockCore_3", "MD_GriffinShockCore_3", },
-                            Width = 0.35f,
+                            Width = 0.47f,
                             TimeRendered = 1,
                             AccelerationSizeMultiplier = 1f,
                         },
