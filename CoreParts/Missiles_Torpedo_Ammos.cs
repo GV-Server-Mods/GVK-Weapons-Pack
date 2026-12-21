@@ -291,7 +291,7 @@ namespace Scripts
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 2.45f),
                             P1 = Vector(x: 0f, y: 0f, z: 11.05f),
-                            P1RandomOffset = 0.3f, // tip wobble; halved from 0.6 (owner, 2026-12-20: "wobbles around a bit too much")
+                            P1RandomOffset = 0f, // no tip wobble (owner, 2026-12-21)
                             Color = Color(red: 7f, green: 16f, blue: 24f, alpha: 1f), // kept below the core so the diamonds stand out
                             FactionColor = DontUse,
                             BlendType = Standard,

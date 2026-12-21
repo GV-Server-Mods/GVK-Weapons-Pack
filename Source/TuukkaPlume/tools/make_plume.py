@@ -1,10 +1,12 @@
-"""Draw the Tuukka plume textures: a long solid-motor flame that widens from the nozzle, and the smoke wrapping it.
+"""Draw the Tuukka plume textures: a long solid-motor flame that widens from the nozzle.
 
 Texture x runs along the line (x=0 at the nozzle, P0); y runs across the camera-facing strip.
 The ammo definition's Color tints the textures. They are premultiplied (RGB = light, alpha = how much sky is hidden):
 SE billboards add texture RGB x Color as light whatever the alpha, and alpha only sets how much background is covered.
 WeaponCore shows one frame per tick, so the 16 frames loop every 16 ticks. Every noise slides away from the nozzle in two
 layers that cross-fade, each resetting while it is invisible, so the loop has no seam.
+The trail smoke is the ammo's particle (MD_HeavyMissileSmoke), not a line. Ramp frames (MD_TuukkaPlumeRamp_*) play once at launch so the flame doesn't appear at full size
+behind the launcher.
 Usage: python make_plume.py <out_dir>, then convert the PNGs to BC7 DDS (see ../design.md).
 """
 import sys
@@ -19,10 +21,10 @@ FLAME_COVERAGE = 1.6
 NOZZLE_HALF_WIDTH = 0.22  # share of the strip's half-width at the nozzle: about the missile's diameter at Width 1.1
 PEAK_AT = 0.72  # share of the length where the plume is widest
 FLOW_CELLS = 8  # how many noise cells each layer slides back over one loop (half a cell a frame)
-
-# The smoke line's size against the flame line's, from the ammo definition (length P1 - P0, Width).
-FLAME_LENGTH, FLAME_WIDTH = 10.0, 1.1
-SMOKE_LENGTH, SMOKE_WIDTH = 14.0, 1.6
+# Start-up at launch: the flame grows out of the nozzle and brightens. The ammo's Materials lists play these once
+# (each step for RAMP_TICKS_PER_STEP ticks), then loop the 16 frames.
+RAMP_STEPS = 15
+RAMP_TICKS_PER_STEP = 2
 
 
 @dataclass
@@ -94,23 +96,6 @@ class FlameNoise:
                    [NoiseGrid.random(rng, 8, 7) for _ in range(FRAMES)])
 
 
-@dataclass
-class SmokeNoise:
-    """Three scales of churn, big to small; longer cells flow faster, so the scales drift against each other."""
-    octaves: list[FlowingNoise]
-    flicker: list[NoiseGrid]
-
-    @classmethod
-    def random(cls, rng: np.random.Generator) -> "SmokeNoise":
-        return cls([FlowingNoise.random(rng, 4, 4), FlowingNoise.random(rng, 9, 8), FlowingNoise.random(rng, 20, 16)],
-                   [NoiseGrid.random(rng, 12, 10) for _ in range(FRAMES)])
-
-    def churn(self, strip: Strip, frame: int) -> np.ndarray:
-        weights = (0.55, 0.3, 0.2)
-        total = sum(w * o.sample(strip, frame) for w, o in zip(weights, self.octaves))
-        return total + 0.15 * self.flicker[frame].sample(strip, 0)
-
-
 def flame_half_width(x: np.ndarray) -> np.ndarray:
     """The flame's half-width as a share of its strip: nozzle width, widest at PEAK_AT."""
     grow = np.clip(x / PEAK_AT, 0, 1)
@@ -139,26 +124,6 @@ def flame(strip: Strip, noise: FlameNoise, frame: int) -> np.ndarray:
     return np.clip(body * brightness * mottling, 0, 1)
 
 
-def smoke(strip: Strip, noise: SmokeNoise, frame: int) -> tuple[np.ndarray, np.ndarray]:
-    """Return (light, cover): churning smoke peeling off the flame's sides and spreading behind it.
-
-    It stays out of the flame's body, so it never dims the flame whichever line the game draws last.
-    It is brightest beside the flame (lit by it) and greys toward the end."""
-    x, y = strip.x[None, :], strip.y[:, None]
-    churn = noise.churn(strip, frame)
-    half_width = 0.2 + 0.7 * np.clip(x / 0.6, 0, 1) ** 0.8
-    r = np.abs(y) / half_width
-    puff = np.clip(1 - r ** 2 + 0.8 * churn, 0, 1)
-    start = np.clip((x - 0.15) / 0.3, 0, 1) ** 1.5
-    end = np.clip((1 - x) / 0.35, 0, 1) ** 1.2 * np.clip((1 - np.abs(y)) / 0.2, 0, 1)
-    flame_x = x * SMOKE_LENGTH / FLAME_LENGTH
-    flame_r = np.abs(y) * SMOKE_WIDTH / FLAME_WIDTH / flame_half_width(flame_x)
-    in_flame = np.clip(1.3 - flame_r, 0, 1) * np.clip((0.85 - flame_x) / 0.15, 0, 1)
-    density = np.clip(puff * start * end * (1 - in_flame) * (0.75 + 0.45 * churn), 0, 1)
-    glow = 0.25 + 0.75 * np.clip((0.75 - x) / 0.45, 0, 1)
-    return density * glow, density * 0.75
-
-
 def save(light: np.ndarray, cover: np.ndarray, path: Path, rng: np.random.Generator) -> None:
     """Save as premultiplied RGBA: RGB is the light, alpha how much sky it hides.
 
@@ -170,19 +135,37 @@ def save(light: np.ndarray, cover: np.ndarray, path: Path, rng: np.random.Genera
     Image.fromarray(np.clip(rgba.round(), 0, 255).astype(np.uint8), "RGBA").save(path)
 
 
+def shrink_along(image: np.ndarray, reach: float) -> np.ndarray:
+    """The whole image squeezed into the first `reach` of its length (x), empty beyond: a shorter, complete plume."""
+    width = image.shape[1]
+    source = np.linspace(0.0, 1.0, width) / reach * (width - 1)
+    inside = source <= width - 1
+    left = np.clip(np.floor(source).astype(int), 0, width - 1)
+    right = np.clip(left + 1, 0, width - 1)
+    frac = (source - left)[None, :]
+    squeezed = image[:, left] * (1 - frac) + image[:, right] * frac
+    return squeezed * inside[None, :]
+
+
+def ramp_step_share(step: int) -> float:
+    """How far a ramp step is through the start-up, 0..1 (never 0, so the first step already shows a little)."""
+    return (step + 1) / (RAMP_STEPS + 1)
+
+
 def main() -> None:
     out_dir = Path(sys.argv[1])
     out_dir.mkdir(parents=True, exist_ok=True)
     flame_strip = Strip.of_size(1024, 256)
-    smoke_strip = Strip.of_size(512, 128)
     flame_noise = FlameNoise.random(np.random.default_rng(300))
-    smoke_noise = SmokeNoise.random(np.random.default_rng(500))
     grain_rng = np.random.default_rng(400)
     for frame in range(FRAMES):
         shape = flame(flame_strip, flame_noise, frame)
         save(shape, np.clip(shape * FLAME_COVERAGE, 0, 1), out_dir / f"MD_TuukkaPlume_{frame}.png", grain_rng)
-        light, cover = smoke(smoke_strip, smoke_noise, frame)
-        save(light, cover, out_dir / f"MD_TuukkaSmoke_{frame}.png", grain_rng)
+    for step in range(RAMP_STEPS):
+        share = ramp_step_share(step)
+        frame = step * RAMP_TICKS_PER_STEP % FRAMES  # the loop frame due at this tick, so the flow carries on
+        shape = shrink_along(flame(flame_strip, flame_noise, frame), 1 - (1 - share) ** 2) * share ** 0.5
+        save(shape, np.clip(shape * FLAME_COVERAGE, 0, 1), out_dir / f"MD_TuukkaPlumeRamp_{step}.png", grain_rng)
 
 
 if __name__ == "__main__":

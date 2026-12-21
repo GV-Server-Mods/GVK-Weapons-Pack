@@ -41,6 +41,19 @@ namespace Scripts
 {
     partial class Parts
     {
+        // Tuukka flame lines: WeaponCore picks a line's material by the missile's age in ticks, wrapping
+        // round the list. One entry per tick for its whole life: the start-up ramp once (the flame grows out of the
+        // nozzle over 0.5 s instead of appearing at full size behind the launcher), then the 16-frame loop.
+        // Covers MaxLifeTime (3600) plus margin, so the ramp never replays. Frames: Source/TuukkaPlume/tools/make_plume.py.
+        private static string[] TuukkaLineFrames(string loop, string ramp)
+        {
+            const int loopFrames = 16, rampSteps = 15, ticksPerRampStep = 2, ticks = 3600 + 120;
+            var frames = new string[ticks];
+            for (int tick = 0; tick < ticks; tick++)
+                frames[tick] = tick < rampSteps * ticksPerRampStep ? ramp + (tick / ticksPerRampStep) : loop + (tick % loopFrames);
+            return frames;
+        }
+
         private AmmoDef Missiles_HeavyMissile => new AmmoDef
         {
             AmmoMagazine = "Missiles_HeavyMissile",
@@ -351,18 +364,6 @@ namespace Scripts
                     UseModelRotation = true,
                     AdvLines = new[]
                     {
-                        new Line // smoke: 14 m of churning smoke peeling off the flame's sides and spreading behind it, where the particle's puffs take over; it stays out of the flame's body, so draw order doesn't matter. Color is fixed light: darker than the sky by day, a faint warm glow at night
-                        {
-                            P0 = Vector(x: 0f, y: 0f, z: 2.55f),
-                            P1 = Vector(x: 0f, y: 0f, z: 16.55f),
-                            Color = Color(red: 8f, green: 7f, blue: 6f, alpha: 1f),
-                            FactionColor = DontUse,
-                            BlendType = Standard,
-                            Materials = new[] { "MD_TuukkaSmoke_0", "MD_TuukkaSmoke_1", "MD_TuukkaSmoke_2", "MD_TuukkaSmoke_3", "MD_TuukkaSmoke_4", "MD_TuukkaSmoke_5", "MD_TuukkaSmoke_6", "MD_TuukkaSmoke_7", "MD_TuukkaSmoke_8", "MD_TuukkaSmoke_9", "MD_TuukkaSmoke_10", "MD_TuukkaSmoke_11", "MD_TuukkaSmoke_12", "MD_TuukkaSmoke_13", "MD_TuukkaSmoke_14", "MD_TuukkaSmoke_15", },
-                            Width = 1.6f,
-                            TimeRendered = 1,
-                            AccelerationSizeMultiplier = 1f,
-                        },
                         new Line // outer flame: 10 m peach plume that widens and billows; 16 frames, one per tick, with billows flowing back
                         {
                             P0 = Vector(x: 0f, y: 0f, z: 2.55f),
@@ -370,7 +371,7 @@ namespace Scripts
                             Color = Color(red: 20f, green: 10f, blue: 4.5f, alpha: 1f),
                             FactionColor = DontUse,
                             BlendType = Standard,
-                            Materials = new[] { "MD_TuukkaPlume_0", "MD_TuukkaPlume_1", "MD_TuukkaPlume_2", "MD_TuukkaPlume_3", "MD_TuukkaPlume_4", "MD_TuukkaPlume_5", "MD_TuukkaPlume_6", "MD_TuukkaPlume_7", "MD_TuukkaPlume_8", "MD_TuukkaPlume_9", "MD_TuukkaPlume_10", "MD_TuukkaPlume_11", "MD_TuukkaPlume_12", "MD_TuukkaPlume_13", "MD_TuukkaPlume_14", "MD_TuukkaPlume_15", },
+                            Materials = TuukkaLineFrames("MD_TuukkaPlume_", "MD_TuukkaPlumeRamp_"),
                             Width = 1.1f, // half-width of the strip; the plume fills 0.22 of it at the nozzle and 0.9 at its widest (about 2 m)
                             TimeRendered = 1,
                             AccelerationSizeMultiplier = 1f,
@@ -382,7 +383,7 @@ namespace Scripts
                             Color = Color(red: 40f, green: 34f, blue: 26f, alpha: 1f),
                             FactionColor = DontUse,
                             BlendType = Standard,
-                            Materials = new[] { "MD_TuukkaPlume_0", "MD_TuukkaPlume_1", "MD_TuukkaPlume_2", "MD_TuukkaPlume_3", "MD_TuukkaPlume_4", "MD_TuukkaPlume_5", "MD_TuukkaPlume_6", "MD_TuukkaPlume_7", "MD_TuukkaPlume_8", "MD_TuukkaPlume_9", "MD_TuukkaPlume_10", "MD_TuukkaPlume_11", "MD_TuukkaPlume_12", "MD_TuukkaPlume_13", "MD_TuukkaPlume_14", "MD_TuukkaPlume_15", },
+                            Materials = TuukkaLineFrames("MD_TuukkaPlume_", "MD_TuukkaPlumeRamp_"),
                             Width = 0.55f,
                             TimeRendered = 1,
                             AccelerationSizeMultiplier = 1f,

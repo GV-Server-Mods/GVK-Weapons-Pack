@@ -34,6 +34,8 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Trace
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
+using static VRageRender.MyBillboard.BlendTypeEnum;
 
 namespace Scripts
 {
@@ -206,7 +208,7 @@ namespace Scripts
 					DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
-                        Enable = true,
+                        Enable = false, // replaced by AdvancedLines: a tracer starts at the model's origin and runs through the body
                         Length = 10f,
                         Width = 0.3f,
                         Color = Color(red: 30f, green: 25f, blue: 1.5f, alpha: 1f),
@@ -214,7 +216,7 @@ namespace Scripts
                     },
 					Trail = new TrailDef
 					{
-						Enable = true,
+						Enable = false, // replaced by AdvancedLines
 						Textures = new[] {"WeaponTrail",},
 						DecayTime = 30,
 						Color = Color(red: 1, green: 1, blue: 1, alpha: 0.75f),
@@ -224,6 +226,67 @@ namespace Scripts
 						UseColorFade = true,
 					},
 				},
+                AdvancedLines = new AdvBillboardsDef // the Griffin's flame (owner, 2026-12-21): flame and smoke start at the nozzle; the model runs -0.965 to +0.95 m (+Z = back), nozzle radius 0.1 m like the Griffin's
+                {
+                    Enable = true,
+                    UseModelRotation = true,
+                    AdvLines = new[]
+                    {
+                        new Line // outer flame: orange plume that tapers to a point; Materials steps one entry per tick, so 4 frames at 2 ticks each
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 0.96f),
+                            P1 = Vector(x: 0f, y: 0f, z: 6.96f), // 6 m (was 3.6 m; owner, 2026-12-21: "could be longer and/or bigger")
+                            P1RandomOffset = 0f, // no tip wobble (owner, 2026-12-21)
+                            Color = Color(red: 16f, green: 10f, blue: 0.8f, alpha: 1f), // yellow (owner, 2026-12-21); the old tracer's 30/25/1.5 was "a bit blown out"; kept below the core so the diamonds stand out
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_GriffinPlume_0", "MD_GriffinPlume_0", "MD_GriffinPlume_1", "MD_GriffinPlume_1", "MD_GriffinPlume_2", "MD_GriffinPlume_2", "MD_GriffinPlume_3", "MD_GriffinPlume_3", },
+                            Width = 0.4f, // half the plume's widest point; the nozzle end is a third of it
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                        new Line // core: white-hot shock diamonds; no tip jitter so the diamonds stay put
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 0.96f),
+                            P1 = Vector(x: 0f, y: 0f, z: 4.96f), // 4 m (was 2.5 m)
+                            Color = Color(red: 28f, green: 24f, blue: 8f, alpha: 1f), // whiter than the yellow flame so the diamonds still show
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_GriffinShockCore_0", "MD_GriffinShockCore_0", "MD_GriffinShockCore_1", "MD_GriffinShockCore_1", "MD_GriffinShockCore_2", "MD_GriffinShockCore_2", "MD_GriffinShockCore_3", "MD_GriffinShockCore_3", },
+                            Width = 0.3f,
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                        new Line // smoke lead-in: fades in and widens from the nozzle to the trail's start, hiding the trail's hard square end; Color and Width match the trail
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 3.51f), // moved back with the flame, so the white smoke doesn't wash over it
+                            P1 = Vector(x: 0f, y: 0f, z: 6.01f),
+                            Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 0.75f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "MD_GriffinSmokeLeadIn", },
+                            Width = 1f,
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                    },
+                    AdvTrails = new[]
+                    {
+                        new Trail // smoke, starting where the lead-in reaches full width; the Hydra's own smoke: white, Width 1, 30 ticks
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 6.01f),
+                            Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 0.75f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "WeaponTrail", },
+                            Width = 1f,
+                            WidthFade = false,
+                            ColorFade = true,
+                            DelayBetweenSpawns = 1,
+                            TimeRendered = 30,
+                        },
+                    },
+                },
 			},
 			AmmoAudio = new AmmoAudioDef 
 			{
