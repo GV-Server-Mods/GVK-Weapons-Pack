@@ -34,11 +34,26 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Trace
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
+using static VRageRender.MyBillboard.BlendTypeEnum;
 
 namespace Scripts
 {
     partial class Parts
     {
+        // Tuukka flame lines: WeaponCore picks a line's material by the missile's age in ticks, wrapping
+        // round the list. One entry per tick for its whole life: the start-up ramp once (the flame grows out of the
+        // nozzle over 0.5 s instead of appearing at full size behind the launcher), then the 16-frame loop.
+        // Covers MaxLifeTime (3600) plus margin, so the ramp never replays. Frames: Source/TuukkaPlume/tools/make_plume.py.
+        private static string[] TuukkaLineFrames(string loop, string ramp)
+        {
+            const int loopFrames = 16, rampSteps = 15, ticksPerRampStep = 2, ticks = 3600 + 120;
+            var frames = new string[ticks];
+            for (int tick = 0; tick < ticks; tick++)
+                frames[tick] = tick < rampSteps * ticksPerRampStep ? ramp + (tick / ticksPerRampStep) : loop + (tick % loopFrames);
+            return frames;
+        }
+
         private AmmoDef Missiles_HeavyMissile => new AmmoDef
         {
             AmmoMagazine = "Missiles_HeavyMissile",
@@ -128,10 +143,10 @@ namespace Scripts
 				TotalAcceleration = 0,
                 Smarts = new SmartsDef
                 {
-                    SteeringLimit = 0,
+                    SteeringLimit = 90, // advanced steering: the nose follows the flight path (WC edc89ad); 90 keeps the full turn
                     Inaccuracy = 5f,
                     Aggressiveness = 2f,
-                    MaxLateralThrust = 0.99f,
+                    MaxLateralThrust = 0.15f, // not read while SteeringLimit > 0
                     NavAcceleration = 0f,
                     TrackingDelay = 5, // 200
                     AccelClearance = false,
@@ -147,7 +162,7 @@ namespace Scripts
                     OffsetMinRange = 0,
                     ScanRange = 2000,
                     NoSteering = false,
-                    MinTurnSpeed = 0,
+                    MinTurnSpeed = 80, // m/s; steering from a standstill jerks the nose up to 40 degrees a tick
                     AltNavigation = true,
                 },
 				Approaches = new []
@@ -309,6 +324,7 @@ namespace Scripts
                     {
                         Name = "MD_HeavyMissileSmoke", //MD_BulletGlowMedRed
                         Offset = Vector(x: 0, y: 0, z: 0f),
+                        DisableCameraCulling = true, // keep playing off screen: WeaponCore otherwise stops the effect when the missile leaves view, wiping the smoke already drawn (AvShot.cs 352-357)
                         Extras = new ParticleOptionDef
                         {
                             Scale = 0.5f,
@@ -340,6 +356,38 @@ namespace Scripts
                         CustomWidth = 0.5f,
                         UseWidthVariance = false,
                         UseColorFade = true,
+                    },
+                },
+                AdvancedLines = new AdvBillboardsDef // flame from the nozzle; the model runs -2.48 to +2.53 m (+Z = back). The particle keeps the launch smoke, trail smoke and light; its trail puffs no longer glow as flame
+                {
+                    Enable = true,
+                    UseModelRotation = true,
+                    AdvLines = new[]
+                    {
+                        new Line // outer flame: 10 m peach plume that widens and billows; 16 frames, one per tick, with billows flowing back
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.55f),
+                            P1 = Vector(x: 0f, y: 0f, z: 12.55f),
+                            Color = Color(red: 20f, green: 10f, blue: 4.5f, alpha: 1f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = TuukkaLineFrames("MD_TuukkaPlume_", "MD_TuukkaPlumeRamp_"),
+                            Width = 1.1f, // half-width of the strip; the plume fills 0.22 of it at the nozzle and 0.9 at its widest (about 2 m)
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                        new Line // core: white-hot centre, same frames, three quarters the length and half the width
+                        {
+                            P0 = Vector(x: 0f, y: 0f, z: 2.55f),
+                            P1 = Vector(x: 0f, y: 0f, z: 10.05f),
+                            Color = Color(red: 40f, green: 34f, blue: 26f, alpha: 1f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = TuukkaLineFrames("MD_TuukkaPlume_", "MD_TuukkaPlumeRamp_"),
+                            Width = 0.55f,
+                            TimeRendered = 1,
+                            AccelerationSizeMultiplier = 1f,
+                        },
                     },
                 },
             },
