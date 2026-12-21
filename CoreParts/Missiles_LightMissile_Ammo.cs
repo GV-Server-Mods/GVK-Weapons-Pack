@@ -117,10 +117,10 @@ namespace Scripts
 				TotalAcceleration = 0,
 				Smarts = new SmartsDef
                 {
-                    SteeringLimit = 90, // advanced steering: the nose follows the flight path (WC edc89ad); below 90 the weave eats the turn
+                    SteeringLimit = 90, // advanced steering: the nose follows the flight path (WC 4da52ab); below 90 the weave eats the turn
                     Inaccuracy = 15f,
                     Aggressiveness = 3f,
-                    MaxLateralThrust = 0.08, // not read while SteeringLimit > 0
+                    MaxLateralThrust = 0.5, // not read while SteeringLimit > 0; the season's value
                     NavAcceleration = 0,
                     TrackingDelay = 20,
                     AccelClearance = false,
@@ -286,7 +286,7 @@ namespace Scripts
                 missile.Trajectory.AccelPerSec = 225f;
                 missile.Trajectory.Smarts.Inaccuracy = 2f;
                 missile.Trajectory.Smarts.Aggressiveness = 4f;
-                missile.Trajectory.Smarts.MaxLateralThrust = 0.05;
+                missile.Trajectory.Smarts.MaxLateralThrust = 1; // not read: SteeringLimit 90 comes from Griffin HE
                 missile.Trajectory.Smarts.OffsetRatio = 0f;
                 missile.Trajectory.Smarts.OffsetTime = 0;
                 missile.Trajectory.Smarts.OffsetMinRange = 0;

@@ -109,7 +109,7 @@ namespace Scripts
 				TotalAcceleration = 0,
                 Smarts = new SmartsDef
                 {
-                    SteeringLimit = 90, // advanced steering: the nose follows the flight path (WC edc89ad); 90 keeps the full turn
+                    SteeringLimit = 90, // advanced steering: the nose follows the flight path (WC 4da52ab); 90 keeps the full turn
                     Inaccuracy = 0f,
                     Aggressiveness = 3f,
                     MaxLateralThrust = 0.5f, // not read while SteeringLimit > 0
