@@ -3,7 +3,7 @@ title: WeaponCore ModAPI discoveries and engine quirks
 covers:
   - CoreParts/*.cs
   - VisualAmmo/*.cs
-checked: 2026-12-21
+checked: 2026-12-22
 ---
 
 # WeaponCore ModAPI discoveries and engine quirks
@@ -13,6 +13,7 @@ Generic WeaponCore behavior (targeting filters, `TopTargets` shuffling, `NoTarge
 | Quirk | GVK workaround or value |
 | :--- | :--- |
 | **A reload restarts the burst count** | With `ReloadTime = 0` and `ShotsInBurst > 0`, a magazine that empties mid-burst swaps instantly and the next one fires a full burst straight away, with no `DelayAfterBurst` pause. The flare launchers rely on this (`Other_Flare_Weapons.cs`). |
+| **A burst longer than the box never stops firing** | When `ShotsInBurst` is more than one box holds, WeaponCore drops to shot-delay mode (`AmmoConstants.cs:1374-1378` at 6e01748): after the burst it only holds back the next shot (`WeaponShoot.cs:373-380`) and never calls `StopShooting`, so the firing sound, muzzle flash and barrel spin run on through `DelayAfterBurst`; only a reload ends them. The count also runs across reloads. Kharak's Sentinel (30-round box) uses a plain `ReloadTime` instead (hub GVK-Settings#904). |
 | **Keen's visual ammo stays empty** | Keen's `VisualAmmoComponent` (the Torpedo Launcher's tube model) reads Keen's own gun, which WeaponCore never loads. A vanilla weapon definition with only the `Energy` magazine keeps Keen's gun from eating real ammo but leaves the tube empty. `VisualAmmo/TorpedoVisualAmmo.cs` copies WeaponCore's ready-to-fire state into Keen's gun as rounds of the display-only `GVK_TorpedoVisual` magazine. |
 | **End-of-life bursts take a flat `HealthHitModifier` from each missile in the radius** | Bursts-to-kill is the same anywhere in the radius, so Proximity Flak's `HealthHitModifier` (`Ballistics_Flak_Ammos.cs`) alone sets how many missiles it kills. |
 | **`MaxLateralThrust` and `SteeringLimit` work as on master again** (history) | Workshop WeaponCore `0b0b547`/`edc89ad` briefly made `MaxLateralThrust` a turn limit in radians per tick, so 1 or more stalled a Smart round with `SteeringLimit = 0`. `4da52ab` (live 2026-12-21) reverted it: 1 or more no longer stalls, and with `SteeringLimit` above 0 the nose follows the velocity again (hub GVK-Settings#893). The Griffin HE, Tuukka HE, Longsword MIRV and Harpoon set `SteeringLimit = 90`, so WeaponCore never reads their `MaxLateralThrust` (`Projectile.cs`: the `SteeringLimit > 0` branch comes before the `MaxLateralThrust < 1` one); those hold the season's values, inert. `4da52ab` adds `SmartsDef.DegreesPerSecLimit` (field 29, unused here) and dropped Smart ammo without it to 1 m/s at its speed cap (`Projectiles/Projectile.cs:924`); the Workshop upload of 2026-12-21 17:30 UTC fixed that (hub GVK-Settings#896). Steering values: [weapon tuning notes](weapon-tuning-notes.md#smart-missile-steering). |
