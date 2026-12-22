@@ -1353,19 +1353,19 @@
                       <Key>
                         <Time>0</Time>
                         <ValueVector4>
-                          <X>1</X>
-                          <Y>0.5036</Y>
-                          <Z>0.0373</Z>
+                          <X>10</X>
+                          <Y>5.036</Y>
+                          <Z>0.373</Z>
                           <W>1</W>
                         </ValueVector4>
                         <Value2D />
                       </Key>
                       <Key>
-                        <Time>0.07291945</Time>
+                        <Time>0.4172107</Time>
                         <ValueVector4>
-                          <X>1</X>
-                          <Y>0.5036</Y>
-                          <Z>0.0373</Z>
+                          <X>10</X>
+                          <Y>5.036</Y>
+                          <Z>0.373</Z>
                           <W>1</W>
                         </ValueVector4>
                         <Value2D />
@@ -1373,9 +1373,9 @@
                       <Key>
                         <Time>0.7530472</Time>
                         <ValueVector4>
-                          <X>0.4</X>
-                          <Y>0.2014</Y>
-                          <Z>0.01492</Z>
+                          <X>10</X>
+                          <Y>5.036</Y>
+                          <Z>0.373</Z>
                           <W>1</W>
                         </ValueVector4>
                         <Value2D />
@@ -1403,22 +1403,22 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>156</ValueFloat>
+                        <ValueFloat>108.7</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
-                        <Time>0.333333343</Time>
-                        <ValueFloat>156</ValueFloat>
+                        <Time>0.2467146</Time>
+                        <ValueFloat>108.7</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
-                        <Time>0.6666667</Time>
-                        <ValueFloat>156</ValueFloat>
+                        <Time>0.5567555</Time>
+                        <ValueFloat>108.7</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>156</ValueFloat>
+                        <ValueFloat>0</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -1462,7 +1462,7 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>200</ValueFloat>
+                  <ValueFloat>150</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
@@ -1471,7 +1471,7 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>100</ValueFloat>
+                  <ValueFloat>150</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
@@ -1480,7 +1480,7 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>0.5</ValueFloat>
+                  <ValueFloat>0</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
@@ -1509,22 +1509,22 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>-300</ValueFloat>
+                        <ValueFloat>-100</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.333333343</Time>
-                        <ValueFloat>-300</ValueFloat>
+                        <ValueFloat>-100</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.6666667</Time>
-                        <ValueFloat>-300</ValueFloat>
+                        <ValueFloat>-100</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>-300</ValueFloat>
+                        <ValueFloat>-100</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -1543,22 +1543,22 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>0.008</ValueFloat>
+                        <ValueFloat>0.04</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.333333343</Time>
-                        <ValueFloat>0.008</ValueFloat>
+                        <ValueFloat>0.04</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.6666667</Time>
-                        <ValueFloat>0.008</ValueFloat>
+                        <ValueFloat>0.04</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>0.008</ValueFloat>
+                        <ValueFloat>0.04</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -1573,7 +1573,7 @@
               <ValueFloat>1</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Streak multiplier" Type="Float">
-              <ValueFloat>2</ValueFloat>
+              <ValueFloat>0.5</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Animation frame time" Type="Float">
               <ValueFloat>1</ValueFloat>
@@ -1619,7 +1619,7 @@
               <ValueFloat>0</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Hue var" Type="Float">
-              <ValueFloat>0.01</ValueFloat>
+              <ValueFloat>0.005</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Rotation enabled" Type="Bool">
               <ValueBool>true</ValueBool>
@@ -1701,22 +1701,22 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>0</ValueFloat>
+                        <ValueFloat>1</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.333333343</Time>
-                        <ValueFloat>0</ValueFloat>
+                        <ValueFloat>1</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.6666667</Time>
-                        <ValueFloat>0</ValueFloat>
+                        <ValueFloat>1</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>0</ValueFloat>
+                        <ValueFloat>1</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -1743,10 +1743,10 @@
               <ValueFloat>1</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Collision count to kill particle" Type="Int">
-              <ValueInt>1</ValueInt>
+              <ValueInt>2</ValueInt>
             </Property>
             <Property AnimationType="Const" Name="Distance scaling factor" Type="Float">
-              <ValueFloat>0.002</ValueFloat>
+              <ValueFloat>0</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Motion interpolation" Type="Bool">
               <ValueBool>false</ValueBool>
