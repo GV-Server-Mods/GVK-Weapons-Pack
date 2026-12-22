@@ -95,6 +95,16 @@ namespace Scripts
 				Decals = Common_Ammos_Decals_GunBullet,
                 Particles = new AmmoParticleDef
                 {
+                    Ammo = new ParticleDef
+                    {
+                        Name = "MD_TracerSparks25", // sparks shed in flight plus a glow light; its DistanceMax 250 keeps it near the camera
+                        Offset = Vector(x: 0, y: 0, z: 0),
+                        DisableCameraCulling = false,
+                        Extras = new ParticleOptionDef
+                        {
+                            Scale = 1f,
+                        },
+                    },
                     Hit = new ParticleDef
                     {
                         Name = "MD_25_Hit", // its Ricochet sparks fly on along the round's path: seen on grazing hits, hidden inside the target head-on
@@ -135,31 +145,6 @@ namespace Scripts
                         CustomWidth = 0.2f,
                         UseWidthVariance = false,
                         UseColorFade = true,
-                    },
-                },
-                AdvancedLines = new AdvBillboardsDef
-                {
-                    Enable = true,
-                    AdvLines = new[]
-                    {
-                        new Line // sparks shed in flight: left behind where they fall off, so they trail the round
-                        {
-                            P1 = Vector(x: 0f, y: 0f, z: 1.5f),
-                            P0RandomOffset = 0.2f,
-                            P1RandomOffset = 0.8f,
-                            VelocityInheritence = 0.1f,
-                            Color = Color(red: 6f, green: 2f, blue: 0.8f, alpha: 1f),
-                            FactionColor = DontUse,
-                            BlendType = Standard,
-                            Materials = new[] { "GVK_TracerSpark", },
-                            Width = 0.06f,
-                            WidthFade = true,
-                            ColorFade = true,
-                            TimeRendered = 8,
-                            DelayBetweenSpawns = 2,
-                            MaxViewDistance = 300f, // not drawn further out: too thin to see
-                            AccelerationSizeMultiplier = 1f,
-                        },
                     },
                 },
             },
@@ -275,7 +260,7 @@ namespace Scripts
                 ammo.BackKickForce = 0f;
                 ammo.AmmoGraphics.VisualProbability = 0f;
                 ammo.AmmoGraphics.Lines.Tracer.Enable = false;
-                ammo.AmmoGraphics.AdvancedLines.Enable = false;
+                ammo.AmmoGraphics.Particles.Ammo.Name = "";
                 ammo.AmmoAudio.HitSound = "";
                 return ammo;
             }

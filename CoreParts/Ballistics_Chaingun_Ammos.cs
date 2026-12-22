@@ -33,9 +33,7 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Facti
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
-using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
-using static VRageRender.MyBillboard.BlendTypeEnum;
 
 namespace Scripts
 {
@@ -93,6 +91,16 @@ namespace Scripts
 				Decals = Common_Ammos_Decals_GunBullet,
                 Particles = new AmmoParticleDef
                 {
+                    Ammo = new ParticleDef
+                    {
+                        Name = "MD_TracerSparks30", // sparks shed in flight plus a glow light; its DistanceMax 800 keeps it near the camera
+                        Offset = Vector(x: 0, y: 0, z: 0),
+                        DisableCameraCulling = false,
+                        Extras = new ParticleOptionDef
+                        {
+                            Scale = 1f,
+                        },
+                    },
                     Hit = new ParticleDef
                     {
                         Name = "MD_30_Hit", // its Ricochet sparks fly on along the round's path: seen on grazing hits, hidden inside the target head-on
@@ -130,31 +138,6 @@ namespace Scripts
                         CustomWidth = 0.24f,
                         UseWidthVariance = false,
                         UseColorFade = true,
-                    },
-                },
-                AdvancedLines = new AdvBillboardsDef
-                {
-                    Enable = true,
-                    AdvLines = new[]
-                    {
-                        new Line // sparks shed in flight: left behind where they fall off, so they trail the round
-                        {
-                            P1 = Vector(x: 0f, y: 0f, z: 1.5f),
-                            P0RandomOffset = 0.25f,
-                            P1RandomOffset = 0.9f,
-                            VelocityInheritence = 0.1f,
-                            Color = Color(red: 2.4f, green: 6f, blue: 1.2f, alpha: 1f),
-                            FactionColor = DontUse,
-                            BlendType = Standard,
-                            Materials = new[] { "GVK_TracerSpark", },
-                            Width = 0.07f,
-                            WidthFade = true,
-                            ColorFade = true,
-                            TimeRendered = 10,
-                            DelayBetweenSpawns = 1,
-                            MaxViewDistance = 300f, // not drawn further out: too thin to see
-                            AccelerationSizeMultiplier = 1f,
-                        },
                     },
                 },
             },

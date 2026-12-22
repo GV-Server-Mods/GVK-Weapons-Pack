@@ -1,10 +1,11 @@
-"""Draw the gatling (25 mm) and autocannon (30 mm) tracer textures: corkscrew frames, the wisp trail and the shed spark.
+"""Draw the gatling (25 mm) and autocannon (30 mm) tracer textures: corkscrew frames and the wisp trail.
 
-x runs along the line (x=0 at the tracer's tail, x=1 at its head; for the spark x=0 is the head); y runs across the
+x runs along the line (x=0 at the tracer's tail, x=1 at its head); y runs across the
 camera-facing strip. SE adds texture RGB x Color as light whatever the alpha, so the glow lives in RGB and alpha only
 hides what is behind; but pixels with alpha 0 are skipped, glow and all, so alpha stays above 0 under the glow.
 Each frame is one look a burning round can have: its own length, corkscrew size, turns and twist, hue and brightness,
-always brightest at the leading edge with the corkscrew dying out toward the tail. The ammo shows a random frame each
+always brightest at the leading edge; toward the tail it thins, breaks into short gaps (some with a fleck of
+light jumping to one side) and its corkscrew dies out. The ammo shows a random frame each
 tick (TextureMode Chaos), as a real round's spin outruns 60 frames a second.
 Usage: python make_tracers.py <out_dir>, then texconv -f BC7_UNORM and rename to lowercase .dds (see ../design.md).
 """
@@ -23,9 +24,11 @@ FAR_SIDE = 0.7  # brightness of the corkscrew's far half against its near half
 SEED = 25
 
 # Corkscrew half-swing in the same units, as (share of frames, low, high): barely more than the line's width at most.
-SWING_KINDS = ((0.3, 0.0, 0.02), (0.45, 0.03, 0.07), (0.25, 0.08, 0.13))
+SWING_KINDS = ((0.3, 0.0, 0.02), (0.45, 0.04, 0.09), (0.25, 0.10, 0.17))
 TURNS = (5.0, 8.0)  # turns along a full-length frame
 LENGTH = (0.55, 1.0)  # lit share of the strip, from the head back
+GAPS = (3, 8)  # short dark breaks per frame, more of them toward the tail
+FLECK_SHARE = 0.5  # share of breaks whose light jumps to one side of the line
 
 X = np.linspace(0.0, 1.0, WIDTH)
 Y = np.linspace(-1.0, 1.0, HEIGHT)[:, None]
@@ -81,18 +84,37 @@ def bell(distance: np.ndarray, half_width: float) -> np.ndarray:
     return np.cos(np.clip(np.abs(distance) / half_width, 0, 1) * np.pi / 2) ** 2
 
 
+def breaks(lit: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """Return a mask of short dark breaks along the line and the side flecks that light up beside some of them."""
+    mask = np.ones(WIDTH)
+    flecks = np.zeros((HEIGHT, WIDTH))
+    weight = np.where(lit > 0, (1 - lit) ** 1.5 + 0.05, 0)
+    for at in rng.choice(WIDTH, size=int(rng.integers(*GAPS)), p=weight / weight.sum()):
+        width = rng.uniform(0.004, 0.018)
+        mask *= 1 - rng.uniform(0.7, 1.0) * bell(X - X[at], width)
+        if rng.random() < FLECK_SHARE:
+            side = rng.choice((-1, 1)) * rng.uniform(0.1, 0.25)
+            dash = bell(X - X[at] - rng.uniform(-0.5, 0.5) * width, width * rng.uniform(0.6, 1.2))
+            flecks += 0.8 * bell(Y - side, CORE * 0.8) * dash[None, :]
+    return mask, flecks
+
+
 def tracer_frame(frame: Frame, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
-    """Return light and alpha for one frame: hot at the head, fading and straightening toward the tail."""
+    """Return light and alpha for one frame: hot at the head, thinning, breaking up and straightening toward the tail."""
     lit = np.clip((X - (1 - frame.length)) / frame.length, 0, 1)  # 0 where the light ends, 1 at the head
     angle = 2 * np.pi * frame.turns * X + frame.twist
     swing = frame.swing * lit ** 0.7 * (1 + 0.3 * np.tanh(smooth_noise(rng, 0.2)))
     distance = Y - (swing * np.sin(angle))[None, :]
+    core = (CORE * (0.5 + 0.5 * lit ** 0.8))[None, :]
     near = FAR_SIDE + (1 - FAR_SIDE) * (1 + np.cos(angle)) / 2
-    flicker = 0.85 + 0.15 * np.tanh(smooth_noise(rng, 0.1))
+    flicker = 1 + (0.15 + 0.35 * (1 - lit)) * np.tanh(smooth_noise(rng, 0.05))
     head = np.clip((1 - X) / 0.012, 0, 1) ** 0.5 * (1 + 0.5 * bell(X - 0.985, 0.03))
-    envelope = (lit ** 1.4 * near * flicker * head)[None, :]
-    light = (bell(distance, CORE) + 0.3 * bell(distance, GLOW)) * envelope
-    alpha = np.clip(bell(distance, CORE * 1.2) + 0.1 * bell(distance, GLOW), 0, 1) * envelope
+    mask, flecks = breaks(lit, rng)
+    shade = lit ** 1.4 * near * flicker * head
+    envelope = (shade * mask)[None, :]
+    light = (bell(distance, core) + 0.3 * bell(distance, GLOW)) * envelope + flecks * shade[None, :]
+    alpha = np.clip(bell(distance, core * 1.2) + 0.1 * bell(distance, GLOW), 0, 1) * envelope
+    alpha = np.maximum(alpha, np.clip(flecks * shade[None, :], 0, 1))
     return light, alpha
 
 
@@ -103,13 +125,6 @@ def wisp() -> tuple[np.ndarray, np.ndarray]:
     light = (0.7 * bell(Y, CORE * 1.4) + 0.4 * bell(Y, GLOW * 1.2)) * breaks
     alpha = 0.6 * bell(Y, GLOW * 1.2) * breaks
     return light, alpha
-
-
-def spark() -> tuple[np.ndarray, np.ndarray]:
-    """Return a shed spark: a bright head at x=0 trailing off to nothing."""
-    fade = np.clip(1 - X, 0, 1) ** 2 * np.clip(X / 0.04, 0, 1) ** 0.5
-    light = bell(Y, 0.5) * fade[None, :]
-    return light, light
 
 
 def save(path: Path, light: np.ndarray, alpha: np.ndarray, tint: tuple[float, float, float]) -> None:
@@ -133,7 +148,6 @@ def main() -> None:
             frame_tint = tuple(brightness * pick(rng, span) for span in spans)
             save(out_dir / f"GVK_Tracer{name}_{k}.png", light, alpha, frame_tint)
     save(out_dir / "GVK_TracerWisp.png", *wisp(), (1.0, 1.0, 1.0))
-    save(out_dir / "GVK_TracerSpark.png", *spark(), (1.0, 1.0, 1.0))
 
 
 if __name__ == "__main__":
