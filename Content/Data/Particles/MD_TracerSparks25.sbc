@@ -4,11 +4,11 @@
     <ParticleEffect xsi:type="ParticleEffect">
       <Id Type="MyObjectBuilder_ParticleEffect" Subtype="MD_TracerSparks25" />
       <ParticleId>1903252501</ParticleId>
-      <Length>1</Length>
+      <Length>5</Length>
       <Preload>0</Preload>
       <LowRes>false</LowRes>
       <Loop>true</Loop>
-      <DurationMin>0</DurationMin>
+      <DurationMin>1</DurationMin>
       <DurationMax>0</DurationMax>
       <Version>0</Version>
       <ParticleGenerations>
@@ -26,7 +26,7 @@
               <ValueInt>64</ValueInt>
             </Property>
             <Property AnimationType="Const" Name="Array modulo" Type="Int">
-              <ValueInt>1</ValueInt>
+              <ValueInt>8</ValueInt>
             </Property>
             <Property AnimationType="Animated2D" Name="Color" Type="Vector4">
               <Keys>
@@ -36,22 +36,42 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueVector4><X>1</X><Y>0.75</Y><Z>0.6</Z><W>1</W></ValueVector4>
+                        <ValueVector4>
+                          <X>0</X>
+                          <Y>0</Y>
+                          <Z>0</Z>
+                          <W>0</W>
+                        </ValueVector4>
                         <Value2D />
                       </Key>
                       <Key>
-                        <Time>0.4303127</Time>
-                        <ValueVector4><X>1</X><Y>0.35</Y><Z>0.15</Z><W>1</W></ValueVector4>
+                        <Time>0.0292461924</Time>
+                        <ValueVector4>
+                          <X>1</X>
+                          <Y>0.35</Y>
+                          <Z>0.15</Z>
+                          <W>1</W>
+                        </ValueVector4>
                         <Value2D />
                       </Key>
                       <Key>
-                        <Time>0.7530472</Time>
-                        <ValueVector4><X>0.6</X><Y>0.1</Y><Z>0.05</Z><W>1</W></ValueVector4>
+                        <Time>0.820013046</Time>
+                        <ValueVector4>
+                          <X>0.6</X>
+                          <Y>0.1</Y>
+                          <Z>0.05</Z>
+                          <W>1</W>
+                        </ValueVector4>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueVector4><X>0</X><Y>0</Y><Z>0</Z><W>0</W></ValueVector4>
+                        <ValueVector4>
+                          <X>0</X>
+                          <Y>0</Y>
+                          <Z>0</Z>
+                          <W>0</W>
+                        </ValueVector4>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -72,7 +92,7 @@
                       </Key>
                       <Key>
                         <Time>0.005829358</Time>
-                        <ValueFloat>500</ValueFloat>
+                        <ValueFloat>1000</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
@@ -119,14 +139,14 @@
               <ValueVector3>
                 <X>0</X>
                 <Y>0</Y>
-                <Z>1</Z>
+                <Z>-1</Z>
               </ValueVector3>
             </Property>
             <Property AnimationType="Animated" Name="Velocity" Type="Float">
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>25</ValueFloat>
+                  <ValueFloat>30</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
@@ -144,7 +164,7 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>0</ValueFloat>
+                  <ValueFloat>0.1</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
@@ -153,16 +173,16 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>60</ValueFloat>
+                  <ValueFloat>15</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
             </Property>
             <Property AnimationType="Const" Name="Acceleration" Type="Vector3">
               <ValueVector3>
-                <X>0</X>
-                <Y>0</Y>
-                <Z>-20</Z>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>0</Z>
               </ValueVector3>
             </Property>
             <Property AnimationType="Animated2D" Name="Acceleration factor [m/s^2]" Type="Float">
@@ -173,22 +193,22 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>-150</ValueFloat>
+                        <ValueFloat>0</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.333333343</Time>
-                        <ValueFloat>-150</ValueFloat>
+                        <ValueFloat>0</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>0.6666667</Time>
-                        <ValueFloat>-150</ValueFloat>
+                        <ValueFloat>0</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>-150</ValueFloat>
+                        <ValueFloat>0</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -231,7 +251,7 @@
               </Keys>
             </Property>
             <Property AnimationType="Const" Name="Life" Type="Float">
-              <ValueFloat>0.25</ValueFloat>
+              <ValueFloat>0.1</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Soft particle distance scale" Type="Float">
               <ValueFloat>1</ValueFloat>
@@ -240,7 +260,7 @@
               <ValueFloat>1</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Animation frame time" Type="Float">
-              <ValueFloat>1</ValueFloat>
+              <ValueFloat>0.01</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Enabled" Type="Bool">
               <ValueBool>true</ValueBool>
@@ -250,6 +270,16 @@
                 <Key>
                   <Time>0</Time>
                   <ValueFloat>60</ValueFloat>
+                  <Value2D />
+                </Key>
+                <Key>
+                  <Time>0.02</Time>
+                  <ValueFloat>60</ValueFloat>
+                  <Value2D />
+                </Key>
+                <Key>
+                  <Time>0.021</Time>
+                  <ValueFloat>20</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
@@ -267,7 +297,7 @@
               <ValueBool>false</ValueBool>
             </Property>
             <Property AnimationType="Const" Name="Light" Type="Bool">
-              <ValueBool>true</ValueBool>
+              <ValueBool>false</ValueBool>
             </Property>
             <Property AnimationType="Const" Name="VolumetricLight" Type="Bool">
               <ValueBool>false</ValueBool>
@@ -282,23 +312,23 @@
               <ValueVector3>
                 <X>0</X>
                 <Y>0</Y>
-                <Z>0</Z>
+                <Z>10</Z>
               </ValueVector3>
             </Property>
             <Property AnimationType="Const" Name="Rotation velocity var" Type="Float">
-              <ValueFloat>0</ValueFloat>
+              <ValueFloat>1</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Hue var" Type="Float">
-              <ValueFloat>0.01</ValueFloat>
+              <ValueFloat>0.031</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Rotation enabled" Type="Bool">
               <ValueBool>true</ValueBool>
             </Property>
             <Property AnimationType="Const" Name="Motion inheritance" Type="Float">
-              <ValueFloat>0</ValueFloat>
+              <ValueFloat>0.25</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Life var" Type="Float">
-              <ValueFloat>0.2</ValueFloat>
+              <ValueFloat>0.05</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Streaks" Type="Bool">
               <ValueBool>true</ValueBool>
@@ -352,7 +382,13 @@
               </Keys>
             </Property>
             <Property AnimationType="Animated" Name="Particles per frame" Type="Float">
-              <Keys />
+              <Keys>
+                <Key>
+                  <Time>0</Time>
+                  <ValueFloat>1</ValueFloat>
+                  <Value2D />
+                </Key>
+              </Keys>
             </Property>
             <Property AnimationType="Const" Name="Camera bias" Type="Float">
               <ValueFloat>0.5</ValueFloat>
@@ -365,22 +401,22 @@
                     <Keys>
                       <Key>
                         <Time>0</Time>
-                        <ValueFloat>0</ValueFloat>
+                        <ValueFloat>200</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
-                        <Time>0.33</Time>
-                        <ValueFloat>0</ValueFloat>
+                        <Time>0.333333343</Time>
+                        <ValueFloat>200</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
-                        <Time>0.66</Time>
-                        <ValueFloat>0</ValueFloat>
+                        <Time>0.6666667</Time>
+                        <ValueFloat>200</ValueFloat>
                         <Value2D />
                       </Key>
                       <Key>
                         <Time>1</Time>
-                        <ValueFloat>0</ValueFloat>
+                        <ValueFloat>200</ValueFloat>
                         <Value2D />
                       </Key>
                     </Keys>
@@ -389,7 +425,7 @@
               </Keys>
             </Property>
             <Property AnimationType="Const" Name="Shadow alpha multiplier" Type="Float">
-              <ValueFloat>2</ValueFloat>
+              <ValueFloat>1</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Use Emissivity Channel" Type="Bool">
               <ValueBool>false</ValueBool>
@@ -398,7 +434,7 @@
               <ValueBool>false</ValueBool>
             </Property>
             <Property AnimationType="Const" Name="Ambient light factor" Type="Float">
-              <ValueFloat>100</ValueFloat>
+              <ValueFloat>1</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Radius var" Type="Float">
               <ValueFloat>0</ValueFloat>
@@ -413,7 +449,7 @@
               <ValueFloat>0.002</ValueFloat>
             </Property>
             <Property AnimationType="Const" Name="Motion interpolation" Type="Bool">
-              <ValueBool>false</ValueBool>
+              <ValueBool>true</ValueBool>
             </Property>
             <Property AnimationType="Const" Name="Camera Soft Radius" Type="Float">
               <ValueFloat>0</ValueFloat>
@@ -434,7 +470,12 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueVector4><X>1</X><Y>0.2</Y><Z>0.08</Z><W>1</W></ValueVector4>
+                  <ValueVector4>
+                    <X>1</X>
+                    <Y>0.2</Y>
+                    <Z>0.08</Z>
+                    <W>1</W>
+                  </ValueVector4>
                   <Value2D />
                 </Key>
               </Keys>
@@ -467,7 +508,7 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>3.0</ValueFloat>
+                  <ValueFloat>3</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
@@ -487,7 +528,7 @@
           </Properties>
         </ParticleLight>
       </ParticleLights>
-      <DistanceMax>250</DistanceMax>
+      <DistanceMax>500</DistanceMax>
       <Priority>1</Priority>
     </ParticleEffect>
   </ParticleEffects>
