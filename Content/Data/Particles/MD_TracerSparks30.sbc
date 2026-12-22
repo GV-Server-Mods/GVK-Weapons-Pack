@@ -47,7 +47,7 @@
                       <Key>
                         <Time>0.0292461924</Time>
                         <ValueVector4>
-                          <X>0.35</X>
+                          <X>0.53</X>
                           <Y>1</Y>
                           <Z>0.3</Z>
                           <W>1</W>
@@ -57,7 +57,7 @@
                       <Key>
                         <Time>0.820013046</Time>
                         <ValueVector4>
-                          <X>0.1</X>
+                          <X>0.22</X>
                           <Y>0.5</Y>
                           <Z>0.08</Z>
                           <W>1</W>
@@ -471,7 +471,7 @@
                 <Key>
                   <Time>0</Time>
                   <ValueVector4>
-                    <X>0.25</X>
+                    <X>0.47</X>
                     <Y>1</Y>
                     <Z>0.2</Z>
                     <W>1</W>
