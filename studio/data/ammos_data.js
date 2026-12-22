@@ -4315,11 +4315,11 @@ const BUNDLED_AMMOS_DATA = {
       "tracer": {
         "enable": true,
         "length": 10,
-        "width": 0.003,
+        "width": 0.08,
         "color": {
-          "r": 6,
-          "g": 4,
-          "b": 2,
+          "r": 10,
+          "g": 7.5,
+          "b": 2.5,
           "a": 1
         }
       }
@@ -4480,12 +4480,12 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 1,
       "tracer": {
         "enable": true,
-        "length": 15,
-        "width": 0.03,
+        "length": 20,
+        "width": 0.1,
         "color": {
-          "r": 4.4,
-          "g": 2.8,
-          "b": 2,
+          "r": 10,
+          "g": 7.5,
+          "b": 2.5,
           "a": 1
         }
       }
