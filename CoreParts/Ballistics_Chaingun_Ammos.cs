@@ -123,8 +123,8 @@ namespace Scripts
                         Enable = true,
                         Length = 22.5f, // 1.5 frames of travel, so streaks overlap a little at high rate of fire (owner, 2026-12-21, hub GVK-Settings#903)
                         Width = 0.3f, // half the strip's height; the weave and glow sit inside it
-                        Color = Color(red: 7.2f, green: 18f, blue: 5.4f, alpha: 1), // raised 20 % (about 1.55x light) for daylight (owner, 2026-12-21)
-                        Textures = new[] { "GVK_Tracer30_0", "GVK_Tracer30_1", "GVK_Tracer30_2", "GVK_Tracer30_3", "GVK_Tracer30_4", "GVK_Tracer30_5", "GVK_Tracer30_6", "GVK_Tracer30_7", "GVK_Tracer30_8", "GVK_Tracer30_9", "GVK_Tracer30_10", "GVK_Tracer30_11", "GVK_Tracer30_12", "GVK_Tracer30_13", "GVK_Tracer30_14", "GVK_Tracer30_15", },
+                        Color = Color(red: 6.79f, green: 20.02f, blue: 4.85f, alpha: 1), // raised 20 % (about 1.55x light) for daylight (owner, 2026-12-21)
+                        Textures = new[] { "GVK_Tracer_0", "GVK_Tracer_1", "GVK_Tracer_2", "GVK_Tracer_3", "GVK_Tracer_4", "GVK_Tracer_5", "GVK_Tracer_6", "GVK_Tracer_7", "GVK_Tracer_8", "GVK_Tracer_9", "GVK_Tracer_10", "GVK_Tracer_11", "GVK_Tracer_12", "GVK_Tracer_13", "GVK_Tracer_14", "GVK_Tracer_15", },
                         TextureMode = Chaos, // random spiral frame each tick, as real spin outruns 60 fps; Cycle tied the frame to range and froze the stream
                     },
                     Trail = new TrailDef

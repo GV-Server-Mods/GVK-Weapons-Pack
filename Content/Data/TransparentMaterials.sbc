@@ -1061,14 +1061,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_0</SubtypeId>
+				<SubtypeId>GVK_Tracer_0</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_0.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_0.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1082,14 +1082,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_1</SubtypeId>
+				<SubtypeId>GVK_Tracer_1</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_1.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_1.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1103,14 +1103,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_2</SubtypeId>
+				<SubtypeId>GVK_Tracer_2</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_2.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_2.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1124,14 +1124,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_3</SubtypeId>
+				<SubtypeId>GVK_Tracer_3</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_3.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_3.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1145,14 +1145,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_4</SubtypeId>
+				<SubtypeId>GVK_Tracer_4</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_4.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_4.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1166,14 +1166,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_5</SubtypeId>
+				<SubtypeId>GVK_Tracer_5</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_5.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_5.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1187,14 +1187,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_6</SubtypeId>
+				<SubtypeId>GVK_Tracer_6</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_6.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_6.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1208,14 +1208,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_7</SubtypeId>
+				<SubtypeId>GVK_Tracer_7</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_7.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_7.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1229,14 +1229,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_8</SubtypeId>
+				<SubtypeId>GVK_Tracer_8</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_8.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_8.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1250,14 +1250,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_9</SubtypeId>
+				<SubtypeId>GVK_Tracer_9</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_9.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_9.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1271,14 +1271,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_10</SubtypeId>
+				<SubtypeId>GVK_Tracer_10</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_10.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_10.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1292,14 +1292,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_11</SubtypeId>
+				<SubtypeId>GVK_Tracer_11</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_11.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_11.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1313,14 +1313,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_12</SubtypeId>
+				<SubtypeId>GVK_Tracer_12</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_12.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_12.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1334,14 +1334,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_13</SubtypeId>
+				<SubtypeId>GVK_Tracer_13</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_13.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_13.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1355,14 +1355,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_14</SubtypeId>
+				<SubtypeId>GVK_Tracer_14</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_14.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_14.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>
@@ -1376,350 +1376,14 @@
 		<TransparentMaterial>
 			<Id>
 				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer25_15</SubtypeId>
+				<SubtypeId>GVK_Tracer_15</SubtypeId>
 			</Id>
 			<AlphaMistingEnable>false</AlphaMistingEnable>
 			<AlphaSaturation>1</AlphaSaturation>
 			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
 			<IgnoreDepth>false</IgnoreDepth>
 			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer25_15.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_0</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_0.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_1</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_1.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_2</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_2.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_3</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_3.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_4</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_4.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_5</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_5.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_6</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_6.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_7</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_7.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_8</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_8.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_9</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_9.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_10</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_10.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_11</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_11.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_12</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_12.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_13</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_13.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_14</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_14.dds</Texture>
-			<UseAtlas>false</UseAtlas>
-			<UVOffset>
-				<X>0</X>
-				<Y>0</Y>
-			</UVOffset>
-			<UVSize>
-				<X>1</X>
-				<Y>1</Y>
-			</UVSize>
-		</TransparentMaterial>
-		<TransparentMaterial>
-			<Id>
-				<TypeId>TransparentMaterialDefinition</TypeId>
-				<SubtypeId>GVK_Tracer30_15</SubtypeId>
-			</Id>
-			<AlphaMistingEnable>false</AlphaMistingEnable>
-			<AlphaSaturation>1</AlphaSaturation>
-			<CanBeAffectedByOtherLights>false</CanBeAffectedByOtherLights>
-			<IgnoreDepth>false</IgnoreDepth>
-			<SoftParticleDistanceScale>1</SoftParticleDistanceScale>
-			<Texture>Textures\Particles\GVK_Tracer30_15.dds</Texture>
+			<Texture>Textures\Particles\GVK_Tracer_15.dds</Texture>
 			<UseAtlas>false</UseAtlas>
 			<UVOffset>
 				<X>0</X>

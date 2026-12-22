@@ -1,4 +1,6 @@
-"""Draw the gatling (25 mm) and autocannon (30 mm) tracer textures: corkscrew frames and the wisp trail.
+"""Draw the shared tracer textures (gatling 25 mm, autocannon 30 mm): near-white corkscrew frames and the wisp trail.
+
+Each ammo's Color sets its colour; the frames' slight per-channel tints only vary the hue around it.
 
 x runs along the line (x=0 at the tracer's tail, x=1 at its head); y runs across the
 camera-facing strip. SE adds texture RGB x Color as light whatever the alpha, so the glow lives in RGB and alpha only
@@ -29,18 +31,10 @@ TURNS = (5.0, 8.0)  # turns along a full-length frame
 LENGTH = (0.55, 1.0)  # lit share of the strip, from the head back
 GAPS = (3, 8)  # short dark breaks per frame, more of them toward the tail
 FLECK_SHARE = 0.5  # share of breaks whose light jumps to one side of the line
+TINT = (0.55, 1.0)  # per-channel multiplier of each near-white frame: nudges the ammo Color's hue frame to frame
 
 X = np.linspace(0.0, 1.0, WIDTH)
 Y = np.linspace(-1.0, 1.0, HEIGHT)[:, None]
-
-
-@dataclass(frozen=True)
-class Calibre:
-    """Per-frame colour multipliers (the strongest channel stays 1, so the ammo's Color sets the peak)."""
-
-    red: tuple[float, float]
-    green: tuple[float, float]
-    blue: tuple[float, float]
 
 
 @dataclass(frozen=True)
@@ -63,12 +57,6 @@ class Frame:
             twist=float(rng.uniform(0, 2 * np.pi)),
             length=float(rng.uniform(*LENGTH)),
         )
-
-
-CALIBRES = {
-    "25": Calibre(red=(1.0, 1.0), green=(0.35, 1.0), blue=(0.3, 0.8)),  # deep red to red-orange
-    "30": Calibre(red=(0.35, 1.0), green=(1.0, 1.0), blue=(0.3, 0.9)),  # yellow-green to blue-green
-}
 
 
 def smooth_noise(rng: np.random.Generator, period: float) -> np.ndarray:
@@ -137,24 +125,18 @@ def save(path: Path, light: np.ndarray, alpha: np.ndarray, tint: tuple[float, fl
     Image.fromarray((rgba * 255).round().astype(np.uint8), "RGBA").save(path)
 
 
-def pick(rng: np.random.Generator, span: tuple[float, float]) -> float:
-    return float(rng.uniform(*span))
-
-
 def main() -> None:
     out_dir = Path(sys.argv[1])
     out_dir.mkdir(parents=True, exist_ok=True)
-    for name, calibre in CALIBRES.items():
-        rng = np.random.default_rng(SEED)
-        shift_rng = np.random.default_rng(SEED + 1)  # its own stream, so shifting leaves every frame's look unchanged
-        for k in range(FRAMES):
-            frame = Frame.roll(rng)
-            frame = replace(frame, head_at=float(shift_rng.uniform(frame.length, 1.0)))
-            light, alpha = tracer_frame(frame, rng)
-            brightness = rng.uniform(0.8, 1.0)
-            spans = (calibre.red, calibre.green, calibre.blue)
-            frame_tint = tuple(brightness * pick(rng, span) for span in spans)
-            save(out_dir / f"GVK_Tracer{name}_{k}.png", light, alpha, frame_tint)
+    rng = np.random.default_rng(SEED)
+    shift_rng = np.random.default_rng(SEED + 1)  # its own stream, so shifting leaves every frame's look unchanged
+    for k in range(FRAMES):
+        frame = Frame.roll(rng)
+        frame = replace(frame, head_at=float(shift_rng.uniform(frame.length, 1.0)))
+        light, alpha = tracer_frame(frame, rng)
+        brightness = rng.uniform(0.8, 1.0)
+        frame_tint = tuple(brightness * float(rng.uniform(*TINT)) for _ in range(3))
+        save(out_dir / f"GVK_Tracer_{k}.png", light, alpha, frame_tint)
     save(out_dir / "GVK_TracerWisp.png", *wisp(), (1.0, 1.0, 1.0))
 
 
