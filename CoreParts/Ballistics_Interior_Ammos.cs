@@ -104,7 +104,7 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "MD_Handgun_Hit", // vanilla Hit_BasicAmmoSmall plus an amber ricochet along the round's path
+                        Name = "MD_556_Hit", // vanilla Hit_BasicAmmoSmall plus an amber ricochet; its speeds are 0.3x the round's, as on the 25 mm
                         ApplyToShield = true,
                         Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef

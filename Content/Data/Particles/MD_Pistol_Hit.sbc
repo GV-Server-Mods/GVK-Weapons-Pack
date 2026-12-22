@@ -2,7 +2,7 @@
 <Definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ParticleEffects>
     <ParticleEffect xsi:type="ParticleEffect">
-      <Id Type="MyObjectBuilder_ParticleEffect" Subtype="MD_Handgun_Hit" />
+      <Id Type="MyObjectBuilder_ParticleEffect" Subtype="MD_Pistol_Hit" />
       <ParticleId>1903220602</ParticleId>
       <Length>1</Length>
       <Preload>0</Preload>
@@ -1462,7 +1462,7 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>150</ValueFloat>
+                  <ValueFloat>120</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
@@ -1471,7 +1471,7 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>150</ValueFloat>
+                  <ValueFloat>120</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
