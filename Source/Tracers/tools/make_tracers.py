@@ -23,8 +23,8 @@ GLOW = 0.4  # soft glow half-thickness
 FAR_SIDE = 0.7  # brightness of the corkscrew's far half against its near half
 SEED = 25
 
-# Corkscrew half-swing in the same units, as (share of frames, low, high): barely more than the line's width at most.
-SWING_KINDS = ((0.3, 0.0, 0.02), (0.45, 0.04, 0.09), (0.25, 0.10, 0.17))
+# Corkscrew half-swing in the same units, as (share of frames, low, high): under twice the line's width at most.
+SWING_KINDS = ((0.3, 0.0, 0.02), (0.45, 0.04, 0.09), (0.25, 0.12, 0.22))
 TURNS = (5.0, 8.0)  # turns along a full-length frame
 LENGTH = (0.55, 1.0)  # lit share of the strip, from the head back
 GAPS = (3, 8)  # short dark breaks per frame, more of them toward the tail
