@@ -121,11 +121,14 @@ def tracer_frame(frame: Frame, rng: np.random.Generator) -> tuple[np.ndarray, np
 
 
 def wisp() -> tuple[np.ndarray, np.ndarray]:
-    """Return the trail: a straight soft glow broken into wisps along its length (smoke doesn't spin)."""
+    """Return the trail: faint patchy haze drifting off the line, about half of it empty, so it never reads as a beam."""
     rng = np.random.default_rng(SEED + 100)
-    breaks = (0.55 + 0.45 * np.tanh(1.5 * smooth_noise(rng, 0.08)))[None, :]
-    light = (0.7 * bell(Y, CORE * 1.4) + 0.4 * bell(Y, GLOW * 1.2)) * breaks
-    alpha = 0.6 * bell(Y, GLOW * 1.2) * breaks
+    noise = smooth_noise(rng, 0.12)
+    noise = (noise - noise.mean()) / noise.std()  # centred, so about half the length is lit whatever the seed
+    patches = (np.clip(np.tanh(1.2 * noise), 0, 1) ** 1.2)[None, :]
+    drift = (0.08 * smooth_noise(rng, 0.3))[None, :]
+    light = (0.25 * bell(Y - drift, CORE * 2.5) + 0.35 * bell(Y - drift, GLOW * 1.3)) * patches
+    alpha = 0.4 * bell(Y - drift, GLOW * 1.3) * patches
     return light, alpha
 
 

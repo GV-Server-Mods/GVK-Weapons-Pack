@@ -140,7 +140,7 @@ namespace Scripts
                         Textures = new[] { "GVK_TracerWisp", },
                         TextureMode = Normal,
                         DecayTime = 4,
-                        Color = Color(red: 9.6f, green: 2.88f, blue: 1.44f, alpha: 0.8f),
+                        Color = Color(red: 7.2f, green: 2.16f, blue: 1.08f, alpha: 0.8f), // faint haze, not a beam (owner, 2026-12-21)
                         Back = false, // starts under the tracer's head, so frames lit shorter than Length leave no gap
                         CustomWidth = 0.25f,
                         UseWidthVariance = false,

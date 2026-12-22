@@ -133,7 +133,7 @@ namespace Scripts
                         Textures = new[] { "GVK_TracerWisp", },
                         TextureMode = Normal,
                         DecayTime = 8, // longer than the gatling's: the autocannon fires few rounds, so each can cost more
-                        Color = Color(red: 2.88f, green: 9.6f, blue: 1.92f, alpha: 0.8f),
+                        Color = Color(red: 2.16f, green: 7.2f, blue: 1.44f, alpha: 0.8f), // faint haze, not a beam (owner, 2026-12-21)
                         Back = false, // starts under the tracer's head, so frames lit shorter than Length leave no gap
                         CustomWidth = 0.3f,
                         UseWidthVariance = false,
