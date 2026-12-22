@@ -85,7 +85,7 @@ namespace Scripts
                             Restart = true,
                             MaxDistance = 800,
                             MaxDuration = 0,
-                            Scale = 0.5f,
+                            Scale = 1f, // 2x: at 0.5 the flash looked comically small (owner, 2026-12-22)
                         },
                     },
                 },
