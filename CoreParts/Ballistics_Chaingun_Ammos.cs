@@ -117,7 +117,7 @@ namespace Scripts
                         Width = 0.24f, // half the strip's height; the weave and glow sit inside it
                         Color = Color(red: 6f, green: 15f, blue: 4.5f, alpha: 1),
                         Textures = new[] { "GVK_Tracer30_0", "GVK_Tracer30_1", "GVK_Tracer30_2", "GVK_Tracer30_3", "GVK_Tracer30_4", "GVK_Tracer30_5", "GVK_Tracer30_6", "GVK_Tracer30_7", },
-                        TextureMode = Cycle, // one weave frame per tick, so rounds fired on different ticks twist out of step
+                        TextureMode = Chaos, // random spiral frame each tick, as real spin outruns 60 fps; Cycle tied the frame to range and froze the stream
                     },
                     Trail = new TrailDef
                     {

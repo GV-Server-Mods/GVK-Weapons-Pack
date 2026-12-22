@@ -122,7 +122,7 @@ namespace Scripts
                         FactionColor = DontUse,
                         Color = Color(red: 16f, green: 6f, blue: 3f, alpha: 1),
                         Textures = new[] { "GVK_Tracer25_0", "GVK_Tracer25_1", "GVK_Tracer25_2", "GVK_Tracer25_3", "GVK_Tracer25_4", "GVK_Tracer25_5", "GVK_Tracer25_6", "GVK_Tracer25_7", },
-                        TextureMode = Cycle, // one weave frame per tick, so rounds fired on different ticks twist out of step
+                        TextureMode = Chaos, // random spiral frame each tick, as real spin outruns 60 fps; Cycle tied the frame to range and froze the stream
                     },
                     Trail = new TrailDef
                     {
