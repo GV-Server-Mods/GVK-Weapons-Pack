@@ -172,6 +172,7 @@ namespace Scripts
 				ammo.TerminalName = "155 HE";
 				ammo.DamageScales.Armor.Light = -1f;
 				ammo.DamageScales.Armor.Heavy = -1f;
+				ammo.ObjectsHit = new ObjectsHitDef { MaxObjectsHit = 1, CountBlocks = true }; // bursts on the first block; else it over-penetrates and bursts mid-air at max range (owner, 2026-12-22)
 				ammo.AreaOfDamage = new AreaOfDamageDef
 				{
 					EndOfLife = new EndOfLifeDef
