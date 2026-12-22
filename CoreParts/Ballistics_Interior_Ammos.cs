@@ -95,7 +95,7 @@ namespace Scripts
                 {
                     Ammo = new ParticleDef
                     {
-                        Name = "",
+                        Name = "MD_TracerSparksRifle556", // sparks along the front 19 m of the streak, no light; DistanceMax 200 keeps it near the camera
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
@@ -104,7 +104,7 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "Hit_BasicAmmoSmall",
+                        Name = "MD_Handgun_Hit", // vanilla Hit_BasicAmmoSmall plus an amber ricochet along the round's path
                         ApplyToShield = true,
                         Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef
@@ -127,16 +127,17 @@ namespace Scripts
                 },
                 Lines = new LineDef 
 				{
-                    ColorVariance = Random(start: 1f, end: 10f),
-                    WidthVariance = Random(start: -0.01f, end: 0.01f),
+                    ColorVariance = Random(start: 0.75f, end: 1.25f), // re-rolled every tick: the burning flicker
+                    WidthVariance = Random(start: -0.007f, end: 0.007f),
 					DropParentVelocity = false,
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
-                        Length = 15f,
-                        Width = 0.03f,
-                        Color = Color(red: 4.4f, green: 2.8f, blue: 2.0f, alpha: 1),
-						Textures = new[] {"ProjectileTrailLine",},
+                        Length = 23.75f, // 1.5 frames of travel at 950 m/s, as on the gatling (hub GVK-Settings#903)
+                        Width = 0.09f,
+                        Color = Color(red: 10f, green: 7.5f, blue: 2.5f, alpha: 1), // the handheld yellow-orange; the MR-50 rifle fires this round too (owner, 2026-12-22)
+                        Textures = new[] { "GVK_Tracer_0", "GVK_Tracer_1", "GVK_Tracer_2", "GVK_Tracer_3", "GVK_Tracer_4", "GVK_Tracer_5", "GVK_Tracer_6", "GVK_Tracer_7", "GVK_Tracer_8", "GVK_Tracer_9", "GVK_Tracer_10", "GVK_Tracer_11", "GVK_Tracer_12", "GVK_Tracer_13", "GVK_Tracer_14", "GVK_Tracer_15", },
+                        TextureMode = Chaos, // random spiral frame each tick, as on the gatling
                     },
                 },
             },

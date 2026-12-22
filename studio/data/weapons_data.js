@@ -12530,15 +12530,15 @@ const BUNDLED_WEAPONS_DATA = [
     "subtypeId": "RapidFireAutomaticRifleItem",
     "blockTypeId": null,
     "blockSubtypeId": null,
-    "ammoName": "RapidFireAutomaticRifleGun_Ammo",
+    "ammoName": "Ballistics_Interior",
     "buildTimeSeconds": 0,
     "pcu": 0,
     "assignedAnimation": null,
     "assignedAmmos": [
-      "RapidFireAutomaticRifleGun_Ammo"
+      "Ballistics_Interior"
     ],
     "allAmmos": [
-      "RapidFireAutomaticRifleGun_Ammo"
+      "Ballistics_Interior"
     ],
     "helpers": {
       "targeting": "Common_Weapons_Targeting_Fixed_NoTargeting",

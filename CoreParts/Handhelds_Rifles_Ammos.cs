@@ -35,26 +35,6 @@ namespace Scripts
     {
 
 		// Automatic Rifle
-        // The MR-50 fires the Interior Turret's 5.56 round; this copy gives only the rifle the handheld tracer, sparks and ricochet (hub GVK-Settings#903)
-        private AmmoDef RapidFireAutomaticRifleGun_Ammo
-        {
-            get
-            {
-                var ammo = Ballistics_Interior;
-                ammo.AmmoRound = "RapidFireRifleTrace";
-                ammo.AmmoGraphics.Particles.Ammo.Name = "MD_TracerSparksRifle556"; // sparks along the front 19 m of the streak
-                ammo.AmmoGraphics.Particles.Hit.Name = "MD_Handgun_Hit";
-                ammo.AmmoGraphics.Lines.ColorVariance = Random(start: 0.75f, end: 1.25f);
-                ammo.AmmoGraphics.Lines.WidthVariance = Random(start: -0.007f, end: 0.007f);
-                ammo.AmmoGraphics.Lines.Tracer.Length = 23.75f; // 1.5 frames of travel at 950 m/s
-                ammo.AmmoGraphics.Lines.Tracer.Width = 0.09f;
-                ammo.AmmoGraphics.Lines.Tracer.Color = Color(red: 10f, green: 7.5f, blue: 2.5f, alpha: 1);
-                ammo.AmmoGraphics.Lines.Tracer.Textures = new[] { "GVK_Tracer_0", "GVK_Tracer_1", "GVK_Tracer_2", "GVK_Tracer_3", "GVK_Tracer_4", "GVK_Tracer_5", "GVK_Tracer_6", "GVK_Tracer_7", "GVK_Tracer_8", "GVK_Tracer_9", "GVK_Tracer_10", "GVK_Tracer_11", "GVK_Tracer_12", "GVK_Tracer_13", "GVK_Tracer_14", "GVK_Tracer_15", };
-                ammo.AmmoGraphics.Lines.Tracer.TextureMode = Chaos;
-                return ammo;
-            }
-        }
-
         private AmmoDef UltimateAutomaticRifleGun_Ammo => new AmmoDef
         {
             AmmoMagazine = "UltimateAutomaticRifleGun_Mag_30rd",
