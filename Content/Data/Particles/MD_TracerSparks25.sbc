@@ -120,7 +120,7 @@
                   <ValueVector3>
                     <X>0</X>
                     <Y>0</Y>
-                    <Z>0</Z>
+                    <Z>-20</Z>
                   </ValueVector3>
                   <Value2D />
                 </Key>
@@ -312,7 +312,7 @@
               <ValueVector3>
                 <X>0</X>
                 <Y>0</Y>
-                <Z>10</Z>
+                <Z>0</Z>
               </ValueVector3>
             </Property>
             <Property AnimationType="Const" Name="Rotation velocity var" Type="Float">
