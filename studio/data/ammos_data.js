@@ -825,9 +825,9 @@ const BUNDLED_AMMOS_DATA = {
         "length": 22.5,
         "width": 0.3,
         "color": {
-          "r": 9.91,
-          "g": 20.02,
-          "b": 4.85,
+          "r": 15.69,
+          "g": 31.67,
+          "b": 7.7,
           "a": 1
         }
       }
@@ -991,9 +991,9 @@ const BUNDLED_AMMOS_DATA = {
         "length": 22.5,
         "width": 0.3,
         "color": {
-          "r": 9.91,
-          "g": 20.02,
-          "b": 4.85,
+          "r": 15.69,
+          "g": 31.67,
+          "b": 7.7,
           "a": 1
         }
       }
@@ -1655,9 +1655,9 @@ const BUNDLED_AMMOS_DATA = {
         "length": 25,
         "width": 0.25,
         "color": {
-          "r": 21.36,
-          "g": 6.79,
-          "b": 3.11,
+          "r": 33.79,
+          "g": 10.76,
+          "b": 4.95,
           "a": 1
         }
       }
@@ -1987,9 +1987,9 @@ const BUNDLED_AMMOS_DATA = {
         "length": 25,
         "width": 0.25,
         "color": {
-          "r": 21.36,
-          "g": 6.79,
-          "b": 3.11,
+          "r": 33.79,
+          "g": 10.76,
+          "b": 4.95,
           "a": 1
         }
       }
@@ -2153,9 +2153,9 @@ const BUNDLED_AMMOS_DATA = {
         "length": 25,
         "width": 0.25,
         "color": {
-          "r": 21.36,
-          "g": 6.79,
-          "b": 3.11,
+          "r": 33.79,
+          "g": 10.76,
+          "b": 4.95,
           "a": 1
         }
       }

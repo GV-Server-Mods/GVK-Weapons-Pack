@@ -123,7 +123,7 @@ namespace Scripts
                         Enable = true,
                         Length = 22.5f, // 1.5 frames of travel, so streaks overlap a little at high rate of fire (owner, 2026-12-21, hub GVK-Settings#903)
                         Width = 0.3f, // half the strip's height; the weave and glow sit inside it
-                        Color = Color(red: 9.91f, green: 20.02f, blue: 4.85f, alpha: 1), // daylight-bright, hue nudged toward yellow-green (owner, 2026-12-21)
+                        Color = Color(red: 15.69f, green: 31.67f, blue: 7.7f, alpha: 1), // yellow-green, 3x the light of 9.91/20.02/4.85 for daylight (owner, 2026-12-22); MD_30_Hit's Ricochet and Sparks match it
                         Textures = new[] { "GVK_Tracer_0", "GVK_Tracer_1", "GVK_Tracer_2", "GVK_Tracer_3", "GVK_Tracer_4", "GVK_Tracer_5", "GVK_Tracer_6", "GVK_Tracer_7", "GVK_Tracer_8", "GVK_Tracer_9", "GVK_Tracer_10", "GVK_Tracer_11", "GVK_Tracer_12", "GVK_Tracer_13", "GVK_Tracer_14", "GVK_Tracer_15", },
                         TextureMode = Chaos, // random spiral frame each tick, as real spin outruns 60 fps; Cycle tied the frame to range and froze the stream
                     },
