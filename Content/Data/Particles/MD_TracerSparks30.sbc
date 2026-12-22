@@ -269,17 +269,17 @@
               <Keys>
                 <Key>
                   <Time>0</Time>
-                  <ValueFloat>60</ValueFloat>
+                  <ValueFloat>40</ValueFloat>
                   <Value2D />
                 </Key>
                 <Key>
                   <Time>0.02</Time>
-                  <ValueFloat>60</ValueFloat>
+                  <ValueFloat>40</ValueFloat>
                   <Value2D />
                 </Key>
                 <Key>
                   <Time>0.021</Time>
-                  <ValueFloat>20</ValueFloat>
+                  <ValueFloat>10</ValueFloat>
                   <Value2D />
                 </Key>
               </Keys>
