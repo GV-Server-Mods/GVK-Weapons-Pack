@@ -121,7 +121,7 @@ namespace Scripts
                         Width = 0.2f, // half the strip's height; the weave and glow sit inside it
                         FactionColor = DontUse,
                         Color = Color(red: 16f, green: 6f, blue: 3f, alpha: 1),
-                        Textures = new[] { "GVK_Tracer25_0", "GVK_Tracer25_1", "GVK_Tracer25_2", "GVK_Tracer25_3", "GVK_Tracer25_4", "GVK_Tracer25_5", "GVK_Tracer25_6", "GVK_Tracer25_7", },
+                        Textures = new[] { "GVK_Tracer25_0", "GVK_Tracer25_1", "GVK_Tracer25_2", "GVK_Tracer25_3", "GVK_Tracer25_4", "GVK_Tracer25_5", "GVK_Tracer25_6", "GVK_Tracer25_7", "GVK_Tracer25_8", "GVK_Tracer25_9", "GVK_Tracer25_10", "GVK_Tracer25_11", "GVK_Tracer25_12", "GVK_Tracer25_13", "GVK_Tracer25_14", "GVK_Tracer25_15", },
                         TextureMode = Chaos, // random spiral frame each tick, as real spin outruns 60 fps; Cycle tied the frame to range and froze the stream
                     },
                     Trail = new TrailDef
@@ -131,7 +131,7 @@ namespace Scripts
                         TextureMode = Normal,
                         DecayTime = 4,
                         Color = Color(red: 8f, green: 2.4f, blue: 1.2f, alpha: 0.8f),
-                        Back = true,
+                        Back = false, // starts under the tracer's head, so frames lit shorter than Length leave no gap
                         CustomWidth = 0.2f,
                         UseWidthVariance = false,
                         UseColorFade = true,

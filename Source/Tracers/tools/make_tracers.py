@@ -1,11 +1,11 @@
-"""Draw the gatling (25 mm) and autocannon (30 mm) tracer textures: spiral frames, the wisp trail and the shed spark.
+"""Draw the gatling (25 mm) and autocannon (30 mm) tracer textures: corkscrew frames, the wisp trail and the shed spark.
 
 x runs along the line (x=0 at the tracer's tail, x=1 at its head; for the spark x=0 is the head); y runs across the
 camera-facing strip. SE adds texture RGB x Color as light whatever the alpha, so the glow lives in RGB and alpha only
 hides what is behind; but pixels with alpha 0 are skipped, glow and all, so alpha stays above 0 under the glow.
-Each calibre's frames vary hue and brightness inside its colour; the ammo's Color sets the overall colour.
-The spiral is a helix seen side on: a sine whose far half is dimmer. Frame k turns it k/FRAMES of a turn; the ammo picks
-a random frame each tick (TextureMode Chaos), as a real round spins far faster than 60 frames a second.
+Each frame is one look a burning round can have: its own length, corkscrew size, turns and twist, hue and brightness,
+always brightest at the leading edge with the corkscrew dying out toward the tail. The ammo shows a random frame each
+tick (TextureMode Chaos), as a real round's spin outruns 60 frames a second.
 Usage: python make_tracers.py <out_dir>, then texconv -f BC7_UNORM and rename to lowercase .dds (see ../design.md).
 """
 import sys
@@ -15,13 +15,17 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-WIDTH, HEIGHT = 512, 64
-FRAMES = 8
-AMPLITUDE = 0.4  # spiral half-swing as a share of the strip's half-height
-CORE = 0.12  # core half-thickness, same units
+WIDTH, HEIGHT = 512, 128
+FRAMES = 16
+CORE = 0.12  # line half-thickness as a share of the strip's half-height
 GLOW = 0.4  # soft glow half-thickness
-FAR_SIDE = 0.45  # brightness of the helix's far half against its near half
+FAR_SIDE = 0.7  # brightness of the corkscrew's far half against its near half
 SEED = 25
+
+# Corkscrew half-swing in the same units, as (share of frames, low, high): barely more than the line's width at most.
+SWING_KINDS = ((0.3, 0.0, 0.02), (0.45, 0.03, 0.07), (0.25, 0.08, 0.13))
+TURNS = (5.0, 8.0)  # turns along a full-length frame
+LENGTH = (0.55, 1.0)  # lit share of the strip, from the head back
 
 X = np.linspace(0.0, 1.0, WIDTH)
 Y = np.linspace(-1.0, 1.0, HEIGHT)[:, None]
@@ -29,17 +33,37 @@ Y = np.linspace(-1.0, 1.0, HEIGHT)[:, None]
 
 @dataclass(frozen=True)
 class Calibre:
-    """Turns of the spiral along one tracer, and per-frame colour multipliers (the strongest channel stays 1)."""
+    """Per-frame colour multipliers (the strongest channel stays 1, so the ammo's Color sets the peak)."""
 
-    turns: int
     red: tuple[float, float]
     green: tuple[float, float]
     blue: tuple[float, float]
 
 
+@dataclass(frozen=True)
+class Frame:
+    """One look of a burning round."""
+
+    swing: float
+    turns: float
+    twist: float
+    length: float
+
+    @staticmethod
+    def roll(rng: np.random.Generator) -> "Frame":
+        shares = [kind[0] for kind in SWING_KINDS]
+        _, low, high = SWING_KINDS[rng.choice(len(SWING_KINDS), p=shares)]
+        return Frame(
+            swing=float(rng.uniform(low, high)),
+            turns=float(rng.uniform(*TURNS)),
+            twist=float(rng.uniform(0, 2 * np.pi)),
+            length=float(rng.uniform(*LENGTH)),
+        )
+
+
 CALIBRES = {
-    "25": Calibre(turns=7, red=(1.0, 1.0), green=(0.35, 1.0), blue=(0.3, 0.8)),  # deep red to red-orange
-    "30": Calibre(turns=6, red=(0.35, 1.0), green=(1.0, 1.0), blue=(0.3, 0.9)),  # yellow-green to blue-green
+    "25": Calibre(red=(1.0, 1.0), green=(0.35, 1.0), blue=(0.3, 0.8)),  # deep red to red-orange
+    "30": Calibre(red=(0.35, 1.0), green=(1.0, 1.0), blue=(0.3, 0.9)),  # yellow-green to blue-green
 }
 
 
@@ -57,15 +81,16 @@ def bell(distance: np.ndarray, half_width: float) -> np.ndarray:
     return np.cos(np.clip(np.abs(distance) / half_width, 0, 1) * np.pi / 2) ** 2
 
 
-def tracer_frame(turns: int, k: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
-    """Return light and alpha for spiral frame k: a hot head, an uneven body and a tail that fades into the trail."""
-    angle = 2 * np.pi * (turns * X + k / FRAMES)
-    distance = Y - (AMPLITUDE * np.sin(angle))[None, :]
+def tracer_frame(frame: Frame, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """Return light and alpha for one frame: hot at the head, fading and straightening toward the tail."""
+    lit = np.clip((X - (1 - frame.length)) / frame.length, 0, 1)  # 0 where the light ends, 1 at the head
+    angle = 2 * np.pi * frame.turns * X + frame.twist
+    swing = frame.swing * lit ** 0.7 * (1 + 0.3 * np.tanh(smooth_noise(rng, 0.2)))
+    distance = Y - (swing * np.sin(angle))[None, :]
     near = FAR_SIDE + (1 - FAR_SIDE) * (1 + np.cos(angle)) / 2
-    along = 0.8 + 0.2 * np.tanh(smooth_noise(rng, 0.12))
-    head = np.clip((1 - X) / 0.03, 0, 1) ** 0.5
-    tail = np.clip(X / 0.3, 0, 1) ** 1.5
-    envelope = (near * along * head * tail)[None, :]
+    flicker = 0.85 + 0.15 * np.tanh(smooth_noise(rng, 0.1))
+    head = np.clip((1 - X) / 0.012, 0, 1) ** 0.5 * (1 + 0.5 * bell(X - 0.985, 0.03))
+    envelope = (lit ** 1.4 * near * flicker * head)[None, :]
     light = (bell(distance, CORE) + 0.3 * bell(distance, GLOW)) * envelope
     alpha = np.clip(bell(distance, CORE * 1.2) + 0.1 * bell(distance, GLOW), 0, 1) * envelope
     return light, alpha
@@ -102,7 +127,7 @@ def main() -> None:
     for name, calibre in CALIBRES.items():
         rng = np.random.default_rng(SEED)
         for k in range(FRAMES):
-            light, alpha = tracer_frame(calibre.turns, k, rng)
+            light, alpha = tracer_frame(Frame.roll(rng), rng)
             brightness = rng.uniform(0.8, 1.0)
             spans = (calibre.red, calibre.green, calibre.blue)
             frame_tint = tuple(brightness * pick(rng, span) for span in spans)
