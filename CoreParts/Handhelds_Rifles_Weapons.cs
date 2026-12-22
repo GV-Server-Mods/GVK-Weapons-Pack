@@ -90,7 +90,7 @@ namespace Scripts
             },
             Ammos = new[] 
 			{
-                Ballistics_Interior,
+                RapidFireAutomaticRifleGun_Ammo,
             },
         };
 	   	WeaponDefinition UltimateAutomaticRifleGun => new WeaponDefinition

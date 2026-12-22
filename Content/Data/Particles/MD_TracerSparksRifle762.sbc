@@ -2,8 +2,8 @@
 <Definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ParticleEffects>
     <ParticleEffect xsi:type="ParticleEffect">
-      <Id Type="MyObjectBuilder_ParticleEffect" Subtype="MD_TracerSparksHandgun" />
-      <ParticleId>1903220601</ParticleId>
+      <Id Type="MyObjectBuilder_ParticleEffect" Subtype="MD_TracerSparksRifle762" />
+      <ParticleId>1903220603</ParticleId>
       <Length>5</Length>
       <Preload>0</Preload>
       <LowRes>false</LowRes>
@@ -120,7 +120,7 @@
                   <ValueVector3>
                     <X>0</X>
                     <Y>0</Y>
-                    <Z>-8</Z>
+                    <Z>-16</Z>
                   </ValueVector3>
                   <Value2D />
                 </Key>
