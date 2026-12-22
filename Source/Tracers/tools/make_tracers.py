@@ -10,7 +10,7 @@ tick (TextureMode Chaos), as a real round's spin outruns 60 frames a second.
 Usage: python make_tracers.py <out_dir>, then texconv -f BC7_UNORM and rename to lowercase .dds (see ../design.md).
 """
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -51,6 +51,7 @@ class Frame:
     turns: float
     twist: float
     length: float
+    head_at: float = 1.0  # where along the strip the head sits; below 1 breaks up the evenly spaced chain of rounds
 
     @staticmethod
     def roll(rng: np.random.Generator) -> "Frame":
@@ -101,14 +102,15 @@ def breaks(lit: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.nd
 
 def tracer_frame(frame: Frame, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
     """Return light and alpha for one frame: hot at the head, thinning, breaking up and straightening toward the tail."""
-    lit = np.clip((X - (1 - frame.length)) / frame.length, 0, 1)  # 0 where the light ends, 1 at the head
+    along = X + (1 - frame.head_at)  # 1 at this frame's head
+    lit = np.clip((along - (1 - frame.length)) / frame.length, 0, 1)  # 0 where the light ends, 1 at the head
     angle = 2 * np.pi * frame.turns * X + frame.twist
     swing = frame.swing * lit ** 0.7 * (1 + 0.3 * np.tanh(smooth_noise(rng, 0.2)))
     distance = Y - (swing * np.sin(angle))[None, :]
     core = (CORE * (0.5 + 0.5 * lit ** 0.8))[None, :]
     near = FAR_SIDE + (1 - FAR_SIDE) * (1 + np.cos(angle)) / 2
     flicker = 1 + (0.15 + 0.35 * (1 - lit)) * np.tanh(smooth_noise(rng, 0.05))
-    head = np.clip((1 - X) / 0.012, 0, 1) ** 0.5 * (1 + 0.5 * bell(X - 0.985, 0.03))
+    head = np.clip((1 - along) / 0.012, 0, 1) ** 0.5 * (1 + 0.5 * bell(along - 0.985, 0.03))
     mask, flecks = breaks(lit, rng)
     shade = lit ** 1.4 * near * flicker * head
     envelope = (shade * mask)[None, :]
@@ -141,8 +143,11 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, calibre in CALIBRES.items():
         rng = np.random.default_rng(SEED)
+        shift_rng = np.random.default_rng(SEED + 1)  # its own stream, so shifting leaves every frame's look unchanged
         for k in range(FRAMES):
-            light, alpha = tracer_frame(Frame.roll(rng), rng)
+            frame = Frame.roll(rng)
+            frame = replace(frame, head_at=float(shift_rng.uniform(frame.length, 1.0)))
+            light, alpha = tracer_frame(frame, rng)
             brightness = rng.uniform(0.8, 1.0)
             spans = (calibre.red, calibre.green, calibre.blue)
             frame_tint = tuple(brightness * pick(rng, span) for span in spans)
