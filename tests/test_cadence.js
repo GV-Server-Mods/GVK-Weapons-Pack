@@ -41,7 +41,7 @@ const r = studio.run(`(() => {
 check('Gatlings with spinning barrels: 9 spin-up ticks per reload, cycle 431 -> 440 ticks',
   r.gat.cycle === 440 && r.gat.spool === 9, r.gat);
 // The Sentinel's 120-shot bursts (hub GVK-Settings#864) put it 4 DPS above the other spinning Gatlings.
-check('The spinning Gatlings land on 1,636 DPS and the Sentinel on 1,640', r.sentinel === 1640 && r.gatlings.every((d) => d === 1636), [r.sentinel, r.gatlings]);
+check('The spinning Gatlings and the Sentinel (plain reload since hub #904) all land on 1,636 DPS', r.sentinel === 1636 && r.gatlings.every((d) => d === 1636), [r.sentinel, r.gatlings]);
 check('Avenger (no spinning barrels) is unchanged at 3,987 DPS', r.avenger === 3987, r.avenger);
 check('Burst RPM uses whole ticks: Gatling 2 ticks = 1,800 RPM; Avenger 3 ticks x 2 barrels = 2,400 RPM; Hydra 7 ticks',
   r.gat.tps === 2 && r.gat.burst === 1800 && r.av.tps === 3 && r.av.burst === 2400 && r.av.perBarrel === 1200 && r.hydra === 7, { gat: r.gat, av: r.av, hydra: r.hydra });
