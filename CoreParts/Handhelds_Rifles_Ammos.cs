@@ -142,7 +142,7 @@ namespace Scripts
                 {
                     Ammo = new ParticleDef
                     {
-                        Name = "MD_TracerSparksRifle762", // sparks along the front 16 m of the streak, no light; DistanceMax 200 keeps it near the camera
+                        Name = "MD_TracerSparksRifle762", // sparks along the front 8 m of the streak, no light; DistanceMax 200 keeps it near the camera
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
