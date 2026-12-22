@@ -186,13 +186,14 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "MD_Pistol_Hit", // vanilla Hit_BasicAmmoSmall plus an amber ricochet; its speeds are 0.3x the round's, as on the 25 mm
+                        Name = "MD_Pistol_Hit", // a small amber copy of MD_25_Hit; its speeds are 0.3x the round's, as on the 25 mm
                         ApplyToShield = false,
                         Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef
                         {
                             Scale = 0.5f,
                             HitPlayChance = 0.75f,
+                            MaxDistance = 3000, // unset = WeaponCore culls hit particles past 600 m; matches MD_Pistol_Hit DistanceMax (owner, 2026-12-22)
                         },
                     },
                     Eject = new ParticleDef

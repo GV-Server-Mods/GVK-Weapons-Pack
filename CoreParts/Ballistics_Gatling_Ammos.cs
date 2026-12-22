@@ -115,6 +115,7 @@ namespace Scripts
                         {
                             Scale = 1f,
                             HitPlayChance = 0.4f,
+                            MaxDistance = 3000, // unset = WeaponCore culls hit particles past 600 m; matches MD_25_Hit DistanceMax (owner, 2026-12-22)
                         },
                     },
                 },

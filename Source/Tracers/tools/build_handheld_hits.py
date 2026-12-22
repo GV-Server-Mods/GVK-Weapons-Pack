@@ -79,7 +79,7 @@ def build(source: str, t: Target) -> str:
     ricochet_speed = RICOCHET_RATIO * t.speed
     text = source.replace('Subtype="MD_25_Hit"', f'Subtype="{t.name}"')
     text = re.sub(r"<ParticleId>-?\d+</ParticleId>", f"<ParticleId>{t.particle_id}</ParticleId>", text, count=1)
-    text = re.sub(r"<DistanceMax>[^<]*</DistanceMax>", "<DistanceMax>200</DistanceMax>", text, count=1)
+    text = re.sub(r"<DistanceMax>[^<]*</DistanceMax>", "<DistanceMax>3000</DistanceMax>", text, count=1)
     for gen in ("Sparks", "Ricochet", "CentralSpark", "Smoke", "Chunks"):
         text = scale_floats(text, gen, "Radius", lambda v: v * t.size)
     for gen in ("Sparks", "Chunks"):
