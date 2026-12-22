@@ -42,7 +42,7 @@ namespace Scripts
             HardPoint = new HardPointDef
             {
                 PartName = "Elite Pistol",
-                DeviateShotAngle = 1f,
+                DeviateShotAngle = 0.5f, // halved (owner, 2026-12-22)
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef

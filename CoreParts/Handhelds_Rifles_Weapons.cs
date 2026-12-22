@@ -42,7 +42,7 @@ namespace Scripts
             HardPoint = new HardPointDef
             {
                 PartName = "Basic Rifle",
-                DeviateShotAngle = 3f,
+                DeviateShotAngle = 1.5f, // halved (owner, 2026-12-22)
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef
@@ -121,7 +121,7 @@ namespace Scripts
             HardPoint = new HardPointDef
             {
                 PartName = "Basic Rifle",
-                DeviateShotAngle = 1.5f,
+                DeviateShotAngle = 0.75f, // halved (owner, 2026-12-22)
                 Ui = Common_Weapons_Hardpoint_Ui_FullDisable,
                 Ai = Common_Weapons_Hardpoint_Ai_FullDisable,
                 HardWare = new HardwareDef
