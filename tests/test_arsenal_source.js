@@ -33,6 +33,24 @@ check('one WeaponCore definition, "Sentinel Turret", mounts the player, NPC and 
     'KharakArsenal_SentinelTurret,KharakArsenal_SentinelTurret_NPC,SentinelTurret',
   sentinels.map((w) => [w.name, w.subtypeIds]));
 
+// Kharak's Sentinel reloads instead of bursting (hub GVK-Settings#904): bursts longer than its 30-round box run in
+// WeaponCore's shot-delay mode, which keeps the firing effects on through the pause. Kharak Arsenal swaps in the
+// _Public block (its public-changes.psd1 Members), whose bursts fit the vanilla 140-round box.
+const gatlingCs = Object.values(src.cs).join('\n');
+const loading = (name) => {
+  const m = gatlingCs.match(new RegExp('LoadingDef ' + name + ' = new LoadingDef\\s*\\{([^}]*)\\}'));
+  const field = (f) => m && Number((m[1].match(new RegExp('\\b' + f + '\\s*=\\s*(\\d+)')) || [])[1]);
+  return m && { reload: field('ReloadTime'), burst: field('ShotsInBurst'), delay: field('DelayAfterBurst'), mags: field('MagsToLoad') };
+};
+const kharakLoading = loading('Ballistics_Gatlings_Sentinel_Loading');
+const publicLoading = loading('Ballistics_Gatlings_Sentinel_Loading_Public');
+check('the Sentinel on Kharak loads 4 boxes, then reloads for 192 ticks, with no bursts (hub GVK-Settings#904)',
+  /Loading = Ballistics_Gatlings_Sentinel_Loading,/.test(gatlingCs) && kharakLoading && kharakLoading.reload === 192 && kharakLoading.burst === 0 && kharakLoading.delay === 0 && kharakLoading.mags === 4,
+  kharakLoading);
+check('Kharak Arsenal\'s Sentinel block keeps the 120-shot bursts with a 192-tick pause and a 4-tick reload (hub GVK-Settings#864)',
+  publicLoading && publicLoading.burst === 120 && publicLoading.delay === 192 && publicLoading.reload === 4 && publicLoading.mags === 4,
+  publicLoading);
+
 const proto = (b) => (b.components || []).filter((c) => c.name === 'PrototechMachinery').reduce((n, c) => n + c.count, 0);
 const gatlingSbc = src.sbc.cubeBlocks['CubeBlocks_Ballistics_Gatlings.sbc'];
 const blocks = SP.parseCubeBlocks(gatlingSbc);
