@@ -3,7 +3,7 @@
   <ParticleEffects>
     <ParticleEffect xsi:type="ParticleEffect">
       <Id Type="MyObjectBuilder_ParticleEffect" Subtype="MD_FlakExplosion" />
-      <ParticleId>120257</ParticleId>
+      <ParticleId>1903220607</ParticleId>
       <Length>1</Length>
       <Preload>0</Preload>
       <LowRes>false</LowRes>

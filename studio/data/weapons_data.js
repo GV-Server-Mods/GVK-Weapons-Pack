@@ -12384,7 +12384,7 @@ const BUNDLED_WEAPONS_DATA = [
       "Manual",
       "Painter"
     ],
-    "deviateShotAngle": 1,
+    "deviateShotAngle": 0.5,
     "aimingTolerance": 0,
     "addToleranceToTracking": false,
     "rotateRate": 0,
@@ -12486,7 +12486,7 @@ const BUNDLED_WEAPONS_DATA = [
       "Manual",
       "Painter"
     ],
-    "deviateShotAngle": 3,
+    "deviateShotAngle": 1.5,
     "aimingTolerance": 0,
     "addToleranceToTracking": false,
     "rotateRate": 0,
@@ -12588,7 +12588,7 @@ const BUNDLED_WEAPONS_DATA = [
       "Manual",
       "Painter"
     ],
-    "deviateShotAngle": 1.5,
+    "deviateShotAngle": 0.75,
     "aimingTolerance": 0,
     "addToleranceToTracking": false,
     "rotateRate": 0,

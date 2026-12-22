@@ -145,10 +145,10 @@
 			<AmmoMagazines>
 				<AmmoMagazine Subtype="Energy"/>
 			</AmmoMagazines>
-			<RecoilJetpackVertical>15</RecoilJetpackVertical>
-			<RecoilJetpackHorizontal>8</RecoilJetpackHorizontal>
-			<RecoilGroundVertical>2</RecoilGroundVertical>
-			<RecoilGroundHorizontal>1.5</RecoilGroundHorizontal>
+			<RecoilJetpackVertical>7.5</RecoilJetpackVertical>
+			<RecoilJetpackHorizontal>4</RecoilJetpackHorizontal>
+			<RecoilGroundVertical>1</RecoilGroundVertical>
+			<RecoilGroundHorizontal>0.75</RecoilGroundHorizontal>
 			<RecoilMultiplierDataNames>
 				<string>Standing</string>
 				<string>Walking</string>
@@ -201,10 +201,10 @@
 				<AmmoMagazine Subtype="Energy"/>
 			</AmmoMagazines>
 			<ReloadTime>2400</ReloadTime>
-			<RecoilJetpackVertical>6</RecoilJetpackVertical>
-			<RecoilJetpackHorizontal>3</RecoilJetpackHorizontal>
-			<RecoilGroundVertical>1</RecoilGroundVertical>
-			<RecoilGroundHorizontal>1</RecoilGroundHorizontal>
+			<RecoilJetpackVertical>3</RecoilJetpackVertical>
+			<RecoilJetpackHorizontal>1.5</RecoilJetpackHorizontal>
+			<RecoilGroundVertical>0.5</RecoilGroundVertical>
+			<RecoilGroundHorizontal>0.5</RecoilGroundHorizontal>
 			<RecoilMultiplierDataNames>
 				<string>Standing</string>
 				<string>Walking</string>
@@ -369,10 +369,10 @@
 			<AmmoMagazines>
 				<AmmoMagazine Subtype="Energy"/>
 			</AmmoMagazines>
-			<RecoilJetpackVertical>0.5</RecoilJetpackVertical>
-			<RecoilJetpackHorizontal>0.5</RecoilJetpackHorizontal>
-			<RecoilGroundVertical>0.5</RecoilGroundVertical>
-			<RecoilGroundHorizontal>0.5</RecoilGroundHorizontal>
+			<RecoilJetpackVertical>0.25</RecoilJetpackVertical>
+			<RecoilJetpackHorizontal>0.25</RecoilJetpackHorizontal>
+			<RecoilGroundVertical>0.25</RecoilGroundVertical>
+			<RecoilGroundHorizontal>0.25</RecoilGroundHorizontal>
 			<RecoilMultiplierDataNames>
 				<string>Standing</string>
 				<string>Walking</string>

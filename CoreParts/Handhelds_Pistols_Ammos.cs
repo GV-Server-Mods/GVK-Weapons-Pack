@@ -177,7 +177,7 @@ namespace Scripts
                 {
                     Ammo = new ParticleDef
                     {
-                        Name = "",
+                        Name = "MD_TracerSparksPistol", // sparks along the front 4 m of the streak, no light; DistanceMax 200 keeps it near the camera
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
@@ -186,13 +186,14 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "Hit_BasicAmmoSmall",
+                        Name = "MD_Pistol_Hit", // a small amber copy of MD_25_Hit; its speeds are 0.3x the round's, as on the 25 mm
                         ApplyToShield = false,
                         Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef
                         {
                             Scale = 0.5f,
                             HitPlayChance = 0.75f,
+                            MaxDistance = 2000, // unset = WeaponCore culls hit particles past 600 m; matches MD_Pistol_Hit DistanceMax (owner, 2026-12-22)
                         },
                     },
                     Eject = new ParticleDef
@@ -209,20 +210,18 @@ namespace Scripts
                 },
                 Lines = new LineDef
                 {
-                    ColorVariance = Random(start: 0f, end: 0f),
-                    WidthVariance = Random(start: -0.002f, end: 0.002f),
+                    ColorVariance = Random(start: 0.75f, end: 1.25f), // re-rolled every tick: the burning flicker
+                    WidthVariance = Random(start: -0.006f, end: 0.006f),
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
-                        Length = 10f,
-                        Width = 0.003f,
-                        Color = Color(red: 6, green: 4, blue: 2f, alpha: 1),
+                        Length = 10f, // 1.5 frames of travel, as on the gatling (hub GVK-Settings#903)
+                        Width = 0.08f, // half the strip's height; the shared frames' core is about an eighth of it
+                        Color = Color(red: 21.16f, green: 15.88f, blue: 5.34f, alpha: 1), // the handheld yellow-orange at 6x the light of (10, 7.5, 2.5): too dim by day (owner, 2026-12-22)
                         VisualFadeStart = 0,
                         VisualFadeEnd = 0,
-                        Textures = new[] {
-                            "ProjectileTrailLine",
-                        },
-                        TextureMode = Normal,
+                        Textures = new[] { "GVK_Tracer_0", "GVK_Tracer_1", "GVK_Tracer_2", "GVK_Tracer_3", "GVK_Tracer_4", "GVK_Tracer_5", "GVK_Tracer_6", "GVK_Tracer_7", "GVK_Tracer_8", "GVK_Tracer_9", "GVK_Tracer_10", "GVK_Tracer_11", "GVK_Tracer_12", "GVK_Tracer_13", "GVK_Tracer_14", "GVK_Tracer_15", },
+                        TextureMode = Chaos, // random spiral frame each tick, as on the gatling
                     },
 
                     OffsetEffect = new OffsetEffectDef

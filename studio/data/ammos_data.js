@@ -200,8 +200,8 @@ const BUNDLED_AMMOS_DATA = {
     "shape": "LineShape",
     "diameter": -1,
     "objectsHit": {
-      "maxObjectsHit": 0,
-      "countBlocks": false,
+      "maxObjectsHit": 1,
+      "countBlocks": true,
       "skipBlocksForAOE": false
     },
     "ewar": {
@@ -822,12 +822,12 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 1,
       "tracer": {
         "enable": true,
-        "length": 27,
-        "width": 0.1,
+        "length": 22.5,
+        "width": 0.3,
         "color": {
-          "r": 6,
-          "g": 15,
-          "b": 4.5,
+          "r": 15.69,
+          "g": 31.67,
+          "b": 7.7,
           "a": 1
         }
       }
@@ -988,12 +988,12 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 1,
       "tracer": {
         "enable": true,
-        "length": 27,
-        "width": 0.1,
+        "length": 22.5,
+        "width": 0.3,
         "color": {
-          "r": 6,
-          "g": 15,
-          "b": 4.5,
+          "r": 15.69,
+          "g": 31.67,
+          "b": 7.7,
           "a": 1
         }
       }
@@ -1652,12 +1652,12 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 0.7,
       "tracer": {
         "enable": true,
-        "length": 30,
-        "width": 0.07,
+        "length": 25,
+        "width": 0.25,
         "color": {
-          "r": 15,
-          "g": 6,
-          "b": 4.5,
+          "r": 33.79,
+          "g": 10.76,
+          "b": 4.95,
           "a": 1
         }
       }
@@ -1984,12 +1984,12 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 0.7,
       "tracer": {
         "enable": true,
-        "length": 30,
-        "width": 0.07,
+        "length": 25,
+        "width": 0.25,
         "color": {
-          "r": 15,
-          "g": 6,
-          "b": 4.5,
+          "r": 33.79,
+          "g": 10.76,
+          "b": 4.95,
           "a": 1
         }
       }
@@ -2150,12 +2150,12 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 1,
       "tracer": {
         "enable": false,
-        "length": 30,
-        "width": 0.07,
+        "length": 25,
+        "width": 0.25,
         "color": {
-          "r": 15,
-          "g": 6,
-          "b": 4.5,
+          "r": 33.79,
+          "g": 10.76,
+          "b": 4.95,
           "a": 1
         }
       }
@@ -2675,7 +2675,7 @@ const BUNDLED_AMMOS_DATA = {
     "baseDamageCutoff": 0,
     "mass": 0.25,
     "health": 0,
-    "backKickForce": 2,
+    "backKickForce": 1,
     "hardPointUsable": true,
     "npcSafe": true,
     "noGridOrArmorScaling": false,
@@ -2814,12 +2814,12 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 1,
       "tracer": {
         "enable": true,
-        "length": 15,
-        "width": 0.03,
+        "length": 23.75,
+        "width": 0.09,
         "color": {
-          "r": 4.4,
-          "g": 2.8,
-          "b": 2,
+          "r": 21.16,
+          "g": 15.88,
+          "b": 5.34,
           "a": 1
         }
       }
@@ -4315,11 +4315,11 @@ const BUNDLED_AMMOS_DATA = {
       "tracer": {
         "enable": true,
         "length": 10,
-        "width": 0.003,
+        "width": 0.08,
         "color": {
-          "r": 6,
-          "g": 4,
-          "b": 2,
+          "r": 21.16,
+          "g": 15.88,
+          "b": 5.34,
           "a": 1
         }
       }
@@ -4341,7 +4341,7 @@ const BUNDLED_AMMOS_DATA = {
     "baseDamageCutoff": 0,
     "mass": 0.25,
     "health": 0,
-    "backKickForce": 2,
+    "backKickForce": 1,
     "hardPointUsable": true,
     "npcSafe": true,
     "noGridOrArmorScaling": false,
@@ -4480,12 +4480,12 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 1,
       "tracer": {
         "enable": true,
-        "length": 15,
-        "width": 0.03,
+        "length": 20,
+        "width": 0.1,
         "color": {
-          "r": 4.4,
-          "g": 2.8,
-          "b": 2,
+          "r": 21.16,
+          "g": 15.88,
+          "b": 5.34,
           "a": 1
         }
       }

@@ -91,36 +91,42 @@ namespace Scripts
 				Decals = Common_Ammos_Decals_GunBullet,
                 Particles = new AmmoParticleDef
                 {
+                    Ammo = new ParticleDef
+                    {
+                        Name = "MD_TracerSparks30", // sparks shed in flight plus a glow light; its DistanceMax 800 keeps it near the camera
+                        Offset = Vector(x: 0, y: 0, z: 0),
+                        DisableCameraCulling = false,
+                        Extras = new ParticleOptionDef
+                        {
+                            Scale = 1f,
+                        },
+                    },
                     Hit = new ParticleDef
                     {
-                        Name = "MD_30_Hit",  //MaterialHit_Metal_GatlingGun
+                        Name = "MD_30_Hit", // its Ricochet sparks fly on along the round's path: seen on grazing hits, hidden inside the target head-on
                         ApplyToShield = false,
-                        Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
+                        Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue), // MaxValue aims the particle along the round's flight
                         Extras = new ParticleOptionDef
                         {
                             Scale = 1,
                             HitPlayChance = 0.5f,
+                            MaxDistance = 3000, // unset = WeaponCore culls hit particles past 600 m; matches MD_30_Hit DistanceMax (owner, 2026-12-22)
                         },
                     },
                 },
                 Lines = new LineDef
                 {
+                    ColorVariance = Random(start: 0.75f, end: 1.25f), // re-rolled every tick: the burning flicker
+                    WidthVariance = Random(start: -0.02f, end: 0.02f),
                     DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
-                        Length = 27f,
-                        Width = 0.10f,
-                        Color = Color(red: 6f, green: 15f, blue: 4.5f, alpha: 1),
-                        Textures = new[] { "WeaponLaser", },
-                    },
-                    OffsetEffect = new OffsetEffectDef
-                    {
-
-                        MaxOffset = 0.3f,
-                        MinLength = 6f,
-                        MaxLength = 23f,
-
+                        Length = 22.5f, // 1.5 frames of travel, so streaks overlap a little at high rate of fire (owner, 2026-12-21, hub GVK-Settings#903)
+                        Width = 0.3f, // half the strip's height; the weave and glow sit inside it
+                        Color = Color(red: 15.69f, green: 31.67f, blue: 7.7f, alpha: 1), // yellow-green, 3x the light of 9.91/20.02/4.85 for daylight (owner, 2026-12-22); MD_30_Hit's Ricochet and Sparks match it
+                        Textures = new[] { "GVK_Tracer_0", "GVK_Tracer_1", "GVK_Tracer_2", "GVK_Tracer_3", "GVK_Tracer_4", "GVK_Tracer_5", "GVK_Tracer_6", "GVK_Tracer_7", "GVK_Tracer_8", "GVK_Tracer_9", "GVK_Tracer_10", "GVK_Tracer_11", "GVK_Tracer_12", "GVK_Tracer_13", "GVK_Tracer_14", "GVK_Tracer_15", },
+                        TextureMode = Chaos, // random spiral frame each tick, as real spin outruns 60 fps; Cycle tied the frame to range and froze the stream
                     },
                 },
             },
