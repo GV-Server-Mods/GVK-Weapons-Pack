@@ -127,18 +127,6 @@ namespace Scripts
                         Textures = new[] { "GVK_Tracer_0", "GVK_Tracer_1", "GVK_Tracer_2", "GVK_Tracer_3", "GVK_Tracer_4", "GVK_Tracer_5", "GVK_Tracer_6", "GVK_Tracer_7", "GVK_Tracer_8", "GVK_Tracer_9", "GVK_Tracer_10", "GVK_Tracer_11", "GVK_Tracer_12", "GVK_Tracer_13", "GVK_Tracer_14", "GVK_Tracer_15", },
                         TextureMode = Chaos, // random spiral frame each tick, as real spin outruns 60 fps; Cycle tied the frame to range and froze the stream
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[] { "GVK_TracerWisp", },
-                        TextureMode = Normal,
-                        DecayTime = 8, // longer than the gatling's: the autocannon fires few rounds, so each can cost more
-                        Color = Color(red: 2.16f, green: 7.2f, blue: 1.44f, alpha: 0.8f), // faint haze, not a beam (owner, 2026-12-21)
-                        Back = false, // starts under the tracer's head, so frames lit shorter than Length leave no gap
-                        CustomWidth = 0.3f,
-                        UseWidthVariance = false,
-                        UseColorFade = true,
-                    },
                 },
             },
             AmmoAudio = new AmmoAudioDef 

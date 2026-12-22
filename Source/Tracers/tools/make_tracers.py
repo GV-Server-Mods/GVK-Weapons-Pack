@@ -1,4 +1,4 @@
-"""Draw the shared tracer textures (gatling 25 mm, autocannon 30 mm): near-white corkscrew frames and the wisp trail.
+"""Draw the shared tracer textures (gatling 25 mm, autocannon 30 mm): near-white corkscrew frames.
 
 Each ammo's Color sets its colour; the frames' slight per-channel tints only vary the hue around it.
 
@@ -108,18 +108,6 @@ def tracer_frame(frame: Frame, rng: np.random.Generator) -> tuple[np.ndarray, np
     return light, alpha
 
 
-def wisp() -> tuple[np.ndarray, np.ndarray]:
-    """Return the trail: faint patchy haze drifting off the line, about half of it empty, so it never reads as a beam."""
-    rng = np.random.default_rng(SEED + 100)
-    noise = smooth_noise(rng, 0.12)
-    noise = (noise - noise.mean()) / noise.std()  # centred, so about half the length is lit whatever the seed
-    patches = (np.clip(np.tanh(1.2 * noise), 0, 1) ** 1.2)[None, :]
-    drift = (0.08 * smooth_noise(rng, 0.3))[None, :]
-    light = (0.25 * bell(Y - drift, CORE * 2.5) + 0.35 * bell(Y - drift, GLOW * 1.3)) * patches
-    alpha = 0.4 * bell(Y - drift, GLOW * 1.3) * patches
-    return light, alpha
-
-
 def save(path: Path, light: np.ndarray, alpha: np.ndarray, tint: tuple[float, float, float]) -> None:
     rgba = np.dstack([np.clip(light * c, 0, 1) for c in tint] + [np.clip(alpha, 0, 1)])
     Image.fromarray((rgba * 255).round().astype(np.uint8), "RGBA").save(path)
@@ -137,7 +125,6 @@ def main() -> None:
         brightness = rng.uniform(0.8, 1.0)
         frame_tint = tuple(brightness * float(rng.uniform(*TINT)) for _ in range(3))
         save(out_dir / f"GVK_Tracer_{k}.png", light, alpha, frame_tint)
-    save(out_dir / "GVK_TracerWisp.png", *wisp(), (1.0, 1.0, 1.0))
 
 
 if __name__ == "__main__":
