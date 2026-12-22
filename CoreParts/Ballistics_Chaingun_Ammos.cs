@@ -121,9 +121,9 @@ namespace Scripts
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
-                        Length = 15f, // DesiredSpeed / 60: one frame of travel (owner's rule, hub GVK-Settings#903)
-                        Width = 0.24f, // half the strip's height; the weave and glow sit inside it
-                        Color = Color(red: 6f, green: 15f, blue: 4.5f, alpha: 1),
+                        Length = 22.5f, // 1.5 frames of travel, so streaks overlap a little at high rate of fire (owner, 2026-12-21, hub GVK-Settings#903)
+                        Width = 0.3f, // half the strip's height; the weave and glow sit inside it
+                        Color = Color(red: 7.2f, green: 18f, blue: 5.4f, alpha: 1), // raised 20 % (about 1.55x light) for daylight (owner, 2026-12-21)
                         Textures = new[] { "GVK_Tracer30_0", "GVK_Tracer30_1", "GVK_Tracer30_2", "GVK_Tracer30_3", "GVK_Tracer30_4", "GVK_Tracer30_5", "GVK_Tracer30_6", "GVK_Tracer30_7", "GVK_Tracer30_8", "GVK_Tracer30_9", "GVK_Tracer30_10", "GVK_Tracer30_11", "GVK_Tracer30_12", "GVK_Tracer30_13", "GVK_Tracer30_14", "GVK_Tracer30_15", },
                         TextureMode = Chaos, // random spiral frame each tick, as real spin outruns 60 fps; Cycle tied the frame to range and froze the stream
                     },
@@ -133,9 +133,9 @@ namespace Scripts
                         Textures = new[] { "GVK_TracerWisp", },
                         TextureMode = Normal,
                         DecayTime = 8, // longer than the gatling's: the autocannon fires few rounds, so each can cost more
-                        Color = Color(red: 2.4f, green: 8f, blue: 1.6f, alpha: 0.8f),
+                        Color = Color(red: 2.88f, green: 9.6f, blue: 1.92f, alpha: 0.8f),
                         Back = false, // starts under the tracer's head, so frames lit shorter than Length leave no gap
-                        CustomWidth = 0.24f,
+                        CustomWidth = 0.3f,
                         UseWidthVariance = false,
                         UseColorFade = true,
                     },

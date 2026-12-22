@@ -127,10 +127,10 @@ namespace Scripts
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
-                        Length = 16.67f, // DesiredSpeed / 60: one frame of travel (owner's rule, hub GVK-Settings#903)
-                        Width = 0.2f, // half the strip's height; the weave and glow sit inside it
+                        Length = 25f, // 1.5 frames of travel, so streaks overlap a little at high rate of fire (owner, 2026-12-21, hub GVK-Settings#903)
+                        Width = 0.25f, // half the strip's height; the weave and glow sit inside it
                         FactionColor = DontUse,
-                        Color = Color(red: 16f, green: 6f, blue: 3f, alpha: 1),
+                        Color = Color(red: 19.2f, green: 7.2f, blue: 3.6f, alpha: 1), // raised 20 % (about 1.55x light) for daylight (owner, 2026-12-21)
                         Textures = new[] { "GVK_Tracer25_0", "GVK_Tracer25_1", "GVK_Tracer25_2", "GVK_Tracer25_3", "GVK_Tracer25_4", "GVK_Tracer25_5", "GVK_Tracer25_6", "GVK_Tracer25_7", "GVK_Tracer25_8", "GVK_Tracer25_9", "GVK_Tracer25_10", "GVK_Tracer25_11", "GVK_Tracer25_12", "GVK_Tracer25_13", "GVK_Tracer25_14", "GVK_Tracer25_15", },
                         TextureMode = Chaos, // random spiral frame each tick, as real spin outruns 60 fps; Cycle tied the frame to range and froze the stream
                     },
@@ -140,9 +140,9 @@ namespace Scripts
                         Textures = new[] { "GVK_TracerWisp", },
                         TextureMode = Normal,
                         DecayTime = 4,
-                        Color = Color(red: 8f, green: 2.4f, blue: 1.2f, alpha: 0.8f),
+                        Color = Color(red: 9.6f, green: 2.88f, blue: 1.44f, alpha: 0.8f),
                         Back = false, // starts under the tracer's head, so frames lit shorter than Length leave no gap
-                        CustomWidth = 0.2f,
+                        CustomWidth = 0.25f,
                         UseWidthVariance = false,
                         UseColorFade = true,
                     },
