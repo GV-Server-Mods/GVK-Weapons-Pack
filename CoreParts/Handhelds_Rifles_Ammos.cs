@@ -151,7 +151,7 @@ namespace Scripts
                     },
                     Hit = new ParticleDef
                     {
-                        Name = "Hit_BasicAmmoSmall",
+                        Name = "MD_Handgun_Hit", // vanilla Hit_BasicAmmoSmall plus an amber ricochet along the round's path
                         ApplyToShield = true,
                         Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
                         Extras = new ParticleOptionDef
