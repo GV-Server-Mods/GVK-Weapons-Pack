@@ -33,7 +33,9 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Facti
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.DecalDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Damage;
+using static VRageRender.MyBillboard.BlendTypeEnum;
 
 namespace Scripts
 {
@@ -93,9 +95,9 @@ namespace Scripts
                 {
                     Hit = new ParticleDef
                     {
-                        Name = "MD_30_Hit",  //MaterialHit_Metal_GatlingGun
+                        Name = "MD_30_Hit", // its Ricochet sparks fly on along the round's path: seen on grazing hits, hidden inside the target head-on
                         ApplyToShield = false,
-                        Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
+                        Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue), // MaxValue aims the particle along the round's flight
                         Extras = new ParticleOptionDef
                         {
                             Scale = 1,
@@ -105,22 +107,54 @@ namespace Scripts
                 },
                 Lines = new LineDef
                 {
+                    ColorVariance = Random(start: 0.75f, end: 1.25f), // re-rolled every tick: the burning flicker
+                    WidthVariance = Random(start: -0.02f, end: 0.02f),
                     DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
-                        Length = 27f,
-                        Width = 0.10f,
+                        Length = 15f, // DesiredSpeed / 60: one frame of travel (owner's rule, hub GVK-Settings#903)
+                        Width = 0.24f, // half the strip's height; the weave and glow sit inside it
                         Color = Color(red: 6f, green: 15f, blue: 4.5f, alpha: 1),
-                        Textures = new[] { "WeaponLaser", },
+                        Textures = new[] { "GVK_Tracer30_0", "GVK_Tracer30_1", "GVK_Tracer30_2", "GVK_Tracer30_3", "GVK_Tracer30_4", "GVK_Tracer30_5", "GVK_Tracer30_6", "GVK_Tracer30_7", },
+                        TextureMode = Cycle, // one weave frame per tick, so rounds fired on different ticks twist out of step
                     },
-                    OffsetEffect = new OffsetEffectDef
+                    Trail = new TrailDef
                     {
-
-                        MaxOffset = 0.3f,
-                        MinLength = 6f,
-                        MaxLength = 23f,
-
+                        Enable = true,
+                        Textures = new[] { "GVK_TracerWisp", },
+                        TextureMode = Normal,
+                        DecayTime = 8, // longer than the gatling's: the autocannon fires few rounds, so each can cost more
+                        Color = Color(red: 2.4f, green: 8f, blue: 1.6f, alpha: 0.8f),
+                        Back = true,
+                        CustomWidth = 0.24f,
+                        UseWidthVariance = false,
+                        UseColorFade = true,
+                    },
+                },
+                AdvancedLines = new AdvBillboardsDef
+                {
+                    Enable = true,
+                    AdvLines = new[]
+                    {
+                        new Line // sparks shed in flight: left behind where they fall off, so they trail the round
+                        {
+                            P1 = Vector(x: 0f, y: 0f, z: 1.5f),
+                            P0RandomOffset = 0.25f,
+                            P1RandomOffset = 0.9f,
+                            VelocityInheritence = 0.1f,
+                            Color = Color(red: 2.4f, green: 6f, blue: 1.2f, alpha: 1f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "GVK_TracerSpark", },
+                            Width = 0.07f,
+                            WidthFade = true,
+                            ColorFade = true,
+                            TimeRendered = 10,
+                            DelayBetweenSpawns = 1,
+                            MaxViewDistance = 300f, // not drawn further out: too thin to see
+                            AccelerationSizeMultiplier = 1f,
+                        },
                     },
                 },
             },

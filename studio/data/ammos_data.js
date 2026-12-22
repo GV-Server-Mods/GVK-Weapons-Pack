@@ -822,8 +822,8 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 1,
       "tracer": {
         "enable": true,
-        "length": 27,
-        "width": 0.1,
+        "length": 15,
+        "width": 0.24,
         "color": {
           "r": 6,
           "g": 15,
@@ -988,8 +988,8 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 1,
       "tracer": {
         "enable": true,
-        "length": 27,
-        "width": 0.1,
+        "length": 15,
+        "width": 0.24,
         "color": {
           "r": 6,
           "g": 15,
@@ -1652,12 +1652,12 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 0.7,
       "tracer": {
         "enable": true,
-        "length": 30,
-        "width": 0.07,
+        "length": 16.67,
+        "width": 0.2,
         "color": {
-          "r": 15,
+          "r": 16,
           "g": 6,
-          "b": 4.5,
+          "b": 3,
           "a": 1
         }
       }
@@ -1984,12 +1984,12 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 0.7,
       "tracer": {
         "enable": true,
-        "length": 30,
-        "width": 0.07,
+        "length": 16.67,
+        "width": 0.2,
         "color": {
-          "r": 15,
+          "r": 16,
           "g": 6,
-          "b": 4.5,
+          "b": 3,
           "a": 1
         }
       }
@@ -2150,12 +2150,12 @@ const BUNDLED_AMMOS_DATA = {
       "visualProbability": 1,
       "tracer": {
         "enable": false,
-        "length": 30,
-        "width": 0.07,
+        "length": 16.67,
+        "width": 0.2,
         "color": {
-          "r": 15,
+          "r": 16,
           "g": 6,
-          "b": 4.5,
+          "b": 3,
           "a": 1
         }
       }

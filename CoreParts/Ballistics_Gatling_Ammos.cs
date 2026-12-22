@@ -97,9 +97,9 @@ namespace Scripts
                 {
                     Hit = new ParticleDef
                     {
-                        Name = "MD_25_Hit", //MaterialHit_Metal_GatlingGun
+                        Name = "MD_25_Hit", // its Ricochet sparks fly on along the round's path: seen on grazing hits, hidden inside the target head-on
                         ApplyToShield = false,
-                        Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue),
+                        Offset = Vector(x: double.MaxValue, y: double.MaxValue, z: double.MaxValue), // MaxValue aims the particle along the round's flight
                         DisableCameraCulling = false,
                         Extras = new ParticleOptionDef
                         {
@@ -108,29 +108,60 @@ namespace Scripts
                         },
                     },
                 },
-                
-                Lines = new LineDef 
+
+                Lines = new LineDef
 				{
+                    ColorVariance = Random(start: 0.75f, end: 1.25f), // re-rolled every tick: the burning flicker
+                    WidthVariance = Random(start: -0.02f, end: 0.02f),
                     DropParentVelocity = true,
                     Tracer = new TracerBaseDef
                     {
                         Enable = true,
-                        Length = 30f,
-                        Width = 0.07f,
+                        Length = 16.67f, // DesiredSpeed / 60: one frame of travel (owner's rule, hub GVK-Settings#903)
+                        Width = 0.2f, // half the strip's height; the weave and glow sit inside it
                         FactionColor = DontUse,
-                        Color = Color(red: 15f, green: 6f, blue: 4.5f, alpha: 1),
-                        Textures = new[] { "WeaponLaser", },
+                        Color = Color(red: 16f, green: 6f, blue: 3f, alpha: 1),
+                        Textures = new[] { "GVK_Tracer25_0", "GVK_Tracer25_1", "GVK_Tracer25_2", "GVK_Tracer25_3", "GVK_Tracer25_4", "GVK_Tracer25_5", "GVK_Tracer25_6", "GVK_Tracer25_7", },
+                        TextureMode = Cycle, // one weave frame per tick, so rounds fired on different ticks twist out of step
                     },
-                    OffsetEffect = new OffsetEffectDef
+                    Trail = new TrailDef
                     {
-
-                        MaxOffset = 0.25f,
-                        MinLength = 8f,
-                        MaxLength = 25f,
-
+                        Enable = true,
+                        Textures = new[] { "GVK_TracerWisp", },
+                        TextureMode = Normal,
+                        DecayTime = 4,
+                        Color = Color(red: 8f, green: 2.4f, blue: 1.2f, alpha: 0.8f),
+                        Back = true,
+                        CustomWidth = 0.2f,
+                        UseWidthVariance = false,
+                        UseColorFade = true,
                     },
                 },
-
+                AdvancedLines = new AdvBillboardsDef
+                {
+                    Enable = true,
+                    AdvLines = new[]
+                    {
+                        new Line // sparks shed in flight: left behind where they fall off, so they trail the round
+                        {
+                            P1 = Vector(x: 0f, y: 0f, z: 1.5f),
+                            P0RandomOffset = 0.2f,
+                            P1RandomOffset = 0.8f,
+                            VelocityInheritence = 0.1f,
+                            Color = Color(red: 6f, green: 2f, blue: 0.8f, alpha: 1f),
+                            FactionColor = DontUse,
+                            BlendType = Standard,
+                            Materials = new[] { "GVK_TracerSpark", },
+                            Width = 0.06f,
+                            WidthFade = true,
+                            ColorFade = true,
+                            TimeRendered = 8,
+                            DelayBetweenSpawns = 2,
+                            MaxViewDistance = 300f, // not drawn further out: too thin to see
+                            AccelerationSizeMultiplier = 1f,
+                        },
+                    },
+                },
             },
             AmmoAudio = new AmmoAudioDef 
 			{
@@ -244,6 +275,7 @@ namespace Scripts
                 ammo.BackKickForce = 0f;
                 ammo.AmmoGraphics.VisualProbability = 0f;
                 ammo.AmmoGraphics.Lines.Tracer.Enable = false;
+                ammo.AmmoGraphics.AdvancedLines.Enable = false;
                 ammo.AmmoAudio.HitSound = "";
                 return ammo;
             }
