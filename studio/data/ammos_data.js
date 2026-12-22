@@ -200,8 +200,8 @@ const BUNDLED_AMMOS_DATA = {
     "shape": "LineShape",
     "diameter": -1,
     "objectsHit": {
-      "maxObjectsHit": 0,
-      "countBlocks": false,
+      "maxObjectsHit": 1,
+      "countBlocks": true,
       "skipBlocksForAOE": false
     },
     "ewar": {
