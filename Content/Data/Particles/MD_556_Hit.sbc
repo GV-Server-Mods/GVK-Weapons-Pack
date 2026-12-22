@@ -2213,7 +2213,7 @@
           </Properties>
         </ParticleLight>
       </ParticleLights>
-      <DistanceMax>3000</DistanceMax>
+      <DistanceMax>2000</DistanceMax>
       <Priority>1</Priority>
     </ParticleEffect>
   </ParticleEffects>
