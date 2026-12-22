@@ -177,7 +177,7 @@ namespace Scripts
                 {
                     Ammo = new ParticleDef
                     {
-                        Name = "",
+                        Name = "MD_TracerSparksHandgun", // sparks shed in flight, no light; its DistanceMax 200 keeps it near the camera
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
