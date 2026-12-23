@@ -159,8 +159,8 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
     defs.length === 1 && defs[0].name === 'Thor Turret' &&
       defs[0].subtypeIds.join() === 'KharakArsenal_ThorTurret,KharakArsenal_ThorTurret_NPC,ARYXHurricaneCannon',
     defs.map((w) => [w.name, w.subtypeIds]));
-  check('no CoreParts name, PartName or particle keeps Aryx\'s Hurricane name or the old 480mm',
-    !/AryxHurricane|"Hurricane Turret"|MD_480_|480mm/.test(Object.values(src.cs).join('\n')));
+  check('no CoreParts name, PartName or particle keeps Aryx\'s Hurricane name or the dropped 305mm',
+    !/AryxHurricane|"Hurricane Turret"|MD_305_|305 ?mm/.test(Object.values(src.cs).join('\n')));
 
   const pb = hc.KharakArsenal_ThorTurret;
   const frame = (b, sub) => (b.components || []).filter((c) => c.name === sub).reduce((n, c) => n + c.count, 0);
@@ -314,12 +314,12 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
     /Subtype="KharakArsenal_OsirisRailgun"\/>/.test(railguns) && !/Subtype="ARYXRailgun(_NPC)?"/.test(groups), railguns.length);
 }
 
-// Files, folders and model paths carry the current names (Thor, 305 mm shell, Sentinel, Anubis, Osiris); only the
-// save-referenced server ids such as ARYXHurricaneCannon, Blank_HeavyCannon480mm, ARYXRailgunTurret and ARYXRailgun keep the old ones (owner, 2026-12-20,
-// hub GVK-Settings#876).
+// Files, folders and model paths carry the current names (Thor, Sentinel, Anubis, Osiris, the 480mm shell); only the
+// save-referenced server ids such as ARYXHurricaneCannon, ARYXRailgunTurret and ARYXRailgun keep the old ones (owner, 2026-12-20,
+// hub GVK-Settings#876). The shell went back from 305mm to 480mm (owner, 2026-12-23, hub GVK-Settings#912).
 {
   const root = path.join(__dirname, '..');
-  const oldName = /hurricane|480mm|_480_|HeavyCannonProjectile|HeavyCannonShell|GVK_GatlingTurret|^GatlingTurret(\.blend)?$|L__Gatling_Turret|Vulcan2|apollo|artemis|Aryx_Railgun_windup_effect|^L__Railgun_Turret|^L__Railgun_Gun(_NPC)?\.png$/i;
+  const oldName = /hurricane|305mm|_305_|HeavyCannonProjectile|HeavyCannonShell|GVK_GatlingTurret|^GatlingTurret(\.blend)?$|L__Gatling_Turret|Vulcan2|apollo|artemis|Aryx_Railgun_windup_effect|^L__Railgun_Turret|^L__Railgun_Gun(_NPC)?\.png$/i;
   const named = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -331,11 +331,11 @@ check('the assembler\'s Large Blocks tab queues the player Sentinel',
   // docs/design by its tracked files only: a local folder of review renders outside git may keep an old name
   const docs = require('child_process').execFileSync('git', ['ls-files', 'docs/design'], { cwd: root, encoding: 'utf8' });
   docs.split(/\r?\n/).filter((f) => f.split('/').some((part) => oldName.test(part))).forEach((f) => named.push(f));
-  check('no file or folder in Content, CoreParts, Source, studio, docs/design or the scenarios has an old Thor (Hurricane, 480mm), Sentinel (GVK_GatlingTurret), Avenger (Vulcan2), Anubis (Apollo) or Osiris (Artemis) name', !named.length, named);
+  check('no file or folder in Content, CoreParts, Source, studio, docs/design or the scenarios has an old Thor (Hurricane), shell (305mm), Sentinel (GVK_GatlingTurret), Avenger (Vulcan2), Anubis (Apollo) or Osiris (Artemis) name', !named.length, named);
   const texts = [...Object.values(src.sbc.cubeBlocks), ...Object.values(src.cs),
     ...['AmmoMagazines_Ship.sbc', 'Blueprints.sbc'].map((f) => fs.readFileSync(path.join(root, 'Content', 'Data', f), 'utf8'))];
-  const left = texts.join('\n').replace(/<!--[\s\S]*?-->|\/\/[^\n]*/g, '').replace(/ARYXHurricaneCannon|Blank_HeavyCannon480mm/g, '')
-    .match(/[\w\\]*(?:Hurricane|480mm|MD_480_|Apollo|Artemis|Aryx_Railgun_windup_effect)[\w.]*/gi) || [];
+  const left = texts.join('\n').replace(/<!--[\s\S]*?-->|\/\/[^\n]*/g, '').replace(/ARYXHurricaneCannon/g, '')
+    .match(/[\w\\]*(?:Hurricane|305 ?mm|MD_305_|Apollo|Artemis|Aryx_Railgun_windup_effect)[\w.]*/gi) || [];
   check('no CoreParts member keeps the Avenger\'s old GVK_AvengerGatlingTurret name (the legacy block id aside)',
     !/GVK_AvengerGatlingTurret(?!")\w*/.test(Object.values(src.cs).join('\n').replace(/\/\/[^\n]*/g, '')));
   check('Kharak\'s blocks, magazines, blueprints and CoreParts (comments aside) name the old ones only in the kept server ids', !left.length, left);

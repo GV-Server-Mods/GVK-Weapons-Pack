@@ -130,7 +130,7 @@ namespace Scripts
 
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_305_Muzzle_Thor",
+                        Name = "MD_480_Muzzle_Thor",
                         Color = Color(red: 1, green: 1, blue: 1f, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 
@@ -255,7 +255,7 @@ namespace Scripts
 
                     Effect1 = new ParticleDef
                     {
-                        Name = "MD_305_Muzzle",
+                        Name = "MD_480_Muzzle",
                         Color = Color(red: 1, green: 1, blue: 1f, alpha: 1),
                         Offset = Vector(x: 0, y: 0, z: 0),
 

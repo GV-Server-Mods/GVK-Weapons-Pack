@@ -20,9 +20,9 @@ const { check, done } = require('./studio_harness.js').makeChecker();
 const base = r.ammos['Ballistics_HeavyCannon'] && r.ammos['Ballistics_HeavyCannon'].def;
 const odin = r.ammos['Ballistics_HeavyCannon_Odin'] && r.ammos['Ballistics_HeavyCannon_Odin'].def;
 check('Odin clone ammo exists', !!odin);
-check('base 305mm ammo exists', !!base);
+check('base 480mm ammo exists', !!base);
 if (odin) {
-  check('Odin magazine inherits base 305mm', odin.AmmoMagazine === 'Ballistics_HeavyCannon', odin.AmmoMagazine);
+  check('Odin magazine inherits base 480mm', odin.AmmoMagazine === 'Ballistics_HeavyCannon', odin.AmmoMagazine);
   check('Odin round name', odin.AmmoRound === 'Ballistics_HeavyCannon_Odin', odin.AmmoRound);
   check('Odin mass 2000', odin.Mass === 2000, odin.Mass);
   check('Odin backKickForce 1500000', odin.BackKickForce === 1500000, odin.BackKickForce);
@@ -31,7 +31,7 @@ if (odin) {
   console.log('   info: Odin NpcSafe =', odin.NpcSafe, '| Base NpcSafe =', base && base.NpcSafe);
 }
 if (base && base.Trajectory) {
-  check('base 305mm untouched by clone eval (MaxTrajectory 3300)', base.Trajectory.MaxTrajectory === 3300,
+  check('base 480mm untouched by clone eval (MaxTrajectory 3300)', base.Trajectory.MaxTrajectory === 3300,
     base.Trajectory.MaxTrajectory);
   check('base magazine intact', base.AmmoMagazine === 'Ballistics_HeavyCannon', base.AmmoMagazine);
 }
@@ -71,8 +71,8 @@ for (const [name, a] of Object.entries(r.ammos)) {
   check(`every SBC Model, build stage and Icon path resolves (${seen} paths${game ? '' : ', game folder not found'})`,
     seen > 0 && !missing.length, [...new Set(missing)].slice(0, 20));
 }
-const projModel = '\\Models\\GVK_Ammo\\GVK_305mmProjectile.mwm';
-check('Thor and Odin rounds fly the GVK 305mm projectile model',
+const projModel = '\\Models\\GVK_Ammo\\GVK_480mmProjectile.mwm';
+check('Thor and Odin rounds fly the GVK 480mm projectile model',
   base && odin && base.AmmoGraphics.ModelName === projModel && odin.AmmoGraphics.ModelName === projModel,
   base && base.AmmoGraphics.ModelName);
 
@@ -139,8 +139,8 @@ const bOdinNpc = built.weapons.find((w) => w.subtypeId === 'odin_NPC');
 check('built Thor keeps curated id', bThor && bThor.id === 'L__Heavy_Cannon_Thor_Turret', bThor && bThor.id);
 check('built Thor displayName from SBC', bThor && bThor.displayName === '*H.Cannon* Thor Turret',
   bThor && bThor.displayName);
-check('built Thor magazineSize 1 (305mm)', bThor && bThor.magazineSize === 1, bThor && bThor.magazineSize);
-check('built Thor ammo = 305mm round', bThor && bThor.ammoName === 'Ballistics_HeavyCannon', bThor && bThor.ammoName);
+check('built Thor magazineSize 1 (480mm)', bThor && bThor.magazineSize === 1, bThor && bThor.magazineSize);
+check('built Thor ammo = 480mm round', bThor && bThor.ammoName === 'Ballistics_HeavyCannon', bThor && bThor.ammoName);
 check('built Thor components from SBC', bThor && bThor.components.length > 5, bThor && bThor.components.length);
 check('built Odin exists', !!bOdin);
 check('built Odin ammo = Odin round', bOdin && bOdin.ammoName === 'Ballistics_HeavyCannon_Odin', bOdin && bOdin.ammoName);
@@ -182,15 +182,15 @@ check('trajectory.steers follows Smarts Aggressiveness + MaxLateralThrust on eve
 check('Flak PROX does not steer; at least one Smart missile does',
   built.ammos.Ballistics_Flak.trajectory.steers === false && Object.values(built.ammos).some((a) => a.trajectory.guidance === 'Smart' && a.trajectory.steers));
 
-// Magazine parity: the real 305mm magazine must resolve with blueprint data.
+// Magazine parity: the real 480mm magazine must resolve with blueprint data.
 const bMag = built.magazines.find((m) => m.subtypeId === 'Ballistics_HeavyCannon');
-check('built 305mm magazine exists', !!bMag);
+check('built 480mm magazine exists', !!bMag);
 if (bMag) {
-  check('305mm magazine capacity 1', bMag.capacity === 1, bMag.capacity);
-  check('305mm magazine has blueprint + prerequisites',
+  check('480mm magazine capacity 1', bMag.capacity === 1, bMag.capacity);
+  check('480mm magazine has blueprint + prerequisites',
     !!bMag.blueprintSubtype && bMag.prerequisites.length > 0 && bMag.productionTime > 0,
     JSON.stringify([bMag.blueprintSubtype, bMag.prerequisites.length, bMag.productionTime]));
-  check('305mm magazine localIcon from Curation', !!bMag.localIcon, bMag.localIcon);
+  check('480mm magazine localIcon from Curation', !!bMag.localIcon, bMag.localIcon);
 }
 
 // Ammo parity vs bundled for the plain def; for the Odin clone assert the CORRECTED values

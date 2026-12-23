@@ -15,7 +15,7 @@ namespace GVKWeapons.Tests
         [InlineData("MD_FlakExplosion", true)]
         [InlineData("MD_155_Hit", true)]
         [InlineData("MD_155HE_Hit", true)]
-        [InlineData("MD_305_Hit", true)]
+        [InlineData("MD_480_Hit", true)]
         [InlineData("RailgunHitBlue", true)]
         [InlineData("MD_GunshipExplosion", true)]
         [InlineData("MD_ArcherExplosion", true)]
