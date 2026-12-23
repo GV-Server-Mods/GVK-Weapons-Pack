@@ -80,8 +80,6 @@ def build(source: str, t: Target) -> str:
     text = source.replace('Subtype="MD_25_Hit"', f'Subtype="{t.name}"')
     text = re.sub(r"<ParticleId>-?\d+</ParticleId>", f"<ParticleId>{t.particle_id}</ParticleId>", text, count=1)
     text = re.sub(r"<DistanceMax>[^<]*</DistanceMax>", "<DistanceMax>2000</DistanceMax>", text, count=1)
-    # Handheld hits keep 3 s: only the 25 mm and 30 mm hits were shortened (hub GVK-Settings#908).
-    text = re.sub(r"<DurationMin>[^<]*</DurationMin>", "<DurationMin>3</DurationMin>", text, count=1)
     for gen in ("Sparks", "Ricochet", "CentralSpark", "Smoke", "Chunks"):
         text = scale_floats(text, gen, "Radius", lambda v: v * t.size)
     for gen in ("Sparks", "Chunks"):
