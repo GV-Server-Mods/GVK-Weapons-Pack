@@ -27,3 +27,9 @@ queue as/Assembler 002_NATO_5p56x45mmMagazine 1
 until as/Assembler inv:1.AmmoMagazine/NATO_5p56x45mm>=1 within=15
 expect as/Assembler inv:0.Ingot/Magnesium>0.857 inv:0.Ingot/Magnesium<0.877 inv:0.Ingot/Iron>7.057 inv:0.Ingot/Iron<7.077
 expect as/Assembler inv:0.Ingot/Nickel>1.923 inv:0.Ingot/Nickel<1.943
+# 5.56 mm interior box (hub GVK-Settings#905): 6.8 Mg, 68.2 Fe, 17.1 Ni / 3; leaves 0.233 Mg, 0.267 Fe, 0.3 Ni
+set as/Assembler inv:0.Ingot/Magnesium=2.5 inv:0.Ingot/Iron=23 inv:0.Ingot/Nickel=6
+queue as/Assembler 002b_AntiPersonnelTurret_Mag 1
+until as/Assembler inv:1.AmmoMagazine/AntiPersonnelTurret_Mag>=1 within=15
+expect as/Assembler inv:0.Ingot/Magnesium>0.223 inv:0.Ingot/Magnesium<0.243 inv:0.Ingot/Iron>0.257 inv:0.Ingot/Iron<0.277
+expect as/Assembler inv:0.Ingot/Nickel>0.29 inv:0.Ingot/Nickel<0.31

@@ -1,0 +1,42 @@
+# Runbook G47 (hub GVK-Settings#905): the Interior Turret on its 30-round 5.56 mm magazine and on Keen's 200-round box.
+# ShotsInBurst 30 and DelayAfterBurst 180 pace the box like the magazine. The NPC turret has its own definition without
+# bursts, as both had before the box, so it shows the magazine's old timing: the player turret must pause as long.
+# A WeaponCore turret holds fire without a target (AmmoConstants.cs:458) and this one only targets characters, so three
+# hostile turrets fire at the player, whose damage is cut to almost nothing.
+set player rep:SPRT=-1000 dmgmod=0.001 health=100
+build npc LargeBlockBatteryBlock InteriorTurret/LargeInteriorTurret_NPC at=here+-20,0,-40
+build mag LargeBlockBatteryBlock InteriorTurret/LargeInteriorTurret at=here+0,0,-40
+build box LargeBlockBatteryBlock InteriorTurret/LargeInteriorTurret at=here+20,0,-40
+set npc/Interior OnOff=false
+set mag/Interior OnOff=false
+set box/Interior OnOff=false
+set npc owner=pirate
+set mag owner=pirate
+set box owner=pirate
+wait 2
+set box/Interior WC_PickAmmo=1
+set npc/Interior item:AmmoMagazine/NATO_5p56x45mm=4
+set mag/Interior item:AmmoMagazine/NATO_5p56x45mm=4
+set box/Interior item:AmmoMagazine/AntiPersonnelTurret_Mag=2
+expect npc/Interior item:AmmoMagazine/NATO_5p56x45mm=4
+expect mag/Interior item:AmmoMagazine/NATO_5p56x45mm=4
+expect box/Interior item:AmmoMagazine/AntiPersonnelTurret_Mag=2
+set npc/Interior OnOff=true
+set mag/Interior OnOff=true
+set box/Interior OnOff=true
+# The counter needs the weapon's active ammo, reported once the turret is on; the first load waits out its 3 s reload.
+wait 1
+set npc/Interior shots=0
+set mag/Interior shots=0
+set box/Interior shots=0
+until npc/Interior shots>=120 within=40
+until mag/Interior shots>=120 within=5
+# The reload alone: 180 ticks, starting the tick after the last shot.
+expect npc/Interior shots.runs=30,30,30,30 shots.pauses=181,181,181
+expect mag/Interior shots.runs=30,30,30,30 shots.pauses=181,181,181
+# Each box: six runs of 30 and one of 20, a 3 s pause after each run of 30, then the reload.
+until box/Interior shots>=400 within=90
+wait 4
+expect box/Interior shots=400 shots.runs=30,30,30,30,30,30,20,30,30,30,30,30,30,20
+expect box/Interior shots.pauses=180,180,180,180,180,180,181,180,180,180,180,180,180
+expect box/Interior item:AmmoMagazine/AntiPersonnelTurret_Mag=0

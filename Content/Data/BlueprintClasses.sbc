@@ -59,6 +59,7 @@
 		<Entry Class="GVKBasicAmmo" BlueprintSubtypeId="ElitePistolMagazine"/>
 		<Entry Class="GVKBasicAmmo" BlueprintSubtypeId="001_NATO_25x184mmMagazine"/>
 		<Entry Class="GVKBasicAmmo" BlueprintSubtypeId="002_NATO_5p56x45mmMagazine"/>
+		<Entry Class="GVKBasicAmmo" BlueprintSubtypeId="002b_AntiPersonnelTurret_Mag"/>
 		<Entry Class="GVKBasicAmmo" BlueprintSubtypeId="003_AutocannonClip"/>
 		<Entry Class="GVKBasicAmmo" BlueprintSubtypeId="017_FlareBox"/>
 		<Entry Class="GVKBasicAmmo" BlueprintSubtypeId="016_FlareGunMagazine"/>
@@ -71,6 +72,7 @@
 		<Entry Class="GVKEliteHandheldWeapons" BlueprintSubtypeId="Position0005_FlareGun"/>
 		<Entry Class="GVKEliteAmmo" BlueprintSubtypeId="001_NATO_25x184mmMagazine"/>
 		<Entry Class="GVKEliteAmmo" BlueprintSubtypeId="002_NATO_5p56x45mmMagazine"/>
+		<Entry Class="GVKEliteAmmo" BlueprintSubtypeId="002b_AntiPersonnelTurret_Mag"/>
 		<Entry Class="GVKEliteAmmo" BlueprintSubtypeId="003_AutocannonClip"/>
 		<Entry Class="GVKEliteAmmo" BlueprintSubtypeId="004_MediumCalibreAmmo"/>
 		<Entry Class="GVKEliteAmmo" BlueprintSubtypeId="005_LargeCalibreAmmo"/>

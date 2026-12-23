@@ -30,7 +30,7 @@ const sameRecipe = (a, b) => {
   return [...keys].every((k) => Math.abs((a[k] || 0) - (b[k] || 0)) <= 0.05 + 1e-9);
 };
 
-check('Every tracked ship magazine with a blueprint is checked (15)', rows.length === 15, rows.map((r) => r.sub));
+check('Every tracked ship magazine with a blueprint is checked (16)', rows.length === 16, rows.map((r) => r.sub));
 for (const r of rows) {
   const matches = sameRecipe(r.sbc, r.method) && r.craft === r.sbcCraft;
   const known = KNOWN_DIFFERENCES[r.sub];
@@ -53,5 +53,10 @@ const flak = rows.find((r) => r.sub === 'MediumCalibreAmmo') || {};
 check('Flak shell under clip C3: 1,500 SC, 34 L, 210 kg, 14 s, as the live magazine and blueprint',
   [flak.price, flak.vol, flak.mass, flak.craft].join() === '1500,34,210,14' && flak.sbcVol === 34 && flak.sbcMass === 210,
   { price: flak.price, vol: flak.vol, mass: flak.mass, craft: flak.craft, sbcVol: flak.sbcVol, sbcMass: flak.sbcMass });
+// Hub GVK-Settings#905: Keen's 200-round box, at the 5.56 magazine's cost per round
+const box = rows.find((r) => r.sub === 'AntiPersonnelTurret_Mag') || {};
+check('Interior box: 200 rounds, 5,000 damage, 2,500 SC, 62 L, 130 kg, 23 s, as the live box and blueprint',
+  [box.magDmg, box.price, box.vol, box.mass, box.craft].join() === '5000,2500,62,130,23' && box.sbcVol === 62 && box.sbcMass === 130,
+  { damage: box.magDmg, price: box.price, vol: box.vol, mass: box.mass, craft: box.craft, sbcVol: box.sbcVol, sbcMass: box.sbcMass });
 
 done('Ammo cost');
