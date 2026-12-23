@@ -3,7 +3,7 @@
   <ParticleEffects>
     <ParticleEffect xsi:type="ParticleEffect">
       <Id Type="MyObjectBuilder_ParticleEffect" Subtype="MD_30_Hit" />
-      <ParticleId>801</ParticleId>
+      <ParticleId>484560501</ParticleId>
       <Length>3</Length>
       <Preload>0</Preload>
       <LowRes>false</LowRes>
