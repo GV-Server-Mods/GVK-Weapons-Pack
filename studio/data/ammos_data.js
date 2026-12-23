@@ -2167,7 +2167,7 @@ const BUNDLED_AMMOS_DATA = {
     "file": "Ballistics_HeavyCannon_Ammos.cs",
     "ammoMagazine": "Ballistics_HeavyCannon",
     "ammoRound": "Ballistics_HeavyCannon",
-    "terminalName": "305mm APHE",
+    "terminalName": "480mm APHE",
     "isBeam": false,
     "beams": {
       "enable": false,
@@ -2333,7 +2333,7 @@ const BUNDLED_AMMOS_DATA = {
     "file": "Ballistics_HeavyCannon_Ammos.cs",
     "ammoMagazine": "Ballistics_HeavyCannon",
     "ammoRound": "Ballistics_HeavyCannon_Odin",
-    "terminalName": "305mm APHE",
+    "terminalName": "480mm APHE",
     "isBeam": false,
     "beams": {
       "enable": false,

@@ -77,7 +77,7 @@ One per ammo family, as the Studio computes them. Each matches its live blueprin
 
 **AP shell: Light Cannon 155 mm AP.** 6,000 damage; Baseline price 3,000 SC; × 1.1 = 3,300 SC; Recipe Budget 9,900 SC. Composition Mg 4, Fe 40, Ni 10, Co 6 (values 4,128 + 40 + 230 + 738 = 5,136): Mg 7.7, Fe 77.1, Ni 19.3, Co 11.6. Assembly 13 × 2^0.5 = 18.4 s × 1.1966 = 22 s.
 
-**Relic ammo with RUs: Heavy Cannon 305 mm APHE.** 80,000 damage; Baseline price 40,000; × 1.1 = 44,000 SC; Recipe Budget 132,000 SC. RUs = ROUND(132,000 × 0.75 ÷ 2,192.94, 1) = 45.1, costing ROUND(45.1 × 2,192.94) = 98,902 SC, which leaves 33,098 SC for ingots. Mg 4, Fe 40, Co 6, Ag 1 (5,231): Mg 25.3, Fe 253.1, Co 38, Ag 6.3. Assembly 13 × 26.67^0.5 = 67.1 s × 2.2344 = 150 s.
+**Relic ammo with RUs: Heavy Cannon 480 mm APHE.** 80,000 damage; Baseline price 40,000; × 1.1 = 44,000 SC; Recipe Budget 132,000 SC. RUs = ROUND(132,000 × 0.75 ÷ 2,192.94, 1) = 45.1, costing ROUND(45.1 × 2,192.94) = 98,902 SC, which leaves 33,098 SC for ingots. Mg 4, Fe 40, Co 6, Ag 1 (5,231): Mg 25.3, Fe 253.1, Co 38, Ag 6.3. Assembly 13 × 26.67^0.5 = 67.1 s × 2.2344 = 150 s.
 
 **Hybrid round: Railgun 50 mm FeW.** 66,500 damage × 0.5 × 0.75 hybrid = 24,937.5 SC Baseline price; × 1.2 = 29,925, so the Server Price is 30,000 SC; the budget 89,775 rounds at the thousands to 90,000 SC. RUs 30.8 (67,543 SC); ingots on 22,457 SC: Mg 3.3, Fe 33.1, U 0.2, Co 5, Ag 0.8. Assembly 61.2 s × 0.6209 = 38 s.
 
@@ -89,7 +89,7 @@ One per ammo family, as the Studio computes them. Each matches its live blueprin
 
 All 15 ship magazines with a blueprint match the method, assembly times included. The 5.56 mm interior round (about 730 → 380 SC, damage halved in 2023-05) and the Longsword (about 103,000 → 130,000 SC, fragments 8 → 10 in 2025-01) were repriced to their current damage on 2026-12-06. `tests/test_ammo_cost.js` keeps this true.
 
-The Heavy Cannon blueprint (`006_Ballistics_HeavyCannon`) is now named and iconed "305mm APHE" (`GVK_305mmShell.dds`), after the 2026-12-20 Thor rename (hub GVK-Settings#876); its recipe and price did not change. The same rename moved the curation keys of the Sentinel, Avenger and Thor to their `KharakArsenal_*` ids, and the Anubis and Osiris railguns followed on 2026-12-21 (hub GVK-Settings#866, #849). These are weapon-block entries only; no magazine, price or recipe changed. The method itself (`studio/ammo_maths.js`), the Inputs table and the Hit Chance, Price Tier and Reference Ammo curation are unchanged since 2026-12-07, and `tests/test_ammo_cost.js` passes (21 checks) on `main`.
+The Heavy Cannon blueprint (`006_Ballistics_HeavyCannon`) is named and iconed "480mm APHE" (`GVK_480mmShell.dds`); neither the 2026-12-20 Thor rename (hub GVK-Settings#876) nor the shell's return to its 480mm name (hub GVK-Settings#912) changed its recipe or price. The same rename moved the curation keys of the Sentinel, Avenger and Thor to their `KharakArsenal_*` ids, and the Anubis and Osiris railguns followed on 2026-12-21 (hub GVK-Settings#866, #849). These are weapon-block entries only; no magazine, price or recipe changed. The method itself (`studio/ammo_maths.js`), the Inputs table and the Hit Chance, Price Tier and Reference Ammo curation are unchanged since 2026-12-07, and `tests/test_ammo_cost.js` passes (21 checks) on `main`.
 
 The flak shell is priced on Impact Flak. Clip option C3 (PR GVK-Weapons-Pack #67, merged as de51dd3) scales its grid damage by 0.751, to 3,005 Impact damage, and the method reproduces its blueprint: 1,500 SC, 34 L, 210 kg and 14 s.
 

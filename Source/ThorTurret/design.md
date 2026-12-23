@@ -18,10 +18,10 @@ folders and model names follow the new name too; only the server's save-referenc
 | Player block | `LargeMissileTurret/KharakArsenal_ThorTurret`, "*H.Cannon* Thor Turret"; public name "Thor Heavy Cannon Turret" (Kharak-Arsenal `tools/public-changes.psd1`) |
 | NPC copy | `KharakArsenal_ThorTurret_NPC`, "*NPC-H.Cannon* Thor Turret" |
 | Legacy | `ARYXHurricaneCannon`, hidden, "*H.Cannon* Legacy Turret", until a season wipe; `ARYXHurricaneCannon_NPC` is gone |
-| CoreParts | `ThorTurret` (PartName "Thor Turret"), `ThorTurretAnims`, muzzle particle `MD_305_Muzzle_Thor` |
+| CoreParts | `ThorTurret` (PartName "Thor Turret"), `ThorTurretAnims`, muzzle particle `MD_480_Muzzle_Thor` |
 | Model files | `Models\GVK_ThorTurret\*` and `GVK_ThorTurret.png`, renamed from `GVK_HurricaneTurret` on 2026-12-20 by rewriting the names inside the shipped `.mwm` files (LOD paths, subpart links), not by a re-export: the geometry is the 2026-11 export's, byte for byte (Subparts, last item) |
 
-To rename it again, replace `ThorTurret`, `Thor Turret` and `MD_305_Muzzle_Thor` in GVK_Weapons (CubeBlocks, BlockCategories,
+To rename it again, replace `ThorTurret`, `Thor Turret` and `MD_480_Muzzle_Thor` in GVK_Weapons (CubeBlocks, BlockCategories,
 BlockPositions, BlockVariantGroups, BlueprintClasses, CoreParts, Studio curation and icons, tests) and in the repos that place it
 (GVK_Derelicts, GVK_ShipCoreFramework, GVK_Settings Block Restrictions, gvk-server-config), then the public name in Kharak-Arsenal.
 

@@ -14,7 +14,7 @@
 			<DisplayName>*H.Cannon* Thor Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\GVK_ThorTurret.png</Icon>
 			<Description>The Thor is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.
-				[Uses 305mm APHE]
+				[Uses 480mm APHE]
 			</Description>
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
@@ -85,7 +85,7 @@
 			<DisplayName>*H.Cannon* Legacy Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\GVK_ThorTurret.png</Icon>
 			<Description>A turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.
-				[Uses 305mm APHE]
+				[Uses 480mm APHE]
 			</Description>
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
@@ -152,7 +152,7 @@
 			<DisplayName>*H.Cannon* Odin Turret</DisplayName>
 			<Icon>Textures\GUI\Icons\Cubes\odin.png</Icon>
 			<Description>The Odin is a turreted, quad barrel ballistic siege weapon for base defence, static only, one per Fortress core. Developed by L.Y.N.X.
-				[Uses 305mm APHE]
+				[Uses 480mm APHE]
 			</Description>
 			<CubeSize>Large</CubeSize>
 			<PlaceDecals>false</PlaceDecals>
@@ -233,7 +233,7 @@
 			<Icon>Textures\GUI\Icons\GVK_ThorTurret.png</Icon>
 			<Description>The Thor is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.
 				[3000m Auto Range]
-				[Uses 305mm APHE x2]</Description>
+				[Uses 480mm APHE x2]</Description>
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="5" y="3" z="5"/>
@@ -310,7 +310,7 @@
 			<Icon>Textures\GUI\Icons\Cubes\odin.png</Icon>
 			<Description>The Odin is a turreted, quad barrel ballistic siege weapon for base defence, static only, one per Fortress core. Developed by L.Y.N.X.
 				[4000m Auto Range]
-				[Uses 305mm APHE x4]</Description>
+				[Uses 480mm APHE x4]</Description>
 			<CubeSize>Large</CubeSize>
 			<PlaceDecals>false</PlaceDecals>
 			<BlockTopology>TriangleMesh</BlockTopology>

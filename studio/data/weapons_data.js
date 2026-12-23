@@ -9747,7 +9747,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*H.Cannon* Thor Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "The Thor is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.\n\t\t\t\t[Uses 305mm APHE]",
+    "description": "The Thor is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.\n\t\t\t\t[Uses 480mm APHE]",
     "criticalComponent": "Computer",
     "size": {
       "x": 5,
@@ -9914,7 +9914,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*NPC-H.Cannon* Thor Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "The Thor is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.\n\t\t\t\t[3000m Auto Range]\n\t\t\t\t[Uses 305mm APHE x2]",
+    "description": "The Thor is a turreted, double barrel ballistic siege turret capable of dealing massive damage to targets from long-range.\n\t\t\t\t[3000m Auto Range]\n\t\t\t\t[Uses 480mm APHE x2]",
     "criticalComponent": "Computer",
     "size": {
       "x": 5,
@@ -10081,7 +10081,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*H.Cannon* Odin Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "The Odin is a turreted, quad barrel ballistic siege weapon for base defence, static only, one per Fortress core. Developed by L.Y.N.X.\n\t\t\t\t[Uses 305mm APHE]",
+    "description": "The Odin is a turreted, quad barrel ballistic siege weapon for base defence, static only, one per Fortress core. Developed by L.Y.N.X.\n\t\t\t\t[Uses 480mm APHE]",
     "criticalComponent": "Computer",
     "size": {
       "x": 7,
@@ -10248,7 +10248,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*NPC-H.Cannon* Odin Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "The Odin is a turreted, quad barrel ballistic siege weapon for base defence, static only, one per Fortress core. Developed by L.Y.N.X.\n\t\t\t\t[4000m Auto Range]\n\t\t\t\t[Uses 305mm APHE x4]",
+    "description": "The Odin is a turreted, quad barrel ballistic siege weapon for base defence, static only, one per Fortress core. Developed by L.Y.N.X.\n\t\t\t\t[4000m Auto Range]\n\t\t\t\t[Uses 480mm APHE x4]",
     "criticalComponent": "Computer",
     "size": {
       "x": 7,
