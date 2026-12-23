@@ -15,5 +15,7 @@ until p/Battery working=true within=5
 until p/KharakArsenal_ThorTurret WC_Grids=true within=10
 # The Thor's and the Odin's ammo uses GVK's own 480 mm shell model and icon (hub GVK-Settings#876), not Aryx's
 expect def:AmmoMagazine/Ballistics_HeavyCannon Model~GVK_480mmShell Icon~GVK_480mmShell
-# The round keeps its long-standing 480mm name, though its model fits the Thor's 300 mm bore (owner, 2026-12-23, hub GVK-Settings#912)
+# The round keeps its long-standing 480mm name, though the projectile it fires fits the Thor's 300 mm bore (owner, 2026-12-23, hub GVK-Settings#912)
 expect def:AmmoMagazine/Ballistics_HeavyCannon DisplayName="*H.Cannon* 480mm APHE"
+# Its item model grew to 1.3 times and turned olive (hub GVK-Settings#912); mass and volume stay. The paint: GVKWeapons.Tests ShellPaint.cs
+expect def:AmmoMagazine/Ballistics_HeavyCannon Mass=4000 Volume=0.4

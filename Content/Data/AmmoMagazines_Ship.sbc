@@ -159,6 +159,13 @@
 			<CanPlayerOrder>true</CanPlayerOrder>
 			<Health>99999999</Health>
 			<DepositAllEnabled>true</DepositAllEnabled>
+			<!-- Paints the dropped shell's case; shows as olive drab #5D5835 (design.md) -->
+			<DefaultColor>
+				<R>117</R>
+				<G>113</G>
+				<B>80</B>
+				<A>255</A>
+			</DefaultColor>
 		</AmmoMagazine>
 		<AmmoMagazine>
 			<Id>

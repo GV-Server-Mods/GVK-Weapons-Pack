@@ -1,0 +1,11 @@
+# Hub GVK-Settings#912: the 480mm shell is 2.14 m long, but a connector throws it out by the item's Size (0.8 m), so it starts partly
+# inside the connector. It must still leave, and the connector must come through whole.
+build c LargeBlockBatteryBlock Connector at=here station noplate
+until c/Battery working=true within=5
+set c/Connector item:AmmoMagazine/Ballistics_HeavyCannon=1
+expect world floatings=0
+set c/Connector ThrowOut=true
+until world floatings=1 within=20
+wait 5
+expect c/Connector item:AmmoMagazine/Ballistics_HeavyCannon=0 integrity=100 working=true
+expect c blocks=2
