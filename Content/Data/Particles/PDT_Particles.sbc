@@ -12,7 +12,7 @@
 			<Preload>0</Preload>
 			<LowRes>false</LowRes>
 			<Loop>false</Loop>
-			<DurationMin>1</DurationMin>
+			<DurationMin>0.25</DurationMin>
 			<DurationMax>0</DurationMax>
 			<DistanceMax>1000</DistanceMax>
 			<Version>0</Version>
