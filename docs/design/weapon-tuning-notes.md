@@ -13,7 +13,7 @@ covers:
   - CoreParts/Missiles_Siege_Ammos.cs
   - CoreParts/Other_Flare_Weapons.cs
   - CoreParts/Other_Warheads_Ammos.cs
-checked: 2026-12-20
+checked: 2026-12-22
 ---
 
 # Weapon tuning notes
@@ -35,6 +35,16 @@ Why some values in the CoreParts definitions are what they are. These notes were
 - **`Lasers_Laser_Light_LG`**: styled as the blue Receptor laser.
 - **`LargeCalibreAmmo`**: the base shell's tracer is the dark `Color(40, 40, 32)`; the `LargeCalibreAmmoHE` copy (155 HE) overrides it with the red-orange `Color(60, 20, 5)` and the `MD_BulletGlowMedRed` glow.
 - **`Missiles_Siege_Fragment`**: its effect is purely visual.
+
+## Particle timers
+
+The game has 1,024 emitter places. A one-shot effect holds one per part (switched-off parts too) for its `DurationMin`, then for that part's particle `Life`. So the timer (hub GVK-Settings#911) covers only what happens while the effect runs:
+
+- each part's last burst (or the end of its `Particles per second`) plus its `Life var`;
+- the light going dark;
+- on an effect that follows a moving target (a hit or an end-of-life blast), the full life of any part with `Motion inheritance`. When the timer ends those particles stop following. `RailgunHitBlue` takes 3.6 s for its `Ashes`, where its bursts need only 2.1. A muzzle effect stays on its gun either way.
+
+Never set 0: the effect would never end. The GVK-named copies (`MD_Explosion_AmmunitionSmall` and `Medium`, `MD_Muzzle_Flash_Autocannon` and `MediumCalibre`) are Keen's effects with only the name, `ParticleId` and timer changed. Copies leave the game's own uses of the originals alone.
 
 ## Smart missile steering
 
