@@ -10434,9 +10434,9 @@ const BUNDLED_WEAPONS_DATA = [
     "type": "Turret",
     "isHandheld": false,
     "rateOfFire": 600,
-    "shotsInBurst": 0,
+    "shotsInBurst": 30,
     "barrelsPerShot": 1,
-    "delayAfterBurst": 0,
+    "delayAfterBurst": 180,
     "reloadTime": 180,
     "magsToLoad": 1,
     "maxActiveProjectiles": 0,
@@ -10552,10 +10552,12 @@ const BUNDLED_WEAPONS_DATA = [
     "pcu": 1,
     "assignedAnimation": null,
     "assignedAmmos": [
-      "Ballistics_Interior"
+      "Ballistics_Interior",
+      "Ballistics_Interior_Box"
     ],
     "allAmmos": [
-      "Ballistics_Interior"
+      "Ballistics_Interior",
+      "Ballistics_Interior_Box"
     ],
     "helpers": {
       "targeting": null,
@@ -10570,7 +10572,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*Interior* Anti-personnel Turret",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "The anti-personnel turret is excellent for interior or exterior defense against attackers on-foot, but not much else.\n\t\t\t\t[Uses 5.56mm KE]",
+    "description": "The anti-personnel turret is excellent for interior or exterior defense against attackers on-foot, but not much else.\n\t\t\t\t[Uses 5.56mm KE magazines or boxes. Pick the ammo in the terminal.]",
     "criticalComponent": "Computer",
     "size": {
       "x": 1,
@@ -10580,8 +10582,8 @@ const BUNDLED_WEAPONS_DATA = [
   },
   {
     "id": "L__Interior_Turret_NPC",
-    "defName": "LargeInteriorTurret",
-    "mountIndex": 1,
+    "defName": "LargeInteriorTurret_NPC",
+    "mountIndex": 0,
     "pdProjectiles": false,
     "pdSmartOnly": false,
     "name": "(L) Interior Turret [NPC]",

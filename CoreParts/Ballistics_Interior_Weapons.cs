@@ -33,16 +33,6 @@ namespace Scripts
                         DurabilityMod = 0.5f,
                         IconName = "",
                     },
-                    new MountPointDef
-                    {
-                        SubtypeId = "LargeInteriorTurret_NPC",
-                        SpinPartId = "Boomsticks",
-                        MuzzlePartId = "InteriorTurretBase2",
-                        AzimuthPartId = "InteriorTurretBase1",
-                        ElevationPartId = "InteriorTurretBase2",
-                        DurabilityMod = 0.5f,
-                        IconName = "",
-                    },
                 },
                 Muzzles = new []
                 {
@@ -108,6 +98,8 @@ namespace Scripts
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 180,
+                    ShotsInBurst = 30, // Paces the 200-round box like the 30-round magazine; above the magazine's size, effects run on through the pause (hub GVK-Settings#905)
+                    DelayAfterBurst = 180, // No longer than ReloadTime, so a magazine's reload covers it
 					MagsToLoad = 1,
 					GiveUpAfter = false,
 					GoHomeToReload = false,
@@ -141,8 +133,28 @@ namespace Scripts
             },
             Ammos = new[] 
 			{
-                Ballistics_Interior
+                Ballistics_Interior, // First, so a turret starts on the magazine
+                Ballistics_Interior_Box,
             },
         };
+
+        // Magazine only: MES restocks every ammo a turret lists, which would put boxes in lootable NPC turrets.
+        // MES finds definitions by PartName, so this one needs its own.
+        WeaponDefinition LargeInteriorTurret_NPC
+        {
+            get
+            {
+                var weapon = LargeInteriorTurret;
+                weapon.Assignments.MountPoints[0].SubtypeId = "LargeInteriorTurret_NPC";
+                weapon.HardPoint.PartName = "Interior Turret NPC";
+                weapon.HardPoint.Loading.ShotsInBurst = 0;
+                weapon.HardPoint.Loading.DelayAfterBurst = 0;
+                weapon.Ammos = new[]
+                {
+                    Ballistics_Interior,
+                };
+                return weapon;
+            }
+        }
     }
 }

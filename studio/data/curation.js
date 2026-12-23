@@ -836,6 +836,29 @@ const STUDIO_CURATION = {
         }
       ]
     },
+    "AntiPersonnelTurret_Mag": {
+      "category": "Ship Standard Kinetics",
+      "localIcon": "icons/ammo_AntiPersonnelTurret_Mag.png",
+      "roleMultiplier": 1.0,
+      "sizeMult": 1.5316,
+      "massMult": 2.6667,
+      "craftMult": 1.3846,
+      "usesRUs": false,
+      "baseComp": [
+        {
+          "subtype": "Magnesium",
+          "weight": 4
+        },
+        {
+          "subtype": "Iron",
+          "weight": 40
+        },
+        {
+          "subtype": "Nickel",
+          "weight": 10
+        }
+      ]
+    },
     "MediumCalibreAmmo": {
       "category": "Heavy Caliber & Flak",
       "localIcon": "icons/ammo_MediumCalibreAmmo.png",

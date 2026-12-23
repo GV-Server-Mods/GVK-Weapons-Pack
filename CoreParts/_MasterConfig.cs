@@ -13,6 +13,7 @@ namespace Scripts
 							SmallGatlingGun,
 							SmallGatlingGun_Gimbal,
 							LargeInteriorTurret,
+							LargeInteriorTurret_NPC,
 							SmallMissileLauncher,
 							LargeMissileTurret,
 							SmallGatlingTurret,

@@ -6,7 +6,7 @@ covers:
   - studio/data/economy_values.js
   - Content/Data/Blueprints.sbc
   - tests/test_ammo_cost.js
-checked: 2026-12-21
+checked: 2026-12-23
 ---
 
 # Ammo cost method
@@ -87,7 +87,9 @@ One per ammo family, as the Studio computes them. Each matches its live blueprin
 
 ## Where the live blueprints differ
 
-All 15 ship magazines with a blueprint match the method, assembly times included. The 5.56 mm interior round (about 730 → 380 SC, damage halved in 2023-05) and the Longsword (about 103,000 → 130,000 SC, fragments 8 → 10 in 2025-01) were repriced to their current damage on 2026-12-06. `tests/test_ammo_cost.js` keeps this true.
+All 16 ship magazines with a blueprint match the method, assembly times included. The 5.56 mm interior round (about 730 → 380 SC, damage halved in 2023-05) and the Longsword (about 103,000 → 130,000 SC, fragments 8 → 10 in 2025-01) were repriced to their current damage on 2026-12-06. `tests/test_ammo_cost.js` keeps this true.
+
+The Interior Turret's 200-round box (`AntiPersonnelTurret_Mag`, Keen's item, added 2026-12-23, hub GVK-Settings#905) uses the 5.56 mm magazine's curation, so its price per round is the magazine's to within rounding: 2,500 SC against 380 for 30 rounds. It holds 62 L and 130 kg and takes 23 s. The turret fires it in 30-round bursts with the magazine's 3 s pause, so the box saves reloads and refills but adds no damage per second.
 
 The Heavy Cannon blueprint (`006_Ballistics_HeavyCannon`) is named and iconed "480mm APHE" (`GVK_480mmShell.dds`); neither the 2026-12-20 Thor rename (hub GVK-Settings#876) nor the shell's return to its 480mm name (hub GVK-Settings#912) changed its recipe or price. The same rename moved the curation keys of the Sentinel, Avenger and Thor to their `KharakArsenal_*` ids, and the Anubis and Osiris railguns followed on 2026-12-21 (hub GVK-Settings#866, #849). These are weapon-block entries only; no magazine, price or recipe changed. The method itself (`studio/ammo_maths.js`), the Inputs table and the Hit Chance, Price Tier and Reference Ammo curation are unchanged since 2026-12-07, and `tests/test_ammo_cost.js` passes (21 checks) on `main`.
 

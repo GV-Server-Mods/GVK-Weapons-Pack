@@ -196,6 +196,59 @@ const MAGAZINES_BLUEPRINTS_DATA = [
     "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>002_NATO_5p56x45mmMagazine</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Interior/Sidearm* 5.56mm KE x30</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\Rifle_Ammo.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"1\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"10.3\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"2.6\" TypeId=\"Ingot\" SubtypeId=\"Nickel\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>9</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"NATO_5p56x45mm\"/>\n\t\t</Blueprint>"
   },
   {
+    "subtypeId": "AntiPersonnelTurret_Mag",
+    "blueprintSubtype": "002b_AntiPersonnelTurret_Mag",
+    "displayName": "*Interior* 5.56mm KE Box x200",
+    "category": "Ship Standard Kinetics",
+    "icon": "Textures\\GUI\\Icons\\Ammo\\AntiPersonnelTurret_Mag.dds",
+    "localIcon": "icons/ammo_AntiPersonnelTurret_Mag.png",
+    "capacity": 200,
+    "volume": 62,
+    "mass": 130,
+    "productionTime": 23,
+    "roleMultiplier": 1,
+    "hitChance": null,
+    "fragHitChance": null,
+    "referenceAmmo": null,
+    "sizeMult": 1.5316,
+    "massMult": 2.6667,
+    "craftMult": 1.3846,
+    "usesRUs": false,
+    "baseComp": [
+      {
+        "subtype": "Magnesium",
+        "weight": 4
+      },
+      {
+        "subtype": "Iron",
+        "weight": 40
+      },
+      {
+        "subtype": "Nickel",
+        "weight": 10
+      }
+    ],
+    "prerequisites": [
+      {
+        "amount": 6.8,
+        "typeId": "Ingot",
+        "subtypeId": "Magnesium"
+      },
+      {
+        "amount": 68.2,
+        "typeId": "Ingot",
+        "subtypeId": "Iron"
+      },
+      {
+        "amount": 17.1,
+        "typeId": "Ingot",
+        "subtypeId": "Nickel"
+      }
+    ],
+    "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>AntiPersonnelTurret_Mag</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Interior* 5.56mm KE Box x200</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\Ammo\\AntiPersonnelTurret_Mag.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>0.2</X>\n\t\t\t\t<Y>0.15</Y>\n\t\t\t\t<Z>0.15</Z>\n\t\t\t</Size>\n\t\t\t<Mass>130</Mass>\n\t\t\t<Volume>62</Volume>\n\t\t\t<Model>Models\\Items\\InteriorTurretAmmoBox.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>200</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"SmallCaliber\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t</AmmoMagazine>",
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>002b_AntiPersonnelTurret_Mag</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Interior* 5.56mm KE Box x200</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\Ammo\\AntiPersonnelTurret_Mag.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"6.8\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"68.2\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"17.1\" TypeId=\"Ingot\" SubtypeId=\"Nickel\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>23</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"AntiPersonnelTurret_Mag\"/>\n\t\t</Blueprint>"
+  },
+  {
     "subtypeId": "MediumCalibreAmmo",
     "blueprintSubtype": "004_MediumCalibreAmmo",
     "displayName": "*Flak* 100mm PROX",

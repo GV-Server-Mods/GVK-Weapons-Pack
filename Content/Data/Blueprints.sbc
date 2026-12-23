@@ -50,6 +50,21 @@
 		<Blueprint>
 			<Id>
 				<TypeId>BlueprintDefinition</TypeId>
+				<SubtypeId>002b_AntiPersonnelTurret_Mag</SubtypeId>
+			</Id>
+			<DisplayName>*Interior* 5.56mm KE Box x200</DisplayName>
+			<Icon>Textures\GUI\Icons\Ammo\AntiPersonnelTurret_Mag.dds</Icon>
+			<Prerequisites>
+				<Item Amount="6.8" TypeId="Ingot" SubtypeId="Magnesium"/>
+				<Item Amount="68.2" TypeId="Ingot" SubtypeId="Iron"/>
+				<Item Amount="17.1" TypeId="Ingot" SubtypeId="Nickel"/>
+			</Prerequisites>
+			<BaseProductionTimeInSeconds>23</BaseProductionTimeInSeconds>
+			<Result Amount="1" TypeId="AmmoMagazine" SubtypeId="AntiPersonnelTurret_Mag"/>
+		</Blueprint>
+		<Blueprint>
+			<Id>
+				<TypeId>BlueprintDefinition</TypeId>
 				<SubtypeId>004_MediumCalibreAmmo</SubtypeId>
 			</Id>
 			<DisplayName>*Flak* 100mm PROX x1</DisplayName>

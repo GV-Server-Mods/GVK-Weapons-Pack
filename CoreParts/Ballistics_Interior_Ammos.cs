@@ -154,5 +154,18 @@ namespace Scripts
                 HitPlayShield = true,
             },
         };
+
+        // The same round from the Interior Turret's 200-round box.
+        private AmmoDef Ballistics_Interior_Box
+        {
+            get
+            {
+                var ammo = Ballistics_Interior;
+                ammo.AmmoMagazine = "AntiPersonnelTurret_Mag";
+                ammo.AmmoRound = "Ballistics_Interior_Box";
+                ammo.TerminalName = "5.56mm KE Box";
+                return ammo;
+            }
+        }
     }
 }
