@@ -28,6 +28,8 @@ The tracers of the 25 mm gatling round (`NATO_25x184mm`, `CoreParts/Ballistics_G
 
 **Emitter places.** The game has 1,024 (`MyGPUEmitters.MAX_LIVE_EMITTERS`), one per part of each effect. They decide which effects show, not the frame rate. A one-shot effect holds its places for `DurationMin` plus each part's particle `Life`, so a long duration wastes them: `DurationMin` only has to cover the longest `Life var` and any light fade, and 0 would never end. One 25 mm gatling with every shown round hitting holds about 53 (35 hit effects, 13 in-flight sparks, 5 muzzle flash), so 19 fit; with the hits at 3 s it held 162 and 6 fitted. The working is in `docs/design/tracers/HANDOFF.md`, "Limits and costs".
 
+**Muzzle smoke.** The `Smoke` part of `MD_Muzzle_Flash_Vulcan`, on every 25 mm gun, makes 20 puffs a second that live 2 s (±0.5) and grow to 10 m (owner, 2026-12-22, hub GVK-Settings#908; before: 30, 3 s, 15 m). That is 40 puffs alive per firing gun instead of 90, and about a fifth of the painted area, worked out and not timed. It holds one emitter place either way.
+
 All of it is drawn by each player's game only, never by the server. The gatling still shows 70 % of rounds (`VisualProbability` 0.7, unchanged); a hidden round draws nothing, not even its spark effect, hit sparks or sound. The spark effect breaks the original "no particle emitters on gatling rounds" rule; the owner asked for it (2026-12-21), and `DistanceMax` keeps it to the rounds near the camera.
 
 ## Textures

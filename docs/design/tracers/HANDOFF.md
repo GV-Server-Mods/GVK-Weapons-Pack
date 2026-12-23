@@ -378,6 +378,8 @@ One 25 mm gatling at 30 rounds a second, every shown round hitting, camera withi
 
 The Avenger fires 40 rounds a second from two muzzles: 219 places with 3 s hits, 74 now, so 13 fit. If you need more room, `HitPlayChance` and `VisualProbability` lower the hit effects' share.
 
+**Muzzle smoke** costs drawing, not places. The `Smoke` part of `MD_Muzzle_Flash_Vulcan` (every 25 mm gun) holds one place whatever its settings, but its large see-through puffs paint far more screen than the rest of the gatling's effects. It makes 20 puffs a second that live 2 s and grow to 10 m: 40 alive per firing gun. At 30 puffs, 3 s and 15 m it was 90 alive and about five times the area. These are worked out, not timed.
+
 Other limits:
 
 - **`RotateSpeed` can't weave a gatling.** On advanced lines and trails, WeaponCore works out one rotation per `RotateSpeed` value each frame, from the first round it draws, and rounds are drawn newest first (`AudioVisual/RunAv.cs:351`, `:403-406`). On a fast gun the newest round is 0 or 1 tick old, so the spin stands still for every round. That is why the weave is painted into the textures. It would work on slow ammo such as missiles.
