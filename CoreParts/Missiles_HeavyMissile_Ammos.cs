@@ -110,7 +110,7 @@ namespace Scripts
                     NoVisuals = false,
                     NoSound = false,
                     ParticleScale = 1,
-                    CustomParticle = "Explosion_AmmunitionMedium",
+                    CustomParticle = "MD_Explosion_AmmunitionMedium",
                     CustomSound = "DOK_MissileExplosion",
                     Shape = Diamond,
                 }, 
