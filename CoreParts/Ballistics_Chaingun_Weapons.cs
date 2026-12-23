@@ -91,7 +91,7 @@ namespace Scripts
 		{
 			Effect1 = new ParticleDef
 			{
-                Name = "Muzzle_Flash_Autocannon",
+                Name = "MD_Muzzle_Flash_Autocannon",
 				Color = new Vector4(1f,1f,1f,1f),
 				Offset = new Vector3D(0f,0f,0f),
 				Extras = new ParticleOptionDef

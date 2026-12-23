@@ -193,7 +193,7 @@ namespace Scripts
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_MediumCalibre",
+                        Name = "MD_Muzzle_Flash_MediumCalibre",
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
@@ -298,7 +298,7 @@ namespace Scripts
                 {
                     Effect1 = new ParticleDef
                     {
-                        Name = "Muzzle_Flash_MediumCalibre",
+                        Name = "MD_Muzzle_Flash_MediumCalibre",
                         Offset = Vector(x: 0, y: 0, z: 0),
                         Extras = new ParticleOptionDef
                         {
