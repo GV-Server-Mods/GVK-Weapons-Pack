@@ -29,9 +29,9 @@ LEVELS = {
     # under 3% (the barrel's worst view, 3 of 23 pixels, aside).
     3: dict(dist=220, ratio=0.12, floor=32, part=0.25, decal=None, drop=()),
 }
-# Parts that break at the level's own ratio: the kitbashed port's thin frame (Thor, 2026-11); the slew gear's
-# teeth went ragged at 0.5, so it stays whole in LOD1 (512 triangles).
-RATIO = {"Base_ConveyorPort_": {2: 0.6, 3: 0.3}, "Base_SlewGear": {1: 1.0}}
+# Parts that break at the level's own ratio: the kitbashed port's thin frame (Thor, 2026-11); the slew gear is a plain
+# 32-sided rim (64 triangles) that would collapse out of round, so it stays whole.
+RATIO = {"Base_ConveyorPort_": {2: 0.6, 3: 0.3}, "Base_SlewGear": {2: 1.0, 3: 1.0}}
 
 
 def load():

@@ -72,6 +72,10 @@ The export swaps in the public block (`public-changes.psd1` `Members`). `AimingT
 - **Forward marker** (owner, 2026-12-14): `Az_DecalForwardArrow`, `Atlas2` piece #7 (white triangle), 0.338 x 0.22 m
   on the hub plate in front of the centre ring, so the placement ghost, which shows only the azimuth subpart, shows
   which way the gun faces. `tools/lods.py` keeps it in LOD1 and LOD2.
+- **Ring gear** (owner, 2026-12-23): `Base_SlewGear`, a plain 32-sided rim, 1.85 m across, in the Anubis disc's
+  `PaintedMetal_VeryDark`, open top and bottom because the turning disc and the slab close it. Its teeth are a decal,
+  `Base_DecalSlewGear`: the gear band the Anubis uses (`Atlas4_Darker`, Atlas4 piece #6), unstretched, 64 blocks
+  round, 4 cm tall from the slab up. Only the 1.5 cm gap under the turning disc shows it.
 - **Shading** (2026-12-14): every smooth part carries a Weighted Normal modifier (`FACE_AREA`, keep sharp) at 100,
   except `El_Radome` at 50, where 100 pulled neighbouring normals up to 8 degrees off. The radome chin's side facet
   fans shade flat. The electronics box's rounded fin faces shade smooth and its flat panels stay flat; the status
