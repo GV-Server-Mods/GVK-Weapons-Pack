@@ -93,8 +93,18 @@ namespace Scripts
 			{
                 VisualProbability = 0.7f,
 				Decals = Common_Ammos_Decals_GunBullet,
-                Particles = new AmmoParticleDef // no in-flight particle: one emitter per shown round, of the game's 1,024 (hub GVK-Settings#908)
+                Particles = new AmmoParticleDef
                 {
+                    Ammo = new ParticleDef
+                    {
+                        Name = "MD_TracerSparks25", // sparks shed in flight, no light (too many rounds); its DistanceMax 500 keeps it near the camera
+                        Offset = Vector(x: 0, y: 0, z: 0),
+                        DisableCameraCulling = false,
+                        Extras = new ParticleOptionDef
+                        {
+                            Scale = 1f,
+                        },
+                    },
                     Hit = new ParticleDef
                     {
                         Name = "MD_25_Hit", // its Ricochet sparks fly on along the round's path: seen on grazing hits, hidden inside the target head-on
@@ -239,6 +249,7 @@ namespace Scripts
                 ammo.BackKickForce = 0f;
                 ammo.AmmoGraphics.VisualProbability = 0f;
                 ammo.AmmoGraphics.Lines.Tracer.Enable = false;
+                ammo.AmmoGraphics.Particles.Ammo.Name = "";
                 ammo.AmmoAudio.HitSound = "";
                 return ammo;
             }
