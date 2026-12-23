@@ -33,12 +33,13 @@ namespace GVKWeapons.Tests
         [Fact]
         public void The_box_round_is_the_magazine_round()
         {
-            var ammo = Defs.ByMount("LargeInteriorTurret").Ammos;
-            var box = ammo[1];
-            box.AmmoMagazine = ammo[0].AmmoMagazine;
-            box.AmmoRound = ammo[0].AmmoRound;
-            box.TerminalName = ammo[0].TerminalName;
-            Assert.Equivalent(ammo[0], box, strict: true);
+            // Fresh copies: AmmoDef is a class, so editing a round from Defs.Weapons would change it for the other tests.
+            var magazine = Defs.AmmoProperty("Ballistics_Interior");
+            var box = Defs.AmmoProperty("Ballistics_Interior_Box");
+            box.AmmoMagazine = magazine.AmmoMagazine;
+            box.AmmoRound = magazine.AmmoRound;
+            box.TerminalName = magazine.TerminalName;
+            Assert.Equivalent(magazine, box, strict: true);
         }
     }
 }
