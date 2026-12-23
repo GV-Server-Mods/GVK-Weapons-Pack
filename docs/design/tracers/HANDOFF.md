@@ -21,7 +21,7 @@ How to put this repo's tracers, in-flight sparks, hit effects and ricochets on a
 | Streak | A glowing line, hottest at the front, that thins and breaks up toward its tail | One WeaponCore tracer line per round |
 | Spiral weave | A faint corkscrew that changes every tick | 16 textures with the corkscrew painted in; WeaponCore shows a random one each tick |
 | Flicker | Brightness and width jitter | `ColorVariance`, `WidthVariance` |
-| In-flight sparks | Sparks shed along the streak | A looping particle on `Particles.Ammo` |
+| In-flight sparks | Sparks shed along the streak (30 mm and handguns; not the 25 mm) | A looping particle on `Particles.Ammo` |
 | Hit | Sparks, flash, smoke, debris | A particle on `Particles.Hit` |
 | Ricochet | One bright streak that skips on along the surface on a grazing hit | A part named `Ricochet` inside the hit particle |
 
@@ -49,7 +49,7 @@ The particles need no texture files. They use two vanilla materials, `Atlas_E_01
 
 | Effect | File | Used by | Draw distance |
 | --- | --- | --- | --- |
-| `MD_TracerSparks25` | `Content/Data/Particles/MD_TracerSparks25.sbc` | 25 mm, in flight | 500 m |
+| `MD_TracerSparks25` | `Content/Data/Particles/MD_TracerSparks25.sbc` | no ammo here; the 25 mm's [former sparks](#the-25-mm-has-none), kept to copy from | 500 m |
 | `MD_TracerSparks30` | `Content/Data/Particles/MD_TracerSparks30.sbc` | 30 mm, in flight | 800 m |
 | `MD_TracerSparksPistol` | `Content/Data/Particles/MD_TracerSparksPistol.sbc` | pistol, in flight | 200 m |
 | `MD_TracerSparksRifle556` | `Content/Data/Particles/MD_TracerSparksRifle556.sbc` | 5.56 rifle and interior turret, in flight | 200 m |
@@ -91,7 +91,7 @@ If this pack and your mod both load with the same ids, the one loaded last repla
 
 - material SubtypeIds: `GVK_Tracer_N` → `ABC_Tracer_N`
 - particle `Subtype`: `MD_25_Hit` → `ABC_25_Hit`, and so on
-- `<ParticleId>`: a new unique number for each. This matters even without this pack: `MD_30_Hit` uses 801, which is also the id of vanilla `Collision_Sparks`.
+- `<ParticleId>`: a new unique number for each. Loading a second effect with a taken number replaces the first in the game's lookup by number (game: `MyParticleEffectsLibrary.Add`). `MD_30_Hit` uses 484560501; until hub #907 it used 801, the id of vanilla `Collision_Sparks`.
 
 Texture file names can stay. The game looks for a material's texture in the mod that defines it first (game: `MyDefinitionManager.ProcessContentFilePath`).
 
@@ -149,7 +149,7 @@ AmmoGraphics = new GraphicDef
     VisualProbability = 0.7f, // share of rounds drawn at all; 1f for slow guns and handguns
     Particles = new AmmoParticleDef
     {
-        Ammo = new ParticleDef // sparks in flight
+        Ammo = new ParticleDef // optional sparks in flight; the 25 mm here leaves this block out
         {
             Name = "ABC_TracerSparks25",
             Offset = Vector(x: 0, y: 0, z: 0),
@@ -244,6 +244,10 @@ What is different about handguns:
 
 **Files:** the five `MD_TracerSparks*` files in the inventory. **Texture:** vanilla `Atlas_E_01` only. **Hook:** `Particles.Ammo`, with `Offset` at zero.
 
+### The 25 mm has none
+
+The 25 mm gatling had these sparks and lost them (hub GVK-Settings#908). Each shown round held one of the game's 1,024 particle emitters, about 11 for every gun firing near the camera. The tracer and hit effects are unchanged. Don't add them back to a fast gun without redoing the [budget](#limits-and-costs).
+
 WeaponCore starts one looping effect per drawn round and moves it with the round's head each tick (`AudioVisual/AvShot.cs:1086-1107`, `AudioVisual/RunAv.cs:273-276`). The effect holds one part, `Sparks`: thin streaks that start anywhere along the emitter, fly forward in a 15° cone at about 30 m/s, keep a quarter of the round's motion and live about 0.1 s. It sheds 40 sparks a second for the first 0.1 s, then 10 a second. The early burst puts a spark near the gun.
 
 | Effect | `Emitter size` Z | `Radius` | First colour | Second colour | Light | `DistanceMax` |
@@ -264,7 +268,7 @@ WeaponCore starts one looping effect per drawn round and moves it with the round
 4. Set `<DistanceMax>` lower for faster guns.
 5. Keep `Distance scaling factor` at 0.001. Larger values make streaks grow absurdly long at range.
 
-**Cost:** one live emitter per drawn round near the camera. A gun at 1,500 rounds a minute with `VisualProbability` 0.7 and 1,000 m/s has about 9 rounds inside 500 m at once. The light on the 30 mm costs more than its sparks, because each light shades every pixel it reaches; the gatling's was removed for that reason. Don't add lights to fast guns.
+**Cost:** one live emitter per drawn round near the camera. A gun at 1,500 rounds a minute with `VisualProbability` 0.7 and 1,000 m/s holds about 11 inside 500 m at once, counting the 0.1 s its sparks outlive the round. The light on the 30 mm costs more than its sparks, because each light shades every pixel it reaches; the gatling's was removed for that reason. Don't add lights to fast guns.
 
 ## Hit particles and ricochet
 
@@ -324,7 +328,7 @@ Tune looks in Digi's Particle Editor mod rather than by guessing numbers.
 
 - **WeaponCore has no ricochet.** Its source has no ricochet, deflection or impact-angle setting. The round itself never bounces; this is only a picture.
 - **`VisualProbability` drops the hit effect too.** A round that loses that roll draws nothing: no tracer, sparks, hit effect or hit sound (`Projectiles/Projectile.cs:131`, `:323-333`). With 0.7 and a `HitPlayChance` of 0.4, 28% of gatling hits show.
-- **Cost at gatling rates.** Each part of an effect holds a live emitter while the effect lasts, 3 s here. A 1,500 rounds-a-minute gun with every round on target plays 7 effects a second: 7 × 3 s × 5 parts ≈ 105 emitters. See [Limits and costs](#limits-and-costs).
+- **Cost at gatling rates.** Each part of an effect holds a live emitter until the effect ends (3 s here) and then for that part's particle `Life` (game: `MyGPUEmitter.TryRemove`). The five parts of `MD_25_Hit` add up to 17.2 emitter-seconds. A 1,500 rounds-a-minute gun with every round on target plays 7 effects a second: 7 × 17.2 ≈ 120 emitters. See [Limits and costs](#limits-and-costs).
 
 ## Why not fragments?
 
@@ -359,11 +363,21 @@ All of this is drawn on each player's PC. A dedicated server draws none of it (`
 | Budget | Game limit | What the tracers use |
 | --- | --- | --- |
 | Billboards (quads) | 32,768 drawn at once (game: `MyBillboardRenderer`) | 1 per drawn round on screen. A 1,500 rounds-a-minute gun with 1,700 m range and `VisualProbability` 0.7: about 30 |
-| Live particle emitters | 1,024 (game: `MyGPUEmitters.MAX_LIVE_EMITTERS`) | 1 per round in flight near the camera; 5 per hit effect for 3 s (30 mm: 7) |
+| Live particle emitters | 1,024 (game: `MyGPUEmitters.MAX_LIVE_EMITTERS`) | 1 per round in flight near the camera (not the 25 mm); 5 per hit effect for 3 to 4 s (30 mm: 7); 5 per firing 25 mm muzzle for its flash (`MD_Muzzle_Flash_Vulcan`) |
 | Particles | 409,600 (game: `MyGPUEmitters.MAX_PARTICLES`) | Small: about 27 per 25 mm hit; the 30 mm hit adds 80 ash |
 | Point lights | 256 / 512 / 2,048 / 4,096 on low / normal / high / extreme (game: `MyRender11Constants`) | 1 per 30 mm round in flight and per 30 mm hit |
 
-The usage figures are worked out from these files, not measured. **Emitters run out first:** about ten gatlings hitting at once within 3 km would fill all 1,024. Past the limit the game keeps the ones nearest the camera. If you have many fast guns, lower `HitPlayChance`, `VisualProbability` or the draw distances first.
+The usage figures are worked out from these files and the game's code, not measured. **Emitters run out first.** For one 25 mm gatling (1,500 rounds a minute, `VisualProbability` 0.7, `HitPlayChance` 0.4) with every shown round hitting and the camera within 500 m, on screen:
+
+| Emitters held | With in-flight sparks | Without (now) |
+| --- | --- | --- |
+| Muzzle flash | 5 | 5 |
+| In-flight sparks | 11 | 0 |
+| Hit effects | 120 | 120 |
+| Total | 136 | 125 |
+| Gatlings that fill 1,024 | 7.5 | 8.2 |
+
+Hit effects are 96% of what is left, so removing the sparks buys less than one gatling. Past the limit the game keeps the emitters nearest the camera. The Avenger fires 2,000 rounds a minute from two muzzles: 185 emitters with sparks, 171 without, so about 6 fill the limit. If you have many fast guns, lower `HitPlayChance`, `VisualProbability` or the draw distances first.
 
 Other limits:
 
@@ -381,7 +395,7 @@ The repo has no licence file, and its README says "No re-uploads". Your permissi
 | `GVK_Tracer_0..15.dds` | The repo owner's own work | Drawn from scratch by `make_tracers.py`, added 2026-12-22. Rerunning the script gives the same pictures (three frames compared) |
 | The 16 `GVK_Tracer_N` materials | The repo owner's own work | Added with the textures |
 | `MD_TracerSparks25`, `30`, `Pistol`, `Rifle556`, `Rifle762` | The repo owner's own work, tuned in a particle editor | Added 2026-12-22. Two curve times also occur in vanilla effects. The 30 mm's light is a smaller copy of this pack's `MD_BulletGlowMedRed`, in the repo since its first commit (2021-12-12) with no outside source recorded; it holds only a light's settings |
-| `MD_30_Hit` | Vanilla Space Engineers (Keen), reworked by the repo owner | Added 2024-01-09. It still has vanilla `Collision_Sparks`' id, 801, and its first version matched 44 of 55 `Sparks` settings of that effect and 45 of 55 `CentralSpark` settings of `Collision_Sparks_LargeGrid_Close` |
+| `MD_30_Hit` | Vanilla Space Engineers (Keen), reworked by the repo owner | Added 2024-01-09. It carried vanilla `Collision_Sparks`' id, 801, until hub #907, and its first version matched 44 of 55 `Sparks` settings of that effect and 45 of 55 `CentralSpark` settings of `Collision_Sparks_LargeGrid_Close` |
 | `MD_25_Hit` | Vanilla base as above, reworked by the repo owner | Added 2026-02-13, reworked 2026-12-22 |
 | `MD_Pistol_Hit`, `MD_556_Hit`, `MD_762_Hit` | Made from `MD_25_Hit` | Rerunning `build_handheld_hits.py` gives identical files |
 | `Atlas_E_01`, `Atlas_D_01` | Vanilla Space Engineers (Keen) | In the game's own `TransparentMaterials.sbc`; not copied |
