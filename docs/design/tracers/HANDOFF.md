@@ -91,7 +91,7 @@ If this pack and your mod both load with the same ids, the one loaded last repla
 
 - material SubtypeIds: `GVK_Tracer_N` → `ABC_Tracer_N`
 - particle `Subtype`: `MD_25_Hit` → `ABC_25_Hit`, and so on
-- `<ParticleId>`: a new unique number for each. This matters even without this pack: `MD_30_Hit` uses 801, which is also the id of vanilla `Collision_Sparks`.
+- `<ParticleId>`: a new unique number for each. Loading a second effect with a taken number replaces the first in the game's lookup by number (game: `MyParticleEffectsLibrary.Add`). `MD_30_Hit` uses 484560501; until hub #907 it used 801, the id of vanilla `Collision_Sparks`.
 
 Texture file names can stay. The game looks for a material's texture in the mod that defines it first (game: `MyDefinitionManager.ProcessContentFilePath`).
 
@@ -244,7 +244,7 @@ What is different about handguns:
 
 **Files:** the five `MD_TracerSparks*` files in the inventory. **Texture:** vanilla `Atlas_E_01` only. **Hook:** `Particles.Ammo`, with `Offset` at zero.
 
-WeaponCore starts one looping effect per drawn round and moves it with the round's head each tick (`AudioVisual/AvShot.cs:1086-1107`, `AudioVisual/RunAv.cs:273-276`). The effect holds one part, `Sparks`: thin streaks that start anywhere along the emitter, fly forward in a 15° cone at about 30 m/s, keep a quarter of the round's motion and live about 0.1 s. It sheds 40 sparks a second for the first 0.1 s, then 10 a second. The early burst puts a spark near the gun.
+WeaponCore starts one looping effect per drawn round and moves it with the round's head each tick (`AudioVisual/AvShot.cs:1086-1107`, `AudioVisual/RunAv.cs:273-276`). The effect holds one part, `Sparks`: thin streaks that start anywhere along the emitter, fly forward in a 15° cone at about 30 m/s, keep a quarter of the round's motion and live about 0.1 s. Its rate is 40 sparks a second until 0.02 s into the effect, then 10 a second. Key times are in seconds, so the faster rate lasts about one frame.
 
 | Effect | `Emitter size` Z | `Radius` | First colour | Second colour | Light | `DistanceMax` |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -264,7 +264,7 @@ WeaponCore starts one looping effect per drawn round and moves it with the round
 4. Set `<DistanceMax>` lower for faster guns.
 5. Keep `Distance scaling factor` at 0.001. Larger values make streaks grow absurdly long at range.
 
-**Cost:** one live emitter per drawn round near the camera. A gun at 1,500 rounds a minute with `VisualProbability` 0.7 and 1,000 m/s has about 9 rounds inside 500 m at once. The light on the 30 mm costs more than its sparks, because each light shades every pixel it reaches; the gatling's was removed for that reason. Don't add lights to fast guns.
+**Cost:** one emitter place per drawn round near the camera. The 25 mm, listed at 1,500 rounds a minute, fires 30 a second: WeaponCore fires on whole ticks, one round every 2 (`EntityComp/Parts/Weapon/WeaponController.cs:372`). With `VisualProbability` 0.7 and 1,000 m/s it holds about 13 places for rounds within 500 m, counting the 0.1 s the sparks outlive each round. The light on the 30 mm costs more than its sparks, because each light shades every pixel it reaches; the gatling's was removed for that reason. Don't add lights to fast guns.
 
 ## Hit particles and ricochet
 
@@ -324,7 +324,8 @@ Tune looks in Digi's Particle Editor mod rather than by guessing numbers.
 
 - **WeaponCore has no ricochet.** Its source has no ricochet, deflection or impact-angle setting. The round itself never bounces; this is only a picture.
 - **`VisualProbability` drops the hit effect too.** A round that loses that roll draws nothing: no tracer, sparks, hit effect or hit sound (`Projectiles/Projectile.cs:131`, `:323-333`). With 0.7 and a `HitPlayChance` of 0.4, 28% of gatling hits show.
-- **Cost at gatling rates.** Each part of an effect holds a live emitter while the effect lasts, 3 s here. A 1,500 rounds-a-minute gun with every round on target plays 7 effects a second: 7 × 3 s × 5 parts ≈ 105 emitters. See [Limits and costs](#limits-and-costs).
+- **Cost at gatling rates.** Each part of an effect holds one of the game's 1,024 emitter places for the effect's `DurationMin`, then for that part's particle `Life` (game: `MyGPUEmitter.TryRemove`). A 25 mm gun with every round on target plays 8.4 effects a second (30 × 0.7 × 0.4). See [Limits and costs](#limits-and-costs).
+- **Keep `DurationMin` short.** It, not `Length`, sets how long a one-shot effect holds its places; its particles all start in the first frame and then live on their own `Life`. `MD_25_Hit` and `MD_30_Hit` use 0.4 (they used 3): long enough for the largest `Life var` (0.3 s) and the 30 mm light's 0.25 s fade, since the game keeps each part for its `Life` after the effect ends. Never set 0: the effect would never end. The handheld hits still use 3.
 
 ## Why not fragments?
 
@@ -332,7 +333,7 @@ WeaponCore can spawn fragments when a round dies, and a fragment would fly a rea
 
 - **It can't bounce.** A fragment leaves in a random cone around the round's own path, or straight back with `Reverse` (`Projectiles/ProjectileTypes.cs:595-606`). Nothing reads the surface it hit.
 - **It is a real projectile.** Each one is taken from the projectile pool, given its own damage and added to the active list (`Projectiles/ProjectileTypes.cs:631`, `:660`, `:705`), so it runs its own hit checks on the server as well as on every client. It can hit someone. Damage can't be zero: WeaponCore raises it to at least 0.000001 (`Definitions/SerializedConfigs/AmmoConstants.cs:1514`). A particle exists only on each player's screen.
-- **It costs up to one more projectile per hit:** up to 25 a second for one 1,500 rounds-a-minute gun.
+- **It costs up to one more projectile per hit:** up to 30 a second for one 25 mm gun.
 - **It can add network traffic.** If the fragment ammo uses full sync (`Sync.Full`), the server sends clients a spawn packet for each fragment (`Projectiles/ProjectileTypes.cs:676-700`). Without it, each machine simulates its own copy.
 - **It appears in empty air.** By default fragments spawn whenever the round dies, which includes running out of range (`Projectiles/Projectile.cs:446-451`).
 
@@ -358,12 +359,26 @@ All of this is drawn on each player's PC. A dedicated server draws none of it (`
 
 | Budget | Game limit | What the tracers use |
 | --- | --- | --- |
-| Billboards (quads) | 32,768 drawn at once (game: `MyBillboardRenderer`) | 1 per drawn round on screen. A 1,500 rounds-a-minute gun with 1,700 m range and `VisualProbability` 0.7: about 30 |
-| Live particle emitters | 1,024 (game: `MyGPUEmitters.MAX_LIVE_EMITTERS`) | 1 per round in flight near the camera; 5 per hit effect for 3 s (30 mm: 7) |
+| Billboards (quads) | 32,768 drawn at once (game: `MyBillboardRenderer`) | 1 per drawn round on screen. A 25 mm gun (30 rounds a second) with 1,700 m range and `VisualProbability` 0.7: about 36 |
+| Emitter places | 1,024 (game: `MyGPUEmitters.MAX_LIVE_EMITTERS`) | 1 per round in flight near the camera; 5 per hit effect (30 mm: 7) for `DurationMin` plus the part's `Life`; 5 per firing 25 mm muzzle for its flash (`MD_Muzzle_Flash_Vulcan`) |
 | Particles | 409,600 (game: `MyGPUEmitters.MAX_PARTICLES`) | Small: about 27 per 25 mm hit; the 30 mm hit adds 80 ash |
 | Point lights | 256 / 512 / 2,048 / 4,096 on low / normal / high / extreme (game: `MyRender11Constants`) | 1 per 30 mm round in flight and per 30 mm hit |
 
-The usage figures are worked out from these files, not measured. **Emitters run out first:** about ten gatlings hitting at once within 3 km would fill all 1,024. Past the limit the game keeps the ones nearest the camera. If you have many fast guns, lower `HitPlayChance`, `VisualProbability` or the draw distances first.
+The usage figures are worked out from these files and the game's code, not measured. **Emitter places run out first.** The limit decides which effects show, not the frame rate: past it the places go to the effects nearest the camera, and a hit effect with no place in its first frame shows nothing.
+
+One 25 mm gatling at 30 rounds a second, every shown round hitting, camera within 500 m:
+
+| Emitter places held | Hits at `DurationMin` 3 | Hits at 0.4 (now) |
+| --- | --- | --- |
+| Hit effects | 144 | 35 |
+| In-flight sparks | 13 | 13 |
+| Muzzle flash | 5 | 5 |
+| Total | 162 | 53 |
+| Gatlings that fit in 1,024 | 6 | 19 |
+
+The Avenger fires 40 rounds a second from two muzzles: 219 places with 3 s hits, 74 now, so 13 fit. If you need more room, `HitPlayChance` and `VisualProbability` lower the hit effects' share.
+
+**Muzzle smoke** costs drawing, not places. The `Smoke` part of `MD_Muzzle_Flash_Vulcan` (every 25 mm gun) holds one place whatever its settings, but its large see-through puffs paint far more screen than the rest of the gatling's effects. It makes 20 puffs a second that live 2 s and grow to 10 m: 40 alive per firing gun. At 30 puffs, 3 s and 15 m it was 90 alive and about five times the area. These are worked out, not timed.
 
 Other limits:
 
