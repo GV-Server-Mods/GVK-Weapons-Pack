@@ -325,7 +325,7 @@ Tune looks in Digi's Particle Editor mod rather than by guessing numbers.
 - **WeaponCore has no ricochet.** Its source has no ricochet, deflection or impact-angle setting. The round itself never bounces; this is only a picture.
 - **`VisualProbability` drops the hit effect too.** A round that loses that roll draws nothing: no tracer, sparks, hit effect or hit sound (`Projectiles/Projectile.cs:131`, `:323-333`). With 0.7 and a `HitPlayChance` of 0.4, 28% of gatling hits show.
 - **Cost at gatling rates.** Each part of an effect holds one of the game's 1,024 emitter places for the effect's `DurationMin`, then for that part's particle `Life` (game: `MyGPUEmitter.TryRemove`). A 25 mm gun with every round on target plays 8.4 effects a second (30 × 0.7 × 0.4). See [Limits and costs](#limits-and-costs).
-- **Keep `DurationMin` short.** It, not `Length`, sets how long a one-shot effect holds its places; its particles all start in the first frame and then live on their own `Life`. `MD_25_Hit` and `MD_30_Hit` use 0.4 (they used 3): long enough for the largest `Life var` (0.3 s) and the 30 mm light's 0.25 s fade, since the game keeps each part for its `Life` after the effect ends. Never set 0: the effect would never end. The handheld hits still use 3.
+- **Keep `DurationMin` short.** It, not `Length`, sets how long a one-shot effect holds its places; its particles all start in the first frame and then live on their own `Life`. All five hit effects use 0.4 (they used 3): long enough for the largest `Life var` (0.3 s on the 30 mm, 0.2 s on the others) and the 30 mm light's 0.25 s fade, since the game keeps each part for its `Life` after the effect ends. Never set 0: the effect would never end.
 
 ## Why not fragments?
 
@@ -377,6 +377,17 @@ One 25 mm gatling at 30 rounds a second, every shown round hitting, camera withi
 | Gatlings that fit in 1,024 | 6 | 19 |
 
 The Avenger fires 40 rounds a second from two muzzles: 219 places with 3 s hits, 74 now, so 13 fit. If you need more room, `HitPlayChance` and `VisualProbability` lower the hit effects' share.
+
+Handheld weapons, hit effects only, every round hitting, `HitPlayChance` 0.75, at the full fire rate with no reload or burst pauses (so a ceiling):
+
+| Weapon (hit effect) | Rounds a second | Places at `DurationMin` 3 | Places at 0.4 (now) |
+| --- | --- | --- | --- |
+| S-10E pistol (`MD_Pistol_Hit`) | 3.3 | 43 | 11 |
+| MR-30E burst rifle (`MD_762_Hit`) | 8.6 | 111 | 27 |
+| MR-50 rifle (`MD_556_Hit`) | 12 | 155 | 38 |
+| Interior Turret (`MD_556_Hit`) | 10 | 129 | 32 |
+
+Rounds a second are what WeaponCore really fires: it rounds the wait between shots down to whole ticks (`EntityComp/Parts/Weapon/WeaponController.cs:372`). Each round in flight within 200 m of the camera holds one more place for its sparks.
 
 **Muzzle smoke** costs drawing, not places. The `Smoke` part of `MD_Muzzle_Flash_Vulcan` (every 25 mm gun) holds one place whatever its settings, but its large see-through puffs paint far more screen than the rest of the gatling's effects. It makes 20 puffs a second that live 2 s and grow to 10 m: 40 alive per firing gun. At 30 puffs, 3 s and 15 m it was 90 alive and about five times the area. These are worked out, not timed.
 
