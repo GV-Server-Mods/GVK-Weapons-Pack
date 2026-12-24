@@ -138,7 +138,7 @@ namespace Scripts
             },
         };
 
-        // Magazine only: MES restocks every ammo a turret lists, which would put boxes in lootable NPC turrets.
+        // MES restocks NPC turrets with both ammos, and nobody picks one in the terminal, so "Any" is on: out of one, load the other.
         // MES finds definitions by PartName, so this one needs its own.
         WeaponDefinition LargeInteriorTurret_NPC
         {
@@ -147,12 +147,8 @@ namespace Scripts
                 var weapon = LargeInteriorTurret;
                 weapon.Assignments.MountPoints[0].SubtypeId = "LargeInteriorTurret_NPC";
                 weapon.HardPoint.PartName = "Interior Turret NPC";
-                weapon.HardPoint.Loading.ShotsInBurst = 0;
-                weapon.HardPoint.Loading.DelayAfterBurst = 0;
-                weapon.Ammos = new[]
-                {
-                    Ballistics_Interior,
-                };
+                weapon.HardPoint.Loading.AllowAnyAmmmo = true;
+                weapon.HardPoint.Loading.AllowAnyAmmmoDefault = true;
                 return weapon;
             }
         }

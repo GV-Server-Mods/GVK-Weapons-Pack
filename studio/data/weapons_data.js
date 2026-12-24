@@ -10591,9 +10591,9 @@ const BUNDLED_WEAPONS_DATA = [
     "type": "Turret",
     "isHandheld": false,
     "rateOfFire": 600,
-    "shotsInBurst": 0,
+    "shotsInBurst": 30,
     "barrelsPerShot": 1,
-    "delayAfterBurst": 0,
+    "delayAfterBurst": 180,
     "reloadTime": 180,
     "magsToLoad": 1,
     "maxActiveProjectiles": 0,
@@ -10709,10 +10709,12 @@ const BUNDLED_WEAPONS_DATA = [
     "pcu": 1,
     "assignedAnimation": null,
     "assignedAmmos": [
-      "Ballistics_Interior"
+      "Ballistics_Interior",
+      "Ballistics_Interior_Box"
     ],
     "allAmmos": [
-      "Ballistics_Interior"
+      "Ballistics_Interior",
+      "Ballistics_Interior_Box"
     ],
     "helpers": {
       "targeting": null,

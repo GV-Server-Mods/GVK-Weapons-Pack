@@ -11,13 +11,15 @@ namespace GVKWeapons.Tests
             Assert.Equal(new[] { "NATO_5p56x45mm", "AntiPersonnelTurret_Mag" }, Defs.ByMount("LargeInteriorTurret").Ammos.Select(a => a.AmmoMagazine));
 
         [Fact]
-        public void The_NPC_turret_lists_only_the_magazine_under_its_own_part_name()
+        public void The_NPC_turret_takes_both_and_switches_by_itself()
         {
-            // MES restocks every ammo of the first definition with the turret's PartName.
+            // MES restocks every ammo of the first definition with the turret's PartName; "Any" lets the turret fire them all.
             var npc = Defs.ByPartName("Interior Turret NPC");
             Assert.Equal("LargeInteriorTurret_NPC", Assert.Single(npc.Assignments.MountPoints).SubtypeId);
-            Assert.Equal("NATO_5p56x45mm", Assert.Single(npc.Ammos).AmmoMagazine);
-            Assert.Equal(0, npc.HardPoint.Loading.ShotsInBurst);
+            Assert.Equal(new[] { "NATO_5p56x45mm", "AntiPersonnelTurret_Mag" }, npc.Ammos.Select(a => a.AmmoMagazine));
+            Assert.True(npc.HardPoint.Loading.AllowAnyAmmmo && npc.HardPoint.Loading.AllowAnyAmmmoDefault);
+            Assert.Equal(30, npc.HardPoint.Loading.ShotsInBurst);
+            Assert.False(Defs.ByMount("LargeInteriorTurret").HardPoint.Loading.AllowAnyAmmmoDefault);
         }
 
         [Fact]
