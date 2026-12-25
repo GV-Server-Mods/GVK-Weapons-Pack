@@ -1,0 +1,143 @@
+# Hub GVK-Settings#761: 155 AP beats 155 HE against Heavy Armor, and the HE blast reaches past the first two blocks.
+# One shell each from a fixed 155mm Cannon into a slab 50 m ahead: 3x3x3 on a large grid, 3x3x12 on a small grid.
+# HE takes Armor.Heavy 0.5; SkipBlocksForAOE keeps the blast's own blocks out of MaxObjectsHit 1 (WeaponCore
+# SessionDamageMgr.cs:1149). Without it HE breaks 2 blocks at most: 5,000 on large Light Armor, 200 on small.
+# Names: ap/he, l/s for the grid size, h/l for Heavy or Light Armor. WC_PickAmmo 0 is AP, 1 is HE.
+set world GameMode=Survival EnvironmentDamageMultiplier=0
+set player dmgmod=0 helmet=true oxygen=1 energy=1
+build gaplh LargeBlockBatteryBlock LargeBlockLargeCalibreGun at=here+-70,10,-20
+build taplh LargeHeavyBlockArmorBlock@-1,-1,0 LargeHeavyBlockArmorBlock@-1,0,0 LargeHeavyBlockArmorBlock@-1,1,0 LargeHeavyBlockArmorBlock@0,-1,0 LargeHeavyBlockArmorBlock@0,0,0 LargeHeavyBlockArmorBlock@0,1,0 LargeHeavyBlockArmorBlock@1,-1,0 LargeHeavyBlockArmorBlock@1,0,0 LargeHeavyBlockArmorBlock@1,1,0 LargeHeavyBlockArmorBlock@-1,-1,-1 LargeHeavyBlockArmorBlock@-1,0,-1 LargeHeavyBlockArmorBlock@-1,1,-1 LargeHeavyBlockArmorBlock@0,-1,-1 LargeHeavyBlockArmorBlock@0,0,-1 LargeHeavyBlockArmorBlock@0,1,-1 LargeHeavyBlockArmorBlock@1,-1,-1 LargeHeavyBlockArmorBlock@1,0,-1 LargeHeavyBlockArmorBlock@1,1,-1 LargeHeavyBlockArmorBlock@-1,-1,-2 LargeHeavyBlockArmorBlock@-1,0,-2 LargeHeavyBlockArmorBlock@-1,1,-2 LargeHeavyBlockArmorBlock@0,-1,-2 LargeHeavyBlockArmorBlock@0,0,-2 LargeHeavyBlockArmorBlock@0,1,-2 LargeHeavyBlockArmorBlock@1,-1,-2 LargeHeavyBlockArmorBlock@1,0,-2 LargeHeavyBlockArmorBlock@1,1,-2 at=gaplh/LargeCalibreGun+0,0,-50 noplate
+wait 3
+set gaplh/LargeCalibreGun WC_PickAmmo=0
+wait 2
+set gaplh/LargeCalibreGun item:AmmoMagazine/LargeCalibreAmmo=1
+until gaplh/LargeCalibreGun detail~"155 AP" within=15
+wait 3
+expect taplh blocks=27
+set taplh dmg=0
+set gaplh/LargeCalibreGun shots=0
+set gaplh/LargeCalibreGun fire=on
+until gaplh/LargeCalibreGun shots>=1 within=15
+wait 3
+set gaplh/LargeCalibreGun fire=off
+took taplh 17900 18100
+expect taplh blocks<=26 blocks>=26
+build ghelh LargeBlockBatteryBlock LargeBlockLargeCalibreGun at=here+-50,10,-20
+build thelh LargeHeavyBlockArmorBlock@-1,-1,0 LargeHeavyBlockArmorBlock@-1,0,0 LargeHeavyBlockArmorBlock@-1,1,0 LargeHeavyBlockArmorBlock@0,-1,0 LargeHeavyBlockArmorBlock@0,0,0 LargeHeavyBlockArmorBlock@0,1,0 LargeHeavyBlockArmorBlock@1,-1,0 LargeHeavyBlockArmorBlock@1,0,0 LargeHeavyBlockArmorBlock@1,1,0 LargeHeavyBlockArmorBlock@-1,-1,-1 LargeHeavyBlockArmorBlock@-1,0,-1 LargeHeavyBlockArmorBlock@-1,1,-1 LargeHeavyBlockArmorBlock@0,-1,-1 LargeHeavyBlockArmorBlock@0,0,-1 LargeHeavyBlockArmorBlock@0,1,-1 LargeHeavyBlockArmorBlock@1,-1,-1 LargeHeavyBlockArmorBlock@1,0,-1 LargeHeavyBlockArmorBlock@1,1,-1 LargeHeavyBlockArmorBlock@-1,-1,-2 LargeHeavyBlockArmorBlock@-1,0,-2 LargeHeavyBlockArmorBlock@-1,1,-2 LargeHeavyBlockArmorBlock@0,-1,-2 LargeHeavyBlockArmorBlock@0,0,-2 LargeHeavyBlockArmorBlock@0,1,-2 LargeHeavyBlockArmorBlock@1,-1,-2 LargeHeavyBlockArmorBlock@1,0,-2 LargeHeavyBlockArmorBlock@1,1,-2 at=ghelh/LargeCalibreGun+0,0,-50 noplate
+wait 3
+set ghelh/LargeCalibreGun WC_PickAmmo=1
+wait 2
+set ghelh/LargeCalibreGun item:AmmoMagazine/LargeCalibreAmmo=1
+until ghelh/LargeCalibreGun detail~"155 HE" within=15
+wait 3
+expect thelh blocks=27
+set thelh dmg=0
+set ghelh/LargeCalibreGun shots=0
+set ghelh/LargeCalibreGun fire=on
+until ghelh/LargeCalibreGun shots>=1 within=15
+wait 3
+set ghelh/LargeCalibreGun fire=off
+took thelh 5900 6100
+expect thelh blocks<=27 blocks>=27
+build gapll LargeBlockBatteryBlock LargeBlockLargeCalibreGun at=here+-30,10,-20
+build tapll LargeBlockArmorBlock@-1,-1,0 LargeBlockArmorBlock@-1,0,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,-1,0 LargeBlockArmorBlock@0,0,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,-1,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@-1,-1,-1 LargeBlockArmorBlock@-1,0,-1 LargeBlockArmorBlock@-1,1,-1 LargeBlockArmorBlock@0,-1,-1 LargeBlockArmorBlock@0,0,-1 LargeBlockArmorBlock@0,1,-1 LargeBlockArmorBlock@1,-1,-1 LargeBlockArmorBlock@1,0,-1 LargeBlockArmorBlock@1,1,-1 LargeBlockArmorBlock@-1,-1,-2 LargeBlockArmorBlock@-1,0,-2 LargeBlockArmorBlock@-1,1,-2 LargeBlockArmorBlock@0,-1,-2 LargeBlockArmorBlock@0,0,-2 LargeBlockArmorBlock@0,1,-2 LargeBlockArmorBlock@1,-1,-2 LargeBlockArmorBlock@1,0,-2 LargeBlockArmorBlock@1,1,-2 at=gapll/LargeCalibreGun+0,0,-50 noplate
+wait 3
+set gapll/LargeCalibreGun WC_PickAmmo=0
+wait 2
+set gapll/LargeCalibreGun item:AmmoMagazine/LargeCalibreAmmo=1
+until gapll/LargeCalibreGun detail~"155 AP" within=15
+wait 3
+expect tapll blocks=27
+set tapll dmg=0
+set gapll/LargeCalibreGun shots=0
+set gapll/LargeCalibreGun fire=on
+until gapll/LargeCalibreGun shots>=1 within=15
+wait 3
+set gapll/LargeCalibreGun fire=off
+took tapll 2900 3100
+expect tapll blocks<=26 blocks>=26
+build ghell LargeBlockBatteryBlock LargeBlockLargeCalibreGun at=here+-10,10,-20
+build thell LargeBlockArmorBlock@-1,-1,0 LargeBlockArmorBlock@-1,0,0 LargeBlockArmorBlock@-1,1,0 LargeBlockArmorBlock@0,-1,0 LargeBlockArmorBlock@0,0,0 LargeBlockArmorBlock@0,1,0 LargeBlockArmorBlock@1,-1,0 LargeBlockArmorBlock@1,0,0 LargeBlockArmorBlock@1,1,0 LargeBlockArmorBlock@-1,-1,-1 LargeBlockArmorBlock@-1,0,-1 LargeBlockArmorBlock@-1,1,-1 LargeBlockArmorBlock@0,-1,-1 LargeBlockArmorBlock@0,0,-1 LargeBlockArmorBlock@0,1,-1 LargeBlockArmorBlock@1,-1,-1 LargeBlockArmorBlock@1,0,-1 LargeBlockArmorBlock@1,1,-1 LargeBlockArmorBlock@-1,-1,-2 LargeBlockArmorBlock@-1,0,-2 LargeBlockArmorBlock@-1,1,-2 LargeBlockArmorBlock@0,-1,-2 LargeBlockArmorBlock@0,0,-2 LargeBlockArmorBlock@0,1,-2 LargeBlockArmorBlock@1,-1,-2 LargeBlockArmorBlock@1,0,-2 LargeBlockArmorBlock@1,1,-2 at=ghell/LargeCalibreGun+0,0,-50 noplate
+wait 3
+set ghell/LargeCalibreGun WC_PickAmmo=1
+wait 2
+set ghell/LargeCalibreGun item:AmmoMagazine/LargeCalibreAmmo=1
+until ghell/LargeCalibreGun detail~"155 HE" within=15
+wait 3
+expect thell blocks=27
+set thell dmg=0
+set ghell/LargeCalibreGun shots=0
+set ghell/LargeCalibreGun fire=on
+until ghell/LargeCalibreGun shots>=1 within=15
+wait 3
+set ghell/LargeCalibreGun fire=off
+took thell 8400 8600
+expect thell blocks<=24 blocks>=24
+build gapsh LargeBlockBatteryBlock LargeBlockLargeCalibreGun at=here+10,10,-20
+build tapsh SmallHeavyBlockArmorBlock@-1,-1,0 SmallHeavyBlockArmorBlock@-1,0,0 SmallHeavyBlockArmorBlock@-1,1,0 SmallHeavyBlockArmorBlock@0,-1,0 SmallHeavyBlockArmorBlock@0,0,0 SmallHeavyBlockArmorBlock@0,1,0 SmallHeavyBlockArmorBlock@1,-1,0 SmallHeavyBlockArmorBlock@1,0,0 SmallHeavyBlockArmorBlock@1,1,0 SmallHeavyBlockArmorBlock@-1,-1,-1 SmallHeavyBlockArmorBlock@-1,0,-1 SmallHeavyBlockArmorBlock@-1,1,-1 SmallHeavyBlockArmorBlock@0,-1,-1 SmallHeavyBlockArmorBlock@0,0,-1 SmallHeavyBlockArmorBlock@0,1,-1 SmallHeavyBlockArmorBlock@1,-1,-1 SmallHeavyBlockArmorBlock@1,0,-1 SmallHeavyBlockArmorBlock@1,1,-1 SmallHeavyBlockArmorBlock@-1,-1,-2 SmallHeavyBlockArmorBlock@-1,0,-2 SmallHeavyBlockArmorBlock@-1,1,-2 SmallHeavyBlockArmorBlock@0,-1,-2 SmallHeavyBlockArmorBlock@0,0,-2 SmallHeavyBlockArmorBlock@0,1,-2 SmallHeavyBlockArmorBlock@1,-1,-2 SmallHeavyBlockArmorBlock@1,0,-2 SmallHeavyBlockArmorBlock@1,1,-2 SmallHeavyBlockArmorBlock@-1,-1,-3 SmallHeavyBlockArmorBlock@-1,0,-3 SmallHeavyBlockArmorBlock@-1,1,-3 SmallHeavyBlockArmorBlock@0,-1,-3 SmallHeavyBlockArmorBlock@0,0,-3 SmallHeavyBlockArmorBlock@0,1,-3 SmallHeavyBlockArmorBlock@1,-1,-3 SmallHeavyBlockArmorBlock@1,0,-3 SmallHeavyBlockArmorBlock@1,1,-3 SmallHeavyBlockArmorBlock@-1,-1,-4 SmallHeavyBlockArmorBlock@-1,0,-4 SmallHeavyBlockArmorBlock@-1,1,-4 SmallHeavyBlockArmorBlock@0,-1,-4 SmallHeavyBlockArmorBlock@0,0,-4 SmallHeavyBlockArmorBlock@0,1,-4 SmallHeavyBlockArmorBlock@1,-1,-4 SmallHeavyBlockArmorBlock@1,0,-4 SmallHeavyBlockArmorBlock@1,1,-4 SmallHeavyBlockArmorBlock@-1,-1,-5 SmallHeavyBlockArmorBlock@-1,0,-5 SmallHeavyBlockArmorBlock@-1,1,-5 SmallHeavyBlockArmorBlock@0,-1,-5 SmallHeavyBlockArmorBlock@0,0,-5 SmallHeavyBlockArmorBlock@0,1,-5 SmallHeavyBlockArmorBlock@1,-1,-5 SmallHeavyBlockArmorBlock@1,0,-5 SmallHeavyBlockArmorBlock@1,1,-5 SmallHeavyBlockArmorBlock@-1,-1,-6 SmallHeavyBlockArmorBlock@-1,0,-6 SmallHeavyBlockArmorBlock@-1,1,-6 SmallHeavyBlockArmorBlock@0,-1,-6 SmallHeavyBlockArmorBlock@0,0,-6 SmallHeavyBlockArmorBlock@0,1,-6 SmallHeavyBlockArmorBlock@1,-1,-6 SmallHeavyBlockArmorBlock@1,0,-6 SmallHeavyBlockArmorBlock@1,1,-6 SmallHeavyBlockArmorBlock@-1,-1,-7 SmallHeavyBlockArmorBlock@-1,0,-7 SmallHeavyBlockArmorBlock@-1,1,-7 SmallHeavyBlockArmorBlock@0,-1,-7 SmallHeavyBlockArmorBlock@0,0,-7 SmallHeavyBlockArmorBlock@0,1,-7 SmallHeavyBlockArmorBlock@1,-1,-7 SmallHeavyBlockArmorBlock@1,0,-7 SmallHeavyBlockArmorBlock@1,1,-7 SmallHeavyBlockArmorBlock@-1,-1,-8 SmallHeavyBlockArmorBlock@-1,0,-8 SmallHeavyBlockArmorBlock@-1,1,-8 SmallHeavyBlockArmorBlock@0,-1,-8 SmallHeavyBlockArmorBlock@0,0,-8 SmallHeavyBlockArmorBlock@0,1,-8 SmallHeavyBlockArmorBlock@1,-1,-8 SmallHeavyBlockArmorBlock@1,0,-8 SmallHeavyBlockArmorBlock@1,1,-8 SmallHeavyBlockArmorBlock@-1,-1,-9 SmallHeavyBlockArmorBlock@-1,0,-9 SmallHeavyBlockArmorBlock@-1,1,-9 SmallHeavyBlockArmorBlock@0,-1,-9 SmallHeavyBlockArmorBlock@0,0,-9 SmallHeavyBlockArmorBlock@0,1,-9 SmallHeavyBlockArmorBlock@1,-1,-9 SmallHeavyBlockArmorBlock@1,0,-9 SmallHeavyBlockArmorBlock@1,1,-9 SmallHeavyBlockArmorBlock@-1,-1,-10 SmallHeavyBlockArmorBlock@-1,0,-10 SmallHeavyBlockArmorBlock@-1,1,-10 SmallHeavyBlockArmorBlock@0,-1,-10 SmallHeavyBlockArmorBlock@0,0,-10 SmallHeavyBlockArmorBlock@0,1,-10 SmallHeavyBlockArmorBlock@1,-1,-10 SmallHeavyBlockArmorBlock@1,0,-10 SmallHeavyBlockArmorBlock@1,1,-10 SmallHeavyBlockArmorBlock@-1,-1,-11 SmallHeavyBlockArmorBlock@-1,0,-11 SmallHeavyBlockArmorBlock@-1,1,-11 SmallHeavyBlockArmorBlock@0,-1,-11 SmallHeavyBlockArmorBlock@0,0,-11 SmallHeavyBlockArmorBlock@0,1,-11 SmallHeavyBlockArmorBlock@1,-1,-11 SmallHeavyBlockArmorBlock@1,0,-11 SmallHeavyBlockArmorBlock@1,1,-11 at=gapsh/LargeCalibreGun+0,0,-50 noplate
+wait 3
+set gapsh/LargeCalibreGun WC_PickAmmo=0
+wait 2
+set gapsh/LargeCalibreGun item:AmmoMagazine/LargeCalibreAmmo=1
+until gapsh/LargeCalibreGun detail~"155 AP" within=15
+wait 3
+expect tapsh blocks=108
+set tapsh dmg=0
+set gapsh/LargeCalibreGun shots=0
+set gapsh/LargeCalibreGun fire=on
+until gapsh/LargeCalibreGun shots>=1 within=15
+wait 3
+set gapsh/LargeCalibreGun fire=off
+took tapsh 6600 6800
+expect tapsh blocks<=96 blocks>=96
+build ghesh LargeBlockBatteryBlock LargeBlockLargeCalibreGun at=here+30,10,-20
+build thesh SmallHeavyBlockArmorBlock@-1,-1,0 SmallHeavyBlockArmorBlock@-1,0,0 SmallHeavyBlockArmorBlock@-1,1,0 SmallHeavyBlockArmorBlock@0,-1,0 SmallHeavyBlockArmorBlock@0,0,0 SmallHeavyBlockArmorBlock@0,1,0 SmallHeavyBlockArmorBlock@1,-1,0 SmallHeavyBlockArmorBlock@1,0,0 SmallHeavyBlockArmorBlock@1,1,0 SmallHeavyBlockArmorBlock@-1,-1,-1 SmallHeavyBlockArmorBlock@-1,0,-1 SmallHeavyBlockArmorBlock@-1,1,-1 SmallHeavyBlockArmorBlock@0,-1,-1 SmallHeavyBlockArmorBlock@0,0,-1 SmallHeavyBlockArmorBlock@0,1,-1 SmallHeavyBlockArmorBlock@1,-1,-1 SmallHeavyBlockArmorBlock@1,0,-1 SmallHeavyBlockArmorBlock@1,1,-1 SmallHeavyBlockArmorBlock@-1,-1,-2 SmallHeavyBlockArmorBlock@-1,0,-2 SmallHeavyBlockArmorBlock@-1,1,-2 SmallHeavyBlockArmorBlock@0,-1,-2 SmallHeavyBlockArmorBlock@0,0,-2 SmallHeavyBlockArmorBlock@0,1,-2 SmallHeavyBlockArmorBlock@1,-1,-2 SmallHeavyBlockArmorBlock@1,0,-2 SmallHeavyBlockArmorBlock@1,1,-2 SmallHeavyBlockArmorBlock@-1,-1,-3 SmallHeavyBlockArmorBlock@-1,0,-3 SmallHeavyBlockArmorBlock@-1,1,-3 SmallHeavyBlockArmorBlock@0,-1,-3 SmallHeavyBlockArmorBlock@0,0,-3 SmallHeavyBlockArmorBlock@0,1,-3 SmallHeavyBlockArmorBlock@1,-1,-3 SmallHeavyBlockArmorBlock@1,0,-3 SmallHeavyBlockArmorBlock@1,1,-3 SmallHeavyBlockArmorBlock@-1,-1,-4 SmallHeavyBlockArmorBlock@-1,0,-4 SmallHeavyBlockArmorBlock@-1,1,-4 SmallHeavyBlockArmorBlock@0,-1,-4 SmallHeavyBlockArmorBlock@0,0,-4 SmallHeavyBlockArmorBlock@0,1,-4 SmallHeavyBlockArmorBlock@1,-1,-4 SmallHeavyBlockArmorBlock@1,0,-4 SmallHeavyBlockArmorBlock@1,1,-4 SmallHeavyBlockArmorBlock@-1,-1,-5 SmallHeavyBlockArmorBlock@-1,0,-5 SmallHeavyBlockArmorBlock@-1,1,-5 SmallHeavyBlockArmorBlock@0,-1,-5 SmallHeavyBlockArmorBlock@0,0,-5 SmallHeavyBlockArmorBlock@0,1,-5 SmallHeavyBlockArmorBlock@1,-1,-5 SmallHeavyBlockArmorBlock@1,0,-5 SmallHeavyBlockArmorBlock@1,1,-5 SmallHeavyBlockArmorBlock@-1,-1,-6 SmallHeavyBlockArmorBlock@-1,0,-6 SmallHeavyBlockArmorBlock@-1,1,-6 SmallHeavyBlockArmorBlock@0,-1,-6 SmallHeavyBlockArmorBlock@0,0,-6 SmallHeavyBlockArmorBlock@0,1,-6 SmallHeavyBlockArmorBlock@1,-1,-6 SmallHeavyBlockArmorBlock@1,0,-6 SmallHeavyBlockArmorBlock@1,1,-6 SmallHeavyBlockArmorBlock@-1,-1,-7 SmallHeavyBlockArmorBlock@-1,0,-7 SmallHeavyBlockArmorBlock@-1,1,-7 SmallHeavyBlockArmorBlock@0,-1,-7 SmallHeavyBlockArmorBlock@0,0,-7 SmallHeavyBlockArmorBlock@0,1,-7 SmallHeavyBlockArmorBlock@1,-1,-7 SmallHeavyBlockArmorBlock@1,0,-7 SmallHeavyBlockArmorBlock@1,1,-7 SmallHeavyBlockArmorBlock@-1,-1,-8 SmallHeavyBlockArmorBlock@-1,0,-8 SmallHeavyBlockArmorBlock@-1,1,-8 SmallHeavyBlockArmorBlock@0,-1,-8 SmallHeavyBlockArmorBlock@0,0,-8 SmallHeavyBlockArmorBlock@0,1,-8 SmallHeavyBlockArmorBlock@1,-1,-8 SmallHeavyBlockArmorBlock@1,0,-8 SmallHeavyBlockArmorBlock@1,1,-8 SmallHeavyBlockArmorBlock@-1,-1,-9 SmallHeavyBlockArmorBlock@-1,0,-9 SmallHeavyBlockArmorBlock@-1,1,-9 SmallHeavyBlockArmorBlock@0,-1,-9 SmallHeavyBlockArmorBlock@0,0,-9 SmallHeavyBlockArmorBlock@0,1,-9 SmallHeavyBlockArmorBlock@1,-1,-9 SmallHeavyBlockArmorBlock@1,0,-9 SmallHeavyBlockArmorBlock@1,1,-9 SmallHeavyBlockArmorBlock@-1,-1,-10 SmallHeavyBlockArmorBlock@-1,0,-10 SmallHeavyBlockArmorBlock@-1,1,-10 SmallHeavyBlockArmorBlock@0,-1,-10 SmallHeavyBlockArmorBlock@0,0,-10 SmallHeavyBlockArmorBlock@0,1,-10 SmallHeavyBlockArmorBlock@1,-1,-10 SmallHeavyBlockArmorBlock@1,0,-10 SmallHeavyBlockArmorBlock@1,1,-10 SmallHeavyBlockArmorBlock@-1,-1,-11 SmallHeavyBlockArmorBlock@-1,0,-11 SmallHeavyBlockArmorBlock@-1,1,-11 SmallHeavyBlockArmorBlock@0,-1,-11 SmallHeavyBlockArmorBlock@0,0,-11 SmallHeavyBlockArmorBlock@0,1,-11 SmallHeavyBlockArmorBlock@1,-1,-11 SmallHeavyBlockArmorBlock@1,0,-11 SmallHeavyBlockArmorBlock@1,1,-11 at=ghesh/LargeCalibreGun+0,0,-50 noplate
+wait 3
+set ghesh/LargeCalibreGun WC_PickAmmo=1
+wait 2
+set ghesh/LargeCalibreGun item:AmmoMagazine/LargeCalibreAmmo=1
+until ghesh/LargeCalibreGun detail~"155 HE" within=15
+wait 3
+expect thesh blocks=108
+set thesh dmg=0
+set ghesh/LargeCalibreGun shots=0
+set ghesh/LargeCalibreGun fire=on
+until ghesh/LargeCalibreGun shots>=1 within=15
+wait 3
+set ghesh/LargeCalibreGun fire=off
+took thesh 2700 2900
+expect thesh blocks<=103 blocks>=103
+build gapsl LargeBlockBatteryBlock LargeBlockLargeCalibreGun at=here+50,10,-20
+build tapsl SmallBlockArmorBlock@-1,-1,0 SmallBlockArmorBlock@-1,0,0 SmallBlockArmorBlock@-1,1,0 SmallBlockArmorBlock@0,-1,0 SmallBlockArmorBlock@0,0,0 SmallBlockArmorBlock@0,1,0 SmallBlockArmorBlock@1,-1,0 SmallBlockArmorBlock@1,0,0 SmallBlockArmorBlock@1,1,0 SmallBlockArmorBlock@-1,-1,-1 SmallBlockArmorBlock@-1,0,-1 SmallBlockArmorBlock@-1,1,-1 SmallBlockArmorBlock@0,-1,-1 SmallBlockArmorBlock@0,0,-1 SmallBlockArmorBlock@0,1,-1 SmallBlockArmorBlock@1,-1,-1 SmallBlockArmorBlock@1,0,-1 SmallBlockArmorBlock@1,1,-1 SmallBlockArmorBlock@-1,-1,-2 SmallBlockArmorBlock@-1,0,-2 SmallBlockArmorBlock@-1,1,-2 SmallBlockArmorBlock@0,-1,-2 SmallBlockArmorBlock@0,0,-2 SmallBlockArmorBlock@0,1,-2 SmallBlockArmorBlock@1,-1,-2 SmallBlockArmorBlock@1,0,-2 SmallBlockArmorBlock@1,1,-2 SmallBlockArmorBlock@-1,-1,-3 SmallBlockArmorBlock@-1,0,-3 SmallBlockArmorBlock@-1,1,-3 SmallBlockArmorBlock@0,-1,-3 SmallBlockArmorBlock@0,0,-3 SmallBlockArmorBlock@0,1,-3 SmallBlockArmorBlock@1,-1,-3 SmallBlockArmorBlock@1,0,-3 SmallBlockArmorBlock@1,1,-3 SmallBlockArmorBlock@-1,-1,-4 SmallBlockArmorBlock@-1,0,-4 SmallBlockArmorBlock@-1,1,-4 SmallBlockArmorBlock@0,-1,-4 SmallBlockArmorBlock@0,0,-4 SmallBlockArmorBlock@0,1,-4 SmallBlockArmorBlock@1,-1,-4 SmallBlockArmorBlock@1,0,-4 SmallBlockArmorBlock@1,1,-4 SmallBlockArmorBlock@-1,-1,-5 SmallBlockArmorBlock@-1,0,-5 SmallBlockArmorBlock@-1,1,-5 SmallBlockArmorBlock@0,-1,-5 SmallBlockArmorBlock@0,0,-5 SmallBlockArmorBlock@0,1,-5 SmallBlockArmorBlock@1,-1,-5 SmallBlockArmorBlock@1,0,-5 SmallBlockArmorBlock@1,1,-5 SmallBlockArmorBlock@-1,-1,-6 SmallBlockArmorBlock@-1,0,-6 SmallBlockArmorBlock@-1,1,-6 SmallBlockArmorBlock@0,-1,-6 SmallBlockArmorBlock@0,0,-6 SmallBlockArmorBlock@0,1,-6 SmallBlockArmorBlock@1,-1,-6 SmallBlockArmorBlock@1,0,-6 SmallBlockArmorBlock@1,1,-6 SmallBlockArmorBlock@-1,-1,-7 SmallBlockArmorBlock@-1,0,-7 SmallBlockArmorBlock@-1,1,-7 SmallBlockArmorBlock@0,-1,-7 SmallBlockArmorBlock@0,0,-7 SmallBlockArmorBlock@0,1,-7 SmallBlockArmorBlock@1,-1,-7 SmallBlockArmorBlock@1,0,-7 SmallBlockArmorBlock@1,1,-7 SmallBlockArmorBlock@-1,-1,-8 SmallBlockArmorBlock@-1,0,-8 SmallBlockArmorBlock@-1,1,-8 SmallBlockArmorBlock@0,-1,-8 SmallBlockArmorBlock@0,0,-8 SmallBlockArmorBlock@0,1,-8 SmallBlockArmorBlock@1,-1,-8 SmallBlockArmorBlock@1,0,-8 SmallBlockArmorBlock@1,1,-8 SmallBlockArmorBlock@-1,-1,-9 SmallBlockArmorBlock@-1,0,-9 SmallBlockArmorBlock@-1,1,-9 SmallBlockArmorBlock@0,-1,-9 SmallBlockArmorBlock@0,0,-9 SmallBlockArmorBlock@0,1,-9 SmallBlockArmorBlock@1,-1,-9 SmallBlockArmorBlock@1,0,-9 SmallBlockArmorBlock@1,1,-9 SmallBlockArmorBlock@-1,-1,-10 SmallBlockArmorBlock@-1,0,-10 SmallBlockArmorBlock@-1,1,-10 SmallBlockArmorBlock@0,-1,-10 SmallBlockArmorBlock@0,0,-10 SmallBlockArmorBlock@0,1,-10 SmallBlockArmorBlock@1,-1,-10 SmallBlockArmorBlock@1,0,-10 SmallBlockArmorBlock@1,1,-10 SmallBlockArmorBlock@-1,-1,-11 SmallBlockArmorBlock@-1,0,-11 SmallBlockArmorBlock@-1,1,-11 SmallBlockArmorBlock@0,-1,-11 SmallBlockArmorBlock@0,0,-11 SmallBlockArmorBlock@0,1,-11 SmallBlockArmorBlock@1,-1,-11 SmallBlockArmorBlock@1,0,-11 SmallBlockArmorBlock@1,1,-11 at=gapsl/LargeCalibreGun+0,0,-50 noplate
+wait 3
+set gapsl/LargeCalibreGun WC_PickAmmo=0
+wait 2
+set gapsl/LargeCalibreGun item:AmmoMagazine/LargeCalibreAmmo=1
+until gapsl/LargeCalibreGun detail~"155 AP" within=15
+wait 3
+expect tapsl blocks=108
+set tapsl dmg=0
+set gapsl/LargeCalibreGun shots=0
+set gapsl/LargeCalibreGun fire=on
+until gapsl/LargeCalibreGun shots>=1 within=15
+wait 3
+set gapsl/LargeCalibreGun fire=off
+took tapsl 1150 1250
+expect tapsl blocks<=96 blocks>=96
+build ghesl LargeBlockBatteryBlock LargeBlockLargeCalibreGun at=here+70,10,-20
+build thesl SmallBlockArmorBlock@-1,-1,0 SmallBlockArmorBlock@-1,0,0 SmallBlockArmorBlock@-1,1,0 SmallBlockArmorBlock@0,-1,0 SmallBlockArmorBlock@0,0,0 SmallBlockArmorBlock@0,1,0 SmallBlockArmorBlock@1,-1,0 SmallBlockArmorBlock@1,0,0 SmallBlockArmorBlock@1,1,0 SmallBlockArmorBlock@-1,-1,-1 SmallBlockArmorBlock@-1,0,-1 SmallBlockArmorBlock@-1,1,-1 SmallBlockArmorBlock@0,-1,-1 SmallBlockArmorBlock@0,0,-1 SmallBlockArmorBlock@0,1,-1 SmallBlockArmorBlock@1,-1,-1 SmallBlockArmorBlock@1,0,-1 SmallBlockArmorBlock@1,1,-1 SmallBlockArmorBlock@-1,-1,-2 SmallBlockArmorBlock@-1,0,-2 SmallBlockArmorBlock@-1,1,-2 SmallBlockArmorBlock@0,-1,-2 SmallBlockArmorBlock@0,0,-2 SmallBlockArmorBlock@0,1,-2 SmallBlockArmorBlock@1,-1,-2 SmallBlockArmorBlock@1,0,-2 SmallBlockArmorBlock@1,1,-2 SmallBlockArmorBlock@-1,-1,-3 SmallBlockArmorBlock@-1,0,-3 SmallBlockArmorBlock@-1,1,-3 SmallBlockArmorBlock@0,-1,-3 SmallBlockArmorBlock@0,0,-3 SmallBlockArmorBlock@0,1,-3 SmallBlockArmorBlock@1,-1,-3 SmallBlockArmorBlock@1,0,-3 SmallBlockArmorBlock@1,1,-3 SmallBlockArmorBlock@-1,-1,-4 SmallBlockArmorBlock@-1,0,-4 SmallBlockArmorBlock@-1,1,-4 SmallBlockArmorBlock@0,-1,-4 SmallBlockArmorBlock@0,0,-4 SmallBlockArmorBlock@0,1,-4 SmallBlockArmorBlock@1,-1,-4 SmallBlockArmorBlock@1,0,-4 SmallBlockArmorBlock@1,1,-4 SmallBlockArmorBlock@-1,-1,-5 SmallBlockArmorBlock@-1,0,-5 SmallBlockArmorBlock@-1,1,-5 SmallBlockArmorBlock@0,-1,-5 SmallBlockArmorBlock@0,0,-5 SmallBlockArmorBlock@0,1,-5 SmallBlockArmorBlock@1,-1,-5 SmallBlockArmorBlock@1,0,-5 SmallBlockArmorBlock@1,1,-5 SmallBlockArmorBlock@-1,-1,-6 SmallBlockArmorBlock@-1,0,-6 SmallBlockArmorBlock@-1,1,-6 SmallBlockArmorBlock@0,-1,-6 SmallBlockArmorBlock@0,0,-6 SmallBlockArmorBlock@0,1,-6 SmallBlockArmorBlock@1,-1,-6 SmallBlockArmorBlock@1,0,-6 SmallBlockArmorBlock@1,1,-6 SmallBlockArmorBlock@-1,-1,-7 SmallBlockArmorBlock@-1,0,-7 SmallBlockArmorBlock@-1,1,-7 SmallBlockArmorBlock@0,-1,-7 SmallBlockArmorBlock@0,0,-7 SmallBlockArmorBlock@0,1,-7 SmallBlockArmorBlock@1,-1,-7 SmallBlockArmorBlock@1,0,-7 SmallBlockArmorBlock@1,1,-7 SmallBlockArmorBlock@-1,-1,-8 SmallBlockArmorBlock@-1,0,-8 SmallBlockArmorBlock@-1,1,-8 SmallBlockArmorBlock@0,-1,-8 SmallBlockArmorBlock@0,0,-8 SmallBlockArmorBlock@0,1,-8 SmallBlockArmorBlock@1,-1,-8 SmallBlockArmorBlock@1,0,-8 SmallBlockArmorBlock@1,1,-8 SmallBlockArmorBlock@-1,-1,-9 SmallBlockArmorBlock@-1,0,-9 SmallBlockArmorBlock@-1,1,-9 SmallBlockArmorBlock@0,-1,-9 SmallBlockArmorBlock@0,0,-9 SmallBlockArmorBlock@0,1,-9 SmallBlockArmorBlock@1,-1,-9 SmallBlockArmorBlock@1,0,-9 SmallBlockArmorBlock@1,1,-9 SmallBlockArmorBlock@-1,-1,-10 SmallBlockArmorBlock@-1,0,-10 SmallBlockArmorBlock@-1,1,-10 SmallBlockArmorBlock@0,-1,-10 SmallBlockArmorBlock@0,0,-10 SmallBlockArmorBlock@0,1,-10 SmallBlockArmorBlock@1,-1,-10 SmallBlockArmorBlock@1,0,-10 SmallBlockArmorBlock@1,1,-10 SmallBlockArmorBlock@-1,-1,-11 SmallBlockArmorBlock@-1,0,-11 SmallBlockArmorBlock@-1,1,-11 SmallBlockArmorBlock@0,-1,-11 SmallBlockArmorBlock@0,0,-11 SmallBlockArmorBlock@0,1,-11 SmallBlockArmorBlock@1,-1,-11 SmallBlockArmorBlock@1,0,-11 SmallBlockArmorBlock@1,1,-11 at=ghesl/LargeCalibreGun+0,0,-50 noplate
+wait 3
+set ghesl/LargeCalibreGun WC_PickAmmo=1
+wait 2
+set ghesl/LargeCalibreGun item:AmmoMagazine/LargeCalibreAmmo=1
+until ghesl/LargeCalibreGun detail~"155 HE" within=15
+wait 3
+expect thesl blocks=108
+set thesl dmg=0
+set ghesl/LargeCalibreGun shots=0
+set ghesl/LargeCalibreGun fire=on
+until ghesl/LargeCalibreGun shots>=1 within=15
+wait 3
+set ghesl/LargeCalibreGun fire=off
+took thesl 4300 4700
+expect thesl blocks<=68 blocks>=0

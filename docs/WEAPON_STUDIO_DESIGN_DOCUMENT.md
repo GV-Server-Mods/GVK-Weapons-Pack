@@ -139,7 +139,7 @@ $$\text{Total Lifetime Damage} = \text{BaseDamage} + \text{AreaOfDamage} + \sum_
 
 #### 4. Target Damage & Multiplier Matrix (`.target-matrix-card`)
 Renders authentic weapon-to-target lethality across 4 key combat target profiles:
-- **Heavy Armor**: Multiplier ($\text{e.g. } 3.0\times\text{ on AP, } 1.0\times\text{ on HE}$), effective shot damage ($\text{e.g. } 18,000\text{ hp vs } 12,000\text{ hp}$), and Magazine Damage. Highlights armor-shredding penetration.
+- **Heavy Armor**: Multiplier ($\text{e.g. } 3.0\times\text{ on AP, } 0.5\times\text{ on HE}$), effective shot damage ($\text{e.g. } 18,000\text{ hp vs } 6,000\text{ hp}$), and Magazine Damage. Highlights armor-shredding penetration.
 - **Light Armor**: Multiplier ($\text{e.g. } 0.5\times\text{ on AP, } 1.0\times\text{ on HE}$), and effective damage. AP's 0.5× here is simply a low Armor Multiplier against Light Armor; **Overpenetration** means the per-block damage cap (`BaseDamageCutoff`, below).
 - **Systems**: Multiplier ($\text{e.g. } 1.0\times\text{ on 155 AP; unset } (-1) \text{ resolves to } 1.0\times$) and effective damage against internal systems (batteries, refineries, thrusters, gyros).
 - **Blast & Splash**: Detonation radius ($\text{e.g. } 4.0\text{m}$), blast damage ($6,000\text{ hp}$), and penetration depth ($4.0\text{m}$ Pooled).
