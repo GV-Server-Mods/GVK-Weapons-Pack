@@ -39,6 +39,10 @@ namespace Scripts
 {
     partial class Parts
     {
+        // A hit ends the trail where the round would be at the end of that tick, up to 50 m on: starting it half a tick back splits the miss.
+        private AdvBillboardsDef Railgun50mmTrail(string[] start, int wait = 0) =>
+            SoftTrail(start: start, every: 1, flight: 70, fade: 50, color: Color(red: 22, green: 32, blue: 50, alpha: 1), width: 0.25f, back: 25, wait: wait);
+
         private AmmoDef SmallRailgunAmmo => new AmmoDef
         {
             AmmoMagazine = "SmallRailgunAmmo",
@@ -128,18 +132,8 @@ namespace Scripts
                         Color = Color(red: 22, green: 32, blue: 50, alpha: 1),
                         Textures = new[] {"WeaponLaser",},
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-						Textures = new[] {"WeaponTrail",},
-                        DecayTime = 50,
-                        Color = Color(red: 22, green: 32, blue: 50, alpha: 1),
-                        Back = false,
-                        CustomWidth = 0.25f,
-                        UseWidthVariance = true,
-                        UseColorFade = true,
-                    },
                 },
+                AdvancedLines = Railgun50mmTrail(RailStart),
             },
 			AmmoAudio = new AmmoAudioDef 
 			{
@@ -297,18 +291,8 @@ namespace Scripts
                         Color = Color(red: 22, green: 32, blue: 50, alpha: 1),
                         Textures = new[] {"WeaponLaser",},
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[] {"WeaponLaser",},
-                        DecayTime = 50,
-                        Color = Color(red: 22, green: 32, blue: 50, alpha: 1),
-                        Back = false,
-                        CustomWidth = 0.25f,
-                        UseWidthVariance = true,
-                        UseColorFade = true,
-                    },
                 },
+                AdvancedLines = Railgun50mmTrail(FastStart, wait: 2),
             },
 			AmmoAudio = new AmmoAudioDef 
 			{
@@ -329,6 +313,7 @@ namespace Scripts
             {
                 var ammo = SmallRailgunAmmo;
                 ammo.AmmoRound = "SmallRailgunAmmo_NPC_Fragment1";
+                ammo.AmmoGraphics.AdvancedLines = Railgun50mmTrail(FastStart, wait: 1); // a fragment stands still for its first tick
 				ammo.AmmoMagazine = "Energy";
 				ammo.HardPointUsable = false;
                 return ammo;
@@ -426,18 +411,8 @@ namespace Scripts
                         VisualFadeEnd = 0,
                         Textures = new[] {"WeaponLaser",},
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[] {"WeaponLaser",},
-                        DecayTime = 50,
-                        Color = Color(red: 11, green: 16, blue: 25, alpha: 1),
-                        Back = false,
-                        CustomWidth = 0.25f,
-                        UseWidthVariance = true,
-                        UseColorFade = true,
-                    },
                 },
+                AdvancedLines = SoftTrail(start: RailStart, every: 1, flight: 105, fade: 50, color: Color(red: 11, green: 16, blue: 25, alpha: 1), width: 0.25f, back: 17),
             },
             AmmoAudio = new AmmoAudioDef 
 			{

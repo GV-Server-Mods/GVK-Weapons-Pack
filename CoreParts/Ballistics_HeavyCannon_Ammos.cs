@@ -149,16 +149,8 @@ namespace Scripts
                         Color = Color(red: 60, green: 10, blue: 12, alpha: 1),
                         Textures = new[] {"MD_BallisticTracer",},
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-						Textures = new[] {"WeaponTrail",},
-                        DecayTime = 120,
-                        Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
-						CustomWidth = 1.5f,
-                        UseColorFade = true,
-                    },
                 },
+                AdvancedLines = SoftTrail(start: FastStart, every: 4, flight: 450, fade: 120, color: Color(red: 1, green: 1, blue: 1, alpha: 1), width: 1.5f, near: 0.5f, back: 2),
             },
 			AmmoAudio = new AmmoAudioDef 
 			{

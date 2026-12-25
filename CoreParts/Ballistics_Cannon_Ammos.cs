@@ -39,6 +39,9 @@ namespace Scripts
 {
     partial class Parts
     {
+        private AdvBillboardsDef Cannon155Trail(int fade, int wait = 0) =>
+            SoftTrail(start: FastStart, every: 2, flight: 250, fade: fade, color: Color(red: 0.5f, green: 0.5f, blue: 0.5f, alpha: 0.5f), width: 0.45f, near: 0.2f, back: 1, wait: wait);
+
         private AmmoDef LargeCalibreAmmo => new AmmoDef
         {
             AmmoMagazine = "LargeCalibreAmmo",
@@ -137,18 +140,8 @@ namespace Scripts
                         Color = Color(red: 40, green: 40, blue: 32, alpha: 1),
                         Textures = new[] {"AryxBallisticTracer",},
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-						Textures = new[] {"WeaponTrail",},
-                        DecayTime = 40,
-                        Color = Color(red: 0.5f, green: 0.5f, blue: 0.5f, alpha: 0.5f),
-                        Back = false,
-                        CustomWidth = 0,
-                        UseWidthVariance = true,
-                        UseColorFade = true,
-                    },
                 },
+                AdvancedLines = Cannon155Trail(fade: 40),
             },
             AmmoAudio = new AmmoAudioDef 
 			{
@@ -196,8 +189,7 @@ namespace Scripts
 				ammo.AmmoGraphics.Particles.Ammo.Name = "MD_BulletGlowMedRed";
 				ammo.AmmoGraphics.Particles.Hit.Name = "MD_155HE_Hit";
 				ammo.AmmoGraphics.Lines.Tracer.Color = Color(red: 60, green: 20, blue: 5, alpha: 1);
-				ammo.AmmoGraphics.Lines.Trail.Textures = new[] { "WeaponLaser" };
-				ammo.AmmoGraphics.Lines.Trail.DecayTime = 60;
+				ammo.AmmoGraphics.AdvancedLines = Cannon155Trail(fade: 60);
 				return ammo;
 			}
 		}
@@ -271,7 +263,7 @@ namespace Scripts
 				};
 				ammo.AmmoGraphics.Particles.Ammo.Name = "MD_BulletGlowMedRed";
 				ammo.AmmoGraphics.Lines.Tracer.Color = Color(red: 60, green: 20, blue: 5, alpha: 10);
-				ammo.AmmoGraphics.Lines.Trail.Textures = new[] { "WeaponLaser" };
+				ammo.AmmoGraphics.AdvancedLines = Cannon155Trail(fade: 40, wait: 1); // empty until the fragment takes over, two ticks after the shot
 				return ammo;
 			}
 		}

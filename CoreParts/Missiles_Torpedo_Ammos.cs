@@ -333,11 +333,11 @@ namespace Scripts
                             Color = Color(red: 0.2f, green: 0.5f, blue: 1f, alpha: 0.6f),
                             FactionColor = DontUse,
                             BlendType = Standard,
-                            Materials = new[] { "WeaponTrail", },
+                            Materials = FadeIn(SlowStart, every: 4, flight: 3600),
                             Width = 1f,
                             WidthFade = false,
                             ColorFade = true,
-                            DelayBetweenSpawns = 1,
+                            DelayBetweenSpawns = 3, // it leaves slowly: at 1 the fade-in would be only 1 m long
                             TimeRendered = 300,
                         },
                     },

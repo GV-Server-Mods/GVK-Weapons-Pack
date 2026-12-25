@@ -278,7 +278,7 @@ namespace Scripts
                             Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 0.75f),
                             FactionColor = DontUse,
                             BlendType = Standard,
-                            Materials = new[] { "WeaponTrail", },
+                            Materials = FadeIn(FastStart, every: 2, flight: 90),
                             Width = 1f,
                             WidthFade = false,
                             ColorFade = true,
