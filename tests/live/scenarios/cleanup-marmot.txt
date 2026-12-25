@@ -1,5 +1,5 @@
 # Runbook G11 (hub GVK-Settings#845): CoreParts cleanup (GVK_Weapons f92dcd6..6d4822e).
-# The Falcon Drone Bay launches its three Offense Falcon V2 drones at a locked large grid 600 m away.
+# The Burrow Drone Bay launches its three Offense Marmot V2 drones at a locked large grid 600 m away.
 set player rep:SPRT=-1000
 build gun LargeBlockBatteryBlock ARYX_Small_Sidekick_Hangar at=here
 set gun owner=player:None

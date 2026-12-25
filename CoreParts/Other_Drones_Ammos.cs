@@ -44,7 +44,7 @@ namespace Scripts
 		private AmmoDef Others_Drone_Offense_Advanced => new AmmoDef
 		{
 			AmmoMagazine = "Others_Drone_Falcon",
-			AmmoRound = "Offense Falcon V2",
+			AmmoRound = "Offense Marmot V2",
 			BaseDamage = 1f,
 			Mass = 500f,
 			Health = 200f,
@@ -55,12 +55,12 @@ namespace Scripts
 			Sync = Common_Ammos_Synchronize_Full,
 			Fragment = new FragmentDef
 			{
-				AmmoRound = "Others_Drone_Gunship",
+				AmmoRound = "AutocannonClip_Drone",
 				Fragments = 1,
 				Degrees = 4,
 				Reverse = false,
 				DropVelocity = false,
-				Offset = 0f,
+				Offset = 1.645f, // the muzzle
 				Radial = 0f,
 				MaxChildren = 0,
 				IgnoreArming = true,
@@ -68,16 +68,16 @@ namespace Scripts
 				TimedSpawns = new TimedSpawnDef
 				{
 					Enable = true,
-					Interval = 6,
+					Interval = 2,
 					StartTime = 0,
-					MaxSpawns = 260,
+					MaxSpawns = 650,
 					Proximity = 1000,
 					ParentDies = false,
 					PointAtTarget = true,
 					PointType = Lead,
 					DirectAimCone = 180f,
-					GroupSize = 10,
-					GroupDelay = 180,
+					GroupSize = 25,
+					GroupDelay = 171,
 				},
 			},
 			AreaOfDamage = new AreaOfDamageDef
@@ -156,7 +156,7 @@ namespace Scripts
 
 						Start1Value = 1,
 						Start2Value = 0,
-						End1Value = 250,
+						End1Value = 625,
 						End2Value = 3500,
 						End3Value = 720,
 						End4Value = 0,
@@ -215,7 +215,7 @@ namespace Scripts
 			},
 			AmmoGraphics = new GraphicDef
 			{
-				ModelName = "\\Models\\AWE_Drones\\ARYX_SidekickDrone.mwm",
+				ModelName = "\\Models\\GVK_MarmotDrone\\GVK_MarmotDrone.mwm",
 				VisualProbability = 1f,
 				ShieldHitDraw = true,
 				Particles = new AmmoParticleDef
@@ -224,7 +224,7 @@ namespace Scripts
 					{
 						Name = "MDB_Drone_Thruster",
 						Color = Color(red: 25, green: 25, blue: 25, alpha: 1),
-						Offset = Vector(x: 0, y: 0, z: 1.65f),
+						Offset = Vector(x: 0, y: 0.42f, z: 2.43f),
 						Extras = new ParticleOptionDef
 						{
 							Scale = 1f,
@@ -282,7 +282,7 @@ namespace Scripts
 		private AmmoDef Others_Drone_Defense_Main => new AmmoDef
 		{
 			AmmoMagazine = "Others_Drone_Falcon",
-			AmmoRound = "Defense Falcon Mode", 
+			AmmoRound = "Defense Marmot Mode", 
 			BaseDamage = 1f,
 			Mass = 500f,
 			Health = 200f,
@@ -293,12 +293,12 @@ namespace Scripts
 			Sync = Common_Ammos_Synchronize_Full,
 			Fragment = new FragmentDef
 			{
-				AmmoRound = "Others_Drone_Gunship",
+				AmmoRound = "AutocannonClip_Drone",
 				Fragments = 1,
 				Degrees = 4,
 				Reverse = false,
 				DropVelocity = false,
-				Offset = 0f,
+				Offset = 1.645f, // the muzzle
 				Radial = 0f,
 				MaxChildren = 0,
 				IgnoreArming = true,
@@ -306,16 +306,16 @@ namespace Scripts
 				TimedSpawns = new TimedSpawnDef
 				{
 					Enable = true,
-					Interval = 6,
+					Interval = 2,
 					StartTime = 0,
-					MaxSpawns = 5000,
+					MaxSpawns = 12500,
 					Proximity = 3000,
 					ParentDies = false,
 					PointAtTarget = true,
 					PointType = Lead,
 					DirectAimCone = 180f,
-					GroupSize = 10,
-					GroupDelay = 120,
+					GroupSize = 25,
+					GroupDelay = 111,
 				},
 			},
 			AreaOfDamage = new AreaOfDamageDef
@@ -453,7 +453,7 @@ namespace Scripts
 			},
 			AmmoGraphics = new GraphicDef
 			{
-				ModelName = "\\Models\\AWE_Drones\\ARYX_SidekickDrone.mwm",
+				ModelName = "\\Models\\GVK_MarmotDrone\\GVK_MarmotDrone.mwm",
 				VisualProbability = 1f,
 				ShieldHitDraw = true,
 				Particles = new AmmoParticleDef
@@ -462,7 +462,7 @@ namespace Scripts
 					{
 						Name = "MDB_Drone_Thruster",
 						Color = Color(red: 25, green: 25, blue: 25, alpha: 1),
-						Offset = Vector(x: 0, y: 0, z: 1.65f),
+						Offset = Vector(x: 0, y: 0.42f, z: 2.43f),
 						Extras = new ParticleOptionDef
 						{
 							Scale = 1f,

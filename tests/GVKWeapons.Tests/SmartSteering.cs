@@ -20,8 +20,8 @@ namespace GVKWeapons.Tests
             { "Griffin HE Straight", 90 },
             { "Griffin HE Handheld", 90 },
             { "Torpedo_Heavy", 90 },          // Harpoon HE
-            { "Offense Falcon V2", 150 },
-            { "Defense Falcon Mode", 150 },
+            { "Offense Marmot V2", 150 },
+            { "Defense Marmot Mode", 150 },
         };
 
         [Theory, MemberData(nameof(Rounds))]

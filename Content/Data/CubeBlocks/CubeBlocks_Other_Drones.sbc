@@ -7,18 +7,23 @@
 				<TypeId>ConveyorSorter</TypeId>
 				<SubtypeId>ARYX_Small_Sidekick_Hangar</SubtypeId>
 			</Id>
-			<DisplayName>*Drone* Falcon Drone Bay</DisplayName>
-			<Icon>Textures\GUI\Icons\AryxSmallHangar.dds</Icon>
+			<DisplayName>*Drone* Burrow Drone Bay</DisplayName>
+			<Icon>Textures\GUI\Icons\GVK_BurrowDroneBay.dds</Icon>
 			<Description>A compact hangar bay capable of launching Aryx-brand drones. Drones cannot be recalled, and cannot travel more than 3km away from the launcher grid.
 				OFFENSE = 3 minute flight time. 
 				DEFENSE = 5 minute flight time.
-				[Uses FALCON Drones]
+				[Uses MARMOT Drones]
 			</Description>
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="3" y="1" z="3"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\AWE_Drones\ARYX_Small_Hangar.mwm</Model>
+			<Model>Models\GVK_BurrowDroneBay\GVK_BurrowDroneBay.mwm</Model>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_BurrowDroneBay\GVK_BurrowDroneBay_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.67" File="Models\GVK_BurrowDroneBay\GVK_BurrowDroneBay_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_BurrowDroneBay\GVK_BurrowDroneBay_BS3.mwm"/>
+			</BuildProgressModels>
 			<Components>
 				<Component Subtype="SteelPlate" Count="68"/>
 				<Component Subtype="PrototechCircuitry" Count="1"/>
@@ -65,13 +70,18 @@
 				<TypeId>ConveyorSorter</TypeId>
 				<SubtypeId>ARYX_Small_Sidekick_Hangar_NPC</SubtypeId>
 			</Id>
-			<DisplayName>*NPC-Drone* Falcon Drone Bay</DisplayName>
-			<Icon>Textures\GUI\Icons\AryxSmallHangar.dds</Icon>
+			<DisplayName>*NPC-Drone* Burrow Drone Bay</DisplayName>
+			<Icon>Textures\GUI\Icons\GVK_BurrowDroneBay.dds</Icon>
 			<CubeSize>Large</CubeSize>
 			<BlockTopology>TriangleMesh</BlockTopology>
 			<Size x="3" y="1" z="3"/>
 			<ModelOffset x="0" y="0" z="0"/>
-			<Model>Models\AWE_Drones\ARYX_Small_Hangar.mwm</Model>
+			<Model>Models\GVK_BurrowDroneBay\GVK_BurrowDroneBay.mwm</Model>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\GVK_BurrowDroneBay\GVK_BurrowDroneBay_BS1.mwm"/>
+				<Model BuildPercentUpperBound="0.67" File="Models\GVK_BurrowDroneBay\GVK_BurrowDroneBay_BS2.mwm"/>
+				<Model BuildPercentUpperBound="1.00" File="Models\GVK_BurrowDroneBay\GVK_BurrowDroneBay_BS3.mwm"/>
+			</BuildProgressModels>
 			<Components>
 				<Component Subtype="SteelPlate" Count="68"/>
 				<Component Subtype="PrototechCircuitry" Count="1">

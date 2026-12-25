@@ -47,7 +47,7 @@ for (const sub of [...Object.keys(KNOWN_DIFFERENCES), ...Object.keys(PENDING)]) 
 const dmg = Object.fromEntries(rows.map((r) => [r.sub, r.magDmg]));
 check('Hydra HE priced at 0.75 x 15,001 = 11,250.75 (7,000 SC)', Math.abs(dmg.Missile200mm - 11250.75) < 1e-6);
 check('Griffin HE priced at 0.75 x 12,001 = 9,000.75 (5,600 SC)', Math.abs(dmg.Missiles_Missile - 9000.75) < 1e-6);
-check('Falcon priced at 20,001 own + 0.5 x 650,000 fragments = 345,001 (260,000 SC)', Math.abs(dmg.Others_Drone_Falcon - 345001) < 1e-6);
+check('Marmot priced at 20,001 own + 0.5 x 650,000 fragments = 345,001 (260,000 SC)', Math.abs(dmg.Others_Drone_Falcon - 345001) < 1e-6);
 check('Flak shell priced on its Impact mode (Ballistics_Flak_HE), not Proximity', studio.run(`amLeversFor(amMag('MediumCalibreAmmo')).ammoKey`) === 'Ballistics_Flak_HE');
 const flak = rows.find((r) => r.sub === 'MediumCalibreAmmo') || {};
 check('Flak shell under clip C3: 1,500 SC, 34 L, 210 kg, 14 s, as the live magazine and blueprint',

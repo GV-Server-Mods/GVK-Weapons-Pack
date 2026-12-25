@@ -149,7 +149,11 @@ namespace Scripts
             get
             {
                 var bullet = AutocannonClip;
+                bullet.AmmoMagazine = "Energy";
                 bullet.AmmoRound = "AutocannonClip_Drone";
+                bullet.BackKickForce = 0f;
+                bullet.HardPointUsable = false;
+                bullet.Fragment = new FragmentDef { AdvOffset = Vector(x: 0, y: -0.126f, z: 0) }; // down to the Marmot's muzzle
                 bullet.AmmoAudio.ShotSound = "AutocannonFire";
                 return bullet;
             }

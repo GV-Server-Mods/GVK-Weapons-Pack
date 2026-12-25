@@ -1,0 +1,293 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using VRageMath;
+using VRageRender.Import;
+using Xunit;
+using static Scripts.Structure;
+using static Scripts.Structure.WeaponDefinition.AnimationDef;
+using static Scripts.Structure.WeaponDefinition.AnimationDef.PartAnimationSetDef;
+using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove;
+
+namespace GVKWeapons.Tests
+{
+    // Plays the Burrow Drone Bay's animations on its exported models the way WeaponCore does (SessionAnimationMgr.cs
+    // CompileAnimationMoves and ProcessAnimations at 6e01748), so a drone that slides out ends on the very spot, wings open,
+    // where the flying one appears. Set BURROW_POSES to a file to write every part's place on every tick of the three
+    // launches; Source/BurrowDroneBay/tools/check_clearance.py reads it.
+    public class BurrowLaunch
+    {
+        const double ShutDeg = 0.5, PartingDeg = 30, ClearDeg = 60;
+
+        static readonly WeaponDefinition Bay = Defs.ByMount("ARYX_Small_Sidekick_Hangar");
+        static readonly int Launch = Bay.HardPoint.Loading.DelayUntilFire;
+
+        [Theory, InlineData(1), InlineData(2), InlineData(3)]
+        public void The_drone_ends_open_on_the_flying_drones_spot_and_vanishes_as_it_spawns(int bay)
+        {
+            var model = new BayModel();
+            var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + bay);
+            for (var tick = 0; tick < Launch; tick++) player.Tick();
+
+            var muzzle = model.Dummies["muzzle_projectile_" + bay];
+            foreach (var part in new[] { "drone_", "wing_r", "wing_l", "fin_r", "fin_l" }.Select(p => p + bay))
+            {
+                Assert.True(model.Parts[part].Shown, part + " is gone before the flying drone is there");
+                Assert.True(Turned(model.World(part), muzzle) < 0.05, $"{part} is {Turned(model.World(part), muzzle):0.00} degrees off");
+            }
+            Assert.True(Vector3.Distance(model.World("drone_" + bay).Translation, muzzle.Translation) < 0.001f,
+                $"the drone stops at {model.World("drone_" + bay).Translation}, the flying one starts at {muzzle.Translation}");
+
+            player.Tick();      // the tick of the shot
+            Assert.All(model.DroneParts(bay), p => Assert.False(p.Value.Shown, p.Key + " is still there beside the flying drone"));
+        }
+
+        [Theory, InlineData(1), InlineData(2), InlineData(3)]
+        public void Everything_is_back_in_place_before_the_next_launch(int bay)
+        {
+            var model = new BayModel();
+            for (var launch = 0; launch < 50; launch++)
+            {
+                var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + bay);
+                Assert.InRange(player.Ticks, Launch + 1, Launch + 2);
+                while (player.Tick()) { }
+            }
+            Assert.All(model.Parts, p => Assert.True(p.Value.Local.EqualsFast(ref p.Value.Rest, 0.001f), p.Key + " crept away from its place"));
+        }
+
+        [Fact]
+        public void Every_launch_moves_only_its_own_drone_and_sled()
+        {
+            foreach (var bay in new[] { 1, 2, 3 })
+            {
+                var moved = Bay.Animations.AnimationSets.Where(s => s.EventMoveSets.ContainsKey(EventTriggers.PreFire) && s.BarrelId == "muzzle_projectile_" + bay)
+                    .SelectMany(s => s.SubpartId);
+                Assert.Equal(new[] { "drone_" + bay, "fin_l" + bay, "fin_r" + bay, "sled_" + bay, "wing_l" + bay, "wing_r" + bay }, moved.OrderBy(s => s, StringComparer.Ordinal));
+            }
+        }
+
+        [Fact]
+        public void Every_animated_part_and_every_muzzle_is_in_the_models()
+        {
+            var model = new BayModel();
+            Assert.All(Bay.Animations.AnimationSets.SelectMany(s => s.SubpartId), p => Assert.Contains(p, model.Parts.Keys));
+            Assert.All(Bay.Assignments.Muzzles.Append(Bay.Assignments.Scope), m => Assert.Contains(m, model.Dummies.Keys));
+        }
+
+        [Fact]
+        public void A_reload_shuts_the_doors_shows_new_drones_behind_them_and_opens_again()
+        {
+            var model = new BayModel();
+            Play(model, EventTriggers.EmptyOnGameLoad);
+            Assert.All(model.DroneParts(), p => Assert.False(p.Value.Shown, p.Key + " shows in an empty bay"));
+            Play(model, EventTriggers.WhileOn);
+            Assert.Equal(90, DoorDeg(model, "hangar_upper_door"), 1);
+            Assert.Equal(90, DoorDeg(model, "hangar_lower_door"), 1);
+
+            var player = new Player(model, EventTriggers.Reloading, "Any");
+            var shown = -1;
+            for (var tick = 0; player.Tick(); tick++)
+            {
+                CheckLatch(model, tick);
+                if (shown >= 0 || !model.Parts["drone_1"].Shown) continue;
+                shown = tick;
+                Assert.True(DoorDeg(model, "hangar_upper_door") < ShutDeg, "drones appear with the doors open");
+            }
+            Assert.True(shown > 0);
+            Assert.All(model.DroneParts(), p => Assert.True(p.Value.Shown, p.Key + " is missing after a reload"));
+            Assert.Equal(90, DoorDeg(model, "hangar_upper_door"), 1);
+            Assert.InRange(player.Ticks, 0, Bay.HardPoint.Loading.ReloadTime + 30);
+        }
+
+        [Fact]
+        public void The_latch_lets_go_before_the_doors_part()
+        {
+            var model = new BayModel();
+            foreach (var state in new[] { EventTriggers.WhileOn, EventTriggers.TurnOff })
+            {
+                var player = new Player(model, state, "Any");
+                for (var tick = 0; player.Tick(); tick++) CheckLatch(model, tick);
+            }
+            Assert.Equal(0, DoorDeg(model, "hangar_upper_door"), 1);
+        }
+
+        [Fact]
+        public void Write_the_poses_for_the_clearance_check()
+        {
+            var path = Environment.GetEnvironmentVariable("BURROW_POSES");
+            if (string.IsNullOrEmpty(path)) return;
+            var text = new StringBuilder();
+            foreach (var bay in new[] { 1, 2, 3 })
+            {
+                var model = new BayModel();
+                Play(model, EventTriggers.WhileOn);
+                var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + bay);
+                var more = true;
+                for (var tick = 0; more; tick++)
+                {
+                    more = player.Tick();
+                    foreach (var part in model.Parts.Where(p => p.Value.Shown))
+                        text.AppendLine(FormattableString.Invariant($"{bay} {tick} {part.Key} {Row(model.World(part.Key))}"));
+                }
+            }
+            File.WriteAllText(path, text.ToString());
+        }
+
+        static void CheckLatch(BayModel model, int tick)
+        {
+            var door = Math.Min(DoorDeg(model, "hangar_upper_door"), DoorDeg(model, "hangar_lower_door"));
+            var latch = Turned(model.Parts["door_latch"].Local, model.Parts["door_latch"].Rest);
+            if (door > ShutDeg && door < PartingDeg) Assert.True(latch > 24, $"tick {tick}: the latch still holds a door open {door:0} degrees");
+            if (door > ClearDeg) Assert.True(latch < 1, $"tick {tick}: the latch hangs loose on a door open {door:0} degrees");
+        }
+
+        static void Play(BayModel model, EventTriggers state)
+        {
+            var player = new Player(model, state, "Any");
+            while (player.Tick()) { }
+        }
+
+        static double DoorDeg(BayModel model, string door) => Turned(model.Parts[door].Local, model.Parts[door].Rest);
+
+        static double Turned(Matrix a, Matrix b)
+        {
+            var turn = a.GetOrientation() * Matrix.Transpose(b.GetOrientation());
+            return MathHelper.ToDegrees(Math.Acos(Math.Max(-1, Math.Min(1, (turn.M11 + turn.M22 + turn.M33 - 1) / 2))));
+        }
+
+        static string Row(Matrix m) => FormattableString.Invariant(
+            $"{m.M11} {m.M12} {m.M13} {m.M21} {m.M22} {m.M23} {m.M31} {m.M32} {m.M33} {m.M41} {m.M42} {m.M43}");
+
+        sealed class Part
+        {
+            public string Parent;
+            public Matrix Rest, Local;
+            public bool Shown = true;
+        }
+
+        // The block's dummies and subparts, read from the .mwm files.
+        sealed class BayModel
+        {
+            public readonly Dictionary<string, Matrix> Dummies = new Dictionary<string, Matrix>();
+            public readonly Dictionary<string, Part> Parts = new Dictionary<string, Part>();
+
+            public BayModel() { Read("GVK_BurrowDroneBay", null); }
+
+            public IEnumerable<KeyValuePair<string, Part>> DroneParts(int bay = 0) =>
+                Parts.Where(p => p.Key != "door_latch" && !p.Key.StartsWith("hangar") && !p.Key.StartsWith("sled") && (bay == 0 || p.Key.EndsWith(bay.ToString())));
+
+            public Matrix World(string part)
+            {
+                var place = Parts[part].Local;
+                for (var parent = Parts[part].Parent; parent != null; parent = Parts[parent].Parent) place *= Parts[parent].Local;
+                return place;
+            }
+
+            void Read(string model, string parent)
+            {
+                var importer = new MyModelImporter();
+                importer.ImportData(Path.GetFullPath(Path.Combine(ModRoot(), "Content", "Models", "GVK_BurrowDroneBay", model + ".mwm")), new[] { "Dummies" });
+                foreach (var dummy in (Dictionary<string, MyModelDummy>)importer.GetTagData()["Dummies"])
+                {
+                    if (parent == null) Dummies[dummy.Key] = dummy.Value.Matrix;
+                    if (!dummy.Key.StartsWith("subpart_")) continue;
+                    var name = dummy.Key.Substring("subpart_".Length);
+                    Parts.Add(name, new Part { Parent = parent, Rest = dummy.Value.Matrix, Local = dummy.Value.Matrix });
+                    Read(Path.GetFileName(((string)dummy.Value.CustomData["file"]).Replace('\\', '/')), name);
+                }
+            }
+
+            static string ModRoot()
+            {
+                var folder = AppContext.BaseDirectory;
+                while (!File.Exists(Path.Combine(folder, "setk.ini"))) folder = Path.GetDirectoryName(folder) ?? throw new DirectoryNotFoundException("no setk.ini above the tests");
+                return folder;
+            }
+        }
+
+        // WeaponCore's animations for one event and muzzle, run side by side.
+        sealed class Player
+        {
+            readonly List<Track> tracks = new List<Track>();
+            int now;
+
+            public int Ticks => tracks.Select(t => t.Delay + t.Steps.Count).DefaultIfEmpty(0).Max();
+
+            public Player(BayModel model, EventTriggers state, string muzzle)
+            {
+                foreach (var set in Bay.Animations.AnimationSets.Where(s => s.EventMoveSets.ContainsKey(state) && (s.BarrelId == "Any" || s.BarrelId == muzzle)))
+                    foreach (var name in set.SubpartId)
+                    {
+                        var part = model.Parts[name];
+                        var steps = set.EventMoveSets[state].SelectMany(m => Steps(m, part.Rest.Translation)).ToList();
+                        tracks.Add(new Track { Part = part, Delay = (int)set.AnimationDelays[state], Steps = steps });
+                    }
+            }
+
+            public bool Tick()
+            {
+                foreach (var track in tracks)
+                {
+                    var step = now - track.Delay;
+                    if (step >= 0 && step < track.Steps.Count) track.Steps[step](track.Part);
+                }
+                return ++now < Ticks;
+            }
+
+            static IEnumerable<Action<Part>> Steps(RelMove move, Vector3 hinge)
+            {
+                var ticks = (int)move.TicksToMove;
+                if (move.MovementType == MoveType.Show || move.MovementType == MoveType.Hide)
+                    return Enumerable.Repeat<Action<Part>>(p => p.Shown = move.MovementType == MoveType.Show, ticks);
+                if (move.MovementType == MoveType.Delay)
+                    return Enumerable.Repeat<Action<Part>>(p => { }, ticks);
+
+                Assert.True(move.LinearPoints.Length == 0 || move.LinearPoints.Length == 1 && move.MovementType == MoveType.Linear, "this player knows straight, even slides only");
+                var slide = move.LinearPoints.Select(p => new Vector3D(p.x, p.y, p.z)).FirstOrDefault() / ticks;
+                var decays = move.MovementType == MoveType.ExpoDecay;
+                double done = 0, angle = Angle(move.Rotation), rate = decays ? DecayRate(angle, ticks) : 0;
+                var steps = new List<Action<Part>>();
+                for (var j = 0; j < ticks; j++)
+                {
+                    var progress = j == ticks - 1 ? 1 : decays ? 1 - Settled(angle * Math.Pow(rate, j + 1)) / angle : (double)j / (ticks - 1);
+                    var turn = Matrix.CreateTranslation(-hinge) * Turn(move.Rotation, progress - done) * Matrix.CreateTranslation(hinge);
+                    done = progress;
+                    steps.Add(p =>
+                    {
+                        p.Local.Translation += (Vector3)slide;
+                        p.Local *= turn;
+                    });
+                }
+                return steps;
+            }
+
+            static double Angle(XYZ turn)
+            {
+                var whole = Turn(turn, 1);
+                return Math.Round(MathHelperD.ToDegrees(Math.Acos((whole.M11 + whole.M22 + whole.M33 - 1) / 2)), 2);
+            }
+
+            static double Settled(double left) => left < 0.001 ? 0 : left;
+
+            static double DecayRate(double angle, int ticks)
+            {
+                var rate = 0d;
+                do rate += 0.001; while (angle * Math.Pow(1 - rate, ticks) >= 0.001);
+                return 1 - rate;
+            }
+
+            static Matrix Turn(XYZ degrees, double share) =>
+                (Matrix)(MatrixD.CreateRotationX(MathHelperD.ToRadians(degrees.x * share)) * MatrixD.CreateRotationY(MathHelperD.ToRadians(degrees.y * share))
+                    * MatrixD.CreateRotationZ(MathHelperD.ToRadians(degrees.z * share)));
+
+            sealed class Track
+            {
+                public Part Part;
+                public int Delay;
+                public List<Action<Part>> Steps;
+            }
+        }
+    }
+}
