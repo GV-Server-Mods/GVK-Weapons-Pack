@@ -14,4 +14,6 @@ set gun/Drone "WC_Shoot Mode"=2
 set gun/Drone WC_Shoot=true
 wait 60
 expect gun/Drone detail~"No ammo available"
-took tgt 50000 300000
+# Once the battery and the decoy (16,370 integrity) are gone, WeaponCore no longer counts the bare armor as a target.
+expect tgt lost.inside>=16000
+took tgt 10000 300000
