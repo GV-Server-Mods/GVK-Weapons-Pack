@@ -4,7 +4,7 @@ A 3x3x1 large-grid armored base for heavy turrets, with a large conveyor port at
 
 ![The mount](hero.jpg)
 
-The public mod Heavy Turret Mounts (`source/repos/MDK2 Mods/Heavy-Turret-Mounts`) carries this block under the same id, plus a 5x5x1 version, so blueprints move between Kharak and public worlds. A world loads one mod or the other. Kharak's block takes half damage and the public one takes full damage (owner, 2026-12-25). A shape change here goes there too.
+The public mod Heavy Turret Mounts (`source/repos/MDK2 Mods/Heavy-Turret-Mounts`) carries this block under the same id, plus a 5x5x1 version, so blueprints move between Kharak and public worlds. A world loads one mod or the other. Only the look is shared: the public one takes full damage and has fewer parts and shorter build and grind times, and those values stay out of this mod (owner, 2026-12-25). A shape change here goes there too.
 
 ## Block
 
