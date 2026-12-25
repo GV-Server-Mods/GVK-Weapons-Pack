@@ -201,9 +201,9 @@ namespace Scripts
 
 						Orbit = true,
 						OrbitRadius = 600,
-						OffsetMinRadius = 50,
-						OffsetMaxRadius = 50,
-						OffsetTime = 60,
+						OffsetMinRadius = 4, // shifts the circle's middle; the drone steers only 100 m ahead, so 10 already makes it swerve
+						OffsetMaxRadius = 4,
+						OffsetTime = 180,
 
 						NoTimedSpawns = false,
 						DisableAvoidance = false,

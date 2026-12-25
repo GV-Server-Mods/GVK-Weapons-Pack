@@ -162,7 +162,7 @@ The launch is written in `CoreParts/Other_Drones_Animations_Marmot.cs` as one sm
 - The first 14 m in front of the doors have to stay clear: the sliding drone is only a picture until it is swapped, so it passes through whatever stands there.
 - A launch that starts more than 8 km from the viewer isn't animated; the flying drone just appears.
 - A drone flies at its bay's angle until its orbit begins, about 60 m out. An Offense drone without a target turns with all of its engine power, half again as hard as on its circle.
-- Banking: over dunes a drone tips a little past 90° at times (about 17% of the time on Offense, 27% on Defense, simulated). A Defense drone launched against the way it circles is slow to bring its nose round, typically 9 s and 42 s at worst, since the circle turns 27 of the 30° a second the model may; at 40° it would take 2 s and 4 s, and tip past 90° 32% of the time.
+- Banking: over dunes a drone tips a little past 90° at times (about 24% of the time on Offense, 27% on Defense, simulated). A Defense drone launched against the way it circles is slow to bring its nose round, typically 9 s and 42 s at worst, since the circle turns 27 of the 30° a second the model may; at 40° it would take 2 s and 4 s, and tip past 90° 32% of the time.
 - A bay switched off in the middle of a launch leaves that drone's place empty until the next launch or reload.
 - The magazine is as big as the drone it holds, though the game counts it as 1,150 L. The old one was the same.
 - The white lights glow all the time, powered or not.

@@ -8,7 +8,7 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef;
 namespace GVKWeapons.Tests
 {
     // Hub GVK-Settings#906: the Marmots' engine power went from 200 to 300 for a launch without a hitch (owner,
-    // 2026-12-24), with their circles and the Offense dive kept as they were, and the Defense circle no longer swerves.
+    // 2026-12-24), with their turning and the Offense dive kept as they were, and their circles no longer swerve.
     // Steering as in WeaponCore 4da52ab: Projectile.cs RunSmart, ApproachOrbits and SetNavTargetOffset.
     public class DroneFlight
     {
@@ -34,15 +34,21 @@ namespace GVKWeapons.Tests
             Assert.False(dive.IgnoreAntiSmart || dive.NoTimedSpawns);
         }
 
-        [Theory, InlineData(1), InlineData(2), InlineData(3), InlineData(4)]
-        public void The_defense_circle_always_turns_the_same_way(int seed)
+        // Degrees a second over a sixth of a second; a clean circle turns 14 (Offense) or 27 (Defense).
+        [Theory, InlineData("Offense Marmot V2", -3, 35), InlineData("Defense Marmot Mode", 1, 55)]
+        public void The_circle_never_swerves_back(string round, double least, double most)
+        {
+            for (var seed = 1; seed <= 4; seed++) Circle(round, seed, least, most);
+        }
+
+        static void Circle(string round, int seed, double least, double most)
         {
             const double GridRadius = 20;
-            var flight = Defs.Ammo("Defense Marmot Mode").Trajectory;
+            var flight = Defs.Ammo(round).Trajectory;
             var stage = flight.Approaches[0];
             var random = new Random(seed);
             var power = flight.AccelPerSec * stage.AccelMulti;
-            Vector3D sky = Vector3D.Up, place = new Vector3D(-900, stage.DesiredElevation, 0), speed = new Vector3D(0, 0, flight.DesiredSpeed);
+            Vector3D sky = Vector3D.Up, place = new Vector3D(-3 * stage.OrbitRadius, stage.DesiredElevation, 0), speed = new Vector3D(0, 0, flight.DesiredSpeed);
             Vector3D shift = Vector3D.Zero, nudge = Vector3D.Zero;
             double shiftSize = 0, turned = 0;
             for (var tick = 0; tick < 60 * 60; tick++)
@@ -69,7 +75,7 @@ namespace GVKWeapons.Tests
                     turned += MathHelper.ToDegrees(Math.Asin(Vector3D.Dot(Vector3D.Cross(Vector3D.Normalize(speed), Vector3D.Normalize(next)), sky))) * 60;
                     if (tick % 10 == 0)
                     {
-                        Assert.InRange(-turned / 10, 1, 55);   // a steady circle turns 27 degrees a second
+                        Assert.InRange(-turned / 10, least, most);
                         turned = 0;
                     }
                 }
