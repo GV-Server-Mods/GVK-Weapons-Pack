@@ -113,35 +113,58 @@ namespace GVKWeapons.Tests
             var model = new BayModel();
             Play(model, EventTriggers.EmptyOnGameLoad);
             Assert.All(model.DroneParts(), p => Assert.False(p.Value.Shown, p.Key + " shows in an empty bay"));
-            Play(model, EventTriggers.WhileOn);
-            Assert.Equal(90, DoorDeg(model, "hangar_upper_door"), 1);
-            Assert.Equal(90, DoorDeg(model, "hangar_lower_door"), 1);
+            CheckDoors(model, 90, "in a new bay");
 
             var player = new Player(model, EventTriggers.Reloading, "Any");
             var shown = -1;
             for (var tick = 0; player.Tick(); tick++)
             {
-                CheckLatch(model, tick);
+                CheckDoorway(model, tick);
                 if (shown >= 0 || !model.Parts["drone_1"].Shown) continue;
                 shown = tick;
                 Assert.True(DoorDeg(model, "hangar_upper_door") < ShutDeg, "drones appear with the doors open");
             }
             Assert.True(shown > 0);
             Assert.All(model.DroneParts(), p => Assert.True(p.Value.Shown, p.Key + " is missing after a reload"));
-            Assert.Equal(90, DoorDeg(model, "hangar_upper_door"), 1);
+            CheckDoors(model, 90, "after a reload");
             Assert.InRange(player.Ticks, 0, Bay.HardPoint.Loading.ReloadTime + 30);
         }
 
         [Fact]
-        public void The_latch_lets_go_before_the_doors_part()
+        public void Switching_off_shuts_the_doors_and_switching_on_opens_them()
         {
             var model = new BayModel();
-            foreach (var state in new[] { EventTriggers.WhileOn, EventTriggers.TurnOff })
+            for (var time = 0; time < 50; time++)
+                foreach (var state in new[] { EventTriggers.TurnOff, EventTriggers.TurnOn })
+                {
+                    var player = new Player(model, state, "Any");
+                    for (var tick = 0; player.Tick(); tick++) CheckDoorway(model, tick);
+                    CheckDoors(model, state == EventTriggers.TurnOn ? 90 : 0, "after " + state);
+                }
+        }
+
+        // An empty bay starts to load the moment it has power, while its doors are still on their way open.
+        [Theory, InlineData(0), InlineData(1), InlineData(30), InlineData(100)]
+        public void Doors_told_to_open_and_to_load_at_once_never_swing_inward(int apart)
+        {
+            var model = new BayModel();
+            Play(model, EventTriggers.TurnOff);
+            var opening = new Player(model, EventTriggers.TurnOn, "Any");
+            var loading = new Player(model, EventTriggers.Reloading, "Any");
+            for (var tick = 0; tick < apart + loading.Ticks; tick++)
             {
-                var player = new Player(model, state, "Any");
-                for (var tick = 0; player.Tick(); tick++) CheckLatch(model, tick);
+                if (tick < opening.Ticks) opening.Tick();
+                if (tick >= apart) loading.Tick();
+                CheckSwing(model, tick);
             }
-            Assert.Equal(0, DoorDeg(model, "hangar_upper_door"), 1);
+            CheckDoors(model, 90, "once loaded");
+        }
+
+        // WeaponCore plays WhileOn whenever power returns and tells nobody when it goes (EntityEvents.cs IsWorkingChanged at 4da52ab).
+        [Fact]
+        public void A_power_cut_leaves_the_doors_alone()
+        {
+            Assert.DoesNotContain(Bay.Animations.AnimationSets, s => s.EventMoveSets.ContainsKey(EventTriggers.WhileOn));
         }
 
         [Fact]
@@ -153,7 +176,6 @@ namespace GVKWeapons.Tests
             foreach (var bay in new[] { 1, 2, 3 })
             {
                 var model = new BayModel();
-                Play(model, EventTriggers.WhileOn);
                 var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + bay);
                 var more = true;
                 for (var tick = 0; more; tick++)
@@ -166,8 +188,21 @@ namespace GVKWeapons.Tests
             File.WriteAllText(path, text.ToString());
         }
 
-        static void CheckLatch(BayModel model, int tick)
+        static void CheckDoors(BayModel model, double open, string when)
         {
+            foreach (var door in new[] { "hangar_upper_door", "hangar_lower_door" })
+                Assert.True(Math.Abs(DoorDeg(model, door) - open) < 0.05, $"{door} is open {DoorDeg(model, door):0.0} degrees {when}, not {open}");
+        }
+
+        static void CheckSwing(BayModel model, int tick)
+        {
+            foreach (var door in new[] { "hangar_upper_door", "hangar_lower_door" })
+                Assert.True(DoorDeg(model, door) > -0.05 && DoorDeg(model, door) < 90.05, $"tick {tick}: {door} at {DoorDeg(model, door):0.0} degrees");
+        }
+
+        static void CheckDoorway(BayModel model, int tick)
+        {
+            CheckSwing(model, tick);
             var door = Math.Min(DoorDeg(model, "hangar_upper_door"), DoorDeg(model, "hangar_lower_door"));
             var latch = Turned(model.Parts["door_latch"].Local, model.Parts["door_latch"].Rest);
             if (door > ShutDeg && door < PartingDeg) Assert.True(latch > 24, $"tick {tick}: the latch still holds a door open {door:0} degrees");
@@ -180,7 +215,9 @@ namespace GVKWeapons.Tests
             while (player.Tick()) { }
         }
 
-        static double DoorDeg(BayModel model, string door) => Turned(model.Parts[door].Local, model.Parts[door].Rest);
+        // Shut is 0, open 90, inward below 0. A shut door stands square to the block.
+        static double DoorDeg(BayModel model, string door) =>
+            MathHelper.ToDegrees(Math.Atan2(model.Parts[door].Local.M23, model.Parts[door].Local.M22)) * (door == "hangar_upper_door" ? 1 : -1);
 
         static double Turned(Matrix a, Matrix b)
         {

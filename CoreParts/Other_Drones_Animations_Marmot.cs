@@ -38,7 +38,7 @@ namespace Scripts
                     // The latch lets go before the doors part and springs back once they are clear of each other.
                     BurrowSet("Any", 30, new Dictionary<PartAnimationSetDef.EventTriggers, RelMove[]>
                     {
-                        [WhileOn] = new[] { BurrowSwing(8, -25), BurrowWait(Delay, 6), BurrowSwing(6, 25) },
+                        [TurnOn] = new[] { BurrowSwing(8, -25), BurrowWait(Delay, 6), BurrowSwing(6, 25) },
                         [TurnOff] = new[] { BurrowWait(Delay, 5), BurrowSwing(4, -25), BurrowWait(Delay, 61), BurrowSwing(6, 25) },
                         [Reloading] = new[] { BurrowWait(Delay, 5), BurrowSwing(4, -25), BurrowWait(Delay, 61), BurrowSwing(6, 25), BurrowWait(Delay, 404), BurrowSwing(8, -25), BurrowWait(Delay, 6), BurrowSwing(6, 25) },
                     }, "door_latch"),
@@ -97,11 +97,12 @@ namespace Scripts
             return BurrowSet("muzzle_projectile_" + slot, 0, new Dictionary<PartAnimationSetDef.EventTriggers, RelMove[]> { [PreFire] = moves.ToArray() }, part);
         }
 
+        // The doors stand open in the model, as a bay that is switched on has them. WhileOn plays again after every power cut, with nothing to shut them in between.
         private PartAnimationSetDef BurrowDoor(string part, double open)
         {
             return BurrowSet("Any", 30, new Dictionary<PartAnimationSetDef.EventTriggers, RelMove[]>
             {
-                [WhileOn] = new[] { BurrowWait(Delay, 10), BurrowSwing(110, open) },
+                [TurnOn] = new[] { BurrowWait(Delay, 10), BurrowSwing(110, open) },
                 [TurnOff] = new[] { BurrowSwing(120, -open) },
                 [Reloading] = new[] { BurrowSwing(120, -open), BurrowWait(Delay, 370), BurrowSwing(110, open) },
             }, part);

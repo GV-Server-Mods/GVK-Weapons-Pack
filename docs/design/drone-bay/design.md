@@ -130,7 +130,7 @@ Metres. Blender axes: +Y is the front, Z up. Drone values are from the drone's o
 | Camera | middle x 0.348, z 0.200; front 0.929 |
 | Engine nozzles | three a side, cluster middle x +-0.750, z 0.058, rear end y -2.03; pod 0.55 wide, its rear face y -1.776, its ramp 0.81 long |
 | Launch | 14.0 m in 72 ticks (`DelayUntilFire`): speeding up for 32, then a steady 15 m/s; swapped for the flying drone on tick 72; wings and stabilizers open together from 5.2 m, past the open upper door, to 13.4 m; the sled slides back in ticks 34 to 70. `RateOfFire` is 60 because the wait between shots has to be shorter than the slide |
-| Doors | open in 110 ticks, shut in 120; on a reload they shut, stay shut 370 ticks and open again, and the three new drones appear behind them |
+| Doors | open in the model itself, turned by their markers (`finalize.py`), so a new bay stands open until it loads and a power cut leaves them alone; the block's switch shuts and opens them (`TurnOff`, `TurnOn`), never `WhileOn`, which plays again after every power cut. They open in 110 ticks, shut in 120; on a reload they shut, stay shut 370 ticks and open again, and the three new drones appear behind them |
 | Folded drone (the magazine) | 3.38 wide, 3.84 long, 0.93 high |
 | Cardboard box | 3.64 wide, 3.06 long, 1.04 high, board 22 mm thick; 2,740 triangles; the drone's radome rests on its floor |
 | Decal sizes | bolts 45 mm on the box, 32 mm on the drone; the drone's signs a third smaller than the box's |
@@ -152,7 +152,7 @@ The folded wings and stabilizers lie close over the drone's back, so nothing new
 
 The launch is written in `CoreParts/Other_Drones_Animations_Marmot.cs` as one small move per tick, since WeaponCore's exponential moves jump off and its linear turns stand still on their first tick. The checks:
 
-- `tests/GVKWeapons.Tests/BurrowLaunch.cs` plays the real animation on the exported models: the drone would reach the flying one's spot on the very tick that one appears, is hidden on that tick, and everything is back in place after 50 launches. With `BURROW_POSES` set to a file it writes every part's place on every tick there.
+- `tests/GVKWeapons.Tests/BurrowLaunch.cs` plays the real animation on the exported models: the drone would reach the flying one's spot on the very tick that one appears, is hidden on that tick, and everything is back in place after 50 launches. It also shuts and opens the doors by the switch, by a reload and by both at once: no door ever turns inward. With `BURROW_POSES` set to a file it writes every part's place on every tick there.
 - `tools/check_clearance.py` reads that file and checks the parked drones and sleds, the wing fold, the gun's swing and tilt, the door latch letting go, both doors swinging together and each drone's way out. Run both after any change to the values above.
 - `tools/zfight_scan.py` lists faces that would flicker in game, `--packed` with the corners rounded as the game stores them. What it still names (the stabilizer's line, and marks on the box's loose plates) goes away when the export snaps decals. The export skips any object that still has a modifier, so the build applies them all and welds decal corners closer than the game's 2 mm grid.
 - The se-dev-blender checks pick their parts through SEUT's collections, so on the builders' plain output they pass without looking at anything. Run them on `finalize.py`'s file.
@@ -163,6 +163,7 @@ The launch is written in `CoreParts/Other_Drones_Animations_Marmot.cs` as one sm
 - A launch that starts more than 8 km from the viewer isn't animated; the flying drone just appears.
 - A drone flies at its bay's angle until its orbit begins, about 60 m out. An Offense drone without a target turns with all of its engine power, half again as hard as on its circle.
 - Banking: over ordinary dunes a drone tips past 90° about 39% of the time, and past 110° 12 to 15% of it (simulated). Only a full reversal still slides: the path flips faster than the 60° a second the model may turn, and the nose needs 2 to 4 s to come round.
+- WeaponCore plays the switch's animation only for the player who uses it: others see the doors of a bay that is off still open. If a second player then switches it on, the first sees them shut until they use the switch again.
 - A bay switched off in the middle of a launch leaves that drone's place empty until the next launch or reload.
 - The magazine is as big as the drone it holds, though the game counts it as 1,150 L. The old one was the same.
 - The white lights glow all the time, powered or not.

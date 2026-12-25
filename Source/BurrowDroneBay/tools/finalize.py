@@ -34,6 +34,7 @@ from seut_scene import Built, Marker, Piece, add_markers, add_shape, drop_tucked
 from trim_unseen import spread  # noqa: E402
 
 CONTENT = os.path.abspath(os.path.join(TOOLS, "..", "..", "..", "Content"))
+DOORS_OPEN_DEG = 90                         # the game's resting place is a bay that is switched on
 BAY, DRONE = "GVK_BurrowDroneBay", "GVK_MarmotDrone"
 CELLS = (3, 3, 1)                           # width, depth, height
 TRAVEL = Vector((0, 14.0, bay_room.LIFT))   # how far a drone slides out before it flies: the muzzles are there
@@ -60,7 +61,7 @@ def door_pivot(upper: bool) -> Matrix:
 
 
 def moving_parts() -> list[Part]:
-    """Each in the pose the build has it in, so its marker holds how it is parked."""
+    """Each in the pose the build has it in, so its marker holds how it is parked; only the doors are turned open by theirs."""
     lower, shaft = door_pivot(False), Matrix.Translation(bay_doors.latch_pivot())
     fold, lie = drone.fold_matrix(drone.FOLD_DEG), drone.fin_matrix(1.0)
     parts = [Part("UpperDoor", [Piece("Door_Upper", door_pivot(True).inverted())]),
@@ -83,7 +84,8 @@ def link(name: str, matrix: Matrix, part: str) -> Marker:
 
 
 def bay_markers(port: bpy.types.Object) -> list[Marker]:
-    markers = [link("hangar_upper_door", door_pivot(True), "UpperDoor"), link("hangar_lower_door", door_pivot(False), "LowerDoor")]
+    markers = [link(f"hangar_{part.lower()}_door", bay.door_matrix(upper, DOORS_OPEN_DEG) @ door_pivot(upper), f"{part}Door")
+               for part, upper in (("Upper", True), ("Lower", False))]
     for number, slot in enumerate(bay.SLOTS, 1):
         markers += [link(slot.name, slot.matrix, f"Drone{number}"), link(f"sled_{number}", slot.matrix, "Sled"),
                     Marker(f"muzzle_projectile_{number}", Matrix.Translation(TRAVEL) @ slot.matrix)]
