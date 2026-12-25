@@ -366,7 +366,7 @@ namespace Scripts
 					Interval = 2,
 					StartTime = 0,
 					MaxSpawns = 12500,
-					Proximity = 3000,
+					Proximity = 2000, // as far as the round flies
 					ParentDies = false,
 					PointAtTarget = true,
 					PointType = Lead,

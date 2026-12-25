@@ -25,7 +25,7 @@ checked: 2026-12-24
 - **Deterministic Threat Prioritization**:
   - `OverideTarget = true` + `Targeting.ClosestFirst = true` + `Targeting.TopTargets = 0` (disables RNG shuffling for deterministic closest-target priority).
   - `MaxChaseTime = 180`: Re-evaluates active threats every 3 seconds to dynamically switch fire to closer hostiles.
-- **Sustained 30mm Fire**: 25-round autocannon bursts with lead prediction (`PointType = Lead`, `Proximity = 3000`) and a 12,500 round ammunition reserve for a full 6-minute patrol (`MaxLifeTime = 21600`) before safely detonating with a 20,000 damage explosion.
+- **Sustained 30mm Fire**: 25-round autocannon bursts with lead prediction (`PointType = Lead`) at targets within 2 km (`Proximity = 2000`, as far as the round flies; 3000 before 2026-12-24, when shots past 2 km fell short; it still tracks targets out to 3 km) and a 12,500 round ammunition reserve for a full 6-minute patrol (`MaxLifeTime = 21600`) before safely detonating with a 20,000 damage explosion.
 
 #### 3. Tuning values
 

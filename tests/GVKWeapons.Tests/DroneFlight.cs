@@ -21,6 +21,13 @@ namespace GVKWeapons.Tests
             Assert.All(flight.Approaches, s => Assert.InRange(flight.AccelPerSec * s.AccelMulti, TurningPower - 0.1, TurningPower + 0.1));
         }
 
+        [Theory, InlineData("Offense Marmot V2"), InlineData("Defense Marmot Mode")]
+        public void A_drone_holds_fire_until_its_shots_can_reach(string round)
+        {
+            var gun = Defs.Ammo(round).Fragment;
+            Assert.InRange(gun.TimedSpawns.Proximity, 1, Defs.Ammo(gun.AmmoRound).Trajectory.MaxTrajectory);
+        }
+
         [Fact]
         public void The_dive_is_plain_flight_at_the_target()
         {

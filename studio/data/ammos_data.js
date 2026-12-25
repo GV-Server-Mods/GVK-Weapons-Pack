@@ -7055,7 +7055,7 @@ const BUNDLED_AMMOS_DATA = {
         "startTime": 0,
         "interval": 2,
         "maxSpawns": 12500,
-        "proximity": 3000,
+        "proximity": 2000,
         "parentDies": false,
         "pointAtTarget": true,
         "pointType": "Lead",
