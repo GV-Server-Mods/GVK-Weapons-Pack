@@ -48,6 +48,7 @@ These were comments next to the values in `Other_Drones_Ammos.cs` and `Other_Dro
 | `OffsetRatio` | 0.05 | 0.05 | Slight drift so flight looks less mechanical. |
 | `ScanRange` | 3000 | 3000 | Matches the hangar's 3 km targeting range. |
 | `FocusEviction`, `NoTargetApproach` | - | false, true | Keeps fighting when the HUD target is cleared; starts the CAP orbit with no target. |
+| Orbit `AlternateModelForwardUp`, `ModelUp`, `ModelMaximumAngleToRotate` | true, gravity, 120 | same | WeaponCore flies a model at the up its bay had, so a bay pointing at the sky sent its drones round on their side. The orbit stage rolls them level at 120 degrees per second instead (looks only). `ModelRotateTime` would do it too, but can flip the drone over in one tick when it turns back over the bay's roof. Outside the stage the bay's up counts again: before a Strike drone has a target, and in its final dive. |
 | Orbit `PositionB` / `PositionC` / `Elevation` | Surface / Target / Target | Surface / Shooter / Target | B follows the ground under the drone (`AdjustPositionB`); C is the orbit center. Elevation from the target or shooter plane gives terrain clearance (see [Drone orbit terrain following](drone-orbit-terrain-following.md)). |
 | `DesiredElevation`, `OrbitRadius` | 200, 600 | 150, 300 | Height above local ground and orbit radius. |
 | Orbit end conditions | 625 spawns, 3500 m leash, target lost | lifetime | Strike dives after 25 bursts, or when the target gets 3.5 km away. |

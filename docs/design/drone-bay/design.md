@@ -86,6 +86,7 @@ Every part is built by script. Rebuild: `blender -b --factory-startup --python S
 | No made-up numbers. The only big ones are the parking places: 2 and 3 on the floor, 1 on the front leg of the middle lift, over its warning sign | Owner: "we need a big number 1 somewhere for the number 1 drone", and of the 07 that stood on drone, door and hatches: "pretty arbitrary, and even more weird if you have multiple of them all with 07" |
 | Each drone rides a plain sled, two bars and two ties, on two low rails sunk into the deck. It slides 1.48 m (the middle one 0.885 m), just short of the rail's stops; the drone rises 7 cm off it and flies on, and the sled slides back empty. The sled grips nothing, so a second kind of drone can ride it too | Owner: "launch rails that look like the drone would slide along to exit", then no gear under the drone itself; later no clamps, since an alternate drone "won't have the same mounting" and "the notion that it launches off the rails is sufficient" |
 | The drone slides 8 m out in 2 s, opens on the way, and is swapped there for the flying one, in the same place, pose and direction. Drones leave 2, 4 and 6 s after the order instead of 0, 2 and 4, and one that has started to slide always launches | Owner: "animate the drone opening as it exits, then swap the in-flight model in that same spot at the same velocity so it will be mostly seamless"; the later launch times approved 2026-12-22 |
+| The drones fly with their wings level whichever way the bay points; each rolls level once its orbit begins | Owner, 2026-12-24, of drones from a bay pointing up: "just fly sideways the entire time" |
 | The drone's bullets start at its gun's muzzle, not at its middle | Same approval |
 | The bay's icon faces left, seen from a little above, doors open | Owner: "I'd prefer that to be left facing along with all of the other weapons" |
 | Dark strips behind the shut doors' edges, hinges and meeting line; each part of the meeting line's seal is on the door whose edge swings out slower there | Without them the parked drones show through the gaps |
@@ -159,6 +160,7 @@ The launch is written in `CoreParts/Other_Drones_Animations_Marmot.cs` as one sm
 
 - The first 8 m in front of the doors have to stay clear: the sliding drone is only a picture until it is swapped, so it passes through whatever stands there.
 - A launch that starts more than 8 km from the viewer isn't animated; the flying drone just appears.
+- A drone from a bay that doesn't stand level flies tilted like its bay until its orbit begins, and rolls back to that tilt for its last dive.
 - A bay switched off in the middle of a launch leaves that drone's place empty until the next launch or reload.
 - The magazine is as big as the drone it holds, though the game counts it as 1,150 L. The old one was the same.
 - The white lights glow all the time, powered or not.
