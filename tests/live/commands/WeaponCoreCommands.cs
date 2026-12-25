@@ -24,6 +24,7 @@ namespace SETestKit
 		readonly Dictionary<long, double> damage = new Dictionary<long, double>();
 		readonly Dictionary<long, int> hits = new Dictionary<long, int>();
 		readonly Dictionary<string, long> tracked = new Dictionary<string, long>();
+		readonly Dictionary<long, Dictionary<IMySlimBlock, double>> healthAtStart = new Dictionary<long, Dictionary<IMySlimBlock, double>>();
 		bool hooked;
 
 		void Track(IMyCubeGrid grid)
@@ -44,6 +45,22 @@ namespace SETestKit
 			damage[grid.EntityId] = 0;
 			hits[grid.EntityId] = 0;
 			tracked[grid.DisplayName] = grid.EntityId;
+			var blocks = new List<IMySlimBlock>();
+			grid.GetBlocks(blocks);
+			healthAtStart[grid.EntityId] = blocks.ToDictionary(b => b, b => Health(b));
+		}
+
+		static double Health(IMySlimBlock block)
+		{
+			return Math.Max(0, block.Integrity - block.AccumulatedDamage);
+		}
+
+		// The blocks the grid had at "set <grid> dmg=0", also after they split off it.
+		Dictionary<IMySlimBlock, double> Start(IMyCubeGrid grid)
+		{
+			Dictionary<IMySlimBlock, double> start;
+			if (!healthAtStart.TryGetValue(grid.EntityId, out start)) throw new Exception("set " + grid.DisplayName + " dmg=0 first");
+			return start;
 		}
 
 		// WeaponCore's mod API, just the focus (the lock a player sets with the middle mouse button). Fixed launchers
@@ -438,6 +455,11 @@ namespace SETestKit
 			Adds<IMyCubeGrid>("dmg", "damage the grid took since set <grid> dmg=0 (any value starts counting)",
 				grid => { double d; if (!damage.TryGetValue(grid.EntityId, out d)) throw new Exception("set " + grid.DisplayName + " dmg=0 first"); return Math.Round(d); },
 				(grid, text) => Track(grid));
+			Adds<IMyCubeGrid>("lost", "integrity the grid's blocks lost since set <grid> dmg=0; unlike dmg, a killing hit's overkill is left out",
+				grid => Math.Round(Start(grid).Sum(b => b.Value - Health(b.Key))));
+			Adds<IMyCubeGrid>("lost.inside", "of that, what blocks other than armor lost",
+				grid => Math.Round(Start(grid).Where(b => b.Key.FatBlock != null).Sum(b => b.Value - Health(b.Key))));
+			Adds<IMyCubeGrid>("lost.blocks", "how many of those blocks were destroyed", grid => Start(grid).Count(b => Health(b.Key) <= 0));
 			On("took", "took <grid> [min] [max]", "prints the damage a grid took since set <grid> dmg=0, also after it was destroyed, and fails outside min..max", words =>
 			{
 				long id;

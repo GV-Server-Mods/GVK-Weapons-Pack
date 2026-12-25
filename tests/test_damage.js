@@ -83,7 +83,7 @@ const r = studio.run(`(() => {
 
 check('Area damage skips the debuff vs small grids: Impact Flak HE 2,442, Torpedo 1,500,025 (large-grid shooter)',
   Math.round(r.flakHeSmall) === 2442 && Math.round(r.torpSmall) === 1500025, [r.flakHeSmall, r.torpSmall]);
-check('Controls unchanged: small-grid Flak HE 3,005; 155 HE (Grids.Small set) 9,000', Math.round(r.flakHeSmallSg) === 3005 && Math.round(r.he155Small) === 9000, [r.flakHeSmallSg, r.he155Small]);
+check('Controls unchanged: small-grid Flak HE 3,005; 155 HE (Grids.Small set, Heavy Armor 0.5) 4,500', Math.round(r.flakHeSmallSg) === 3005 && Math.round(r.he155Small) === 4500, [r.flakHeSmallSg, r.he155Small]);
 check('Overpen badge uses the WC block count: MAC 100, Ares 6, ARYX Railgun 9, NPC MAC carrier 100',
   r.badges.join('|') === ['🪡 Overpen (100 blk)', '🪡 Overpen (6 blk)', '🪡 Overpen (9 blk)', '🪡 Overpen (100 blk)'].join('|') && r.npcMacPen === 100, r.badges);
 check('Overpen badge equals the matrix chip for every player weapon', r.badgeMismatch.length === 0, r.badgeMismatch);
@@ -94,8 +94,9 @@ check('Drone Telemetry on Heavy Armor (30mm x1.5): magazine 37,500; matrix Mag D
   /^37,500/.test(r.uiDrone.mag) && /Mag Damage: 37,500 hp/.test(r.uiDrone.heavySub) && /Initial: 25,000 hp/.test(r.uiDrone.breakdown), r.uiDrone);
 check('Headline is large-grid Heavy Armor: XFEL-H 2,695 DPS, 21,600 hp; best (Systems) 4,491 DPS',
   r.xfel.eff === 2695 && r.xfel.mag === 21600 && r.xfel.label === 'Heavy Armor' && r.xfel.best === 'Systems' && r.xfel.bestDps === 4491, r.xfel);
-check('Headline unchanged where Heavy Armor is already best: 155 AP 15,882, 155 HE 10,588; Interior Turret 127; Spartan 5,389',
-  r.ap155 === 15882 && r.he155 === 10588 && r.interior === 127 && r.spartan === 5389, [r.ap155, r.he155, r.interior, r.spartan]);
+check('Headline unchanged where Heavy Armor is already best: 155 AP 15,882; Interior Turret 127; Spartan 5,389',
+  r.ap155 === 15882 && r.interior === 127 && r.spartan === 5389, [r.ap155, r.interior, r.spartan]);
+check('155 HE does a third of AP against Heavy Armor: 5,294 (hub GVK-Settings#761)', r.he155 === 5294, r.he155);
 check('Flak expected hits: 15 m 4,876, 30 m 9,779, 3 m 974, every fragment 13,483 DPS; magazine 3,255',
   r.flak.join() === [4876, 9779, 974, 13483].join() && r.flakMag === 3255, { flak: r.flak, mag: r.flakMag });
 check('Small-grid flak 15 m 3,095 DPS (10-shell clip at 71/min, hub #845)', r.flakSg === 3095, r.flakSg);

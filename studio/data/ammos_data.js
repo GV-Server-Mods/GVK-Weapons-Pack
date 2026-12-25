@@ -202,7 +202,7 @@ const BUNDLED_AMMOS_DATA = {
     "objectsHit": {
       "maxObjectsHit": 1,
       "countBlocks": true,
-      "skipBlocksForAOE": false
+      "skipBlocksForAOE": true
     },
     "ewar": {
       "enable": false,
@@ -297,7 +297,7 @@ const BUNDLED_AMMOS_DATA = {
       "shield": 0,
       "armorArmor": -1,
       "lightArmor": -1,
-      "heavyArmor": -1,
+      "heavyArmor": 0.5,
       "nonArmor": 1,
       "characters": 0.25,
       "healthHitModifier": 1,

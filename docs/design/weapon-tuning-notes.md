@@ -25,6 +25,7 @@ Why some values in the CoreParts definitions are what they are. These notes were
 | Ammo | Value | Aim |
 | :--- | :--- | :--- |
 | `LargeCalibreAmmo` (Artillery) | `BaseDamage = 6000` | Breaks one heavy or one light armor cube per round. |
+| `LargeCalibreAmmoHE` (155 HE) | `Heavy = 0.5` | A third of AP's damage to Heavy Armor; Light Armor and equipment take HE's full 12,000 (hub GVK-Settings#761). |
 | `SmallRailgunAmmo`, `SmallRailgunAmmo_NPC` | `BaseDamage = 66500` | A little more than four heavy armor cubes. |
 | `SmallRailgunAmmo_Ares` | `BaseDamage = 33250` | Carried the same note at half the damage. |
 | `HeavyRailgunAmmo` (Harbinger) | `BaseDamage = 1000000` | A little more than four heavy armor cubes. |
