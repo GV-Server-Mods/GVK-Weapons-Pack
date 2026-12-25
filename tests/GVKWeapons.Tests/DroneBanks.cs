@@ -10,7 +10,6 @@ namespace GVKWeapons.Tests
     // with WeaponCore 4da52ab's own steps (Projectile.cs GetModelRotateDirection, Projectiles.cs 407-447).
     public class DroneBanks
     {
-        const double PathTurnPerTick = 0.022;   // atan(AccelPerSec / 60 / DesiredSpeed)
         const double Gravity = 9.81;
         const int StraightTicks = 60, DunesUntil = 600, SteadyFrom = 1000, Ticks = 1200;
 
@@ -30,6 +29,7 @@ namespace GVKWeapons.Tests
             var flight = Defs.Ammo(round).Trajectory;
             var stage = flight.Approaches[0];
             var turnPerSecond = flight.DesiredSpeed / stage.OrbitRadius;
+            var pathTurnPerTick = Math.Atan(flight.AccelPerSec * stage.AccelMulti / 60 / flight.DesiredSpeed);
             var lean = MathHelper.ToDegrees(Math.Atan(flight.DesiredSpeed * turnPerSecond / Gravity));
             Vector3D sky = new Vector3D(0, 1, 0), nose = Turned(new Vector3D(0, 0, -1), Vector3D.Right, bayPitch), bayUp = Turned(sky, Vector3D.Right, bayPitch);
             var goal = Turned(new Vector3D(0, 0, -1), sky, heading);
@@ -42,7 +42,7 @@ namespace GVKWeapons.Tests
                 {
                     goal = Turned(goal, sky, MathHelper.ToDegrees(turnPerSecond / 60));
                     var climb = tick <= DunesUntil ? 0.3 * Math.Sin(tick / 60.0) : 0;
-                    nose = Toward(nose, Vector3D.Normalize(goal + sky * climb), PathTurnPerTick);
+                    nose = Toward(nose, Vector3D.Normalize(goal + sky * climb), pathTurnPerTick);
                 }
                 var push = (nose - twoAgo) * flight.DesiredSpeed * 30;
                 twoAgo = oneAgo;

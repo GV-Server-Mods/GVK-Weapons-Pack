@@ -104,7 +104,7 @@ namespace Scripts
 			{
 				Guidance = Smart,
 				MaxLifeTime = 10800,
-				AccelPerSec = 200f,
+				AccelPerSec = 300f, // starts a drone at a 60th of this, 5 m/s; less, and it drops behind the slide out of the bay
 				DesiredSpeed = 150,
 				MaxTrajectory = 30000f,
 				GravityMultiplier = 0.001f, // makes ModelUp count gravity; the drone itself falls 1 cm/s² at most
@@ -194,7 +194,7 @@ namespace Scripts
 						LeadDistance = 0, // Must be 0; radial lead pulls orbit center down into valleys/basins
 						PushLeadByTravelDistance = false,
 
-						AccelMulti = 1.0f,
+						AccelMulti = 0.6667f, // turns at 200 m/s²; the 300 is for the launch
 						DeAccelMulti = 0,
 						TotalAccelMulti = 0,
 						SpeedCapMulti = 1f,
@@ -213,6 +213,57 @@ namespace Scripts
 						ToggleIngoreVoxels = false,
 						SelfAvoidance = true,
 						TargetAvoidance = true,
+						SelfPhasing = false,
+						SwapNavigationType = false,
+						DockOnEnd = false,
+					},
+					new ApproachDef // the last dive: plain flight at the target, at the circle's turning, still banking
+					{
+						RestartCondition = MoveToNext,
+						Operators = StartAnd_EndOr,
+						CanExpireOnceStarted = true,
+						ForceRestart = false,
+
+						StartCondition1 = ReaquiredTarget, // 0 = only with a target; else it would dive at the last place it saw one
+						StartCondition2 = Ignore,
+						EndCondition1 = Ignore,
+						EndCondition2 = Ignore,
+						EndCondition3 = Ignore,
+						EndCondition4 = Ignore,
+						EndCondition5 = Ignore,
+
+						Start1Value = 0,
+						Start2Value = 0,
+
+						StartEvent = DoNothing,
+						EndEvent = DoNothing,
+
+						Forward = ForwardTargetDirection,
+						Up = UpRelativeToGravity,
+						PositionB = Target,
+						PositionC = Target,
+						Elevation = Nothing,
+
+						AdjustForward = true,
+						AdjustUp = true,
+						AdjustPositionB = true,
+						AdjustPositionC = true,
+
+						AlternateModelForwardUp = true,
+						ModelForwards = ModelNone,
+						ModelUp = ModelAcceleration,
+						ModelMaximumAngleToRotate = 90, // the pull into the dive turns up to 97 degrees a second
+
+						AccelMulti = 0.6667f,
+						SpeedCapMulti = 1f,
+
+						Orbit = false,
+						NoTimedSpawns = false,
+						DisableAvoidance = false,
+						IgnoreAntiSmart = false,
+						ToggleIngoreVoxels = false,
+						SelfAvoidance = false,
+						TargetAvoidance = false,
 						SelfPhasing = false,
 						SwapNavigationType = false,
 						DockOnEnd = false,
@@ -348,7 +399,7 @@ namespace Scripts
 			{
 				Guidance = Smart,
 				MaxLifeTime = 21600,
-				AccelPerSec = 200f,
+				AccelPerSec = 300f, // starts a drone at a 60th of this, 5 m/s; less, and it drops behind the slide out of the bay
 				DesiredSpeed = 150,
 				MaxTrajectory = 30000f,
 				GravityMultiplier = 0.001f, // makes ModelUp count gravity; the drone itself falls 1 cm/s² at most
@@ -438,16 +489,16 @@ namespace Scripts
 						LeadDistance = 0,
 						PushLeadByTravelDistance = false,
 
-						AccelMulti = 1.0f,
+						AccelMulti = 0.6667f, // turns at 200 m/s²; the 300 is for the launch
 						DeAccelMulti = 0,
 						TotalAccelMulti = 0,
 						SpeedCapMulti = 1f,
 
 						Orbit = true,
 						OrbitRadius = 300,
-						OffsetMinRadius = 50,
-						OffsetMaxRadius = 50,
-						OffsetTime = 60,
+						OffsetMinRadius = 4, // shifts the circle's middle; the drone steers only 50 m ahead, so 10 already makes it swerve
+						OffsetMaxRadius = 4,
+						OffsetTime = 180,
 
 						NoTimedSpawns = false,
 						DisableAvoidance = false,

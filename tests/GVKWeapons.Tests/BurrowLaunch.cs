@@ -49,6 +49,26 @@ namespace GVKWeapons.Tests
             Assert.All(model.DroneParts(bay), p => Assert.False(p.Value.Shown, p.Key + " is still there beside the flying drone"));
         }
 
+        // A shot's first move is at a 60th of AccelPerSec; from then on it gains that much before each move (Projectile.cs
+        // Start and RunSmart, Projectiles.cs UpdateState at 4da52ab).
+        [Theory, InlineData("Offense Marmot V2"), InlineData("Defense Marmot Mode")]
+        public void The_flying_drone_is_never_slower_than_the_slide(string round)
+        {
+            var model = new BayModel();
+            var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_1");
+            Vector3 before = Vector3.Zero, last = Vector3.Zero;
+            for (var tick = 0; tick < Launch; tick++)
+            {
+                before = last;
+                last = model.World("drone_1").Translation;
+                player.Tick();
+            }
+            var slide = Vector3.Distance(last, before);
+            var gain = Defs.Ammo(round).Trajectory.AccelPerSec / 60.0;
+            for (var move = 1; move < 20; move++)
+                Assert.True(gain * (move + 2) / 60 >= slide - 0.0001, $"move {move}: {gain * (move + 2):0.0} m/s after a slide at {slide * 60:0.0} m/s");
+        }
+
         [Theory, InlineData(1), InlineData(2), InlineData(3)]
         public void Everything_is_back_in_place_before_the_next_launch(int bay)
         {

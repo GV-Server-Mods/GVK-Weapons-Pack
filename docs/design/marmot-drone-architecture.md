@@ -15,9 +15,9 @@ checked: 2026-12-24
 - **3.5km Pursuit Leash**:
   - `NoTargetApproach = false`: Skips approach execution on Frame 1 when no target is locked, preventing `DistanceToTarget` from false-tripping against $(0,0,0)$.
   - `EndCondition2 = DistanceToTarget` (`3500m`): Actively leashes pursuit so the drone breaks orbit and dives/self-destructs if a fleeing target pulls $>3.5\text{km}$ away from the drone.
-- **Single-Stage Kamikaze Finisher**:
+- **Kamikaze Finisher**:
   - `EndCondition1 = RelativeSpawns` (`End1Value = 625`), `EndEvent = DoNothing`.
-  - When 625 rounds are spent, the orbit approach naturally concludes, and WeaponCore falls back to base `Guidance = Smart`, plunging directly into the target hull for **20,000 damage**.
+  - When 625 rounds are spent, the orbit stage ends and the dive stage steers straight at the target for **20,000 damage**. It runs only while there is a target (`StartCondition1 = ReaquiredTarget`, 0); without one WeaponCore's plain guidance roams, as it did before the stage was added.
 
 #### 2. Marmot CAP (Defense Mode - `Others_Drone_Defense_Main`)
 - **Carrier/Rover Defense Umbrella**: Orbits the launcher grid at a tight 300m radius (`PositionC = Shooter`, `Orbit = true`) with 150m terrain contouring clearance (`DesiredElevation = 150`).
@@ -46,10 +46,12 @@ These were comments next to the values in `Other_Drones_Ammos.cs` and `Other_Dro
 | `MaxChaseTime` | 0 | 180 | Strike keeps its first target until it dies; CAP re-picks the closest hostile every 3 s. |
 | `OverideTarget`, `CheckFutureIntersection` | true, true | true, true | Picks its own target when launched without one; avoids terrain and obstacles. |
 | `NoTargetExpire`, `Roam` | true, true | - | Roams after losing its target and self-destructs if it never had one. The orbit ends after 12 s without a target (`End3Value = 720`). |
+| `AccelPerSec`, stages' `AccelMulti` | 300, 0.6667 | same | WeaponCore starts a shot at a 60th of `AccelPerSec`, so 200 dropped the drone behind the 15 m/s slide out of the bay for two frames; 300 never does. The stages hold the turning at the 200 m/s² the flight was tuned with. The first 60 m are flown straight in either case. |
 | `OffsetRatio` | 0.05 | 0.05 | Slight drift so flight looks less mechanical. |
+| Orbit `OffsetMinRadius` / `OffsetMaxRadius`, `OffsetTime` | 50, 60 | 4, 180 | Shifts the circle's middle at random. The drone steers at a point 9 degrees round the circle, only 50 m ahead on CAP's, so a small shift is a big swerve: at 50 m every second it turned the wrong way much of the time (185 degrees a second at worst, path 93 m wide). At 4 m every 3 s it turns 5 to 48 degrees a second, always the same way, on a path 8 m wide. Owner, 2026-12-24: it "shifts its trajectory way too much with its offsets". |
 | `ScanRange` | 3000 | 3000 | Matches the hangar's 3 km targeting range. |
 | `FocusEviction`, `NoTargetApproach` | - | false, true | Keeps fighting when the HUD target is cleared; starts the CAP orbit with no target. |
-| Orbit `AlternateModelForwardUp`, `ModelUp`, `ModelMaximumAngleToRotate` | true, acceleration, 30 | same | Looks only. WeaponCore flies a model at the up its bay had, so a bay pointing at the sky sent its drones round on their side. The orbit stage points the model's up along its acceleration less gravity instead, which is how a plane banks, at 30 degrees per second at most. Faster rolls the drone over on dunes, slower drags its nose off the path; Defense's circle already turns 29 degrees per second. Outside the stage the bay's up counts again: before a Strike drone has a target, and in its final dive. |
+| Orbit `AlternateModelForwardUp`, `ModelUp`, `ModelMaximumAngleToRotate` | true, acceleration, 30 | same | Looks only. WeaponCore flies a model at the up its bay had, so a bay pointing at the sky sent its drones round on their side. The orbit stage points the model's up along its acceleration less gravity instead, which is how a plane banks, at 30 degrees per second at most. Faster rolls the drone over on dunes, slower drags its nose off the path; Defense's circle already turns 27 degrees per second. The dive stage allows 90, as the pull into it turns up to 97. Outside the stages the bay's up counts: before a Strike drone has a target. |
 | `GravityMultiplier` | 0.001 | same | Makes `ModelUp` count gravity: at 0 WeaponCore leaves it out, and a drone flying straight would have no up. Too small to change the flight. |
 | Orbit `PositionB` / `PositionC` / `Elevation` | Surface / Target / Target | Surface / Shooter / Target | B follows the ground under the drone (`AdjustPositionB`); C is the orbit center. Elevation from the target or shooter plane gives terrain clearance (see [Drone orbit terrain following](drone-orbit-terrain-following.md)). |
 | `DesiredElevation`, `OrbitRadius` | 200, 600 | 150, 300 | Height above local ground and orbit radius. |
