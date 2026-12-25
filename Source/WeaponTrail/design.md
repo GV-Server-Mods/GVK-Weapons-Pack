@@ -20,6 +20,7 @@ Every round that draws a trail fades it in from nothing where it leaves the gun;
   | `FastStart` | `_Whole`, all of it in one piece | Shells, the Hydra and the Longsword's warheads: one piece is 17 to 40 m long |
   | `RailStart` | `_Half`: nothing in the older half, the whole fade in the newer | Railguns, whose first piece begins behind the gun |
 
+- **Why nine files:** the game drops `UVOffset` and `UVSize` from a materials file (`MyTransparentMaterialDefinition.Init` never copies them, and `MyTransparentMaterial` always starts at 0 and 1), so a material can't show a slice of a shared picture. The bay's drone uses the same files.
 - **Front end:** a trail's newest piece also ends square. The 480mm and 155mm shells and the Longsword (missile and warheads) have a tracer or flame to hide it, so up close (under 150 m) their trail is about as thin as that, in between to 400 m, and full width beyond. The others keep their width at every distance.
 - **Far away:** WeaponCore never draws a plain trail thinner than about 0.0007 of the distance; an advanced trail has no such floor. So `SoftTrail` adds wider copies from 1,400 times the trail's width out, each for its own distance band.
 - **At the hit:** an advanced trail runs on to where the round would have been at the end of that tick, up to 50 m past the hit at railgun speed. Railgun trails start half a tick back (25 m; the Ares 17 m), so they end within 25 m either side of it. The plain trail stopped at the hit.
