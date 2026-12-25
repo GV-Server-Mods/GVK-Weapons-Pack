@@ -133,7 +133,7 @@ namespace Scripts
                         Textures = new[] {"WeaponLaser",},
                     },
                 },
-                AdvancedLines = Railgun50mmTrail(RailStart),
+                AdvancedLines = Railgun50mmTrail(start: RailStart),
             },
 			AmmoAudio = new AmmoAudioDef 
 			{
@@ -292,7 +292,7 @@ namespace Scripts
                         Textures = new[] {"WeaponLaser",},
                     },
                 },
-                AdvancedLines = Railgun50mmTrail(FastStart, wait: 2),
+                AdvancedLines = Railgun50mmTrail(start: FastStart, wait: 2),
             },
 			AmmoAudio = new AmmoAudioDef 
 			{
@@ -313,7 +313,7 @@ namespace Scripts
             {
                 var ammo = SmallRailgunAmmo;
                 ammo.AmmoRound = "SmallRailgunAmmo_NPC_Fragment1";
-                ammo.AmmoGraphics.AdvancedLines = Railgun50mmTrail(FastStart, wait: 1); // a fragment stands still for its first tick
+                ammo.AmmoGraphics.AdvancedLines = Railgun50mmTrail(start: FastStart, wait: 1); // a fragment stands still for its first tick
 				ammo.AmmoMagazine = "Energy";
 				ammo.HardPointUsable = false;
                 return ammo;

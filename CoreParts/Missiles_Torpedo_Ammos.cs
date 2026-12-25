@@ -333,7 +333,7 @@ namespace Scripts
                             Color = Color(red: 0.2f, green: 0.5f, blue: 1f, alpha: 0.6f),
                             FactionColor = DontUse,
                             BlendType = Standard,
-                            Materials = FadeIn(SlowStart, every: 4, flight: 3600),
+                            Materials = FadeIn(start: SlowStart, every: 4, flight: 3600),
                             Width = 1f,
                             WidthFade = false,
                             ColorFade = true,
