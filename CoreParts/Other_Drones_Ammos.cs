@@ -107,6 +107,7 @@ namespace Scripts
 				AccelPerSec = 200f,
 				DesiredSpeed = 150,
 				MaxTrajectory = 30000f,
+				GravityMultiplier = 0.001f, // makes ModelUp count gravity; the drone itself falls 1 cm/s² at most
 				SpeedVariance = Random(start: 0, end: 0),
 				Smarts = new SmartsDef
 				{
@@ -180,10 +181,10 @@ namespace Scripts
 						TrajectoryRelativeToB = false, // Orbits Target (PositionC); true causes self-orbit figure-8s
 						ElevationRelativeToC = false,
 
-						AlternateModelForwardUp = true, // Wings level whichever way the bay points; else the drone keeps the bay's up all flight
+						AlternateModelForwardUp = true, // Banks into its turns; else the drone keeps the bay's up all flight
 						ModelForwards = ModelNone,
-						ModelUp = ModelRelativeToGravity,
-						ModelMaximumAngleToRotate = 120,
+						ModelUp = ModelAcceleration,
+						ModelMaximumAngleToRotate = 30, // faster rolls the drone over on dunes, slower drags its nose off the path
 
 						AngleOffset = 0,
 						ElevationTolerance = 0,
@@ -350,6 +351,7 @@ namespace Scripts
 				AccelPerSec = 200f,
 				DesiredSpeed = 150,
 				MaxTrajectory = 30000f,
+				GravityMultiplier = 0.001f, // makes ModelUp count gravity; the drone itself falls 1 cm/s² at most
 				SpeedVariance = Random(start: 0, end: 0),
 				Smarts = new SmartsDef
 				{
@@ -423,10 +425,10 @@ namespace Scripts
 						TrajectoryRelativeToB = false,
 						ElevationRelativeToC = false,
 
-						AlternateModelForwardUp = true, // Wings level whichever way the bay points; else the drone keeps the bay's up all flight
+						AlternateModelForwardUp = true, // Banks into its turns; else the drone keeps the bay's up all flight
 						ModelForwards = ModelNone,
-						ModelUp = ModelRelativeToGravity,
-						ModelMaximumAngleToRotate = 120,
+						ModelUp = ModelAcceleration,
+						ModelMaximumAngleToRotate = 30, // faster rolls the drone over on dunes, slower drags its nose off the path
 
 						AngleOffset = 0,
 						ElevationTolerance = 0,

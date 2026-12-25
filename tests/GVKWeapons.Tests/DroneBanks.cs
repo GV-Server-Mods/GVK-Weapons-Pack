@@ -1,16 +1,18 @@
 using System;
 using VRageMath;
 using Xunit;
+using static Scripts.Structure.WeaponDefinition.AmmoDef;
 
 namespace GVKWeapons.Tests
 {
     // Hub GVK-Settings#906: WeaponCore flies a model at the up its muzzle had, so a bay that points at the sky sent its
-    // drones round on their side. Their flight stage turns the model level instead. This flies the model alone with
-    // WeaponCore 6e01748's own steps (Projectile.cs ProcessApproach 964-990, Projectiles.cs 407-447).
-    public class DroneLevels
+    // drones round on their side. Their flight stage banks the model into its turns instead. This flies the model alone
+    // with WeaponCore 4da52ab's own steps (Projectile.cs GetModelRotateDirection, Projectiles.cs 407-447).
+    public class DroneBanks
     {
         const double PathTurnPerTick = 0.022;   // atan(AccelPerSec / 60 / DesiredSpeed)
-        const int StraightTicks = 60, LevelWithin = 180, Ticks = 900;
+        const double Gravity = 9.81;
+        const int StraightTicks = 60, DunesUntil = 600, SteadyFrom = 1000, Ticks = 1200;
 
         public static TheoryData<string, double, double> Launches()
         {
@@ -23,34 +25,51 @@ namespace GVKWeapons.Tests
         }
 
         [Theory, MemberData(nameof(Launches))]
-        public void The_drone_rolls_level_smoothly_whichever_way_the_bay_points(string round, double bayPitch, double heading)
+        public void The_drone_banks_smoothly_into_its_turn_whichever_way_the_bay_points(string round, double bayPitch, double heading)
         {
-            var stage = Defs.Ammo(round).Trajectory.Approaches[0];
+            var flight = Defs.Ammo(round).Trajectory;
+            var stage = flight.Approaches[0];
+            var turnPerSecond = flight.DesiredSpeed / stage.OrbitRadius;
+            var lean = MathHelper.ToDegrees(Math.Atan(flight.DesiredSpeed * turnPerSecond / Gravity));
             Vector3D sky = new Vector3D(0, 1, 0), nose = Turned(new Vector3D(0, 0, -1), Vector3D.Right, bayPitch), bayUp = Turned(sky, Vector3D.Right, bayPitch);
             var goal = Turned(new Vector3D(0, 0, -1), sky, heading);
             var model = MatrixD.CreateWorld(Vector3D.Zero, nose, bayUp);
+            Vector3D oneAgo = nose, twoAgo = nose;
+            var noseOffPath = 180.0;
             for (var tick = 1; tick <= Ticks; tick++)
             {
                 if (tick > StraightTicks)
                 {
-                    goal = Turned(goal, sky, 0.5);          // round the orbit, climbing and sinking with the ground
-                    nose = Toward(nose, Vector3D.Normalize(goal + sky * 0.3 * Math.Sin(tick / 60.0)), PathTurnPerTick);
+                    goal = Turned(goal, sky, MathHelper.ToDegrees(turnPerSecond / 60));
+                    var climb = tick <= DunesUntil ? 0.3 * Math.Sin(tick / 60.0) : 0;
+                    nose = Toward(nose, Vector3D.Normalize(goal + sky * climb), PathTurnPerTick);
                 }
+                var push = (nose - twoAgo) * flight.DesiredSpeed * 30;
+                twoAgo = oneAgo;
+                oneAgo = nose;
                 var before = model;
-                model = tick <= StraightTicks ? MatrixD.CreateWorld(Vector3D.Zero, nose, bayUp) : Flown(stage, before, nose, sky, bayUp);
+                model = tick <= StraightTicks ? MatrixD.CreateWorld(Vector3D.Zero, nose, bayUp) : Flown(flight, before, nose, push, sky, bayUp);
                 Assert.True(model.Up.IsValid(), $"tick {tick}: the model is lost");
                 Assert.True(Degrees(before.Right, model.Right) < 6, $"tick {tick}: the wings jump {Degrees(before.Right, model.Right):0} degrees");
-                if (tick > StraightTicks + LevelWithin)
-                    Assert.True(model.Up.Y > 0 && Math.Abs(model.Right.Y) < 0.05, $"tick {tick}: the wings lean {MathHelper.ToDegrees(Math.Asin(model.Right.Y)):0} degrees, up {model.Up.Y:0.00}");
+                if (tick <= SteadyFrom) continue;
+                Assert.True(Vector3D.Dot(model.Up, push) > 0, $"tick {tick}: leans out of the turn");
+                var offPath = Degrees(model.Forward, nose);
+                if (offPath > 1)    // Defense: its circle turns 29 of the 30 degrees a second the model may, so its nose is slow to catch up
+                    Assert.True(offPath < noseOffPath, $"tick {tick}: the nose falls behind the path, {offPath:0.0} degrees off");
+                else
+                    Assert.True(Math.Abs(Degrees(model.Up, sky) - lean) < 5, $"tick {tick}: leans {Degrees(model.Up, sky):0} degrees, not {lean:0}");
+                noseOffPath = offPath;
             }
         }
 
-        static MatrixD Flown(Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef stage, MatrixD model, Vector3D nose, Vector3D sky, Vector3D bayUp)
+        static MatrixD Flown(TrajectoryDef flight, MatrixD model, Vector3D nose, Vector3D push, Vector3D sky, Vector3D bayUp)
         {
+            var stage = flight.Approaches[0];
             var perTick = MathHelper.ToRadians(stage.ModelMaximumAngleToRotate) / 60f;
-            var wanted = (Vector3)(stage.AlternateModelForwardUp && stage.ModelUp == Scripts.Structure.WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelRelativeTo.ModelRelativeToGravity ? sky : bayUp);
-            if (perTick <= 0) return MatrixD.CreateWorld(Vector3D.Zero, nose, bayUp);
-            return MatrixD.CreateWorld(Vector3D.Zero, Stepped((Vector3)model.Forward, (Vector3)nose, perTick), Stepped((Vector3)model.Up, wanted, perTick));
+            if (perTick <= 0 || !stage.AlternateModelForwardUp || stage.ModelUp != TrajectoryDef.ApproachDef.ModelRelativeTo.ModelAcceleration)
+                return MatrixD.CreateWorld(Vector3D.Zero, nose, bayUp);
+            var wanted = Vector3D.Normalize(push + (flight.GravityMultiplier > 0 ? sky * Gravity : Vector3D.Zero));
+            return MatrixD.CreateWorld(Vector3D.Zero, Stepped((Vector3)model.Forward, (Vector3)nose, perTick), Stepped((Vector3)model.Up, (Vector3)(wanted.IsValid() ? wanted : bayUp), perTick));
         }
 
         static Vector3D Stepped(Vector3 now, Vector3 wanted, float perTick)
