@@ -351,7 +351,7 @@ A round keeps flying after a hit while it has damage left. `ObjectsHit.MaxObject
 - **No exit effect.** The effect marks where the round went in. Nothing marks where it came out.
 - **The ricochet still plays.** WeaponCore does not tell the effect whether the round stopped, bounced or went through. On a penetrating hit the streak starts at the entry point and flies the same way as the round, so you can see both a ricochet and the tracer carrying on.
 
-If that looks wrong on one of your rounds, `ObjectsHit = new ObjectsHitDef { MaxObjectsHit = 1, CountBlocks = true }` ends the round on its first block. This repo does that on its 155 mm explosive shell (`CoreParts/Ballistics_Cannon_Ammos.cs`). It changes damage, so ask your server's owner first.
+If that looks wrong on one of your rounds, `ObjectsHit = new ObjectsHitDef { MaxObjectsHit = 1, CountBlocks = true }` ends the round on its first block. If the round has a blast, add `SkipBlocksForAOE = true`: without it the blast's own blocks count toward the limit and the blast stops after one (`Session/SessionDamageMgr.cs:1149`, WeaponCore Workshop fork `a379304`). This repo does that on its 155 mm explosive shell (`CoreParts/Ballistics_Cannon_Ammos.cs`). It changes damage, so ask your server's owner first.
 
 ## Limits and costs
 
