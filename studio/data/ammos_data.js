@@ -991,9 +991,9 @@ const BUNDLED_AMMOS_DATA = {
         "length": 22.5,
         "width": 0.3,
         "color": {
-          "r": 15.69,
-          "g": 31.67,
-          "b": 7.7,
+          "r": 22.02,
+          "g": 30.74,
+          "b": 7.47,
           "a": 1
         }
       }
@@ -6876,7 +6876,7 @@ const BUNDLED_AMMOS_DATA = {
       "enable": true,
       "ammoRound": "AutocannonClip_Drone",
       "fragments": 1,
-      "degrees": 4,
+      "degrees": 0.15,
       "reverse": false,
       "dropVelocity": false,
       "ignoreArming": true,
@@ -7042,7 +7042,7 @@ const BUNDLED_AMMOS_DATA = {
       "enable": true,
       "ammoRound": "AutocannonClip_Drone",
       "fragments": 1,
-      "degrees": 4,
+      "degrees": 0.15,
       "reverse": false,
       "dropVelocity": false,
       "ignoreArming": true,

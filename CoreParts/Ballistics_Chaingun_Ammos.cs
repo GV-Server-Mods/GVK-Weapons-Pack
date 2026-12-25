@@ -154,7 +154,8 @@ namespace Scripts
                 bullet.BackKickForce = 0f;
                 bullet.HardPointUsable = false;
                 bullet.Fragment = new FragmentDef { AdvOffset = Vector(x: 0, y: -0.126f, z: 0) }; // down to the Marmot's muzzle
-                bullet.AmmoAudio.ShotSound = "AutocannonFire";
+                bullet.AmmoGraphics.Lines.Tracer.Color = Color(red: 22.02f, green: 30.74f, blue: 7.47f, alpha: 1); // yellower than the guns' round, just as bright (owner, 2026-12-24)
+                bullet.AmmoAudio.ShotSound = "MD_GatlingBlisterFire";
                 return bullet;
             }
         }

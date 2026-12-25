@@ -163,6 +163,9 @@ check('Khopesh inlined hardware: rotateRate === 0.025', bKhopesh && bKhopesh.rot
 
 const bThrasher = built.weapons.find((w) => w.subtypeId === 'ARYXHeavyFlakTurret');
 check('Thrasher rateOfFire === 480', bThrasher && bThrasher.rateOfFire === 480, bThrasher && bThrasher.rateOfFire);
+const droneSpread = ['Others_Drone_Offense_Advanced', 'Others_Drone_Defense_Main'].map((k) => built.ammos[k].fragment.degrees);
+// WeaponCore halves Fragment.Degrees but not DeviateShotAngle
+check('Marmot shots spread no wider than the Thrasher', bThrasher && droneSpread.every((d) => d > 0 && d / 2 <= bThrasher.deviateShotAngle), droneSpread);
 
 // HardwareDef.CriticalReaction.Enable (WC warhead flag) -> weapon.criticalReaction
 const detSubs = built.weapons.filter((w) => w.criticalReaction).map((w) => w.subtypeId).sort();
