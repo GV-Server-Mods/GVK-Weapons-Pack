@@ -91,7 +91,7 @@ namespace GVKWeapons.Tests
             }
         }
 
-        static Vector3D Steered(Vector3D way, Vector3D speed, double power, double aggressiveness)
+        internal static Vector3D Steered(Vector3D way, Vector3D speed, double power, double aggressiveness)
         {
             var ahead = Vector3D.Normalize(way);
             var sideways = aggressiveness * speed.Length() * Vector3D.Cross(Vector3D.Cross(way, -speed) / Math.Max(way.LengthSquared(), 1), ahead);

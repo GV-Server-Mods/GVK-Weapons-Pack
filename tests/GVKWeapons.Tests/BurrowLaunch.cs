@@ -118,7 +118,7 @@ namespace GVKWeapons.Tests
             var ammo = Defs.Ammo(round);
             var trails = ammo.AmmoGraphics.AdvancedLines.AdvTrails;
             var near = trails.Single(t => t.MinViewDistance == 0);
-            for (var i = 0; i < near.Materials.Length; i++) Assert.Equal(i < 6 ? "MD_MarmotTrailStart_" + i : "WeaponTrail", near.Materials[i]);
+            for (var i = 0; i < near.Materials.Length; i++) Assert.Equal(i < 6 ? "MD_TrailStart_" + i : "WeaponTrail", near.Materials[i]);
             Assert.True(near.Materials.Length * (near.DelayBetweenSpawns + 1) > ammo.Trajectory.MaxLifeTime);
             var known = XDocument.Load(Path.Combine(BayModel.ModRoot(), "Content", "Data", "TransparentMaterials.sbc")).Descendants("SubtypeId").Select(e => e.Value).ToList();
             Assert.All(trails.SelectMany(t => t.Materials).Distinct(), name => Assert.Contains(name, known));

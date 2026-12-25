@@ -55,7 +55,7 @@ namespace Scripts
 		{
 			// Each piece keeps the picture it was made with, so the first six fade the trail in. The list has to outlast the flight, or it starts over.
 			var pictures = new string[21600 / MarmotTrailTicks + 100];
-			for (var i = 0; i < pictures.Length; i++) pictures[i] = i < 6 ? "MD_MarmotTrailStart_" + i : "WeaponTrail";
+			for (var i = 0; i < pictures.Length; i++) pictures[i] = i < 6 ? "MD_TrailStart_" + i : "WeaponTrail";
 			return new Trail
 			{
 				P0 = Vector(x: 0f, y: 0.12f, z: 1.6f),
@@ -146,7 +146,7 @@ namespace Scripts
 					Aggressiveness = 2.5f,
 					MaxLateralThrust = 0.8f,
 					NavAcceleration = -1f, // <0 truly disables twitchy proportional snap (0 defaulted to 1/2 aggressiveness)
-					TrackingDelay = 60,
+					TrackingDelay = 20, // metres past the slide; sooner, and it slides sideways through its first turn
 					AccelClearance = false,
 					MaxChaseTime = 0,
 					OverideTarget = true,
@@ -432,7 +432,7 @@ namespace Scripts
 					Aggressiveness = 2.5f,
 					MaxLateralThrust = 0.8f,
 					NavAcceleration = -1f, // <0 truly disables twitchy proportional snap
-					TrackingDelay = 60,
+					TrackingDelay = 20, // metres past the slide; sooner, and it slides sideways through its first turn
 					AccelClearance = false,
 					MaxChaseTime = 180,
 					OverideTarget = true,

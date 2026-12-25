@@ -78,6 +78,34 @@ namespace GVKWeapons.Tests
             }
         }
 
+        // Owner, 2026-12-24: "they fly quite far before steering now with that animation added in". Up to 50 m from the
+        // bay is 36 m from where the slide ends. The slower a drone turns off, the quicker its path bends under its nose.
+        [Theory, InlineData("Offense Marmot V2"), InlineData("Defense Marmot Mode")]
+        public void A_launched_drone_turns_off_early_and_does_not_slide(string round)
+        {
+            var flight = Defs.Ammo(round).Trajectory;
+            Vector3D sky = Vector3D.Up, target = Vector3D.Right * 1500, place = Vector3D.Zero, speed = Vector3D.Forward * flight.AccelPerSec / 60;
+            Vector3D oneAgo = speed, twoAgo = speed;
+            var model = MatrixD.Identity;
+            double flown = 0, turnedAt = 0;
+            for (var tick = 1; tick <= 180; tick++)
+            {
+                var steers = flown >= flight.Smarts.TrackingDelay && speed.Length() >= flight.Smarts.MinTurnSpeed;
+                speed += (steers ? DroneFlight.Steered(target - place, speed, flight.AccelPerSec * flight.Approaches[0].AccelMulti, flight.Smarts.Aggressiveness)
+                    : Vector3D.Normalize(speed) * flight.AccelPerSec) / 60;
+                if (speed.Length() > flight.DesiredSpeed) speed = Vector3D.Normalize(speed) * flight.DesiredSpeed;
+                place += speed / 60;
+                flown += speed.Length() / 60;
+                var nose = Vector3D.Normalize(speed);
+                model = steers ? Flown(flight, model, nose, (speed - twoAgo) * 30, sky, sky) : MatrixD.CreateWorld(Vector3D.Zero, nose, sky);
+                twoAgo = oneAgo;
+                oneAgo = speed;
+                Assert.True(Degrees(model.Forward, nose) < 20, $"tick {tick}: slides {Degrees(model.Forward, nose):0} degrees off its nose");
+                if (turnedAt == 0 && Degrees(nose, Vector3D.Forward) > 10) turnedAt = place.Length();
+            }
+            Assert.InRange(turnedAt, 1, 36);
+        }
+
         static MatrixD Flown(TrajectoryDef flight, MatrixD model, Vector3D nose, Vector3D push, Vector3D sky, Vector3D bayUp)
         {
             var stage = flight.Approaches[0];
