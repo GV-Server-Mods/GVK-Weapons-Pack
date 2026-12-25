@@ -22,7 +22,7 @@ import drone_hinge  # noqa: E402
 import drone_size as drone  # noqa: E402
 from drone_gun import tilt_matrix  # noqa: E402
 
-TICK_STEP = 3                               # of the launches
+TICK_STEP = 1                               # of the launches
 MATCH = 0.0005                              # metres: how closely the exported parts have to stand where the build has them
 PINS_OUT_DEG = 15                           # the fold past which the wing's lock pins have left their sockets
 
@@ -135,16 +135,14 @@ def without_pins(wing: Mesh) -> Mesh:
 
 
 def check_fold(craft: Drone) -> list[str]:
-    """Wings with their half of the hinge, and stabilizers, against the body and each other."""
+    """Wings with their half of the hinge, and the stabilizers that stand up with them, against the body and each other."""
     found, locked = [], Drone()
     locked.wing = without_pins(craft.wing)
     for fold in (*range(0, int(drone.FOLD_DEG), 5), drone.FOLD_DEG):
-        moving = (craft if fold > PINS_OUT_DEG else locked).pose(Matrix.Identity(4), fold, 1.0)
+        moving = (craft if fold > PINS_OUT_DEG else locked).pose(Matrix.Identity(4), fold, fold / drone.FOLD_DEG)
         body = {"body": moving.pop("body")}
         found += [f"fold {fold}: {hit}" for hit in touches(moving, body)]
-    for a, b in (("right wing", "left wing"), ("right fin", "left fin"), ("right wing", "left fin")):
-        if moving[a].overlap(moving[b]):
-            found.append(f"{a} on {b}")
+        found += [f"fold {fold}: {a} on {b}" for a, b in (("right wing", "left wing"), ("right fin", "left fin"), ("right wing", "left fin")) if moving[a].overlap(moving[b])]
     return found
 
 

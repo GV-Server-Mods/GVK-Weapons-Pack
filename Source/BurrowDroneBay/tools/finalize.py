@@ -36,7 +36,7 @@ from trim_unseen import spread  # noqa: E402
 CONTENT = os.path.abspath(os.path.join(TOOLS, "..", "..", "..", "Content"))
 BAY, DRONE = "GVK_BurrowDroneBay", "GVK_MarmotDrone"
 CELLS = (3, 3, 1)                           # width, depth, height
-TRAVEL = Vector((0, 8.0, bay_room.LIFT))    # how far a drone slides out before it flies: the muzzles are there
+TRAVEL = Vector((0, 14.0, bay_room.LIFT))   # how far a drone slides out before it flies: the muzzles are there
 SCOPE = Vector((0, -0.903, 0))              # where aiming looks from, unchanged from the old model
 PORT_NAME = "Conveyor_section_1"            # the game outlines this mesh when a player points at the port
 PORT_SPARE = 0.02                           # metres: its use area reaches this far past it all round

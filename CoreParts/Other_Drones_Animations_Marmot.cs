@@ -12,14 +12,14 @@ namespace Scripts
         // The drone slides out for BurrowLaunchTicks (the weapon's DelayUntilFire) and is hidden on the tick the flying one spawns on its spot.
         // Each part's launch also puts it back, so a bay switched off in mid launch is whole again.
         // tests/GVKWeapons.Tests/BurrowLaunch.cs plays all of this on the exported models.
-        const int BurrowLaunchTicks = 120;
-        const int BurrowSpeedUpTicks = 40;
-        const double BurrowSlideLength = 8.0;
-        const double BurrowSlideSpeed = BurrowSlideLength / (BurrowLaunchTicks - 1 - BurrowSpeedUpTicks / 2.0);
+        const int BurrowLaunchTicks = 72;
+        const int BurrowSpeedUpTicks = 32;
+        const double BurrowSlideLength = 14.0; // to the muzzles, where the drone would be on the tick of the shot
+        const double BurrowSlideSpeed = BurrowSlideLength / (BurrowLaunchTicks - BurrowSpeedUpTicks / 2.0);
         const double BurrowSledRise = 0.07;
         const double BurrowWingFold = 166;
         const double BurrowStabilizerFold = 63;
-        const int BurrowSledBackFrom = 70, BurrowSledBackTicks = 40;
+        const int BurrowSledBackFrom = 34, BurrowSledBackTicks = 36;
 
         private AnimationDef AryxSmallHangarAnimations
         {
@@ -48,8 +48,9 @@ namespace Scripts
                     var sledRun = slot == 1 ? 0.885 : 1.48;
                     Func<int, double> none = tick => 0;
                     Func<int, double> rise = tick => BurrowSledRise * BurrowEased(BurrowSlid(tick), sledRun - 0.28, 2.2);
-                    Func<int, double> unfold = tick => BurrowWingFold * BurrowEased(BurrowSlid(tick), 5.2, 2.3);
-                    Func<int, double> stand = tick => BurrowStabilizerFold * BurrowEased(BurrowSlid(tick), 7.1, 0.9);
+                    Func<int, double> opened = tick => BurrowEased(BurrowSlid(tick), 5.2, 8.2);
+                    Func<int, double> unfold = tick => BurrowWingFold * opened(tick);
+                    Func<int, double> stand = tick => BurrowStabilizerFold * opened(tick);
                     Func<int, double> sled = tick => -Math.Min(BurrowSlid(tick), sledRun) * (1 - BurrowEased(tick, BurrowSledBackFrom, BurrowSledBackTicks));
                     sets.Add(BurrowLaunch(slot, "drone_" + slot, true, rise, tick => -BurrowSlid(tick), none));
                     sets.Add(BurrowLaunch(slot, "wing_r" + slot, true, none, none, tick => -unfold(tick)));

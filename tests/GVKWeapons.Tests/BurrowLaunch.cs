@@ -14,8 +14,8 @@ using static Scripts.Structure.WeaponDefinition.AnimationDef.RelMove;
 namespace GVKWeapons.Tests
 {
     // Plays the Burrow Drone Bay's animations on its exported models the way WeaponCore does (SessionAnimationMgr.cs
-    // CompileAnimationMoves and ProcessAnimations at 6e01748), so a drone that slides out ends on the very spot, wings open,
-    // where the flying one appears. Set BURROW_POSES to a file to write every part's place on every tick of the three
+    // CompileAnimationMoves and ProcessAnimations at 6e01748), so a drone that slides out would reach the very spot where
+    // the flying one appears, wings open, on the tick it does. Set BURROW_POSES to a file to write every part's place on every tick of the three
     // launches; Source/BurrowDroneBay/tools/check_clearance.py reads it.
     public class BurrowLaunch
     {
@@ -29,7 +29,12 @@ namespace GVKWeapons.Tests
         {
             var model = new BayModel();
             var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + bay);
-            for (var tick = 0; tick < Launch; tick++) player.Tick();
+            var last = Vector3.Zero;
+            for (var tick = 0; tick < Launch; tick++)
+            {
+                last = model.World("drone_" + bay).Translation;
+                player.Tick();
+            }
 
             var muzzle = model.Dummies["muzzle_projectile_" + bay];
             foreach (var part in new[] { "drone_", "wing_r", "wing_l", "fin_r", "fin_l" }.Select(p => p + bay))
@@ -37,8 +42,8 @@ namespace GVKWeapons.Tests
                 Assert.True(model.Parts[part].Shown, part + " is gone before the flying drone is there");
                 Assert.True(Turned(model.World(part), muzzle) < 0.05, $"{part} is {Turned(model.World(part), muzzle):0.00} degrees off");
             }
-            Assert.True(Vector3.Distance(model.World("drone_" + bay).Translation, muzzle.Translation) < 0.001f,
-                $"the drone stops at {model.World("drone_" + bay).Translation}, the flying one starts at {muzzle.Translation}");
+            var next = model.World("drone_" + bay).Translation + (model.World("drone_" + bay).Translation - last);
+            Assert.True(Vector3.Distance(next, muzzle.Translation) < 0.001f, $"the drone would be at {next}, the flying one starts at {muzzle.Translation}");
 
             player.Tick();      // the tick of the shot
             Assert.All(model.DroneParts(bay), p => Assert.False(p.Value.Shown, p.Key + " is still there beside the flying drone"));
@@ -55,6 +60,12 @@ namespace GVKWeapons.Tests
                 while (player.Tick()) { }
             }
             Assert.All(model.Parts, p => Assert.True(p.Value.Local.EqualsFast(ref p.Value.Rest, 0.001f), p.Key + " crept away from its place"));
+        }
+
+        [Fact]
+        public void The_bay_is_ready_to_shoot_when_a_slide_ends()
+        {
+            Assert.InRange(3600 / Bay.HardPoint.Loading.RateOfFire, 1, Launch);
         }
 
         [Fact]

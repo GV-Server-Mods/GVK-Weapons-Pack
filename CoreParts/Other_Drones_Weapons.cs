@@ -103,12 +103,12 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 30,
+                    RateOfFire = 60, // a shot may take no longer than DelayUntilFire, or the slid-out drone vanishes before the flying one is there
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 600,
                     MagsToLoad = 3,
-                    DelayUntilFire = 120, // the slide out, BurrowLaunchTicks
+                    DelayUntilFire = 72, // the slide out, BurrowLaunchTicks
                     ShotsInBurst = 1,
                     FireFull = true,
                     GiveUpAfter = false,
