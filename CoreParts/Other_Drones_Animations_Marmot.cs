@@ -40,8 +40,9 @@ namespace Scripts
                 {
                     var place = slot == 1 ? own : Transformation(slot == 2 ? -1.75 : 1.75, -0.85, 0);
                     var riseFrom = slot == 1 ? 0.605 : 1.2;
+                    var openFrom = slot == 1 ? 5.2 : 3.6; // the middle drone's folded wing tips have to pass the open upper door first
                     Func<int, double> rise = tick => BurrowRise * BurrowEased(BurrowSlid(tick), riseFrom, 2.2);
-                    Func<int, double> opened = tick => BurrowEased(BurrowSlid(tick), 5.2, 8.2);
+                    Func<int, double> opened = tick => BurrowEased(BurrowSlid(tick), openFrom, 5);
                     sets.Add(BurrowLaunch(slot, "drone_1", place, rise, tick => -BurrowSlid(tick), none));
                     sets.Add(BurrowLaunch(slot, "wing_r", own, none, none, tick => -BurrowWingFold * opened(tick)));
                     sets.Add(BurrowLaunch(slot, "wing_l", own, none, none, tick => BurrowWingFold * opened(tick)));

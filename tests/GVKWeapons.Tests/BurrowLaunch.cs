@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Xml.Linq;
 using VRageMath;
 using VRageRender.Import;
 using Xunit;
@@ -87,6 +89,26 @@ namespace GVKWeapons.Tests
             var gain = Defs.Ammo(round).Trajectory.AccelPerSec / 60.0;
             for (var move = 1; move < 20; move++)
                 Assert.True(gain * (move + 2) / 60 >= slide - 0.0001, $"move {move}: {gain * (move + 2):0.0} m/s after a slide at {slide * 60:0.0} m/s");
+        }
+
+        // Counts sprites as the engine does (VRage.Render11 MyGPUEmitter.cs Update, MyAnimatedProperty.cs GetInterpolatedValue).
+        [Theory, InlineData(30), InlineData(60), InlineData(144)]
+        public void The_engine_flames_burn_from_the_flying_drones_first_moments(int fps)
+        {
+            var names = new[] { "Offense Marmot V2", "Defense Marmot Mode" }.Select(r => Defs.Ammo(r).AmmoGraphics.Particles.Ammo.Name).Distinct();
+            foreach (var name in names)
+            {
+                var flames = XDocument.Load(Path.Combine(BayModel.ModRoot(), "Content", "Data", "Particles", name + ".sbc")).Descendants("ParticleGeneration").ToList();
+                Assert.Equal(4, flames.Count);
+                foreach (var flame in flames)
+                {
+                    var born = Sprites(flame, fps, 3);
+                    var life = Number(Setting(flame, "Life").Element("ValueFloat"));
+                    Assert.InRange(born[0], 0, 0.05);
+                    for (var time = 0.05; time < 3; time += 0.01)
+                        Assert.InRange(born.Count(b => b <= time && time < b + life), 1, 4);
+                }
+            }
         }
 
         [Fact]
@@ -216,6 +238,26 @@ namespace GVKWeapons.Tests
                 Assert.True(DoorDeg(model, door) > -0.05 && DoorDeg(model, door) < 90.05, $"tick {tick}: {door} at {DoorDeg(model, door):0.0} degrees");
         }
 
+        static XElement Setting(XElement flame, string name) => flame.Descendants("Property").Single(p => (string)p.Attribute("Name") == name);
+
+        static double Number(XElement value) => double.Parse(value.Value, CultureInfo.InvariantCulture);
+
+        static List<double> Sprites(XElement flame, int fps, double seconds)
+        {
+            var keys = Setting(flame, "Particles per second").Descendants("Key").Select(k => new { Time = Number(k.Element("Time")), Rate = Number(k.Element("ValueFloat")) }).ToList();
+            var born = new List<double>();
+            var waiting = 0d;
+            for (var frame = 1; frame <= seconds * fps; frame++)
+            {
+                var time = (double)frame / fps;
+                var next = keys.FindIndex(k => k.Time > time);
+                var rate = next < 0 ? keys.Last().Rate
+                    : keys[next - 1].Rate + (keys[next].Rate - keys[next - 1].Rate) * (time - keys[next - 1].Time) / (keys[next].Time - keys[next - 1].Time);
+                for (waiting += rate / fps; waiting >= 1; waiting--) born.Add(time);
+            }
+            return born;
+        }
+
         static void Play(BayModel model, EventTriggers state)
         {
             var player = new Player(model, state, "Any");
@@ -273,7 +315,7 @@ namespace GVKWeapons.Tests
                 }
             }
 
-            static string ModRoot()
+            public static string ModRoot()
             {
                 var folder = AppContext.BaseDirectory;
                 while (!File.Exists(Path.Combine(folder, "setk.ini"))) folder = Path.GetDirectoryName(folder) ?? throw new DirectoryNotFoundException("no setk.ini above the tests");
