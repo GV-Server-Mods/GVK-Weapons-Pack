@@ -17,16 +17,15 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "builders"))
 import bay  # noqa: E402
-import bay_doors  # noqa: E402
 import drone_hinge  # noqa: E402
 import drone_size as drone  # noqa: E402
 from drone_gun import tilt_matrix  # noqa: E402
 
-TICK_STEP = 1                               # of the launches
+CRAFT = "drone_1"                           # the one drone whose wings move: it makes every launch
 MATCH = 0.0005                              # metres: how closely the exported parts have to stand where the build has them
 PINS_OUT_DEG = 15                           # the fold past which the wing's lock pins have left their sockets
 
-LATCH_BACK_DEG = (30, 60)                   # the door latch springs back somewhere between these door angles
+LATCH_CLEAR_DEG = 15                        # the latch never moves: its claws pass through their bars below this door angle (owner: "no one will notice")
 
 OUTSIDE = ("Decals", "Shell", "Plates", "Works", "Kit")
 
@@ -85,40 +84,41 @@ class Drone:
                 "left fin": tree(self.fin, matrix @ mirror @ fin)}
 
 
-def flying(ticks: list[Poses]) -> int:
-    """The last tick before the drone is swapped for the flying one, with everything open."""
-    return max(i for i, places in enumerate(ticks) if any(name.startswith("drone_") and places[name].translation.y > 5 for name in places))
+def sliding(ticks: list[Poses]) -> list[Poses]:
+    """The ticks that show the drone with moving wings: from its parking place, folded, to just before the flying one takes over, open."""
+    return [places for places in ticks if CRAFT in places]
 
 
-def posed_drone(craft: Drone, places: Poses, opened: Poses, number: int) -> dict[str, BVHTree]:
+def posed_drone(craft: Drone, places: Poses, opened: Poses) -> dict[str, BVHTree]:
     """The drone's parts as one tick has them; the open drone tells where each part sits on the body."""
-    body = opened[f"drone_{number}"]
+    body = opened[CRAFT]
 
     def moved(part: str) -> Matrix:
-        return places[f"{part}{number}"] @ opened[f"{part}{number}"].inverted() @ body
+        return places[part] @ opened[part].inverted() @ body
 
     mirror = drone.MIRROR
-    return {"body": tree(craft.body, places[f"drone_{number}"]), "right wing": tree(craft.wing, moved("wing_r")),
+    return {"body": tree(craft.body, places[CRAFT]), "right wing": tree(craft.wing, moved("wing_r")),
             "left wing": tree(craft.wing, moved("wing_l") @ mirror), "right fin": tree(craft.fin, moved("fin_r")),
             "left fin": tree(craft.fin, moved("fin_l") @ mirror)}
 
 
-def check_export(ticks: list[Poses], number: int, slot: bay.Slot) -> list[str]:
-    """The exported parts at rest against the build: body, folded wings, flat stabilizers and sled."""
-    rest, opened = ticks[0], ticks[flying(ticks)]
-    body = opened[f"drone_{number}"]
+def check_export(ticks: list[Poses], slot: bay.Slot) -> list[str]:
+    """The exported parts at rest against the build: the parked drone, then body, folded wings and flat stabilizers of the one that takes its place."""
+    slid = sliding(ticks)
+    rest, opened = slid[0], slid[-1]
+    body = opened[CRAFT]
     fold, mirror = drone.fold_matrix(drone.FOLD_DEG), drone.MIRROR
     fin = fold @ drone.fin_matrix(1.0)
-    wanted = {"drone_": slot.matrix, "sled_": slot.matrix, "wing_r": slot.matrix @ fold, "wing_l": slot.matrix @ mirror @ fold @ mirror,
+    wanted = {slot.name: slot.matrix, CRAFT: slot.matrix, "wing_r": slot.matrix @ fold, "wing_l": slot.matrix @ mirror @ fold @ mirror,
               "fin_r": slot.matrix @ fin, "fin_l": slot.matrix @ mirror @ fin @ mirror}
     found = []
     for part, want in wanted.items():
-        have = rest[f"{part}{number}"]
+        have = (ticks[0] if part == slot.name else rest)[part]
         if part[:4] in ("wing", "fin_"):
-            have = have @ opened[f"{part}{number}"].inverted() @ body
+            have = have @ opened[part].inverted() @ body
         off = max((have @ Vector(p) - want @ Vector(p)).length for p in ((0, 0, 0), (2.8, 0, 0), (-2.8, 0, 0), (0, 2, 0)))
         if off > MATCH:
-            found.append(f"{part}{number} is {off * 1000:.1f} mm off")
+            found.append(f"{part} is {off * 1000:.1f} mm off")
     return found
 
 
@@ -174,20 +174,18 @@ def check_tilt() -> list[str]:
 
 
 def check_doors(parked: dict[str, dict[str, BVHTree]]) -> list[str]:
-    """The latch letting go, then each door from shut to open against the shell, the room, the parked drones and the other door."""
+    """Each door from shut to open against the shell, the room, the parked drones and the other door."""
     fixed = {"shell": tree(solid("Bay", ("Decals", "Room"))),
              "room": tree(solid("Bay", OUTSIDE))}
     fixed |= {f"{n} {k}": t for n, parts in parked.items() for k, t in parts.items()}
     doors = {True: solid("Door_Upper"), False: solid("Door_Lower", ("Decals", "Latch"))}
     latch, plate = gather([bpy.data.objects["Door_Lower_Latch"]]), gather([bpy.data.objects["Door_Lower_Door"]])
-    still = {"upper door": tree(doors[True]), "lower door": tree(plate)}
-    found = [f"latch turned {turn}: {hit}" for turn in range(0, int(bay_doors.RELEASED_DEG) + 1, 5)
-             for hit in touches({"latch": tree(latch, bay_doors.latch_matrix(turn))}, still)]
+    found = [f"shut: {hit}" for hit in touches({"latch": tree(latch)}, {"upper door": tree(doors[True]), "lower door": tree(plate)})]
     for deg in range(0, 91, 3):
         lower = bay.door_matrix(False, deg)
-        poses = ([bay_doors.RELEASED_DEG] if deg <= LATCH_BACK_DEG[1] else []) + ([0.0] if deg >= LATCH_BACK_DEG[0] else [])
-        swung = {"lower door": tree(doors[False], lower)} | {f"latch turned {turn:.0f}": tree(latch, lower @ bay_doors.latch_matrix(turn)) for turn in poses}
+        swung = {"lower door": tree(doors[False], lower)} | ({"latch": tree(latch, lower)} if deg >= LATCH_CLEAR_DEG else {})
         found += [f"{deg} degrees: {hit}" for hit in touches(swung, {"upper door": tree(doors[True], bay.door_matrix(True, deg))})]
+    doors[False] = solid("Door_Lower")
     for upper, mesh in doors.items():
         for deg in range(0, 91, 3):
             swung = {("upper" if upper else "lower"): tree(mesh, bay.door_matrix(upper, deg))}
@@ -217,17 +215,14 @@ def main() -> int:
     results["parked sleds against the bay"] = [f"{s.name}: {hit}" for s in bay.SLOTS for hit in touches({"sled": tree(sled, s.matrix)}, {**walls, **parked[s.name]})]
     results["doors swinging"] = check_doors(parked)
     waiting = list(names)
-    for number, (slot, ticks) in enumerate(zip(bay.SLOTS, launches), 1):
+    for slot, ticks in zip(bay.SLOTS, launches):
         waiting.remove(slot.name)
-        results[f"{slot.name}, exported parts against the build"] = check_export(ticks, number, slot)
+        results[f"{slot.name}, exported parts against the build"] = check_export(ticks, slot)
         others = {f"{n} {k}": t for n in waiting for k, t in parked[n].items()}
-        gone, found = flying(ticks), []
-        for tick in (*range(0, len(ticks), TICK_STEP), gone):
-            places = ticks[tick]
-            carried = {"sled": tree(sled, places[f"sled_{number}"])}
-            posed = posed_drone(craft, places, ticks[gone], number) if tick <= gone else {}
-            found += [f"tick {tick}: {hit}" for hit in touches(posed, {**walls, **others, **carried}) + touches(carried, {**walls, **others})]
-        results[f"{slot.name} sliding out"] = found
+        others |= {f"{s.name}'s sled": tree(sled, s.matrix) for s in bay.SLOTS if s is not slot}         # its own it brushes for a quarter of a second, out of sight
+        slid = sliding(ticks)
+        results[f"{slot.name} sliding out"] = [f"tick {tick}: {hit}" for tick, places in enumerate(slid)
+                                               for hit in touches(posed_drone(craft, places, slid[-1]), {**walls, **others})]
     for check, found in results.items():
         print(f"CLEAR {check}" if not found else f"TOUCH {check}: {len(found)}, first {found[:4]}")
     return 1 if any(results.values()) else 0

@@ -78,7 +78,7 @@ def build() -> None:
     place({"Tape": carton.build_tape(*skin("Carton_Box"))}, "Carton")
 
 
-MOVING = ("Gun", "Cradle", "Latch")     # these turn against the rest of their piece: neither may hide the other's faces
+MOVING = ("Gun", "Cradle", "Latch")     # these turn against the rest of their piece, or look as if they did: neither may hide the other's faces
 
 
 def _trim(group: bpy.types.Collection) -> None:

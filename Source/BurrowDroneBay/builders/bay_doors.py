@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import bmesh
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 import bay
 import kitbash
@@ -61,7 +61,6 @@ CLAW = ((0.405, 0.095), (0.417, 0.125), (0.405, 0.155), (0.385, 0.176), (0.355, 
         (-0.032, 0.100), (-0.012, 0.084), (0.012, 0.087), (0.021, 0.100), (0.021, 0.122), (0.033, 0.137), (0.060, 0.137), (0.077, 0.124), (0.090, 0.104),
         (0.105, 0.094), (0.290, 0.086), (0.345, 0.068), (0.380, 0.076))
 CLAW_W = 0.075                              # half width
-RELEASED_DEG = 25.0                         # how far the claws swing off their bars before the doors part
 LUG = ((0.265, FOOT), (0.455, FOOT), (0.455, 0.085), (0.415, 0.160), (0.385, 0.176), (0.335, 0.176), (0.305, 0.160), (0.265, 0.085))
 KEEPER_LUG = ((-0.110, FOOT), (0.055, FOOT), (0.055, 0.085), (-0.015, 0.140), (-0.032, 0.148), (-0.058, 0.148), (-0.075, 0.140), (-0.110, 0.100))
 
@@ -229,7 +228,7 @@ def _latch_seat() -> Part:
 
 
 def _latch() -> Part:
-    """What turns to let the doors go: a shaft with two claws, each hooked over its keeper on the other door."""
+    """What looks as if it turned to let the doors go: a shaft with two claws, each hooked over its keeper on the other door."""
     face = board(False)
     claws, grooves = Part(), Part()
     for x in CLAWS:
@@ -240,17 +239,6 @@ def _latch() -> Part:
     for way in (1, -1):
         part.rod(face.at(way * 0.507, SHAFT_Y, SHAFT_D), face.at(way * 0.530, SHAFT_Y, SHAFT_D), 0.042, BLACK, sides=6, flats=True)
     return part
-
-
-def latch_pivot() -> Vector:
-    """The middle of the shaft it turns on, in block coordinates with the doors shut."""
-    return board(False).at(0, SHAFT_Y, SHAFT_D)
-
-
-def latch_matrix(released_deg: float) -> Matrix:
-    """The latch turned about its shaft, outwards from its keepers, in block coordinates with the doors shut."""
-    pivot = latch_pivot()
-    return Matrix.Translation(pivot) @ Matrix.Rotation(-math.radians(released_deg), 4, 'X') @ Matrix.Translation(-pivot)
 
 
 def _both_ways(half: Sequence[Point2]) -> tuple[list[Point2], bool]:

@@ -25,7 +25,7 @@ SLED_BACK, SLED_FRONT = -1.62, 0.50
 SLED_TOP = (-0.203, -0.1555)                 # its bars' tops at the back and the front, 6 mm under the belly, which slopes
 SLED_TIES = (-1.45, 0.25)
 STOP = 0.16                                  # length of the rail stops
-LIFT = 0.07                                 # the drone rises this much off its stopped sled: the belly's low rear passes over the bars' high front
+LIFT = 0.07                                 # the drone rises this much as it leaves its sled: the belly's low rear passes over the bars' high front
 
 FRAME_EDGE = 0.035
 CHANNEL, CHANNEL_FOOT = 0.375, 0.290        # half widths of the channel a drone's rails lie in, at its top and floor
@@ -55,11 +55,6 @@ def build_sled() -> Part:
     for y in SLED_TIES:
         part.box((-0.175, y - 0.050, RAIL_TOP + 0.008), (0.175, y + 0.050, RAIL_TOP + 0.044), HULL)
     return part
-
-
-def sled_run(slot: bay.Slot) -> float:
-    """How far a sled slides; from there the drone goes on alone."""
-    return (RAISED_END if slot.raised else RAIL_END) - STOP - SLED_FRONT - 0.01
 
 
 def lane_section(lane: float, sunk: float) -> list[Point2]:

@@ -19,34 +19,54 @@ namespace GVKWeapons.Tests
     // launches; Source/BurrowDroneBay/tools/check_clearance.py reads it.
     public class BurrowLaunch
     {
-        const double ShutDeg = 0.5, PartingDeg = 30, ClearDeg = 60;
+        const double ShutDeg = 0.5;
+        const string Craft = "drone_1";      // the one drone whose wings move: it makes every launch
+        static readonly string[] CraftParts = { Craft, "wing_r", "wing_l", "fin_r", "fin_l" };
 
         static readonly WeaponDefinition Bay = Defs.ByMount("ARYX_Small_Sidekick_Hangar");
         static readonly int Launch = Bay.HardPoint.Loading.DelayUntilFire;
 
-        [Theory, InlineData(1), InlineData(2), InlineData(3)]
-        public void The_drone_ends_open_on_the_flying_drones_spot_and_vanishes_as_it_spawns(int bay)
+        // The three launches as a full bay makes them: each begins on the tick of the last one's shot, or the one after.
+        [Theory, InlineData(0), InlineData(1)]
+        public void Each_drone_leaves_its_place_and_ends_open_on_the_flying_drones_spot_and_vanishes_as_it_spawns(int pause)
         {
             var model = new BayModel();
-            var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + bay);
-            var last = Vector3.Zero;
-            for (var tick = 0; tick < Launch; tick++)
+            Player before = null;
+            for (var bay = 1; bay <= 3; bay++)
             {
-                last = model.World("drone_" + bay).Translation;
-                player.Tick();
-            }
+                var parked = "drone_" + bay;
+                var place = model.World(parked);
+                var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + bay);
+                var last = Matrix.Identity;
+                for (var tick = 0; tick < Launch; tick++)
+                {
+                    last = model.World(Craft);
+                    before?.Tick();
+                    player.Tick();
+                    Assert.True(model.Parts[Craft].Shown != (bay > 1 && model.Parts[parked].Shown), $"launch {bay}, tick {tick}: two drones in one place, or none");
+                    Assert.All(CraftParts, p => Assert.Equal(model.Parts[Craft].Shown, model.Parts[p].Shown));
+                    if (tick == 1)
+                    {
+                        Assert.True(model.Parts[Craft].Shown);
+                        Assert.True(Vector3.Distance(model.World(Craft).Translation, place.Translation) < 0.001f && Turned(model.World(Craft), place) < 0.05, $"launch {bay} doesn't begin where its drone is parked");
+                        Assert.All(CraftParts, p => Assert.True(p == Craft || Turned(model.Parts[p].Local, model.Parts[p].Rest) < 0.05, p + " isn't folded"));
+                    }
+                }
 
-            var muzzle = model.Dummies["muzzle_projectile_" + bay];
-            foreach (var part in new[] { "drone_", "wing_r", "wing_l", "fin_r", "fin_l" }.Select(p => p + bay))
-            {
-                Assert.True(model.Parts[part].Shown, part + " is gone before the flying drone is there");
-                Assert.True(Turned(model.World(part), muzzle) < 0.05, $"{part} is {Turned(model.World(part), muzzle):0.00} degrees off");
-            }
-            var next = model.World("drone_" + bay).Translation + (model.World("drone_" + bay).Translation - last);
-            Assert.True(Vector3.Distance(next, muzzle.Translation) < 0.001f, $"the drone would be at {next}, the flying one starts at {muzzle.Translation}");
+                var muzzle = model.Dummies["muzzle_projectile_" + bay];
+                Assert.All(CraftParts, p => Assert.True(Turned(model.World(p), muzzle) < 0.05, $"{p} is {Turned(model.World(p), muzzle):0.00} degrees off"));
+                var next = model.World(Craft).Translation + (model.World(Craft).Translation - last.Translation);
+                Assert.True(Vector3.Distance(next, muzzle.Translation) < 0.001f, $"the drone would be at {next}, the flying one starts at {muzzle.Translation}");
 
-            player.Tick();      // the tick of the shot
-            Assert.All(model.DroneParts(bay), p => Assert.False(p.Value.Shown, p.Key + " is still there beside the flying drone"));
+                if (pause == 1)
+                {
+                    player.Tick();      // the tick of the shot
+                    Assert.All(CraftParts, p => Assert.False(model.Parts[p].Shown, p + " is still there beside the flying drone"));
+                }
+                before = player;
+            }
+            while (before.Tick()) { }
+            Assert.All(model.DroneParts(), p => Assert.False(p.Value.Shown, p.Key + " is still there after three launches"));
         }
 
         // A shot's first move is at a 60th of AccelPerSec; from then on it gains that much before each move (Projectile.cs
@@ -69,14 +89,14 @@ namespace GVKWeapons.Tests
                 Assert.True(gain * (move + 2) / 60 >= slide - 0.0001, $"move {move}: {gain * (move + 2):0.0} m/s after a slide at {slide * 60:0.0} m/s");
         }
 
-        [Theory, InlineData(1), InlineData(2), InlineData(3)]
-        public void Everything_is_back_in_place_before_the_next_launch(int bay)
+        [Fact]
+        public void Everything_is_back_in_place_before_the_next_launch()
         {
             var model = new BayModel();
-            for (var launch = 0; launch < 50; launch++)
+            for (var launch = 0; launch < 150; launch++)
             {
-                var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + bay);
-                Assert.InRange(player.Ticks, Launch + 1, Launch + 2);
+                var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + (launch % 3 + 1));
+                Assert.Equal(Launch + 2, player.Ticks);
                 while (player.Tick()) { }
             }
             Assert.All(model.Parts, p => Assert.True(p.Value.Local.EqualsFast(ref p.Value.Rest, 0.001f), p.Key + " crept away from its place"));
@@ -89,14 +109,10 @@ namespace GVKWeapons.Tests
         }
 
         [Fact]
-        public void Every_launch_moves_only_its_own_drone_and_sled()
+        public void Two_doors_and_three_drones_one_with_wings_are_all_that_moves()
         {
-            foreach (var bay in new[] { 1, 2, 3 })
-            {
-                var moved = Bay.Animations.AnimationSets.Where(s => s.EventMoveSets.ContainsKey(EventTriggers.PreFire) && s.BarrelId == "muzzle_projectile_" + bay)
-                    .SelectMany(s => s.SubpartId);
-                Assert.Equal(new[] { "drone_" + bay, "fin_l" + bay, "fin_r" + bay, "sled_" + bay, "wing_l" + bay, "wing_r" + bay }, moved.OrderBy(s => s, StringComparer.Ordinal));
-            }
+            Assert.Equal(new[] { "drone_1", "drone_2", "drone_3", "fin_l", "fin_r", "hangar_lower_door", "hangar_upper_door", "wing_l", "wing_r" },
+                new BayModel().Parts.Keys.OrderBy(p => p, StringComparer.Ordinal));
         }
 
         [Fact]
@@ -119,7 +135,7 @@ namespace GVKWeapons.Tests
             var shown = -1;
             for (var tick = 0; player.Tick(); tick++)
             {
-                CheckDoorway(model, tick);
+                CheckSwing(model, tick);
                 if (shown >= 0 || !model.Parts["drone_1"].Shown) continue;
                 shown = tick;
                 Assert.True(DoorDeg(model, "hangar_upper_door") < ShutDeg, "drones appear with the doors open");
@@ -138,7 +154,7 @@ namespace GVKWeapons.Tests
                 foreach (var state in new[] { EventTriggers.TurnOff, EventTriggers.TurnOn })
                 {
                     var player = new Player(model, state, "Any");
-                    for (var tick = 0; player.Tick(); tick++) CheckDoorway(model, tick);
+                    for (var tick = 0; player.Tick(); tick++) CheckSwing(model, tick);
                     CheckDoors(model, state == EventTriggers.TurnOn ? 90 : 0, "after " + state);
                 }
         }
@@ -173,9 +189,9 @@ namespace GVKWeapons.Tests
             var path = Environment.GetEnvironmentVariable("BURROW_POSES");
             if (string.IsNullOrEmpty(path)) return;
             var text = new StringBuilder();
+            var model = new BayModel();
             foreach (var bay in new[] { 1, 2, 3 })
             {
-                var model = new BayModel();
                 var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + bay);
                 var more = true;
                 for (var tick = 0; more; tick++)
@@ -198,15 +214,6 @@ namespace GVKWeapons.Tests
         {
             foreach (var door in new[] { "hangar_upper_door", "hangar_lower_door" })
                 Assert.True(DoorDeg(model, door) > -0.05 && DoorDeg(model, door) < 90.05, $"tick {tick}: {door} at {DoorDeg(model, door):0.0} degrees");
-        }
-
-        static void CheckDoorway(BayModel model, int tick)
-        {
-            CheckSwing(model, tick);
-            var door = Math.Min(DoorDeg(model, "hangar_upper_door"), DoorDeg(model, "hangar_lower_door"));
-            var latch = Turned(model.Parts["door_latch"].Local, model.Parts["door_latch"].Rest);
-            if (door > ShutDeg && door < PartingDeg) Assert.True(latch > 24, $"tick {tick}: the latch still holds a door open {door:0} degrees");
-            if (door > ClearDeg) Assert.True(latch < 1, $"tick {tick}: the latch hangs loose on a door open {door:0} degrees");
         }
 
         static void Play(BayModel model, EventTriggers state)
@@ -243,8 +250,7 @@ namespace GVKWeapons.Tests
 
             public BayModel() { Read("GVK_BurrowDroneBay", null); }
 
-            public IEnumerable<KeyValuePair<string, Part>> DroneParts(int bay = 0) =>
-                Parts.Where(p => p.Key != "door_latch" && !p.Key.StartsWith("hangar") && !p.Key.StartsWith("sled") && (bay == 0 || p.Key.EndsWith(bay.ToString())));
+            public IEnumerable<KeyValuePair<string, Part>> DroneParts() => Parts.Where(p => !p.Key.StartsWith("hangar"));
 
             public Matrix World(string part)
             {

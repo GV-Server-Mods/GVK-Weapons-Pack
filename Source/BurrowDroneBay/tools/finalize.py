@@ -5,10 +5,9 @@ models and build stages, ready to export.
 
 Reads a build trimmed by trim_unseen.py. The models go to Models/GVK_BurrowDroneBay (the bay and what moves in it) and
 Models/GVK_MarmotDrone (the flying drone and the boxed one) in the mod's folder, this repo's Content unless --mod says otherwise.
-Export in a fresh background Blender, then make the other two parked drones out of the first:
+Export in a fresh background Blender:
 
     blender -b <out>.blend --python <se-dev-blender>/scripts/export_scenes.py -- --sbc none
-    python copy_drones.py <mod folder>
 """
 import math
 import os
@@ -22,7 +21,6 @@ from mathutils import Matrix, Vector
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [TOOLS, os.path.join(TOOLS, "..", "builders")]
 import bay  # noqa: E402
-import bay_doors  # noqa: E402
 import bay_room  # noqa: E402
 import build_stages  # noqa: E402
 import carton  # noqa: E402
@@ -62,21 +60,18 @@ def door_pivot(upper: bool) -> Matrix:
 
 def moving_parts() -> list[Part]:
     """Each in the pose the build has it in, so its marker holds how it is parked; only the doors are turned open by theirs."""
-    lower, shaft = door_pivot(False), Matrix.Translation(bay_doors.latch_pivot())
     fold, lie = drone.fold_matrix(drone.FOLD_DEG), drone.fin_matrix(1.0)
     parts = [Part("UpperDoor", [Piece("Door_Upper", door_pivot(True).inverted())]),
-             Part("LowerDoor", [Piece("Door_Lower", lower.inverted(), skip="Latch")], [link("door_latch", lower.inverted() @ shaft, "Latch")]),
-             Part("Latch", [Piece("Door_Lower", shaft.inverted(), only="Latch")]),
-             Part("Sled", [Piece("Sled")])]
+             Part("LowerDoor", [Piece("Door_Lower", door_pivot(False).inverted())])]
     wings, fins = [], []
     for side, flip in (("R", Matrix.Identity(4)), ("L", MIRROR)):
         hinge, foot = flip @ FOLD_POINT @ flip, flip @ FIN_POINT @ flip
-        name = side.lower() + "1"
-        wings.append(link(f"wing_{name}", flip @ fold @ flip @ hinge, f"Wing{side}1"))
-        parts.append(Part(f"Wing{side}1", [Piece("Drone_Wing", hinge.inverted() @ flip)],
+        name = side.lower()
+        wings.append(link(f"wing_{name}", flip @ fold @ flip @ hinge, f"Wing{side}"))
+        parts.append(Part(f"Wing{side}", [Piece("Drone_Wing", hinge.inverted() @ flip)],
                           [link(f"fin_{name}", hinge.inverted() @ flip @ lie @ flip @ foot, f"Fin{side}")]))
         fins.append(Part(f"Fin{side}", [Piece("Drone_Fin", foot.inverted() @ flip)]))
-    return [*parts, *fins, Part("Drone1", [Piece("Drone_Body")], wings)]
+    return [*parts, *fins, Part("Drone", [Piece("Drone_Body")], wings)]
 
 
 def link(name: str, matrix: Matrix, part: str) -> Marker:
@@ -86,8 +81,8 @@ def link(name: str, matrix: Matrix, part: str) -> Marker:
 def bay_markers(port: bpy.types.Object) -> list[Marker]:
     markers = [link(f"hangar_{part.lower()}_door", bay.door_matrix(upper, DOORS_OPEN_DEG) @ door_pivot(upper), f"{part}Door")
                for part, upper in (("Upper", True), ("Lower", False))]
-    for number, slot in enumerate(bay.SLOTS, 1):
-        markers += [link(slot.name, slot.matrix, f"Drone{number}"), link(f"sled_{number}", slot.matrix, "Sled"),
+    for number, slot in enumerate(bay.SLOTS, 1):            # they launch one at a time, so one drone with moving wings does for all three
+        markers += [link(slot.name, slot.matrix, "Drone" if number == 1 else "ParkedDrone"),
                     Marker(f"muzzle_projectile_{number}", Matrix.Translation(TRAVEL) @ slot.matrix)]
     spots = list(zip(*(v.co for v in port.data.vertices)))
     low, high = Vector(map(min, spots)), Vector(map(max, spots))
@@ -148,7 +143,7 @@ def make_bay(built: Built, mod: str) -> bpy.types.Scene:
     middle = bay.PORT_PLACE.translation
     in_port = {p.index for p in kit.data.polygons if all((kit.data.vertices[i].co - middle).length < reach for i in p.vertices)}
     built["Bay"].append(split_off(kit, in_port, PORT_NAME))
-    fill(scene, [Piece("Bay")], built)
+    fill(scene, [Piece("Bay"), *(Piece("Sled", slot.matrix) for slot in bay.SLOTS)], built)
     named(scene, PORT_NAME)
     add_markers(scene, bay_markers(built["Bay"][-1]))
     cut = bay.CORNER * (1 - 1 / math.sqrt(2)) * 2          # the solid shape: the box with its four long edges cut, doors left out
@@ -164,6 +159,15 @@ def named(scene: bpy.types.Scene, name: str) -> None:
     if other is not mine:
         other.name = other.data.name = "Built_" + name
         mine.name = mine.data.name = name
+
+
+def make_parked(built: Built, mod: str) -> bpy.types.Scene:
+    """The folded drone in one piece, for the places whose own wings never move."""
+    scene = new_scene(f"{BAY}_ParkedDrone", 'subpart', CELLS, mod, BAY)
+    merged = fill(scene, drone_pieces(Matrix.Identity(4), folded=True), built)
+    drop_tucked(merged)
+    drop_unseen(merged)
+    return scene
 
 
 def make_flying(built: Built, mod: str) -> bpy.types.Scene:
@@ -197,7 +201,7 @@ def main() -> None:
     built = {c.name: list(c.objects) for c in old.collection.children}
     parts = [make_part(part, built, mod) for part in moving_parts()]
     main_scene = make_bay(built, mod)
-    others = [make_flying(built, mod), make_boxed(built, mod)]
+    others = [make_parked(built, mod), make_flying(built, mod), make_boxed(built, mod)]
     for scene in (*parts, main_scene, *others):
         lods.build(scene)
     build_stages.build(main_scene, built)

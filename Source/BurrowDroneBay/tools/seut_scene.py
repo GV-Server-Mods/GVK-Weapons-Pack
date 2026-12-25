@@ -24,8 +24,6 @@ class Piece:
     """One of the build's collections, and where it goes in a model."""
     group: str
     matrix: Matrix = field(default_factory=lambda: Matrix.Identity(4))
-    only: str = ""                  # just the object whose name ends in this
-    skip: str = ""                  # all but that one
 
 
 @dataclass(frozen=True)
@@ -96,8 +94,6 @@ def fill(scene: bpy.types.Scene, pieces: Sequence[Piece], built: Built) -> list[
     main, turn, made = seut_collection(scene, 'main'), facing(scene), []
     for piece in pieces:
         for source in built[piece.group]:
-            if not source.name.endswith(piece.only) or piece.skip and source.name.endswith(piece.skip):
-                continue
             ob = placed(source, turn @ piece.matrix)
             main.objects.link(ob)
             ob.parent = made[0] if made else None
