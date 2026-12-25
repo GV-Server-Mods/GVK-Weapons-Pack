@@ -111,6 +111,40 @@ namespace GVKWeapons.Tests
             }
         }
 
+        // A trail piece gets entry (age / (delay + 1)) of Materials, round and round (WeaponCore RunAv.cs, 4da52ab): a list that ends in flight would fade the trail in again.
+        [Theory, InlineData("Offense Marmot V2"), InlineData("Defense Marmot Mode")]
+        public void The_smoke_trail_fades_in_once(string round)
+        {
+            var ammo = Defs.Ammo(round);
+            var trails = ammo.AmmoGraphics.AdvancedLines.AdvTrails;
+            var near = trails.Single(t => t.MinViewDistance == 0);
+            for (var i = 0; i < near.Materials.Length; i++) Assert.Equal(i < 6 ? "MD_MarmotTrailStart_" + i : "WeaponTrail", near.Materials[i]);
+            Assert.True(near.Materials.Length * (near.DelayBetweenSpawns + 1) > ammo.Trajectory.MaxLifeTime);
+            var known = XDocument.Load(Path.Combine(BayModel.ModRoot(), "Content", "Data", "TransparentMaterials.sbc")).Descendants("SubtypeId").Select(e => e.Value).ToList();
+            Assert.All(trails.SelectMany(t => t.Materials).Distinct(), name => Assert.Contains(name, known));
+        }
+
+        [Fact]
+        public void All_three_drones_open_alike_and_early()
+        {
+            var model = new BayModel();
+            var opened = new List<int[]>();
+            for (var bay = 1; bay <= 3; bay++)
+            {
+                var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + bay);
+                var turned = new List<double>();
+                for (var tick = 0; tick < Launch; tick++)
+                {
+                    player.Tick();
+                    turned.Add(Turned(model.Parts["wing_r"].Local, model.Parts["wing_r"].Rest));
+                }
+                opened.Add(new[] { turned.FindIndex(d => d > 1), turned.FindIndex(d => d > 165) });
+                while (player.Tick()) { }
+            }
+            Assert.All(opened, o => Assert.Equal(opened[0], o));
+            Assert.InRange(opened[0][0], 1, 20);
+        }
+
         [Fact]
         public void Everything_is_back_in_place_before_the_next_launch()
         {

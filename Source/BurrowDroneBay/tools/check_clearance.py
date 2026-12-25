@@ -4,7 +4,8 @@
 
 Reads the .blend made by builders/build_all.py, and every part's place on every tick of the three launches as the game
 plays them on the exported models: run `dotnet test tests/GVKWeapons.Tests` with BURROW_POSES set to that file first.
-Prints one line per check and exits 1 when anything touches.
+Prints one line per check and exits 1 when anything touches. The opening wings may pass through the bay and its upper door
+(owner, of wings that waited for the door: "Don't care, it looks like they start way too late"), but not through a parked drone.
 """
 import math
 import os
@@ -221,8 +222,11 @@ def main() -> int:
         others = {f"{n} {k}": t for n in waiting for k, t in parked[n].items()}
         others |= {f"{s.name}'s sled": tree(sled, s.matrix) for s in bay.SLOTS if s is not slot}         # its own it brushes for a quarter of a second, out of sight
         slid = sliding(ticks)
-        results[f"{slot.name} sliding out"] = [f"tick {tick}: {hit}" for tick, places in enumerate(slid)
-                                               for hit in touches(posed_drone(craft, places, slid[-1]), {**walls, **others})]
+        results[f"{slot.name} sliding out"] = []
+        for tick, places in enumerate(slid):
+            posed = posed_drone(craft, places, slid[-1])
+            hits = touches(posed, others) + touches({"body": posed["body"]}, walls)
+            results[f"{slot.name} sliding out"] += [f"tick {tick}: {hit}" for hit in hits]
     for check, found in results.items():
         print(f"CLEAR {check}" if not found else f"TOUCH {check}: {len(found)}, first {found[:4]}")
     return 1 if any(results.values()) else 0

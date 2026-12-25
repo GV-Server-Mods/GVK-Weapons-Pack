@@ -30,6 +30,7 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.EwarDef.EwarMode;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.EwarDef.EwarType;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.EwarDef.PushPullDef.Force;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.FactionColor;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
@@ -40,6 +41,35 @@ namespace Scripts
 {
     partial class Parts
     {
+		const int MarmotTrailTicks = 4; // a new piece of trail this often
+
+		// Near, the trail is thin enough for its square front end to hide inside the drone's tail; further off it has to be wider to be seen.
+		private AdvBillboardsDef MarmotSmoke => new AdvBillboardsDef
+		{
+			Enable = true,
+			UseModelRotation = true,
+			AdvTrails = new[] { MarmotTrail(0.48f, 0, 150), MarmotTrail(0.85f, 150, 400), MarmotTrail(1.5f, 400, 0) },
+		};
+
+		private Trail MarmotTrail(float width, float from, float to)
+		{
+			// Each piece keeps the picture it was made with, so the first six fade the trail in. The list has to outlast the flight, or it starts over.
+			var pictures = new string[21600 / MarmotTrailTicks + 100];
+			for (var i = 0; i < pictures.Length; i++) pictures[i] = i < 6 ? "MD_MarmotTrailStart_" + i : "WeaponTrail";
+			return new Trail
+			{
+				P0 = Vector(x: 0f, y: 0.12f, z: 1.6f),
+				Color = Color(red: 1.01f, green: 1.10f, blue: 1.3f, alpha: 1f),
+				FactionColor = DontUse,
+				Materials = from == 0 ? pictures : new[] { "WeaponTrail" },
+				Width = width,
+				ColorFade = true,
+				DelayBetweenSpawns = MarmotTrailTicks - 1,
+				TimeRendered = 150,
+				MinViewDistance = from,
+				MaxViewDistance = to,
+			};
+		}
 
 		private AmmoDef Others_Drone_Offense_Advanced => new AmmoDef
 		{
@@ -310,17 +340,8 @@ namespace Scripts
 						Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 0f),
 						Textures = new[] { "MD_MissileThrustFlame" },
 					},
-					Trail = new TrailDef
-					{
-						Enable = true,
-						Textures = new[] { "WeaponLaser" },
-						DecayTime = 150,
-						Color = Color(red: 1.01f, green: 1.10f, blue: 1.3f, alpha: 1f),
-						Back = false,
-						CustomWidth = 1.5f,
-						UseColorFade = true,
-					},
 				},
+				AdvancedLines = MarmotSmoke,
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
@@ -554,17 +575,8 @@ namespace Scripts
 						Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 0f),
 						Textures = new[] { "MD_MissileThrustFlame" },
 					},
-					Trail = new TrailDef
-					{
-						Enable = true,
-						Textures = new[] { "WeaponLaser" },
-						DecayTime = 150,
-						Color = Color(red: 1.01f, green: 1.10f, blue: 1.3f, alpha: 1f),
-						Back = false,
-						CustomWidth = 1.5f,
-						UseColorFade = true,
-					},
 				},
+				AdvancedLines = MarmotSmoke,
 			},
 			AmmoAudio = new AmmoAudioDef
 			{

@@ -16,6 +16,8 @@ namespace Scripts
         const int BurrowSpeedUpTicks = 32;
         const double BurrowSlideLength = 14.0; // to the muzzles, where the drone would be on the tick of the shot
         const double BurrowSlideSpeed = BurrowSlideLength / (BurrowLaunchTicks - BurrowSpeedUpTicks / 2.0);
+        const int BurrowOpenAt = 16; // the wings cut through the doorway's edge and the upper door for a moment (owner: "Don't care")
+        const int BurrowOpenTicks = 33;
         const double BurrowRise = 0.07;
         const double BurrowWingFold = 166;
         const double BurrowStabilizerFold = 63;
@@ -40,9 +42,8 @@ namespace Scripts
                 {
                     var place = slot == 1 ? own : Transformation(slot == 2 ? -1.75 : 1.75, -0.85, 0);
                     var riseFrom = slot == 1 ? 0.605 : 1.2;
-                    var openFrom = slot == 1 ? 5.2 : 3.6; // the middle drone's folded wing tips have to pass the open upper door first
                     Func<int, double> rise = tick => BurrowRise * BurrowEased(BurrowSlid(tick), riseFrom, 2.2);
-                    Func<int, double> opened = tick => BurrowEased(BurrowSlid(tick), openFrom, 5);
+                    Func<int, double> opened = tick => BurrowEased(tick, BurrowOpenAt, BurrowOpenTicks);
                     sets.Add(BurrowLaunch(slot, "drone_1", place, rise, tick => -BurrowSlid(tick), none));
                     sets.Add(BurrowLaunch(slot, "wing_r", own, none, none, tick => -BurrowWingFold * opened(tick)));
                     sets.Add(BurrowLaunch(slot, "wing_l", own, none, none, tick => BurrowWingFold * opened(tick)));
