@@ -35,7 +35,6 @@ namespace GVKWeapons.Tests
             var goal = Turned(new Vector3D(0, 0, -1), sky, heading);
             var model = MatrixD.CreateWorld(Vector3D.Zero, nose, bayUp);
             Vector3D oneAgo = nose, twoAgo = nose;
-            var noseOffPath = 180.0;
             for (var tick = 1; tick <= Ticks; tick++)
             {
                 if (tick > StraightTicks)
@@ -54,11 +53,28 @@ namespace GVKWeapons.Tests
                 if (tick <= SteadyFrom) continue;
                 Assert.True(Vector3D.Dot(model.Up, push) > 0, $"tick {tick}: leans out of the turn");
                 var offPath = Degrees(model.Forward, nose);
-                if (offPath > 1)    // Defense: its circle turns 29 of the 30 degrees a second the model may, so its nose is slow to catch up
-                    Assert.True(offPath < noseOffPath, $"tick {tick}: the nose falls behind the path, {offPath:0.0} degrees off");
-                else
-                    Assert.True(Math.Abs(Degrees(model.Up, sky) - lean) < 5, $"tick {tick}: leans {Degrees(model.Up, sky):0} degrees, not {lean:0}");
-                noseOffPath = offPath;
+                Assert.True(offPath < 1, $"tick {tick}: the nose points {offPath:0.0} degrees off the path");
+                Assert.True(Math.Abs(Degrees(model.Up, sky) - lean) < 5, $"tick {tick}: leans {Degrees(model.Up, sky):0} degrees, not {lean:0}");
+            }
+        }
+
+        // Owner, 2026-12-24, of 30 degrees a second: "during quick redirects the drone would slide laterally rather than
+        // bank and pitch along that route".
+        [Theory, InlineData("Offense Marmot V2"), InlineData("Defense Marmot Mode")]
+        public void The_nose_keeps_to_the_path_through_the_hardest_quarter_turn(string round)
+        {
+            var flight = Defs.Ammo(round).Trajectory;
+            var perTick = Math.Atan(flight.AccelPerSec * flight.Approaches[0].AccelMulti / 60 / flight.DesiredSpeed);
+            Vector3D sky = Vector3D.Up, nose = Vector3D.Forward, goal = Vector3D.Right, oneAgo = nose, twoAgo = nose;
+            var model = MatrixD.Identity;
+            for (var tick = 1; tick <= 90; tick++)
+            {
+                nose = Toward(nose, goal, perTick);
+                var push = (nose - twoAgo) * flight.DesiredSpeed * 30;
+                twoAgo = oneAgo;
+                oneAgo = nose;
+                model = Flown(flight, model, nose, push, sky, sky);
+                Assert.True(Degrees(model.Forward, nose) < 20, $"tick {tick}: slides {Degrees(model.Forward, nose):0} degrees off its nose");
             }
         }
 

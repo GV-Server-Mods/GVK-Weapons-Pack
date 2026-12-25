@@ -184,7 +184,7 @@ namespace Scripts
 						AlternateModelForwardUp = true, // Banks into its turns; else the drone keeps the bay's up all flight
 						ModelForwards = ModelNone,
 						ModelUp = ModelAcceleration,
-						ModelMaximumAngleToRotate = 30, // faster rolls the drone over on dunes, slower drags its nose off the path
+						ModelMaximumAngleToRotate = 60, // slower and it slides sideways through quick turns, faster rolls it over on dunes
 
 						AngleOffset = 0,
 						ElevationTolerance = 0,
@@ -479,7 +479,7 @@ namespace Scripts
 						AlternateModelForwardUp = true, // Banks into its turns; else the drone keeps the bay's up all flight
 						ModelForwards = ModelNone,
 						ModelUp = ModelAcceleration,
-						ModelMaximumAngleToRotate = 30, // faster rolls the drone over on dunes, slower drags its nose off the path
+						ModelMaximumAngleToRotate = 60, // slower and it slides sideways through quick turns, faster rolls it over on dunes
 
 						AngleOffset = 0,
 						ElevationTolerance = 0,
