@@ -12,11 +12,13 @@ On each of the two sides (u = distance out from the centre along x, towards the 
 - The deck's trim line beside the moat turns at each side of the trench and runs along it into the disc.
 - The boxes, gauges, pipes, valves, conduits and rings, and the decals on them, drop DROP.
 """
+import os
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-PS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\port_surround.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+PS = os.path.join(REPO, "Source", "ThorTurret", "tools", "port_surround.py")
 S = {}
 exec(open(PS).read(), S)
 C = S["C"]

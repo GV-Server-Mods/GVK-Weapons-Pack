@@ -8,6 +8,7 @@ u runs along a side, v outward from the centre; both decks, all four sides. Reru
 
     exec(open(r"<this file>").read()); apply("clamp", "Body", "Decals_Atlas3_Colorable", "Decals_Atlas4_Colorable")
 """
+import os
 import bpy, bmesh, math
 from mathutils import Matrix, Vector
 
@@ -20,7 +21,8 @@ STEM_LIFT = 0.001
 Z_TOP, Z_BEV, Z_FLOOR = 1.25, 1.242, 1.215
 UV_PER_M = 0.40
 BOLT_DU, BOLT_GAP = 0.11, 0.0015
-TOOLS = __file__ if "__file__" in globals() else r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\HeavyTurretMount\tools\step_tabs.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+TOOLS = __file__ if "__file__" in globals() else os.path.join(REPO, "Source", "HeavyTurretMount", "tools", "step_tabs.py")
 
 
 _FRAMES = [(Matrix.Rotation(k * math.pi / 2, 4, "Z") @ Matrix.Diagonal((1, 1, s, 1)), s)

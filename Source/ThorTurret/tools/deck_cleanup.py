@@ -11,10 +11,12 @@ Run after hatch_pocket.py and before finish.py:
   every plate, band, trench floor and bevel. The cargo hatch's pocket gets the same map.
 - Cuts between flat faces of one material on one plane are then dissolved, and the straight-run vertices they leave.
 """
+import os
 import bmesh
 import bpy
 
-CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
 PLAT = "Platform"
 HATCH = "Pl_CargoHatch_section_1"
 PAINT = ("PaintedMetal_Colorable", "PaintedMetal_Darker")

@@ -17,12 +17,14 @@ Running it again keeps the pocket and only swaps the hatch decal: ns["pocket"](p
 """
 import json
 
+import os
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-REGIONS = r"C:\Users\blayl\.claude\skills\se-dev-blender\references\atlas-regions.json"
-CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
+REGIONS = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "references", "atlas-regions.json")
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
 PLAT = "Platform"
 HATCH = "Pl_CargoHatch"
 DET = "detector_inventory_1"

@@ -15,7 +15,7 @@ import tempfile
 
 BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 HERE = os.path.dirname(os.path.abspath(__file__))
-REFERENCE = r"C:\Users\blayl\source\reference\GVK_Weapons\anubis-turret"
+REFERENCE = os.path.join(os.path.expanduser("~"), "source", "reference", "GVK_Weapons", "anubis-turret")
 BLEND = os.environ.get("ANUBIS_BLEND", os.path.join(REFERENCE, "AnubisTurret.blend"))
 OUT = os.environ.get("ANUBIS_RENDERS", os.path.join(REFERENCE, "renders"))
 

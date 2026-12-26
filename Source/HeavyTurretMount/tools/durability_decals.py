@@ -8,11 +8,13 @@ removed (owner, 2026-11-07: stuck on, ending on no seam, and wrong for a truss b
 
     exec(open(r"<this file>").read()); install()
 """
+import os
 import bpy, bmesh, math
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 
-TOOLS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\HeavyTurretMount\tools" + "\\"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+TOOLS = os.path.join(REPO, "Source", "HeavyTurretMount", "tools") + "\\"
 MAIN_SCENE = "GVK_HeavyTurretMount_3x3x1"
 COLLECTION = "Durability (mockup)"             # removed by install()
 TIEDOWNS = "Decals_Durability_Atlas3_Colorable"

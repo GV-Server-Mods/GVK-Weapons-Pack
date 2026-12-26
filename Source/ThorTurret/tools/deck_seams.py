@@ -15,13 +15,15 @@ every join type, the owner's "Yes, fix those").
     face's own scale; V stays. The strip tiles along U, so the small steps in U between faces do not show.
 """
 import math
+import os
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
 
-CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
 PLAT = "Platform"
 DECALS = ("Pl_TopDec_Atlas4_Colorable", "Pl_TopDec_Atlas4_Darker")
 V0, V1 = 0.4834, 0.5166      # Atlas4 piece 3's box in V

@@ -11,12 +11,14 @@ Run after build_platform.py, before finish.py and shade_pass.py:
     ns = {}; exec(open(path).read(), ns); report = ns["tops"]()
 Running it again does nothing.
 """
+import os
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
 
-CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
 PLAT = "Platform"
 DEC = ("Atlas", "Paneling", "Decals", "ButtonsAtlas", "TextAtlas")
 FOOT = -1.7768              # the side faces' top edge, where the ring starts

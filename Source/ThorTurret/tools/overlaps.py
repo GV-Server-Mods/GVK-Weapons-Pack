@@ -20,6 +20,7 @@ Run after the kitbash and deck steps, before finish.py:
 Running it again does nothing.
 """
 import math
+import os
 
 import bmesh
 import bpy
@@ -27,7 +28,8 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
 DEC = ("Atlas", "Paneling", "Decals", "ButtonsAtlas", "TextAtlas")
 KEYPADS = ("Pl_KeypadFrame_F", "Pl_KeypadFrame_B", "Pl_KeypadFrame_L", "Pl_KeypadFrame_R")
 

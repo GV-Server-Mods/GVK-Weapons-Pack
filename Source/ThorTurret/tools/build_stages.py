@@ -20,12 +20,14 @@ Run inside ThorTurret.blend:
 Running it again replaces the stage meshes.
 """
 import math
+import os
 
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-HERE = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools" + "\\"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+HERE = os.path.join(REPO, "Source", "ThorTurret", "tools") + "\\"
 P = "GVK_ThorTurret"
 STRIP, THICK = 0.07, 0.02
 UV = 0.5                                    # box UVs per metre
