@@ -18,6 +18,7 @@ namespace Scripts
         const double BurrowSlideSpeed = BurrowSlideLength / (BurrowLaunchTicks - BurrowSpeedUpTicks / 2.0);
         const int BurrowOpenAt = 16; // the wings cut through the doorway's edge and the upper door for a moment (owner: "Don't care")
         const int BurrowOpenTicks = 33;
+        const int BurrowFlamesAt = 23; // sooner, and they reach through the bay's back wall
         const double BurrowRise = 0.07;
         const double BurrowWingFold = 166;
         const double BurrowStabilizerFold = 63;
@@ -55,8 +56,34 @@ namespace Scripts
                         [PreFire] = new[] { BurrowWait(Delay, 1), BurrowWait(Hide, 1) },
                     }, "drone_" + slot));
                 }
-                return new AnimationDef { AnimationSets = sets.ToArray() };
+                // Played at every launch, whichever the muzzle, and put out at the shot. The wings' hinges are the only markers on the drone to hang a flame on.
+                var flames = new Dictionary<PartAnimationSetDef.EventTriggers, EventParticle[]>
+                {
+                    [PreFire] = new[] { BurrowFlame("subpart_wing_r", -0.853), BurrowFlame("subpart_wing_l", 0.853) },
+                };
+                return new AnimationDef { AnimationSets = sets.ToArray(), EventParticles = flames };
             }
+        }
+
+        private EventParticle BurrowFlame(string hinge, double toNozzles)
+        {
+            return new EventParticle
+            {
+                EmptyNames = Names(hinge),
+                MuzzleNames = Names("Any"),
+                StartDelay = BurrowFlamesAt,
+                Particle = new ParticleDef
+                {
+                    Name = "MD_MarmotSlideFlame",
+                    Offset = Vector(x: toNozzles, y: -0.08, z: 2.016),
+                    Extras = new ParticleOptionDef
+                    {
+                        Scale = 1,
+                        MaxDistance = 1500,
+                        MaxDuration = BurrowLaunchTicks - BurrowFlamesAt,
+                    },
+                },
+            };
         }
 
         // How far out the drone is: it speeds up steadily, then holds its speed.

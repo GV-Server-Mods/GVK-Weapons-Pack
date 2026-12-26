@@ -87,7 +87,7 @@ namespace Scripts
 			{
 				AmmoRound = "AutocannonClip_Drone",
 				Fragments = 1,
-				Degrees = 0.15f, // the Thrasher's spread: WeaponCore halves this one, not DeviateShotAngle
+				Degrees = 0.3f, // the gatlings' spread: WeaponCore halves this one, not DeviateShotAngle
 				Reverse = false,
 				DropVelocity = false,
 				Offset = 1.645f, // the muzzle
@@ -373,7 +373,7 @@ namespace Scripts
 			{
 				AmmoRound = "AutocannonClip_Drone",
 				Fragments = 1,
-				Degrees = 0.15f, // the Thrasher's spread: WeaponCore halves this one, not DeviateShotAngle
+				Degrees = 0.3f, // the gatlings' spread: WeaponCore halves this one, not DeviateShotAngle
 				Reverse = false,
 				DropVelocity = false,
 				Offset = 1.645f, // the muzzle

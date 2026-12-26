@@ -111,6 +111,42 @@ namespace GVKWeapons.Tests
             }
         }
 
+        // WeaponCore hangs an event's effect on the part that has the named marker, turned as the marker, its offset along the
+        // part's own axes (SessionAnimationMgr.cs ProcessParticles, 4da52ab), and takes it off at the shot.
+        [Theory, InlineData(1), InlineData(2), InlineData(3)]
+        public void A_sliding_drone_has_smaller_flames_on_the_same_nozzles_and_none_behind_the_bay(int bay)
+        {
+            var events = Bay.Animations.EventParticles[EventTriggers.PreFire];
+            Assert.Equal(2, events.Length);
+            var flying = Defs.Ammo("Offense Marmot V2").AmmoGraphics.Particles.Ammo;
+            var full = Flames(flying.Name).Select(f => (Vector3)flying.Offset + f.Root).ToList();
+            foreach (var flame in events)
+            {
+                var model = new BayModel();
+                var marker = model.Parts[flame.EmptyNames.Single().Substring("subpart_".Length)];
+                Assert.Equal(Craft, marker.Parent);
+                var small = Flames(flame.Particle.Name);
+                Assert.All(small, f => Assert.True(f.Root.Length() < 0.02f && f.Length < 0.35 * Flames(flying.Name)[0].Length && f.Width < 0.65 * Flames(flying.Name)[0].Width));
+                Assert.True(Vector3.Dot(marker.Rest.Backward, Vector3.Backward) > 0.9999f, "the flame doesn't point back");
+                var nozzles = marker.Rest.Translation + (Vector3)flame.Particle.Offset;
+                Assert.Equal(2, full.Count(f => Vector3.Distance(f, nozzles) < 0.02f));
+
+                Assert.True(flame.Particle.Extras.MaxDistance > 0, "WeaponCore never plays it");
+                Assert.InRange(flame.StartDelay + flame.Particle.Extras.MaxDuration, 0, Launch);
+                var player = new Player(model, EventTriggers.PreFire, "muzzle_projectile_" + bay);
+                for (var tick = 0; tick < Launch; tick++)
+                {
+                    if (tick >= flame.StartDelay)
+                    {
+                        Assert.True(model.Parts[Craft].Shown, "a flame without a drone");
+                        var tail = Vector3.Transform(nozzles + new Vector3(0, 0, small[0].Length), model.World(Craft)).Z;
+                        Assert.True(tail < 3.4f, $"tick {tick}: the flame ends at {tail:0.00} m, behind the room's back wall");
+                    }
+                    player.Tick();
+                }
+            }
+        }
+
         // A trail piece gets entry (age / (delay + 1)) of Materials, round and round (WeaponCore RunAv.cs, 4da52ab): a list that ends in flight would fade the trail in again.
         [Theory, InlineData("Offense Marmot V2"), InlineData("Defense Marmot Mode")]
         public void The_smoke_trail_fades_in_once(string round)
@@ -271,6 +307,16 @@ namespace GVKWeapons.Tests
             foreach (var door in new[] { "hangar_upper_door", "hangar_lower_door" })
                 Assert.True(DoorDeg(model, door) > -0.05 && DoorDeg(model, door) < 90.05, $"tick {tick}: {door} at {DoorDeg(model, door):0.0} degrees");
         }
+
+        // Flat pictures that lie along the flame, root at the front: half as long as radius times thickness (Render.hlsl).
+        static List<(Vector3 Root, double Length, double Width)> Flames(string effect) =>
+            XDocument.Load(Path.Combine(BayModel.ModRoot(), "Content", "Data", "Particles", effect + ".sbc")).Descendants("ParticleGeneration").Select(flame =>
+            {
+                double Largest(string name) => Setting(flame, name).Descendants("ValueFloat").Max(Number);
+                var half = Largest("Radius") * Largest("Thickness");
+                var middle = Setting(flame, "Offset").Descendants().Where(e => e.Name.LocalName.Length == 1).Select(e => (float)Number(e)).ToArray();
+                return (new Vector3(middle[0], middle[1], middle[2] - half), 2 * half, 2 * Largest("Radius"));
+            }).ToList();
 
         static XElement Setting(XElement flame, string name) => flame.Descendants("Property").Single(p => (string)p.Attribute("Name") == name);
 
