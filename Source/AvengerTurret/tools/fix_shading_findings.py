@@ -1,10 +1,11 @@
 """Fix the Avenger's 8 shading findings in place (owner, 2026-12-14: "explain ... that doesn't mean it was made right").
 Every fix rewrites only the corner normals it names and keeps every other corner's normal as it was.
 blender -b <blend> --python sh8_fix.py [-- save]"""
+import os
 import math, sys
 import bpy, bmesh
 from mathutils import Vector
-sys.path.insert(0, r"C:\Users\blayl\AppData\Roaming\orca\claude-profiles\76b84d57-eb6b-453f-9663-5990038b5194\home\skills\se-dev-blender\scripts")
+sys.path.insert(0, os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "scripts"))
 import shading_check as SC
 SAVE = "save" in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else False
 

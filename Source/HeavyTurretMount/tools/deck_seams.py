@@ -14,6 +14,7 @@ the top's, corner plates and joint lines included (owner, 2026-11-29).
 
     exec(open(r"<this file>").read()); apply()
 """
+import os
 import bpy, bmesh, math
 from mathutils import Vector
 
@@ -152,7 +153,8 @@ def corner_plates():
     return faces
 
 
-TOOLS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\HeavyTurretMount\tools" + "\\"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+TOOLS = os.path.join(REPO, "Source", "HeavyTurretMount", "tools") + "\\"
 
 
 def _ins():

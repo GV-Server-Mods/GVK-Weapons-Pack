@@ -10,13 +10,14 @@ meshes are never cut (they still hide faces of other parts).
 
 dry=False deletes the faces (plus the loose edges and vertices left) and sets each kept corner's normal back.
 """
+import os
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-blender\scripts\decal_snap.py"
+SNAP = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "scripts", "decal_snap.py")
 SCENES = ("GVK_ThorTurret", "GVK_ThorTurret_Az", "GVK_ThorTurret_El", "GVK_ThorTurret_Barrel_1",
           "GVK_ThorTurret_Barrel_2")
 KEEP = ("Platform", "Pl_Port_", "Pl_PortFrame_", "Pl_Keypad", "Pl_CargoHatch_")   # vanilla parts, highlight meshes

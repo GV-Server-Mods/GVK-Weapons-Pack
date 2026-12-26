@@ -12,12 +12,14 @@ it also clears the triangles the build itself leaves too close.
 
     exec(open(r"<this file>").read()); keep_gemini_ports(); build_sides(); build_all()
 """
+import os
 import bpy, bmesh
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-TOOLS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\HeavyTurretMount\tools" + "\\"
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-blender\scripts\decal_snap.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+TOOLS = os.path.join(REPO, "Source", "HeavyTurretMount", "tools") + "\\"
+SNAP = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "scripts", "decal_snap.py")
 SUB = "GVK_HeavyTurretMount_3x3x1"
 PORT_MATS = ("PaintedMetal_Yellow", "Metal_Dull", "Conveyor_Yellow")
 PORTS_MAIN = ("PortTop_section_1", "PortBottom_section_2")

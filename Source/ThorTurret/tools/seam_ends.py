@@ -17,6 +17,7 @@ Running them again does nothing.
   runs it after the snap: each such group of copies moves to the copy furthest out, which clears both faces.
 """
 import math
+import os
 
 import bmesh
 import bpy
@@ -24,7 +25,8 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
 V0, V1 = 0.4834, 0.5166     # Atlas4 piece 3's box in V
 VC = (V0 + V1) / 2
 GAP = 0.0015                # decal offset off the surface

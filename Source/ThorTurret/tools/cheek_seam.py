@@ -11,11 +11,13 @@ Run after assemble.py, before finish.py (which snaps it):
     ns = {}; exec(open(path).read(), ns); report = ns["cheek_lines"]()
 Running it again does nothing.
 """
+import os
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
 DEC = "GH_Dec_Atlas4_Colorable_Az"
 HULL = "Gunhouse"
 GLACIS = 9                   # the hull face whose parts outside the embrasure are the cheeks

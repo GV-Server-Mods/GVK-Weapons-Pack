@@ -19,6 +19,7 @@ All rivets live in Pl_DeckRivets (Atlas3_Colorable, a child of Platform). Runnin
 """
 import json
 import math
+import os
 import random
 
 import bmesh
@@ -26,7 +27,7 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-REGIONS = r"C:\Users\blayl\.claude\skills\se-dev-blender\references\atlas-regions.json"
+REGIONS = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "references", "atlas-regions.json")
 PLAT = "Platform"
 NAME = "Pl_DeckRivets"
 MAT = "Atlas3_Colorable"
@@ -170,6 +171,7 @@ def rivets():
                 dropped=dropped)
 
 
-CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
 C = {}
 exec(open(CP).read(), C)

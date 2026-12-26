@@ -12,13 +12,15 @@ Run it after any change to Main:
 Running it again replaces the LOD meshes.
 """
 import math
+import os
 from collections import defaultdict
 
 import bpy
 from mathutils import Matrix, Vector, geometry
 from mathutils.bvhtree import BVHTree
 
-HERE = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools" + "\\"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+HERE = os.path.join(REPO, "Source", "ThorTurret", "tools") + "\\"
 SCENES = ("GVK_ThorTurret", "GVK_ThorTurret_Az", "GVK_ThorTurret_El",
           "GVK_ThorTurret_Barrel_1", "GVK_ThorTurret_Barrel_2")
 DEC = {"DECAL", "DECAL_NOPREMULT", "DECAL_CUTOUT"}

@@ -9,10 +9,12 @@ Each stage is one mesh in BSn (...), shaped to the block's full outline. The dec
 
     exec(open(r"<this file>").read()); build_all()
 """
+import os
 import bpy, bmesh
 
-TOOLS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\HeavyTurretMount\tools" + "\\"
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-blender\scripts\decal_snap.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+TOOLS = os.path.join(REPO, "Source", "HeavyTurretMount", "tools") + "\\"
+SNAP = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "scripts", "decal_snap.py")
 LIB = r"C:\SE_Assets\Materials\Materials.blend"
 SUB = "GVK_HeavyTurretMount_3x3x1"
 CUT_IN, CUT_OUT, SHIFT = 1.25, 3.75, 2.5
