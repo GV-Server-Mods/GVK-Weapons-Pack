@@ -253,26 +253,46 @@ namespace Scripts
 					{
                         SubtypeId = "AutoCannonTurret",
                         SpinPartId = "None",
-                        MuzzlePartId = "MissileTurretBarrels",
-                        AzimuthPartId = "MissileTurretBase1",
-                        ElevationPartId = "MissileTurretBarrels",
+                        MuzzlePartId = "AutocannonTurret_Barrel",
+                        AzimuthPartId = "AutocannonTurret_Base1",
+                        ElevationPartId = "AutocannonTurret_Barrel",
                         DurabilityMod = 0.5f,
                         IconName = ""
                     },
-                    new MountPointDef 
+                    new MountPointDef
 					{
                         SubtypeId = "AutoCannonTurret_NPC",
                         SpinPartId = "None",
-                        MuzzlePartId = "MissileTurretBarrels",
-                        AzimuthPartId = "MissileTurretBase1",
-                        ElevationPartId = "MissileTurretBarrels",
+                        MuzzlePartId = "AutocannonTurret_Barrel",
+                        AzimuthPartId = "AutocannonTurret_Base1",
+                        ElevationPartId = "AutocannonTurret_Barrel",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
+                    },
+                    new MountPointDef
+					{
+                        SubtypeId = "AutoCannonTurretType2",
+                        SpinPartId = "None",
+                        MuzzlePartId = "AutocannonTurret_Barrel",
+                        AzimuthPartId = "AutocannonTurret_Base1",
+                        ElevationPartId = "AutocannonTurret_Barrel",
+                        DurabilityMod = 0.5f,
+                        IconName = ""
+                    },
+                    new MountPointDef
+					{
+                        SubtypeId = "AutoCannonTurretType2_NPC",
+                        SpinPartId = "None",
+                        MuzzlePartId = "AutocannonTurret_Barrel",
+                        AzimuthPartId = "AutocannonTurret_Base1",
+                        ElevationPartId = "AutocannonTurret_Barrel",
                         DurabilityMod = 0.5f,
                         IconName = ""
                     },
                  },
-                Muzzles = new[] 
+                Muzzles = new[]
 				{
-                    "muzzle_missile_01",
+                    "muzzle_projectile",
                 },
                 Ejector = "",
                 Scope = "",
@@ -315,40 +335,6 @@ namespace Scripts
                 AutocannonClip,
             },
         };
-
-		// Type II uses Keen's model and subpart names; the Type I runs GVK's converted model (Content/Models AutocannonTurret_Base.mwm)
-		WeaponDefinition AutoCannonTurretType2
-		{
-			get
-			{
-				var weapon = AutoCannonTurret;
-				weapon.Assignments.MountPoints = new[]
-				{
-					new MountPointDef
-					{
-						SubtypeId = "AutoCannonTurretType2",
-						SpinPartId = "None",
-						MuzzlePartId = "AutocannonTurret_Barrel",
-						AzimuthPartId = "AutocannonTurret_Base1",
-						ElevationPartId = "AutocannonTurret_Barrel",
-						DurabilityMod = 0.5f,
-						IconName = "",
-					},
-					new MountPointDef
-					{
-						SubtypeId = "AutoCannonTurretType2_NPC",
-						SpinPartId = "None",
-						MuzzlePartId = "AutocannonTurret_Barrel",
-						AzimuthPartId = "AutocannonTurret_Base1",
-						ElevationPartId = "AutocannonTurret_Barrel",
-						DurabilityMod = 0.5f,
-						IconName = "",
-					},
-				};
-				weapon.Assignments.Muzzles = new[] { "muzzle_projectile" };
-				return weapon;
-			}
-		}
 
         WeaponDefinition SmallBlockAutocannon => new WeaponDefinition
         {
