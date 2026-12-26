@@ -16,7 +16,7 @@ The public mod Heavy Turret Mounts (`source/repos/MDK2 Mods/Heavy-Turret-Mounts`
 | Armor | in `GVK_BusterArmor` (`CoreParts/Armor_Blocks.cs`), Heavy, 1.00 kinetic and energetic |
 | Mount points | all six faces, whole |
 | Conveyor ports | top and bottom centre only; the sides have none |
-| Port highlight | none: the block has no inventory, so a lit port would mislead players |
+| Port highlight | none: the ports are `detector_conveyorline_N`, as on Keen's conveyors, so they only pass items. The block has no inventory, and with `detector_conveyor_N` anyone could open the ship's terminal there |
 | Collision | one box, inside the main `.mwm` |
 
 ## Source
@@ -54,7 +54,7 @@ The scripts in `tools/` built the first version and are retired: running one wou
 | Stage 1, 2, 3 | 6,239 / 7,186 / 8,412 | up to 33 / 66 / 100% built |
 
 - The first distance model keeps every decal, the second keeps the seams and dark panels, and the third has none.
-- Each stage has its own distance models. Stage 3 is the finished shape in bare steel.
+- Each stage has its own three distance models, at the finished block's distances. On stages 1 and 2 the middle one is the near one without its small loose parts. Stage 3 is the finished shape in bare steel.
 - Faces nobody can see are cut from every model (2026-12-25): 330 close views before and after the cut matched exactly.
 
 ## Known limits
