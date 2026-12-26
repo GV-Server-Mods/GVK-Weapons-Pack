@@ -16,7 +16,7 @@ from carton_layout import FLAP, HIGH, LONG, REGIONS, TEXTURE, WIDE, Region
 from common import MATERIALS_BLEND, PAINT, Part, Point2, subtract
 from decals import DrapedDecals, Frame
 
-SHEETS = r"%USERPROFILE%\source\reference\GVK_Weapons\drone-bay\Textures\Models"
+SHEETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Textures", "Models")
 THICK = 0.022
 SIDE, BACK, FRONT = WIDE / 2, -2.26, -2.26 + LONG
 FLOOR = -0.346                      # the box's underside: the drone rests on its radome inside
@@ -58,7 +58,7 @@ def material() -> None:
         board.asset_clear()
     for node, kind in (("CM", "cm"), ("NG", "ng"), ("ADD", "add")):
         old = board.node_tree.nodes[node].image
-        picture = bpy.data.images.load(os.path.join(os.path.expandvars(SHEETS), f"{TEXTURE}_{kind}.tif"))
+        picture = bpy.data.images.load(os.path.join(SHEETS, f"{TEXTURE}_{kind}.tif"))
         picture.colorspace_settings.name, picture.alpha_mode = old.colorspace_settings.name, old.alpha_mode
         board.node_tree.nodes[node].image = picture
 

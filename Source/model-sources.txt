@@ -5,6 +5,8 @@
 GVK_Ammo/*          = Source/480mmShell/GVK_480mmShell.blend
 GVK_AnubisTurret/*  = Source/AnubisTurret/AnubisTurret_production.blend
 GVK_AvengerTurret/* = Source/AvengerTurret/AvengerTurret.blend
+GVK_BurrowDroneBay/* = Source/BurrowDroneBay/BurrowDroneBay.blend
+GVK_MarmotDrone/*   = Source/BurrowDroneBay/BurrowDroneBay.blend
 GVK_OsirisRailgun/* = Source/OsirisRailgun/OsirisRailgun_v2_final.blend
 GVK_SentinelTurret/* = Source/SentinelTurret/SentinelTurret.blend
 GVK_ThorTurret/*    = Source/ThorTurret/ThorTurret.blend

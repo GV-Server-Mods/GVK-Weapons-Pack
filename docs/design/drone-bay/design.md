@@ -2,7 +2,7 @@
 title: Burrow Drone Bay and Marmot drone model
 covers:
   - Source/BurrowDroneBay/**
-checked: 2026-12-24
+checked: 2026-12-26
 ---
 
 # Burrow Drone Bay and Marmot drone model
@@ -15,7 +15,7 @@ New model for the Burrow Drone Bay block (`ARYX_Small_Sidekick_Hangar` and its `
 ![The bay shut](hero_shut.png)
 ![The drone, from the concept's camera](hero_drone.png)
 
-Every part is built by script. Rebuild: `blender -b --factory-startup --python Source/BurrowDroneBay/builders/build_all.py -- <out>.blend`. The build reads the cardboard box's pictures; draw them first with `python Source/BurrowDroneBay/tools/carton_sheet.py <folder>` (`carton.py` names the folder). The way from there to the game's files is under "From the build to the game". The frozen build and the concept pictures (someone else's art, so not in this public repo) are in `C:\Users\blayl\source\reference\GVK_Weapons\drone-bay\`.
+Every part is built by script. Rebuild: `blender -b --factory-startup --python Source/BurrowDroneBay/builders/build_all.py -- <out>.blend`. The build reads the cardboard box's pictures; draw them first with `python Source/BurrowDroneBay/tools/carton_sheet.py <folder>` (`carton.py` reads them from `Source/BurrowDroneBay/Textures/Models`). The way from there to the game's files is under "From the build to the game". `Source/BurrowDroneBay/BurrowDroneBay.blend` holds the finished models, one scene each, as exported to the game; `BurrowDroneBay_frozen_build.blend` is the frozen, trimmed build that `finalize.py` starts from. The concept pictures (someone else's art, so not in this public repo) are in `C:\Users\blayl\source\reference\GVK_Weapons\drone-bay\`.
 
 ## Decisions
 
@@ -95,6 +95,7 @@ Every part is built by script. Rebuild: `blender -b --factory-startup --python S
 | The drone is built light: turned parts have no more sides than they need at arm's length, its small parts carry no bevels, only the guard bar stays 16-sided so it reads as round. Hull and wings get one flat 5 mm chamfer (`HULL_EDGE`), in the skin's grey down to the dark underside; the fold joint and the stabilizers stay sharp | Owner: "a small model barely larger than the player so it doesn't need the same level of polys or detail as a full large block weapon". Halved it from 24,900 triangles with no visible change; then a yes to the soft edges |
 | The drones fire the pack's 30mm round (`AutocannonClip_Drone`: 1,000 damage, 900 m/s, 2,000 m) in bursts of 25, in place of a 2,500 damage shot in bursts of 10. DPS against unarmored blocks and the magazine's price stay as they were; the 30mm's armor bonus adds half again against armor. It keeps the 30mm's hit sound, but fires with the old drones' shot sound (`MD_GatlingBlisterFire`) and a yellower tracer than the guns' | Owner: "giving these drones essentially 30mm shots"; "Increase ROF so DPS and cost is the same"; "Give it the sounds and armor scales too"; then, after hearing it 2026-12-24: "put back the old firing sound, and tweak the ammo color to be a little more yellow-green" |
 | The drones shoot as straight as the Sentinel and CIWS gatlings: up to 0.15° off aim (1.6 m at 630 m). They once scattered up to 2° (22 m), then matched the Thrasher at 0.075° | Owner, 2026-12-24: "wildly inaccurate, they need to be closer to the thrasher accuracy"; then 2026-12-26: "decrease accuracy just a tad, they are too precise" |
+| The drones have an engine sound of their own, `MD_MarmotEngine`: the loop the pack's missiles use, fading evenly out to 2 km, with no distant recording. WeaponCore picks near or far only when the sound starts and when the drone changes flight stage, so a distant recording can't blend in as it flies. The missiles' cue stays near full loudness to about 385 m and is gone at 500 m, with a distant recording too quiet to notice. Up to six engines sound at once, two full bays | Owner, 2026-12-26, of a fade to 2 km without a distant sound: "yes". Moving near/far mixes and pitch need a WeaponCore change (hub GVK-Settings#934) |
 | A drone slides out with its engines already lit, on flames about a third as long and two thirds as wide as in flight; the full flames take over at the swap | Owner, 2026-12-26: "light the flames earlier but smaller while exiting the bay" |
 | The ammo magazine (`Others_Drone_Falcon`, one drone) uses the same drone with its wings folded, as one merged model with its own LODs, in place of `ARYX_SidekickDroneItem.mwm` | Owner: "it should still look good if a player spawns the ammo mag (1 drone) as a floating object. The drone ammo model should be the folded mode". Its mass and volume stay |
 | The loose magazine sits in a battered cardboard box, open at the nose, with torn flaps, tape, stains and its this-way-up arrows upside down. Its collision is one plain box, plus a small one for the nose that sticks out; the flaps have none | Owner: "part of me wants to make the loose ammo version of the drone in a shitty brown damaged cardboard box that is open on the nose end, just for the lols"; "collision should be pretty simple" |
