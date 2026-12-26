@@ -159,3 +159,7 @@
 - **SEUT Export, LODs & Deployment**:
   - Rebuilt `LOD1` (`3,411` faces), `LOD2` (`1,759` faces), and `LOD3` (`721` faces) with all 10 materials populated.
   - Exported all `.mwm` files via `bpy.ops.scene.export()` (`0 Errors, 0 Warnings`), re-rendered `128×128` BC7 sRGB `.dds` and `.png` icons, and deployed to `%APPDATA%\SpaceEngineers\Mods\GVK_Weapons` via `dotnet build -c Release`.
+
+## 2026-12-25: finished look, builders retired
+
+Brought in from the Heavy Turret Mounts mod: wider braces, painted trough walls, closed seams and gaps round the rim, distance models for every build stage, hidden faces cut, new icon. `design.md` was rewritten for it; the older design notes are in git at `3eba6ef3`. From here the .blend is the only source.
