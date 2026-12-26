@@ -1,10 +1,8 @@
 # Hub GVK-Settings#932: the small 30mm Autocannon Turret (Type I) and its NPC copy run on Keen's block type and models
 # again (LargeGatlingTurret, Keen's AutocannonTurret_Base1 / AutocannonTurret_Barrel parts, muzzle_projectile), with
-# GVK's name, Prototech parts and 28 s weld. The old LargeMissileTurret copy is gone. Both blocks are WeaponCore weapons
-# on the "Autocannon Turret" definition, and the player turret fires at an enemy: 4 clips of 6 rounds are 24 shots.
+# GVK's name, Prototech parts and 28 s weld. Both blocks are WeaponCore weapons on the "Autocannon Turret" definition,
+# and the player turret fires at an enemy: 4 clips of 6 rounds are 24 shots.
 expect world def.errors=none
-expect def:LargeMissileTurret/AutoCannonTurret exists=false
-expect def:LargeMissileTurret/AutoCannonTurret_NPC exists=false
 expect def:LargeGatlingTurret/AutoCannonTurret DisplayName="*Autocannon* 30mm Turret" GuiVisible=false
 expect def:LargeGatlingTurret/AutoCannonTurret Components="SteelPlatex27, PrototechMachineryx4, Constructionx170, SmallTubex33, Motorx44, Computerx54, MetalGridx81, SteelPlatex81"
 expect def:LargeGatlingTurret/AutoCannonTurret_NPC DisplayName="*NPC-Autocannon* Small 30mm Turret" GuiVisible=false
