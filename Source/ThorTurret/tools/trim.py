@@ -8,7 +8,7 @@ so the tube's path and its 16 (or 12) sides stay; only the bend between kept rin
 length.
 
 meridians(name, n): a turned part (the hose fittings) whose islands have n sides loses every second meridian, so
-32 sides become 16 (se-dev-seut bpy-recipes.md, "Triangle budget": halving a finished revolved part).
+32 sides become 16 (se-dev-blender bpy-recipes.md, "Triangle budget": halving a finished revolved part).
 
 Both keep each kept corner's normal: a new corner takes the old corner of its vertex whose face pointed most
 the same way.

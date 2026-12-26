@@ -618,7 +618,7 @@ Owner, shown the 12 parts whose only bevel is 2 or 3 mm: "Drop them all".
 
 Owner's go to freeze, without the rebuild check.
 
-- **Builders retired.** `AvengerTurret.blend`, the split into 8 scenes with every modifier applied and the contact cull done, is the model's source from here. Change it with editors only; never rerun `rebuild_upper.py`, `rebuild_plinth.py` or `split_subparts.py` over it. `AvengerTurret_before_freeze.blend` (gitignored) is the last builder output, live modifiers and all.
+- **Builders retired.** `AvengerTurret.blend`, the split into 8 scenes with every modifier applied and the contact cull done, is the model's source from here. Change it with editors only; never rerun `rebuild_upper.py`, `rebuild_plinth.py` or `split_subparts.py` over it. `AvengerTurret_before_freeze.blend` (in the repo since 2026-12-26) is the last builder output, live modifiers and all.
 - **Paths:** the builders and tools find their files from their own location (`common.AVENGER_DIR`, `REPO_DIR`, `FREEZE_PATH`) and decal_snap under `~/.agents/skills`, so no machine path is committed. A final rebuild and split with them: decal snap clean in every scene, contact cull 279 faces, 1,507 triangles.
 - **Not quite repeatable:** that rebuild came out 6 triangles under the one before it (83,503 against 83,509 in the freeze file), with no change to any builder, so somewhere the build depends on run order. The freeze makes it moot: the committed file is the source.
 - **Triangles at the freeze:** 83,503 in the freeze file, 81,996 in the split after the cull (decals 18,575).

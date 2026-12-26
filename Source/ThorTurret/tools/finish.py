@@ -1,4 +1,4 @@
-"""Last build step: snap every decal in Main onto the game's vertex grid (se-dev-seut decal_snap.py), then
+"""Last build step: snap every decal in Main onto the game's vertex grid (se-dev-blender decal_snap.py), then
 lift what the snap leaves on Platform.
 
 Run after cargo_ports.py:  ns = {}; exec(open(path).read(), ns); report = ns["finish"]()
@@ -26,7 +26,7 @@ The main scene's frame did not change, so its decals keep finish()'s snap.
 import bpy
 import numpy as np
 
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-seut\scripts\decal_snap.py"
+SNAP = r"C:\Users\blayl\.claude\skills\se-dev-blender\scripts\decal_snap.py"
 SEAMS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\deck_seams.py"
 ENDS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\seam_ends.py"
 DIPS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\decal_dips.py"

@@ -21,7 +21,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-REGIONS = r"C:\Users\blayl\.claude\skills\se-dev-seut\references\atlas-regions.json"
+REGIONS = r"C:\Users\blayl\.claude\skills\se-dev-blender\references\atlas-regions.json"
 CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
 PLAT = "Platform"
 HATCH = "Pl_CargoHatch"

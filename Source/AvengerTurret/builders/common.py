@@ -489,7 +489,7 @@ def lathe_pt(center, axis, r, t, a):
 
 
 def round_segs(r):
-    """Segments round a part of radius r, by se-dev-seut's triangle budget (2026-12-01 trim): 16 under 7.5 cm,
+    """Segments round a part of radius r, by se-dev-blender's triangle budget (2026-12-01 trim): 16 under 7.5 cm,
     24 under 15 cm, 32 under 25 cm, 40 up to 0.5 m, 48 above."""
     return 16 if r < 0.075 else 24 if r < 0.15 else 32 if r < 0.25 else 40 if r <= 0.5 else 48
 

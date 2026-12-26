@@ -1,6 +1,6 @@
 """List square line ends on every decal strip of the frozen model (errors.md checklist item 7; a checker).
 
-se-dev-seut atlas-regions.md, "Joins and ends" and "Inherited seams": a seam stem ends in a point on the cross
+se-dev-blender atlas-regions.md, "Joins and ends" and "Inherited seams": a seam stem ends in a point on the cross
 seam's centre line, and a free end gets the same pointed cap; a square end looks pasted on. This walks every decal
 island in every scene's Main collection (the Barrel scene once), finds the boundary corners (turn of 70 degrees or
 more in the face plane) and reports each short boundary edge whose two corners turn the same way: a square end. Only

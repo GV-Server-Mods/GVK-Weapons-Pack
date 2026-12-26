@@ -8,7 +8,7 @@ the origin with its points in block space (the exported shapes ignore the object
   azimuth, between the gunhouse sides (4.4 m) and its bustle (6.2 m). The roof gear and barrels get none.
 - Collision_FeedBox, Collision_PowerBox: boxes over the deck's pressure box and power box, with their pipes
 Hull prisms rather than Cylinder shapes: a fitted cylinder may follow a flat part's longest dimension and lie on its
-side (se-dev-seut modeling-rules.md, "Collision").
+side (se-dev-blender modeling-rules.md, "Collision").
     ns = {}; exec(open(path).read(), ns); ns["build"](); report = ns["check"]()
 """
 import math

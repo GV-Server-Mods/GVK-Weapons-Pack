@@ -1,6 +1,6 @@
 """Whole-model z-fight and flush-joint scan of the frozen AvengerTurret.blend (stage 10; a checker, run before export).
 
-se-dev-seut bpy-recipes.md, "Buried faces": the inside cull misses faces that lie level with another face. This
+se-dev-blender bpy-recipes.md, "Buried faces": the inside cull misses faces that lie level with another face. This
 assembles every Main mesh of every scene in its rest pose (subpart empties chained as the game places them, the
 Barrel scene once per mantlet), puts every face in one BVH, and looks around each face's centre:
 - same: another face within 0.3 mm facing the same way (normals within ~3.6 degrees, ALIGN). They flicker in game.
@@ -13,7 +13,7 @@ Each face is probed at the centre of each of its triangles and 15% in from their
 other face (faces side by side with a small gap cannot fight). A face's own neighbours (sharing a vertex position
 in the same object, so split edges count as joined) are skipped, and so are two decals over each other: decals
 write no depth (decal_snap.py), so one draws over the other and nothing flickers. --packed first rounds every vertex as
-the game stores it in its own model (half floats times floor(max |x|, |y|, |z|); se-dev-seut decal_snap.py), so
+the game stores it in its own model (half floats times floor(max |x|, |y|, |z|); se-dev-blender decal_snap.py), so
 faces a millimetre or two apart far from a model's origin show up as they will in game.
 
     blender -b AvengerTurret.blend --python tools/zfight_scan.py -- [--packed] [--top N]
