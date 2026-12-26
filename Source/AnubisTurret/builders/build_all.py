@@ -1,7 +1,7 @@
 """Build the Anubis railgun turret (GVK_AnubisTurret) stage 1 model from scratch.
 
-Retired at the freeze (h97, 2026-12-19): the model's source is now AnubisTurret_before_freeze.blend in the
-reference folder, edited by hand. Kept for the record; a run rebuilds h97.
+Retired at the freeze (h97, 2026-12-19): the model's source is now Source/AnubisTurret/
+AnubisTurret_before_freeze.blend, edited by hand. Kept for the record; a run rebuilds h97.
 
     blender.exe -b --factory-startup --addons space_engineers --python Source/AnubisTurret/builders/build_all.py
 

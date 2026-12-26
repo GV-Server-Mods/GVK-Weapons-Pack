@@ -87,9 +87,9 @@ finished size; the measurements after it are before the enlargement.
 ## Files
 
 - Models: `Content/Models/GVK_Ammo/GVK_480mmShell.mwm`, `GVK_480mmProjectile.mwm` and their `_LOD1` to `_LOD3`.
-- Source: `C:\Users\blayl\source\reference\GVK_Weapons\480mmShell\GVK_480mmShell.blend` (two SEUT scenes), built
-  from scratch by `build_shell.py` there: `blender -b --python build_shell.py -- <out.blend> <render dir> <prefix>
+- Source: `GVK_480mmShell.blend` here (two SEUT scenes), built
+  from scratch by `tools/build_shell.py`: `blender -b --python build_shell.py -- <out.blend> <render dir> <prefix>
   [<vanilla LargeCalibreShell.blend>]`. With the vanilla file it renders review shots; `SHELL_HERO`, `SHELL_BASE`,
-  `SHELL_FUZE` and `SHELL_BASECMP` render the close-ups instead. `icon_angle.py` sets the icon angle, and `paint_preview.py`
+  `SHELL_FUZE` and `SHELL_BASECMP` render the close-ups instead. `tools/icon_angle.py` sets the icon angle, and `tools/paint_preview.py`
   shows the item's paint in renders.
 - Export: se-dev-blender's `export_scenes.py -- GVK_480mmShell GVK_480mmProjectile --sbc none`.

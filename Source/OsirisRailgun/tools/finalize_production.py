@@ -38,9 +38,8 @@ import drop_degenerate  # noqa: E402
 import stages  # noqa: E402  (puts the Anubis's tools on the path)
 import turret_lods  # noqa: E402
 
-REF_DIR = r"C:\Users\blayl\source\reference\GVK_Weapons\osiris-railgun"
-SRC_BLEND = os.path.join(REF_DIR, "OsirisRailgun_v2_before_freeze.blend")
-DST_BLEND = os.path.join(REF_DIR, "OsirisRailgun_v2_final.blend")
+SRC_BLEND = os.path.join(PROJ_DIR, "OsirisRailgun_v2_before_freeze.blend")
+DST_BLEND = os.path.join(PROJ_DIR, "OsirisRailgun_v2_final.blend")
 RING = "Breech_LaunchRingEmissive"   # the muzzle sits at its centre
 SCOPE_PAST = 0.03                   # the scope ahead of the barrel's tip
 POD_PARTS = ("Receiver_SensorHoods", "Receiver_SensorHousing", "Receiver_SensorYoke")  # the Anubis's sensor pod

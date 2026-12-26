@@ -9,8 +9,8 @@ Avenger's levels. Per scene and level, one mesh <scene>_LODn in the scene's LODn
 
     blender -b SentinelTurret.blend --python tools/lods.py
 
-Running it again replaces the LOD meshes. Switch distances 30 / 90 / 220 m, as the Avenger's (se-dev-seut
-block-scenes.md, LODs). Switch scores (se-dev-seut scripts/lod_switch.py), 2026-12-02: every switch 1.1% of the
+Running it again replaces the LOD meshes. Switch distances 30 / 90 / 220 m, as the Avenger's (se-dev-blender
+block-scenes.md, LODs). Switch scores (se-dev-blender scripts/lod_switch.py), 2026-12-02: every switch 1.1% of the
 model's pixels or less on average, but the barrel's LOD3 at 3.9% of its 20 pixels. Replaced the 2026-11-27 LODs (25 / 60 m, no LOD3), whose LOD1 radome was faceted with
 scrambled shading (owner, 2026-12-02: "looks like broken trash").
 """

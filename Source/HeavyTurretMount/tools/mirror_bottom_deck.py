@@ -10,10 +10,12 @@ joint lines through the clamps, and bolts. Decals_Atlas2 is left alone: mirrored
 
     exec(open(r"<this file>").read()); apply()
 """
+import os
 import bpy, bmesh
 from mathutils import Vector
 
-TOOLS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\HeavyTurretMount\tools" + "\\"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+TOOLS = os.path.join(REPO, "Source", "HeavyTurretMount", "tools") + "\\"
 SUB = "GVK_HeavyTurretMount_3x3x1"
 Z0 = 1.0                     # no decal face crosses |z| = 1.0
 SKIP = ("Decals_Atlas2",)

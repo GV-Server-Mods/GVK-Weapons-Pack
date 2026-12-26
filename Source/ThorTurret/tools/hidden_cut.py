@@ -23,6 +23,7 @@ through face_id_views.py, and only faces that never show in any of its 1,700 ren
     ns["cut"](plan, cull_py)
 """
 import math
+import os
 import pickle
 import random
 
@@ -32,7 +33,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-seut\scripts\decal_snap.py"
+SNAP = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "scripts", "decal_snap.py")
 P = "GVK_ThorTurret"
 SCENES = (P, P + "_Az", P + "_El", P + "_Barrel_1", P + "_Barrel_2")
 HIGHLIGHT = ("Pl_Port_", "Pl_PortFrame_", "Pl_Keypad", "Pl_CargoHatch_")

@@ -20,7 +20,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-seut\scripts\decal_snap.py"
+SNAP = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "scripts", "decal_snap.py")
 OUT = os.path.join(bpy.app.tempdir or os.environ.get("TEMP", "."), "face_id.png")
 
 

@@ -17,7 +17,7 @@ fixings"), on the Osiris's own bottom bracket, control panel, ammo hatch, bottom
    that name, and the whole block is culled as one part (builders/cull.py):
 
     blender -b OsirisRailgun_before_freeze.blend --python tools/osiris_from_anubis.py -- assemble <work>/G2.blend
-        <reference>/osiris-railgun/OsirisRailgun_v2_before_freeze.blend
+        Source/OsirisRailgun/OsirisRailgun_v2_before_freeze.blend
 
 The Anubis's pod stays where the Anubis has it, on the left drum half (the owner: "just reuse the apollo one and keep
 it in the apollo spot"). The Osiris's finalize script (its branch, tools/finalize_production.py) takes it from there.

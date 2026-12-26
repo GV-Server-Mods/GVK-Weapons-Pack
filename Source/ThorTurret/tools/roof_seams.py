@@ -29,15 +29,17 @@ finish_split() runs tips().
   are not flat): the snap's rounding had turned it on the small faces round the front corners.
 """
 import math
+import os
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
 
-CP =r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
-SEAMS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\deck_seams.py"
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-seut\scripts\decal_snap.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
+SEAMS = os.path.join(REPO, "Source", "ThorTurret", "tools", "deck_seams.py")
+SNAP = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "scripts", "decal_snap.py")
 OBJS = ("GH_Dec_Atlas4_Darker_Az", "GH_Dec_Atlas4_Colorable_Az")
 PAINT = "GH_Dec_Atlas4_Colorable"
 ROOF = 1.05             # roof seam faces lie above this height, in the Az scene (2.95 in the block before the split)

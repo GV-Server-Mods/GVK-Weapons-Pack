@@ -14,10 +14,12 @@ Run inside Blender (MCP):
     ns = {}; exec(open(r"<this file>").read(), ns); ns["build"]()
 Output: mesh object Platform in Main (GVK_ThorTurret). A rerun swaps its mesh and keeps its children.
 """
+import os
 import bpy, bmesh, math
 from mathutils import Vector, Matrix
 
-MOUNT_TOOLS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\HeavyTurretMount\tools\build_sides_optionA.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+MOUNT_TOOLS = os.path.join(REPO, "Source", "HeavyTurretMount", "tools", "build_sides_optionA.py")
 SCENE = "GVK_HurricanePlatform"
 OUT = "Platform"
 Z0 = -2.5                 # plinth centre in block space (5 x 5 x 3 cells; the plinth is the bottom cell)

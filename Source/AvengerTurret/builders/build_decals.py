@@ -1,6 +1,6 @@
 """Keen Atlas Decal Pass for Avenger PD Turret (v3 Clean Unified Design).
 
-Every UV box is copied verbatim from se-dev-seut/references/atlas-regions.md (never guessed):
+Every UV box is copied verbatim from se-dev-blender/references/atlas-regions.md (never guessed):
 - Point 7 (Widened 2.66 m Sentinel-style Octagonal Plate):
   - Atlas4_Darker #1 (0.0068, 0.6953, 0.9932, 0.7725): Alternating trapezoid pockets on all 4 main plate edges!
   - Atlas3_Darker #13 (0.7554, 0.6909, 0.9326, 0.8091): 6-dimple pads on all 4 chamfered plate corners!
@@ -27,7 +27,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 import common as C
 
-# Exact verified UV boxes from se-dev-seut/references/atlas-regions.md
+# Exact verified UV boxes from se-dev-blender/references/atlas-regions.md
 UV_A1_HAZARD_10   = (0.0100, 0.5190, 0.6900, 0.5996)   # Atlas1 #10 STRICTLY INSIDE [0.01, 0.69] (NEVER bleeds into #7 X!)
 UV_A2_HAZARD_66   = (0.0005, 0.0005, 0.2495, 0.0493)   # Atlas2 #66 yellow / black, tileable along U; 1 px in from its edges
 UV_A2_MAGNET_15   = (0.0,    0.6870, 0.2251, 0.8130)   # Atlas2 #15 DANGER STRONG MAGNETIC FIELD
@@ -203,7 +203,7 @@ def _radome_seams(col, d):
     top at 43 % of the radius, side seams at +-90 deg and the rear one at 180 (owner: keep it) from the wall's foot to
     the crown seam, and dome seams at +-40 deg from the crown seam to the top ring. Every face lies in one facet of
     the shell. V1 points to +angle on the meridians and up on the rings. A stem ends in a point on the centre line of
-    the ring it meets and lies 1 mm over it (se-dev-seut atlas-regions, "Joins and ends")."""
+    the ring it meets and lies 1 mm over it (se-dev-blender atlas-regions, "Joins and ends")."""
     import build_upper_turret as U
     n_seg = U.RADOME_SEGS
     step = 2.0 * math.pi / n_seg
@@ -410,7 +410,7 @@ def _deck_clear_fn(col, z_deck):
 def _deck_radial(bm, uvl, a, ra, rb, z, clear):
     """Radial deck seam (#58) at angle a from ring ra to ring rb, V1 counter-clockwise seen from above. Cut into
     2.5 cm steps; runs of steps clear() passes are laid, and where a run reaches a ring it ends in a point on that
-    ring's centre line (se-dev-seut atlas-regions, "Joins and ends"). z: 1 mm over the rings."""
+    ring's centre line (se-dev-blender atlas-regions, "Joins and ends"). z: 1 mm over the rings."""
     _, sv0, _, sv1 = UV_DEC_SEAM_58
     hw = 0.5 * DECK_SEAM_W
     e = Vector((math.cos(a), math.sin(a), 0.0))

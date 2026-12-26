@@ -8,7 +8,7 @@
 ## 1. State
 
 - **Frozen** 2026-12-01, **exported** 2026-12-02 and committed: 31 `.mwm` in `Content/Models/GVK_AvengerTurret/` (the main model with `LOD1..3`, `BS1..3` and collision; `_Azimuth`, `_ElevCenter`, `_MantletL`, `_MantletR`, `_Sight` and `_Barrel` with `LOD1..3` each) and the icon `Content/Textures/GUI/Icons/Cubes/GVK_AvengerTurret.dds` (owner, SE Icon Studio). Both SBC entries name them.
-- **Source:** `AvengerTurret.blend`, the split SEUT scenes with modifiers applied. Change it only with editors (section 4). The builders (`builders/`, `tools/rebuild_upper.py`, `tools/rebuild_plinth.py`, `tools/split_subparts.py`) are retired: rerunning one rebuilds from numbers and throws away every edit since the freeze. To see the whole turret in one scene, open `AvengerTurret_before_freeze.blend` (gitignored); the split file's main scene shows only the plinth.
+- **Source:** `AvengerTurret.blend`, the split SEUT scenes with modifiers applied. Change it only with editors (section 4). The builders (`builders/`, `tools/rebuild_upper.py`, `tools/rebuild_plinth.py`, `tools/split_subparts.py`) are retired: rerunning one rebuilds from numbers and throws away every edit since the freeze. To see the whole turret in one scene, open `AvengerTurret_before_freeze.blend` (`tools/build_stages.py` reads it too); the split file's main scene shows only the plinth.
 - **Owner workflow:** while iterating on the look, export only LOD0 of the changed scenes and copy those `.mwm` into the deployed `Models\GVK_AvengerTurret\` for Reload Models. The full export, build and Studio pass (section 5) wait for the owner's yes on the look.
 
 ---

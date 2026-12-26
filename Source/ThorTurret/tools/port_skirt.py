@@ -7,10 +7,12 @@ skirt() stands a wall on the opening's edge, 2 cm up into the block, facing the 
 Run after cargo_ports.py:  ns = {}; exec(open(path).read(), ns); report = ns["skirt"]()
 Running it again does nothing.
 """
+import os
 import bpy
 from mathutils import Vector
 
-CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
 PLAT = "Platform"
 DECK_Z = -3.75
 HALF = 1.0                  # the opening's straight edges

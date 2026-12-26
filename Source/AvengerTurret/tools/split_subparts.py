@@ -19,7 +19,7 @@ import build_equipment as EQ
 import cull_faces as CF
 import trim_bevels as TB
 
-DECAL_SNAP_PATH = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-seut", "scripts", "decal_snap.py")
+DECAL_SNAP_PATH = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "scripts", "decal_snap.py")
 FREEZE_PATH = C.FREEZE_PATH
 OUT_BLEND = C.BLEND_PATH
 MOD_PATH = os.path.join(C.REPO_DIR, "Content")

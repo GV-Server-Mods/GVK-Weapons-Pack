@@ -12,8 +12,9 @@ import bmesh
 from mathutils import Matrix, Vector
 
 MATERIALS_BLEND = r"C:\SE_Assets\Materials\Materials.blend"
-REF_DIR = r"C:\Users\blayl\source\reference\GVK_Weapons"
-OSIRIS_BLEND = os.path.join(REF_DIR, "osiris-railgun", "OsirisRailgun_before_freeze.blend")
+REF_DIR = os.path.join(os.path.expanduser("~"), "source", "reference", "GVK_Weapons")
+SOURCE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OSIRIS_BLEND = os.path.join(SOURCE_DIR, "OsirisRailgun", "OsirisRailgun_before_freeze.blend")
 BLEND_PATH = os.environ.get("ANUBIS_BLEND", os.path.join(REF_DIR, "anubis-turret", "AnubisTurret.blend"))
 SUBTYPE_ID = "GVK_AnubisTurret"
 

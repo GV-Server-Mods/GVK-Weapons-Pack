@@ -84,7 +84,7 @@ Bore centerline: `X = 0.00 m`, `Z = -0.05 m` (`h_bore = 1.20 m`).
 
 
 ## Source & Reference Files
-- **Blender source files (outside git):** `C:\Users\blayl\source\reference\GVK_Weapons\osiris-railgun\` (v2: `OsirisRailgun_v2_before_freeze.blend`, `OsirisRailgun_v2_final.blend`; v1: `OsirisRailgun.blend`, `OsirisRailgun_before_freeze.blend`, `OsirisRailgun_final.blend`)
+- **Blender source files (in repo):** `Source/OsirisRailgun/`: `OsirisRailgun_v2_final.blend` (the live model), `OsirisRailgun_v2_before_freeze.blend` (what the finalizer reads) and v1's `OsirisRailgun_before_freeze.blend` (the Anubis's builders take its gun). v1's other files are outside git, in `C:\Users\blayl\source\reference\GVK_Weapons\osiris-railgun\`.
 - **Reference images & owner markups (outside git):** `C:\Users\blayl\source\reference\GVK_Weapons\osiris-railgun\refs\`
 - **Reproducible builders & finalizer (in repo):** `Source/OsirisRailgun/builders/` (v1's gun) and `Source/OsirisRailgun/tools/finalize_production.py` (v2); v2's assembly is the Anubis branch's `Source/AnubisTurret/tools/osiris_from_anubis.py`
 - **Hero render (in repo):** `docs/design/osiris-railgun/hero_osiris_railgun.png`

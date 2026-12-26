@@ -1,0 +1,51 @@
+# Where every model in Content/Models comes from; a check reads this on each pull request.
+# Format: https://github.com/GV-Server-Mods/.github/tree/main/model-sources
+
+# Our own
+GVK_Ammo/*          = Source/480mmShell/GVK_480mmShell.blend
+GVK_AnubisTurret/*  = Source/AnubisTurret/AnubisTurret_production.blend
+GVK_AvengerTurret/* = Source/AvengerTurret/AvengerTurret.blend
+GVK_OsirisRailgun/* = Source/OsirisRailgun/OsirisRailgun_v2_final.blend
+GVK_SentinelTurret/* = Source/SentinelTurret/SentinelTurret.blend
+GVK_ThorTurret/*    = Source/ThorTurret/ThorTurret.blend
+Cubes/Large/GVK_HeavyTurretMount_3x3x1 = Source/HeavyTurretMount/GVK_HeavyTurretMount_3x3x1.blend
+Cubes/Large/LG_FlareLauncherConveyor = Source/FlareLauncher/FlareLauncher.blend
+Cubes/Large/LG_InsetFlareLauncherConveyor = Source/InsetFlareLauncher/InsetFlareLauncher.blend
+Cubes/Small/SG_FlareLauncherConveyor = Source/FlareLauncher/FlareLauncher.blend
+Cubes/Small/SG_InsetFlareLauncherConveyor = Source/InsetFlareLauncher/InsetFlareLauncher.blend
+
+# From other mods (links in the README's credits)
+AWE_*               = other mod: AWE Weapons by Camina
+AWERailTurret/*     = other mod: AWE Weapons by Camina
+Ammo/Aryx*          = other mod: AWE Weapons by Camina
+Flak/*              = other mod: AWE Weapons by Camina
+Hydra/*             = other mod: AWE Weapons by Camina
+Akiad/*             = other mod: Akiad small grid Weapons by Akiad
+GatlingTurretAutoGatling/* = other mod: AutoGatling by Takeshi
+MA_*                = other mod: MA Weapons by AutoMcD
+Ravenbolt/*         = other mod: Compact Turrets by Ravenbolt
+RB_GAT-1_*          = other mod: Compact Turrets by Ravenbolt
+Cubes/Large/honir_designator_01/* = other mod: L.Y.N.X Industries - Weaponry by L.Y.N.X
+Cubes/Large/lokiCannon_01/*     = other mod: L.Y.N.X Industries - Weaponry by L.Y.N.X
+Cubes/Large/odin/*              = other mod: L.Y.N.X Industries - Weaponry by L.Y.N.X
+Cubes/Large/missileBattery01/*  = other mod: Tuukka by Akiad
+Cubes/Large/Designator/*        = other mod: Oki Reskin Weapons by Oki, Chipstix and Ash Like Snow
+Cubes/Small/122mm*              = other mod: Oki Reskin Weapons by Oki, Chipstix and Ash Like Snow
+Cubes/Small/AutocannonTurret_*  = other mod: WeaponCore, which dropped these models on 2026-10-19
+
+# Made for GVK by Consty, on commission
+Cubes/Large/HWK_*               = other mod: commissioned from Consty
+Cubes/Large/CAP_*               = other mod: commissioned from Consty
+
+# From one of the mods or makers in the README's credits; which one was never written down
+Ammo/MD_Ammo                    = other mod: maker not recorded
+MD_Discharge/MD_Ammo            = other mod: maker not recorded
+Ammo/Projectile_Missile         = other mod: maker not recorded
+Weapons/Projectile_Missile      = other mod: maker not recorded
+AtlasLightning                  = other mod: maker not recorded
+
+[scripts]
+AnubisTurret.blend  = written by the retired Anubis builders, outside the repo
+OsirisRailgun.blend = written by the retired Osiris builders
+gun.blend           = named in a usage message
+out.blend           = named in a usage message

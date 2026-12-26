@@ -32,15 +32,17 @@ On each side wall, on both halves of it (s = distance from the port's centre lin
 - The four side port frames (the shroud) are removed; the bottom port keeps its frame.
 """
 import math
+import os
 
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
 C = {}
 exec(open(CP).read(), C)
-MOUNT_TOOLS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\HeavyTurretMount\tools\build_sides_optionA.py"
+MOUNT_TOOLS = os.path.join(REPO, "Source", "HeavyTurretMount", "tools", "build_sides_optionA.py")
 
 PLAT = "Platform"
 FRAMES = ("Pl_PortFrame_F", "Pl_PortFrame_B", "Pl_PortFrame_L", "Pl_PortFrame_R")

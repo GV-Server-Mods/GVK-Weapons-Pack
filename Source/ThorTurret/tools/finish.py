@@ -1,4 +1,4 @@
-"""Last build step: snap every decal in Main onto the game's vertex grid (se-dev-seut decal_snap.py), then
+"""Last build step: snap every decal in Main onto the game's vertex grid (se-dev-blender decal_snap.py), then
 lift what the snap leaves on Platform.
 
 Run after cargo_ports.py:  ns = {}; exec(open(path).read(), ns); report = ns["finish"]()
@@ -23,14 +23,16 @@ its own origin (the slew axis at the trunnion's height, the trunnion axis, the b
 lies elsewhere on every moving part. finish_split() lifts the dips and snaps the decals again in each subpart scene, then runs the roof's tips().
 The main scene's frame did not change, so its decals keep finish()'s snap.
 """
+import os
 import bpy
 import numpy as np
 
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-seut\scripts\decal_snap.py"
-SEAMS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\deck_seams.py"
-ENDS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\seam_ends.py"
-DIPS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\decal_dips.py"
-ROOF = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\roof_seams.py"
+SNAP = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "scripts", "decal_snap.py")
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+SEAMS = os.path.join(REPO, "Source", "ThorTurret", "tools", "deck_seams.py")
+ENDS = os.path.join(REPO, "Source", "ThorTurret", "tools", "seam_ends.py")
+DIPS = os.path.join(REPO, "Source", "ThorTurret", "tools", "decal_dips.py")
+ROOF = os.path.join(REPO, "Source", "ThorTurret", "tools", "roof_seams.py")
 SCENE = "GVK_HurricanePlatform"
 PLAT = "Platform"
 

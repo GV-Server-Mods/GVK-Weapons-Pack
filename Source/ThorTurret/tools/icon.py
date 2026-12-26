@@ -4,7 +4,7 @@
 SEUT's renderer shows the main scene's Main collection only, so the subparts are instanced by hand for the shot,
 with the first subpart turned a half turn (vanilla-type subpart content is turned in its scene and the game turns
 it back), and undone afterwards. The .blend is saved before, never while instanced. The preview window stays open
-for the owner to close (se-dev-seut bpy-recipes.md, icons).
+for the owner to close (se-dev-blender bpy-recipes.md, icons).
 """
 import math
 

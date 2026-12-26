@@ -9,10 +9,12 @@ Run after assemble.py, before finish.py (which snaps it):
     ns = {}; exec(open(path).read(), ns); report = ns["heads"]()
 Running it again does nothing.
 """
+import os
 import bpy
 from mathutils import Vector
 
-CP = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
+REPO = os.path.abspath(globals().get("__file__") or bpy.data.filepath).rpartition(os.sep + "Source" + os.sep)[0]
+CP = os.path.join(REPO, "Source", "ThorTurret", "tools", "cargo_ports.py")
 GVK = "GH_Dec_GVK_RivetColorable_Az"
 DECALS = "GH_Dec_Decals_Az"
 DEST = "GH_Dec_Atlas3_Colorable_Az"

@@ -17,11 +17,12 @@ The old data plate (the TYPE A label) leaves Pl_TopDec_Atlas2. Running it again 
 """
 import json
 
+import os
 import bmesh
 import bpy
 from mathutils import Vector
 
-REGIONS = r"C:\Users\blayl\.claude\skills\se-dev-seut\references\atlas-regions.json"
+REGIONS = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "references", "atlas-regions.json")
 PLAT = "Platform"
 A2 = "Pl_TopDec_Atlas2"
 NAME = "Pl_Placard"
