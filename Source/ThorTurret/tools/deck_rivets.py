@@ -26,7 +26,7 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-REGIONS = r"C:\Users\blayl\.claude\skills\se-dev-seut\references\atlas-regions.json"
+REGIONS = r"C:\Users\blayl\.claude\skills\se-dev-blender\references\atlas-regions.json"
 PLAT = "Platform"
 NAME = "Pl_DeckRivets"
 MAT = "Atlas3_Colorable"

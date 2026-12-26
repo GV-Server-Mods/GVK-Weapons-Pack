@@ -1,4 +1,4 @@
-"""Build stages BS1 to BS3 for the Thor turret (design.md step 6; se-dev-seut block-scenes.md, "Designing the
+"""Build stages BS1 to BS3 for the Thor turret (design.md step 6; se-dev-blender block-scenes.md, "Designing the
 stages"). One mesh per stage, <SubtypeId>_BSn in BSn (GVK_ThorTurret), in block space, the guns at rest.
 
 - Base: Keen's Structural_5_platformConveyorConstruction_n (scenes KB_BS1..3, SEUT import), moved down to the plinth
@@ -33,7 +33,7 @@ PLINTH = Matrix.Translation((0, 0, -2.5))   # Keen's stages are one cell centred
 POST_IN, POST_X = 0.12, 6.16                # as build_platform.py: corner post 0.18 m wide, widened to 0.30
 TURN = Matrix.Rotation(math.pi, 4, "Z")
 # Subpart poses at rest, as the game places them: the azimuth part (linked from the main scene) turns half a turn;
-# a subpart linked from a subpart scene keeps its parent's frame (se-dev-seut modeling-rules.md, "Which way a
+# a subpart linked from a subpart scene keeps its parent's frame (se-dev-blender modeling-rules.md, "Which way a
 # subpart faces"). This matches the pre-split model: cone tips at y -4.7, muzzles at -11.58.
 AZ = Matrix.Translation((0, 0, 1.9)) @ TURN
 EL = AZ @ Matrix.Translation((0, 2.2, 0))

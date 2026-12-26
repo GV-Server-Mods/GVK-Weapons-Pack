@@ -399,7 +399,7 @@ def build_sight(col, d):
 
 
 # ----------------------------------------------------------------------------- front armour
-# Atlas3 X panel's top triangle (#42, recessed), outline UV points in order (se-dev-seut atlas-regions.md).
+# Atlas3 X panel's top triangle (#42, recessed), outline UV points in order (se-dev-blender atlas-regions.md).
 X_TRI_TOP = [(0.0858, 0.6706), (0.0873, 0.6654), (0.0909, 0.6603), (0.175, 0.5762), (0.1841, 0.5711), (0.1909, 0.5711),
              (0.2, 0.5762), (0.2841, 0.6603), (0.2877, 0.6655), (0.2887, 0.6701), (0.2887, 0.6749), (0.2855, 0.6792),
              (0.2803, 0.6817), (0.2743, 0.6828), (0.1007, 0.6828), (0.0947, 0.6817), (0.0895, 0.6792), (0.0864, 0.6749)]

@@ -1,4 +1,4 @@
-"""Build stages BS1 to BS3 for the frozen Avenger (stage 10; an editor; se-dev-seut block-scenes.md, "Designing the
+"""Build stages BS1 to BS3 for the frozen Avenger (stage 10; an editor; se-dev-blender block-scenes.md, "Designing the
 stages"). One mesh per stage, GVK_AvengerTurret_BSn in BSn (GVK_AvengerTurret), in block space, guns at rest.
 
 - Plinth: BS1 and BS2 are the Heavy Turret Mount's own stages (vanilla's platform stages cut to 3 x 3 cells,
@@ -49,7 +49,7 @@ HTM_SUB = "GVK_HeavyTurretMount_3x3x1"
 P = "GVK_AvengerTurret"
 PLINTH = Matrix.Translation((0.0, 0.0, -2.5))   # the mount is one cell centred on 0; the plinth is the bottom cell
 PANEL = (1.5, 1.5, 1.2)
-SNAP = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-seut", "scripts", "decal_snap.py")
+SNAP = os.path.join(os.path.expanduser("~"), ".agents", "skills", "se-dev-blender", "scripts", "decal_snap.py")
 BS3_MAP = {"Atlas4_Colorable": "Atlas4_Chrome", "Atlas4_Darker": "Atlas4_Chrome"}
 DEC = {"DECAL", "DECAL_NOPREMULT", "DECAL_CUTOUT"}
 

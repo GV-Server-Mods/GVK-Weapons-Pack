@@ -1,6 +1,6 @@
 """Act on what tools/zfight_scan.py finds, on the game-rounded positions (stage 10; an editor, run before export).
 
-se-dev-seut bpy-recipes.md, "Buried faces" and "Fixing a flush pair":
+se-dev-blender bpy-recipes.md, "Buried faces" and "Fixing a flush pair":
 - A face that, as built, another face covers completely (every corner and probe within 0.3 mm of a same-facing
   face), in the same object, or in the same placed part with the same material (it looks the same either way), is
   a doubled face: with --apply it is deleted, keeping every other corner's normal (cull_buried._delete).

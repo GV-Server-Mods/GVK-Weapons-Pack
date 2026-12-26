@@ -1,7 +1,7 @@
 """Buried-face cull, per scene after the split (owner asked for it, 2026-11-03; done after the split, 2026-11-09).
 
 A face goes when its centre and every corner, nudged 0.5 mm out along its normal, lie inside one closed solid of
-the same scene (se-dev-seut bpy-recipes.md, "Buried faces"). Each scene holds one moving group, so no turn can
+the same scene (se-dev-blender bpy-recipes.md, "Buried faces"). Each scene holds one moving group, so no turn can
 show a face cut here. Closed solid: a connected island whose every edge has two faces. Inside: an odd number of
 hits along two rays. Decal and glass faces are never cut and never count as solid. Vanilla parts and highlight
 meshes are never cut (they still hide faces of other parts).
@@ -16,7 +16,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-seut\scripts\decal_snap.py"
+SNAP = r"C:\Users\blayl\.claude\skills\se-dev-blender\scripts\decal_snap.py"
 SCENES = ("GVK_ThorTurret", "GVK_ThorTurret_Az", "GVK_ThorTurret_El", "GVK_ThorTurret_Barrel_1",
           "GVK_ThorTurret_Barrel_2")
 KEEP = ("Platform", "Pl_Port_", "Pl_PortFrame_", "Pl_Keypad", "Pl_CargoHatch_")   # vanilla parts, highlight meshes

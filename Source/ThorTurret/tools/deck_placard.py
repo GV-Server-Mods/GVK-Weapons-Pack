@@ -21,7 +21,7 @@ import bmesh
 import bpy
 from mathutils import Vector
 
-REGIONS = r"C:\Users\blayl\.claude\skills\se-dev-seut\references\atlas-regions.json"
+REGIONS = r"C:\Users\blayl\.claude\skills\se-dev-blender\references\atlas-regions.json"
 PLAT = "Platform"
 A2 = "Pl_TopDec_Atlas2"
 NAME = "Pl_Placard"

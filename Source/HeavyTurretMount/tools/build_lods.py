@@ -17,7 +17,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 TOOLS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\HeavyTurretMount\tools" + "\\"
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-seut\scripts\decal_snap.py"
+SNAP = r"C:\Users\blayl\.claude\skills\se-dev-blender\scripts\decal_snap.py"
 SUB = "GVK_HeavyTurretMount_3x3x1"
 PORT_MATS = ("PaintedMetal_Yellow", "Metal_Dull", "Conveyor_Yellow")
 PORTS_MAIN = ("PortTop_section_1", "PortBottom_section_2")

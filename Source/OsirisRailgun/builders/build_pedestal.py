@@ -140,7 +140,7 @@ def build_pedestal(col, root, d):
     _add_ring_extrude_z(bm_trim, sur_out, sur_in, z_from_h(0.006), z_from_h(0.24))
     finalize_obj(bm_trim, "Pedestal_TrimAndLugs", col, "PaintedMetal_VeryDark", "pedestal", parent=root, bevel_width=0.004)
 
-    # 3. 12 low 3D HEX bosses in Metal_Dull following se-dev-seut `Bolt decals` spec (16 mm proud, h=0.089..0.111, R=0.056)!
+    # 3. 12 low 3D HEX bosses in Metal_Dull following se-dev-blender `Bolt decals` spec (16 mm proud, h=0.089..0.111, R=0.056)!
     #    Decals #4 is a flat-top hex (corners on ±U = 0/60/120/180/240/300 deg), matching Blender's 6-seg cone natively at rot_dec_deg!
     bm_bolts = bmesh.new()
     for i in range(12):

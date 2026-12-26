@@ -37,7 +37,7 @@ from mathutils import Vector
 
 CP =r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\cargo_ports.py"
 SEAMS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\ThorTurret\tools\deck_seams.py"
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-seut\scripts\decal_snap.py"
+SNAP = r"C:\Users\blayl\.claude\skills\se-dev-blender\scripts\decal_snap.py"
 OBJS = ("GH_Dec_Atlas4_Darker_Az", "GH_Dec_Atlas4_Colorable_Az")
 PAINT = "GH_Dec_Atlas4_Colorable"
 ROOF = 1.05             # roof seam faces lie above this height, in the Az scene (2.95 in the block before the split)

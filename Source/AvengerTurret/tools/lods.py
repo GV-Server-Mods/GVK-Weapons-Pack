@@ -10,7 +10,7 @@ run with the Avenger's levels. Per scene and level, one mesh <scene>_LODn in the
     blender -b AvengerTurret.blend --python tools/lods.py
 
 Running it again replaces the LOD meshes. Switch distances 30 / 90 / 220 m: LOD1 (bevels, bolts, small parts) near
-vanilla's 20 m, the later ones pushed out for a block three cells wide (se-dev-seut block-scenes.md, LODs).
+vanilla's 20 m, the later ones pushed out for a block three cells wide (se-dev-blender block-scenes.md, LODs).
 """
 import os
 

@@ -12,7 +12,7 @@ Each stage is one mesh in BSn (...), shaped to the block's full outline. The dec
 import bpy, bmesh
 
 TOOLS = r"C:\Users\blayl\source\repos\MDK2 Mods\GVK_Weapons\Source\HeavyTurretMount\tools" + "\\"
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-seut\scripts\decal_snap.py"
+SNAP = r"C:\Users\blayl\.claude\skills\se-dev-blender\scripts\decal_snap.py"
 LIB = r"C:\SE_Assets\Materials\Materials.blend"
 SUB = "GVK_HeavyTurretMount_3x3x1"
 CUT_IN, CUT_OUT, SHIFT = 1.25, 3.75, 2.5

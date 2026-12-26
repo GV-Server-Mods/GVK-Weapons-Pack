@@ -32,7 +32,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-SNAP = r"C:\Users\blayl\.claude\skills\se-dev-seut\scripts\decal_snap.py"
+SNAP = r"C:\Users\blayl\.claude\skills\se-dev-blender\scripts\decal_snap.py"
 P = "GVK_ThorTurret"
 SCENES = (P, P + "_Az", P + "_El", P + "_Barrel_1", P + "_Barrel_2")
 HIGHLIGHT = ("Pl_Port_", "Pl_PortFrame_", "Pl_Keypad", "Pl_CargoHatch_")
