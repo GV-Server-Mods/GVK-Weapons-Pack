@@ -26,14 +26,16 @@ MA_*                = other mod: MA Weapons by AutoMcD
 Ravenbolt/*         = other mod: Compact Turrets by Ravenbolt
 RB_GAT-1_*          = other mod: Compact Turrets by Ravenbolt
 Cubes/Large/honir_designator_01/* = other mod: L.Y.N.X Industries - Weaponry by L.Y.N.X
+Cubes/Large/lokiCannon_01/*     = other mod: L.Y.N.X Industries - Weaponry by L.Y.N.X
+Cubes/Large/odin/*              = other mod: L.Y.N.X Industries - Weaponry by L.Y.N.X
+Cubes/Large/missileBattery01/*  = other mod: Tuukka by Akiad
+Cubes/Large/Designator/*        = other mod: Oki Reskin Weapons by Oki, Chipstix and Ash Like Snow
+
+# Made for GVK by Consty, on commission
+Cubes/Large/HWK_*               = other mod: commissioned from Consty
+Cubes/Large/CAP_*               = other mod: commissioned from Consty
 
 # From one of the mods or makers in the README's credits; which one was never written down
-Cubes/Large/lokiCannon_01/*     = other mod: probably L.Y.N.X Industries - Weaponry by L.Y.N.X
-Cubes/Large/missileBattery01/*  = other mod: probably L.Y.N.X Industries - Weaponry by L.Y.N.X
-Cubes/Large/odin/*              = other mod: probably L.Y.N.X Industries - Weaponry by L.Y.N.X
-Cubes/Large/HWK_*               = other mod: probably commissioned from Consty
-Cubes/Large/CAP_*               = other mod: probably commissioned from Consty
-Cubes/Large/Designator/*        = other mod: probably Oki Reskin Weapons by Chipstix and Ash Like Snow
 Cubes/Small/122mm*              = other mod: probably Oki Reskin Weapons by Chipstix and Ash Like Snow
 Cubes/Small/AutocannonTurret_*  = other mod: probably Warfare II DLC addon Weapons by Substicious
 Ammo/MD_Ammo                    = other mod: maker not recorded
