@@ -297,18 +297,8 @@ namespace Scripts
                         Color = Color(red: 50f, green: 50f, blue: 100, alpha: 1), 
                         Textures = new[] {"MD_MissileThrustFlame",},
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[] {"WeaponLaser",},
-                        DecayTime = 120,
-                        Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
-                        Back = false,
-                        CustomWidth = 0,
-                        UseWidthVariance = true,
-                        UseColorFade = true,
-                    },
                 },
+                AdvancedLines = SoftTrail(start: SlowStart, every: 4, flight: 3600, fade: 120, color: Color(red: 1, green: 1, blue: 1, alpha: 1), width: 1, near: 0.5f, back: 1.2),
             },
             AmmoAudio = new AmmoAudioDef 
 			{
@@ -406,20 +396,8 @@ namespace Scripts
                         Color = Color(red: 50f, green: 50f, blue: 100, alpha: 1), 
                         Textures = new[] {"ProjectileTrailLine",},
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-                        Textures = new[] {
-                            "WeaponLaser",
-                        },
-                        DecayTime = 40,
-                        Color = Color(red: 1, green: 1, blue: 1, alpha: 1),
-                        Back = false,
-                        CustomWidth = 0,
-                        UseWidthVariance = true,
-                        UseColorFade = true,
-                    },
                 },
+                AdvancedLines = SoftTrail(start: FastStart, every: 2, flight: 240, fade: 40, color: Color(red: 1, green: 1, blue: 1, alpha: 1), width: 0.5f, near: 0.2f, back: 2),
             },
             AmmoAudio = new AmmoAudioDef 
 			{

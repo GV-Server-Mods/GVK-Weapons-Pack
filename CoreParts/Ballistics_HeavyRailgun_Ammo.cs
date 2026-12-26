@@ -133,18 +133,6 @@ namespace Scripts
                         Color = Color(red: 50, green: 10, blue: 5, alpha: 1),
                         Textures = new[] {"WeaponLaser",},
                     },
-                    Trail = new TrailDef
-                    {
-                        Enable = true,
-						AlwaysDraw = false,
-                        Textures = new[] {"WeaponLaser",},
-                        DecayTime = 100,
-                        Color = Color(red: 25, green: 5, blue: 2.5f, alpha: 1),
-                        Back = false,
-                        CustomWidth = 0.5f,
-                        UseWidthVariance = true,
-                        UseColorFade = true,
-                    },
                     OffsetEffect = new OffsetEffectDef
                     {
                         MaxOffset = 2,
@@ -152,6 +140,7 @@ namespace Scripts
                         MaxLength = 5,
                     },
 				},
+                AdvancedLines = SoftTrail(start: RailStart, every: 1, flight: 90, fade: 100, color: Color(red: 25, green: 5, blue: 2.5f, alpha: 1), width: 0.5f, back: 25),
             },
 			AmmoAudio = new AmmoAudioDef 
 			{
