@@ -29,7 +29,7 @@ The scripts in `tools/` built the first version and are retired: running one wou
 
 - **Ports:** `Structural_5_platformConveyor`, in the clean yellow paint, dull metal and yellow shutter.
 - **Sides:** `Structural_5_platform`, cut from 5 cells to 3. Its rim, girders, corner posts, brackets and braces line up with a vanilla platform next door: rim band 0.914 to 1.250 m from the middle, girder 0.756 to 0.904 m and 25 mm in, back wall 100 mm in.
-- **Build stages 1 and 2:** the platform's own construction frames, cut the same way.
+- **Build stages 1 and 2:** the construction frames of `Structural_5_platformConnector`, cut the same way. That frame has a connector ring on top and conveyor ports on its sides, which promised ports the block doesn't have (owner, 2026-12-25: "the build stage is misleading"). So the sides are the plain `Structural_5_platform` struts, and the top has the same square port as the bottom.
 
 ## Look
 
@@ -51,7 +51,7 @@ The scripts in `tools/` built the first version and are retired: running one wou
 | --- | --- | --- |
 | Finished | 8,945 | |
 | Distance 1 / 2 / 3 | 5,672 / 3,492 / 1,332 | 10 / 45 / 90 m |
-| Stage 1, 2, 3 | 6,239 / 7,186 / 8,412 | up to 33 / 66 / 100% built |
+| Stage 1, 2, 3 | 3,982 / 4,926 / 8,412 | up to 33 / 66 / 100% built |
 
 - The first distance model keeps every decal, the second keeps the seams and dark panels, and the third has none.
 - Each stage has its own three distance models, at the finished block's distances. On stages 1 and 2 the middle one is the near one without its small loose parts. Stage 3 is the finished shape in bare steel.
