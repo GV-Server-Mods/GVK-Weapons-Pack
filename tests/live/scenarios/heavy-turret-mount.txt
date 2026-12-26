@@ -1,0 +1,16 @@
+# Heavy Turret Mount Plate: its top and bottom ports pass items, its deck corners do not, and it builds at each stage.
+# the mount stands on its corner cell: @1,1,1 is over the port, @0,1,0 over a corner. A grid needs power before its conveyors connect.
+build m Conveyor/GVK_HeavyTurretMount_3x3x1@0,0,0 LargeBlockSmallContainer@1,1,1 LargeBlockSmallContainer@1,-1,1 LargeBlockSmallContainer@0,1,0 LargeBlockBatteryBlock@1,1,0 noplate
+expect m blocks=5
+until m/Battery working=true within=5
+until m/@1,1,1 connected:m/@1,-1,1=true within=5
+expect m/@1,1,1 connected:m/@0,1,0=false
+set m/@1,1,1 item:Ore/Iron=100
+expect m/@1,-1,1 item:Ore/Iron=0
+transfer m/@1,1,1 m/@1,-1,1 Ore/Iron 40
+expect m/@1,-1,1 item:Ore/Iron=40
+expect m/@0,1,0 item:Ore/Iron=0
+build half3x3 Conveyor/GVK_HeavyTurretMount_3x3x1@0,0,0 noplate built=20
+expect half3x3 blocks=1
+build most3x3 Conveyor/GVK_HeavyTurretMount_3x3x1@0,0,0 noplate built=50
+expect most3x3 blocks=1
