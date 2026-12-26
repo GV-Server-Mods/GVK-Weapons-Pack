@@ -129,7 +129,7 @@
 		<Sound>
 			<Id>
 				<TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-				<SubtypeId>DOK_FalconDroneFire</SubtypeId>
+				<SubtypeId>DOK_MarmotDroneFire</SubtypeId>
 			</Id>
 			<Category>SHOT</Category>
 			<MaxDistance>1000</MaxDistance>

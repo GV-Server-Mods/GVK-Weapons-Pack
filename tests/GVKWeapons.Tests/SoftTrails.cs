@@ -60,10 +60,9 @@ namespace GVKWeapons.Tests
             }
         }
 
-        // The bay's drones get theirs with their new model (hub GVK-Settings#906).
         [Fact]
         public void Only_beams_keep_the_standard_trail() =>
-            Assert.All(Rounds.Where(r => r.Ammo.AmmoGraphics.Lines.Trail.Enable && r.Ammo.AmmoMagazine != "Others_Drone_Falcon"),
+            Assert.All(Rounds.Where(r => r.Ammo.AmmoGraphics.Lines.Trail.Enable),
                 r => Assert.True(r.Ammo.Beams.Enable, r.Name));
 
         [Fact]

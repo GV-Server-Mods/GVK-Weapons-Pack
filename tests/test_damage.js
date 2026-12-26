@@ -87,11 +87,11 @@ check('Controls unchanged: small-grid Flak HE 3,005; 155 HE (Grids.Small set, He
 check('Overpen badge uses the WC block count: MAC 100, Ares 6, ARYX Railgun 9, NPC MAC carrier 100',
   r.badges.join('|') === ['🪡 Overpen (100 blk)', '🪡 Overpen (6 blk)', '🪡 Overpen (9 blk)', '🪡 Overpen (100 blk)'].join('|') && r.npcMacPen === 100, r.badges);
 check('Overpen badge equals the matrix chip for every player weapon', r.badgeMismatch.length === 0, r.badgeMismatch);
-check('Drone bay opening volley is the first 10-drone group (25,000 hp), lifetime 670,001; DPS unchanged',
-  r.drone.instant === 25000 && r.drone.total === 670001 && r.drone.mag === 25000 && r.drone.dps === 19648, r.drone);
-check('Drones are not proximity fragments: same DPS at every target size', r.droneSizes.every((d) => d === 19648), r.droneSizes);
-check('Drone Telemetry: magazine 25,000; matrix Mag Damage 25,000; Initial 25,000',
-  /^25,000/.test(r.uiDrone.mag) && /Mag Damage: 25,000 hp/.test(r.uiDrone.heavySub) && /Initial: 25,000 hp/.test(r.uiDrone.breakdown), r.uiDrone);
+check('Drone bay opening volley is the first burst of 25 30mm rounds (25,000 hp), lifetime 670,001; DPS 19,619',
+  r.drone.instant === 25000 && r.drone.total === 670001 && r.drone.mag === 25000 && r.drone.dps === 19619, r.drone);
+check('Drones are not proximity fragments: same DPS at every target size', r.droneSizes.every((d) => d === 19619), r.droneSizes);
+check('Drone Telemetry on Heavy Armor (30mm x1.5): magazine 37,500; matrix Mag Damage 37,500; Initial 25,000 before armor',
+  /^37,500/.test(r.uiDrone.mag) && /Mag Damage: 37,500 hp/.test(r.uiDrone.heavySub) && /Initial: 25,000 hp/.test(r.uiDrone.breakdown), r.uiDrone);
 check('Headline is large-grid Heavy Armor: XFEL-H 2,695 DPS, 21,600 hp; best (Systems) 4,491 DPS',
   r.xfel.eff === 2695 && r.xfel.mag === 21600 && r.xfel.label === 'Heavy Armor' && r.xfel.best === 'Systems' && r.xfel.bestDps === 4491, r.xfel);
 check('Headline unchanged where Heavy Armor is already best: 155 AP 15,882; Interior Turret 127; Spartan 5,389',

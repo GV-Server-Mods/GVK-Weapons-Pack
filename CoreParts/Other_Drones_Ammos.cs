@@ -30,6 +30,7 @@ using static Scripts.Structure.WeaponDefinition.AmmoDef.EwarDef.EwarMode;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.EwarDef.EwarType;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.EwarDef.PushPullDef.Force;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef;
+using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.FactionColor;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef;
 using static Scripts.Structure.WeaponDefinition.AmmoDef.GraphicDef.LineDef.Texture;
@@ -40,11 +41,40 @@ namespace Scripts
 {
     partial class Parts
     {
+		const int MarmotTrailTicks = 4; // a new piece of trail this often
+
+		// Near, the trail is thin enough for its square front end to hide inside the drone's tail; further off it has to be wider to be seen.
+		private AdvBillboardsDef MarmotSmoke => new AdvBillboardsDef
+		{
+			Enable = true,
+			UseModelRotation = true,
+			AdvTrails = new[] { MarmotTrail(0.48f, 0, 150), MarmotTrail(0.85f, 150, 400), MarmotTrail(1.5f, 400, 0) },
+		};
+
+		private Trail MarmotTrail(float width, float from, float to)
+		{
+			// Each piece keeps the picture it was made with, so the first six fade the trail in. The list has to outlast the flight, or it starts over.
+			var pictures = new string[21600 / MarmotTrailTicks + 100];
+			for (var i = 0; i < pictures.Length; i++) pictures[i] = i < 6 ? "MD_TrailStart_" + i : "WeaponTrail";
+			return new Trail
+			{
+				P0 = Vector(x: 0f, y: 0.12f, z: 1.6f),
+				Color = Color(red: 1.01f, green: 1.10f, blue: 1.3f, alpha: 1f),
+				FactionColor = DontUse,
+				Materials = from == 0 ? pictures : new[] { "WeaponTrail" },
+				Width = width,
+				ColorFade = true,
+				DelayBetweenSpawns = MarmotTrailTicks - 1,
+				TimeRendered = 150,
+				MinViewDistance = from,
+				MaxViewDistance = to,
+			};
+		}
 
 		private AmmoDef Others_Drone_Offense_Advanced => new AmmoDef
 		{
 			AmmoMagazine = "Others_Drone_Falcon",
-			AmmoRound = "Offense Falcon V2",
+			AmmoRound = "Offense Marmot V2",
 			BaseDamage = 1f,
 			Mass = 500f,
 			Health = 200f,
@@ -55,12 +85,12 @@ namespace Scripts
 			Sync = Common_Ammos_Synchronize_Full,
 			Fragment = new FragmentDef
 			{
-				AmmoRound = "Others_Drone_Gunship",
+				AmmoRound = "AutocannonClip_Drone",
 				Fragments = 1,
-				Degrees = 4,
+				Degrees = 0.3f, // the gatlings' spread: WeaponCore halves this one, not DeviateShotAngle
 				Reverse = false,
 				DropVelocity = false,
-				Offset = 0f,
+				Offset = 1.645f, // the muzzle
 				Radial = 0f,
 				MaxChildren = 0,
 				IgnoreArming = true,
@@ -68,16 +98,16 @@ namespace Scripts
 				TimedSpawns = new TimedSpawnDef
 				{
 					Enable = true,
-					Interval = 6,
+					Interval = 2,
 					StartTime = 0,
-					MaxSpawns = 260,
+					MaxSpawns = 650,
 					Proximity = 1000,
 					ParentDies = false,
 					PointAtTarget = true,
 					PointType = Lead,
 					DirectAimCone = 180f,
-					GroupSize = 10,
-					GroupDelay = 180,
+					GroupSize = 25,
+					GroupDelay = 171,
 				},
 			},
 			AreaOfDamage = new AreaOfDamageDef
@@ -104,9 +134,10 @@ namespace Scripts
 			{
 				Guidance = Smart,
 				MaxLifeTime = 10800,
-				AccelPerSec = 200f,
+				AccelPerSec = 300f, // starts a drone at a 60th of this, 5 m/s; less, and it drops behind the slide out of the bay
 				DesiredSpeed = 150,
 				MaxTrajectory = 30000f,
+				GravityMultiplier = 0.001f, // makes ModelUp count gravity; the drone itself falls 1 cm/s² at most
 				SpeedVariance = Random(start: 0, end: 0),
 				Smarts = new SmartsDef
 				{
@@ -115,7 +146,7 @@ namespace Scripts
 					Aggressiveness = 2.5f,
 					MaxLateralThrust = 0.8f,
 					NavAcceleration = -1f, // <0 truly disables twitchy proportional snap (0 defaulted to 1/2 aggressiveness)
-					TrackingDelay = 60,
+					TrackingDelay = 20, // metres past the slide; sooner, and it slides sideways through its first turn
 					AccelClearance = false,
 					MaxChaseTime = 0,
 					OverideTarget = true,
@@ -156,7 +187,7 @@ namespace Scripts
 
 						Start1Value = 1,
 						Start2Value = 0,
-						End1Value = 250,
+						End1Value = 625,
 						End2Value = 3500,
 						End3Value = 720,
 						End4Value = 0,
@@ -180,6 +211,11 @@ namespace Scripts
 						TrajectoryRelativeToB = false, // Orbits Target (PositionC); true causes self-orbit figure-8s
 						ElevationRelativeToC = false,
 
+						AlternateModelForwardUp = true, // Banks into its turns; else the drone keeps the bay's up all flight
+						ModelForwards = ModelNone,
+						ModelUp = ModelAcceleration,
+						ModelMaximumAngleToRotate = 60, // slower and it slides sideways through quick turns, faster rolls it over on dunes
+
 						AngleOffset = 0,
 						ElevationTolerance = 0,
 						TrackingDistance = 0,
@@ -188,16 +224,16 @@ namespace Scripts
 						LeadDistance = 0, // Must be 0; radial lead pulls orbit center down into valleys/basins
 						PushLeadByTravelDistance = false,
 
-						AccelMulti = 1.0f,
+						AccelMulti = 0.6667f, // turns at 200 m/s²; the 300 is for the launch
 						DeAccelMulti = 0,
 						TotalAccelMulti = 0,
 						SpeedCapMulti = 1f,
 
 						Orbit = true,
 						OrbitRadius = 600,
-						OffsetMinRadius = 50,
-						OffsetMaxRadius = 50,
-						OffsetTime = 60,
+						OffsetMinRadius = 4, // shifts the circle's middle; the drone steers only 100 m ahead, so 10 already makes it swerve
+						OffsetMaxRadius = 4,
+						OffsetTime = 180,
 
 						NoTimedSpawns = false,
 						DisableAvoidance = false,
@@ -211,11 +247,62 @@ namespace Scripts
 						SwapNavigationType = false,
 						DockOnEnd = false,
 					},
+					new ApproachDef // the last dive: plain flight at the target, at the circle's turning, still banking
+					{
+						RestartCondition = MoveToNext,
+						Operators = StartAnd_EndOr,
+						CanExpireOnceStarted = true,
+						ForceRestart = false,
+
+						StartCondition1 = ReaquiredTarget, // 0 = only with a target; else it would dive at the last place it saw one
+						StartCondition2 = Ignore,
+						EndCondition1 = Ignore,
+						EndCondition2 = Ignore,
+						EndCondition3 = Ignore,
+						EndCondition4 = Ignore,
+						EndCondition5 = Ignore,
+
+						Start1Value = 0,
+						Start2Value = 0,
+
+						StartEvent = DoNothing,
+						EndEvent = DoNothing,
+
+						Forward = ForwardTargetDirection,
+						Up = UpRelativeToGravity,
+						PositionB = Target,
+						PositionC = Target,
+						Elevation = Nothing,
+
+						AdjustForward = true,
+						AdjustUp = true,
+						AdjustPositionB = true,
+						AdjustPositionC = true,
+
+						AlternateModelForwardUp = true,
+						ModelForwards = ModelNone,
+						ModelUp = ModelAcceleration,
+						ModelMaximumAngleToRotate = 90, // the pull into the dive turns up to 97 degrees a second
+
+						AccelMulti = 0.6667f,
+						SpeedCapMulti = 1f,
+
+						Orbit = false,
+						NoTimedSpawns = false,
+						DisableAvoidance = false,
+						IgnoreAntiSmart = false,
+						ToggleIngoreVoxels = false,
+						SelfAvoidance = false,
+						TargetAvoidance = false,
+						SelfPhasing = false,
+						SwapNavigationType = false,
+						DockOnEnd = false,
+					},
 				},
 			},
 			AmmoGraphics = new GraphicDef
 			{
-				ModelName = "\\Models\\AWE_Drones\\ARYX_SidekickDrone.mwm",
+				ModelName = "\\Models\\GVK_MarmotDrone\\GVK_MarmotDrone.mwm",
 				VisualProbability = 1f,
 				ShieldHitDraw = true,
 				Particles = new AmmoParticleDef
@@ -224,7 +311,7 @@ namespace Scripts
 					{
 						Name = "MDB_Drone_Thruster",
 						Color = Color(red: 25, green: 25, blue: 25, alpha: 1),
-						Offset = Vector(x: 0, y: 0, z: 1.65f),
+						Offset = Vector(x: 0, y: 0.42f, z: 2.43f),
 						Extras = new ParticleOptionDef
 						{
 							Scale = 1f,
@@ -253,17 +340,8 @@ namespace Scripts
 						Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 0f),
 						Textures = new[] { "MD_MissileThrustFlame" },
 					},
-					Trail = new TrailDef
-					{
-						Enable = true,
-						Textures = new[] { "WeaponLaser" },
-						DecayTime = 150,
-						Color = Color(red: 1.01f, green: 1.10f, blue: 1.3f, alpha: 1f),
-						Back = false,
-						CustomWidth = 1.5f,
-						UseColorFade = true,
-					},
 				},
+				AdvancedLines = MarmotSmoke,
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
@@ -282,7 +360,7 @@ namespace Scripts
 		private AmmoDef Others_Drone_Defense_Main => new AmmoDef
 		{
 			AmmoMagazine = "Others_Drone_Falcon",
-			AmmoRound = "Defense Falcon Mode", 
+			AmmoRound = "Defense Marmot Mode", 
 			BaseDamage = 1f,
 			Mass = 500f,
 			Health = 200f,
@@ -293,12 +371,12 @@ namespace Scripts
 			Sync = Common_Ammos_Synchronize_Full,
 			Fragment = new FragmentDef
 			{
-				AmmoRound = "Others_Drone_Gunship",
+				AmmoRound = "AutocannonClip_Drone",
 				Fragments = 1,
-				Degrees = 4,
+				Degrees = 0.3f, // the gatlings' spread: WeaponCore halves this one, not DeviateShotAngle
 				Reverse = false,
 				DropVelocity = false,
-				Offset = 0f,
+				Offset = 1.645f, // the muzzle
 				Radial = 0f,
 				MaxChildren = 0,
 				IgnoreArming = true,
@@ -306,16 +384,16 @@ namespace Scripts
 				TimedSpawns = new TimedSpawnDef
 				{
 					Enable = true,
-					Interval = 6,
+					Interval = 2,
 					StartTime = 0,
-					MaxSpawns = 5000,
-					Proximity = 3000,
+					MaxSpawns = 12500,
+					Proximity = 2000, // as far as the round flies
 					ParentDies = false,
 					PointAtTarget = true,
 					PointType = Lead,
 					DirectAimCone = 180f,
-					GroupSize = 10,
-					GroupDelay = 120,
+					GroupSize = 25,
+					GroupDelay = 111,
 				},
 			},
 			AreaOfDamage = new AreaOfDamageDef
@@ -342,9 +420,10 @@ namespace Scripts
 			{
 				Guidance = Smart,
 				MaxLifeTime = 21600,
-				AccelPerSec = 200f,
+				AccelPerSec = 300f, // starts a drone at a 60th of this, 5 m/s; less, and it drops behind the slide out of the bay
 				DesiredSpeed = 150,
 				MaxTrajectory = 30000f,
+				GravityMultiplier = 0.001f, // makes ModelUp count gravity; the drone itself falls 1 cm/s² at most
 				SpeedVariance = Random(start: 0, end: 0),
 				Smarts = new SmartsDef
 				{
@@ -353,7 +432,7 @@ namespace Scripts
 					Aggressiveness = 2.5f,
 					MaxLateralThrust = 0.8f,
 					NavAcceleration = -1f, // <0 truly disables twitchy proportional snap
-					TrackingDelay = 60,
+					TrackingDelay = 20, // metres past the slide; sooner, and it slides sideways through its first turn
 					AccelClearance = false,
 					MaxChaseTime = 180,
 					OverideTarget = true,
@@ -418,6 +497,11 @@ namespace Scripts
 						TrajectoryRelativeToB = false,
 						ElevationRelativeToC = false,
 
+						AlternateModelForwardUp = true, // Banks into its turns; else the drone keeps the bay's up all flight
+						ModelForwards = ModelNone,
+						ModelUp = ModelAcceleration,
+						ModelMaximumAngleToRotate = 60, // slower and it slides sideways through quick turns, faster rolls it over on dunes
+
 						AngleOffset = 0,
 						ElevationTolerance = 0,
 						TrackingDistance = 0,
@@ -426,16 +510,16 @@ namespace Scripts
 						LeadDistance = 0,
 						PushLeadByTravelDistance = false,
 
-						AccelMulti = 1.0f,
+						AccelMulti = 0.6667f, // turns at 200 m/s²; the 300 is for the launch
 						DeAccelMulti = 0,
 						TotalAccelMulti = 0,
 						SpeedCapMulti = 1f,
 
 						Orbit = true,
 						OrbitRadius = 300,
-						OffsetMinRadius = 50,
-						OffsetMaxRadius = 50,
-						OffsetTime = 60,
+						OffsetMinRadius = 4, // shifts the circle's middle; the drone steers only 50 m ahead, so 10 already makes it swerve
+						OffsetMaxRadius = 4,
+						OffsetTime = 180,
 
 						NoTimedSpawns = false,
 						DisableAvoidance = false,
@@ -453,7 +537,7 @@ namespace Scripts
 			},
 			AmmoGraphics = new GraphicDef
 			{
-				ModelName = "\\Models\\AWE_Drones\\ARYX_SidekickDrone.mwm",
+				ModelName = "\\Models\\GVK_MarmotDrone\\GVK_MarmotDrone.mwm",
 				VisualProbability = 1f,
 				ShieldHitDraw = true,
 				Particles = new AmmoParticleDef
@@ -462,7 +546,7 @@ namespace Scripts
 					{
 						Name = "MDB_Drone_Thruster",
 						Color = Color(red: 25, green: 25, blue: 25, alpha: 1),
-						Offset = Vector(x: 0, y: 0, z: 1.65f),
+						Offset = Vector(x: 0, y: 0.42f, z: 2.43f),
 						Extras = new ParticleOptionDef
 						{
 							Scale = 1f,
@@ -491,17 +575,8 @@ namespace Scripts
 						Color = Color(red: 1f, green: 1f, blue: 1f, alpha: 0f),
 						Textures = new[] { "MD_MissileThrustFlame" },
 					},
-					Trail = new TrailDef
-					{
-						Enable = true,
-						Textures = new[] { "WeaponLaser" },
-						DecayTime = 150,
-						Color = Color(red: 1.01f, green: 1.10f, blue: 1.3f, alpha: 1f),
-						Back = false,
-						CustomWidth = 1.5f,
-						UseColorFade = true,
-					},
 				},
+				AdvancedLines = MarmotSmoke,
 			},
 			AmmoAudio = new AmmoAudioDef
 			{

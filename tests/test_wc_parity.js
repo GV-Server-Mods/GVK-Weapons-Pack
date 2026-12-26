@@ -385,7 +385,7 @@ console.log('\n[G] Scalability lint');
   const data = { w: JSON.parse(fs.readFileSync(path.join(root, 'studio/data/weapons_db.json'), 'utf8')), a: JSON.parse(fs.readFileSync(path.join(root, 'studio/data/ammos_db.json'), 'utf8')) };
   for (const w of data.w) { add(w.subtypeId); add(w.id); words(w.name); }
   for (const [k, a] of Object.entries(data.a)) { add(k); add(a.ammoRound); add(a.ammoMagazine); words(a.terminalName); }
-  ['laser', 'plasma', 'railgun', 'coilgun', 'flak', 'gatling', 'torpedo', 'missile', 'rocket', 'drone', 'radar', 'designator', 'sensor', 'flare', 'sabot', 'cannon', 'warhead', 'falcon', 'tuukka', 'longsword'].forEach(add);
+  ['laser', 'plasma', 'railgun', 'coilgun', 'flak', 'gatling', 'torpedo', 'missile', 'rocket', 'drone', 'radar', 'designator', 'sensor', 'flare', 'sabot', 'cannon', 'warhead', 'marmot', 'tuukka', 'longsword'].forEach(add);
   // Engine vocabulary that legitimately appears in code: SE block TypeIds, default icon/sound names, WC enum members
   // (Heavy/Light armor classes, Fragment pattern mode, ...), UI theme names and filter keys ('type', also in "Type II" names)
   const allow = new Set(['smallgatlinggun', 'smallmissilelauncher', 'interiorturret', 'md_largegatlingloopfire', 'wepturretgatlingrotate', 'wepshipgatlingnoammo',

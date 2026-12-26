@@ -150,7 +150,7 @@
     <Ammo xsi:type="MyObjectBuilder_ProjectileAmmoDefinition">
       <Id>
         <TypeId>AmmoDefinition</TypeId>
-        <SubtypeId>Blank_Falcon</SubtypeId>
+        <SubtypeId>Blank_Marmot</SubtypeId>
       </Id>
       <BasicProperties>
         <DesiredSpeed>0</DesiredSpeed>
