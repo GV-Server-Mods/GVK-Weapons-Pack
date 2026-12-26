@@ -6958,7 +6958,7 @@
     },
     "approachesRef": null,
     "audio": {
-      "travelSound": "MXA_Archer_Travel",
+      "travelSound": "MD_MarmotEngine",
       "hitSound": "HWR_SmallExplosion",
       "shieldHitSound": ""
     },
@@ -7124,7 +7124,7 @@
     },
     "approachesRef": null,
     "audio": {
-      "travelSound": "MXA_Archer_Travel",
+      "travelSound": "MD_MarmotEngine",
       "hitSound": "HWR_SmallExplosion",
       "shieldHitSound": ""
     },

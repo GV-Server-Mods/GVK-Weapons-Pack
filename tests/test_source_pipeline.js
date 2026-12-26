@@ -168,6 +168,16 @@ const droneSpread = ['Others_Drone_Offense_Advanced', 'Others_Drone_Defense_Main
 const bSentinel = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_SentinelTurret');
 check('Marmot shots spread as wide as the Sentinel\'s', bSentinel && droneSpread.every((d) => d / 2 === bSentinel.deviateShotAngle), droneSpread);
 
+// WeaponCore never re-mixes a travel sound in flight, so the drones' engine must fade out by itself
+const audio = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'Audio', 'Audio.sbc'), 'utf8');
+for (const k of ['Others_Drone_Offense_Advanced', 'Others_Drone_Defense_Main']) {
+  const cue = (audio.match(/<Sound>[\s\S]*?<\/Sound>/g) || []).find((s) => s.includes(`<SubtypeId>${built.ammos[k].audio.travelSound}</SubtypeId>`)) || '';
+  const loop = (cue.match(/<Loop>(.*?)<\/Loop>/) || [])[1];
+  check(`${k}: the engine fades out to 2 km on one loop`,
+    /<MaxDistance>2000</.test(cue) && /<VolumeCurve>Poly2</.test(cue) && !cue.includes('DistantSound')
+      && !!loop && fs.existsSync(path.join(__dirname, '..', 'Content', loop.replace(/\\/g, '/'))), cue);
+}
+
 // HardwareDef.CriticalReaction.Enable (WC warhead flag) -> weapon.criticalReaction
 const detSubs = built.weapons.filter((w) => w.criticalReaction).map((w) => w.subtypeId).sort();
 check('criticalReaction set on exactly the warheads and explosive barrels',

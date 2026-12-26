@@ -345,7 +345,7 @@ namespace Scripts
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "MXA_Archer_Travel",
+				TravelSound = "MD_MarmotEngine",
 				HitSound = "HWR_SmallExplosion",
 				ShotSound = "",
 				ShieldHitSound = "",
@@ -580,7 +580,7 @@ namespace Scripts
 			},
 			AmmoAudio = new AmmoAudioDef
 			{
-				TravelSound = "MXA_Archer_Travel",
+				TravelSound = "MD_MarmotEngine",
 				HitSound = "HWR_SmallExplosion",
 				ShotSound = "",
 				ShieldHitSound = "",

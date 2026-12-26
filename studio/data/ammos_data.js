@@ -6962,7 +6962,7 @@ const BUNDLED_AMMOS_DATA = {
     },
     "approachesRef": null,
     "audio": {
-      "travelSound": "MXA_Archer_Travel",
+      "travelSound": "MD_MarmotEngine",
       "hitSound": "HWR_SmallExplosion",
       "shieldHitSound": ""
     },
@@ -7128,7 +7128,7 @@ const BUNDLED_AMMOS_DATA = {
     },
     "approachesRef": null,
     "audio": {
-      "travelSound": "MXA_Archer_Travel",
+      "travelSound": "MD_MarmotEngine",
       "hitSound": "HWR_SmallExplosion",
       "shieldHitSound": ""
     },
