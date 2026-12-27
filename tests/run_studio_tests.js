@@ -15,6 +15,7 @@ const suites = [
   ['Weld times', 'tests/test_build_time.js'],
   ['WeaponCore parity', 'tests/test_wc_parity.js'],
   ['Cadence', 'tests/test_cadence.js'],
+  ['Fire rates', 'tests/test_fire_rates.js'],
   ['Damage', 'tests/test_damage.js'],
   ['Studio smoke', 'tests/test_studio_smoke.js'],
   ['Ammo cost', 'tests/test_ammo_cost.js'],

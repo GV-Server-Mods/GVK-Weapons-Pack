@@ -255,7 +255,7 @@ const WORKBENCH_FIELD_HELP = {
   wOffsetZ: "Hardware.Offset — offsets the aiming/firing line of the weapon on the Z axis, in metres.",
 
   // --- Scope A / 3. LoadingDef ---
-  wRateOfFire: "Loading.RateOfFire — how fast your gun fires per minute. Set this to 3600 for beam weapons.",
+  wRateOfFire: "Loading.RateOfFire — how fast your gun fires per minute. WeaponCore waits whole ticks between shots, so write the whole part of 3600 ÷ a whole number (1800, 1200, 900, 720, 600, 514, 450...); other rates fire faster than written. Set this to 3600 for beam weapons.",
   wBarrelsPerShot: "How many muzzles will fire a projectile per fire event.",
   wTrajectilesPerBarrel: "Number of projectiles per muzzle per fire event.",
   wSkipBarrels: "Number of muzzles to skip after each fire event.",
@@ -5870,6 +5870,14 @@ function runWeaponCoreLinter() {
   const rof = safeInt(wRateOfFire.value, 0);
   if (rof <= 0) {
     criticalErrors.push("RateOfFire must be > 0 (Gun cannot cycle shots).");
+  } else {
+    // WeaponCore waits whole ticks between shots (hub GVK-Settings#909), so only some rates fire as written
+    const rc = WcMath.rateOfFireCheck(rof);
+    if (!rc.feasible) {
+      const fires = Math.round(rc.fires * 10) / 10;
+      const fix = rc.above === null ? `Write ${rc.below}` : `Write ${rc.above}, or ${rc.below} to fire slower`;
+      warnings.push(`RateOfFire ${rof} really fires ${fires.toLocaleString()} a minute (a shot every ${rc.ticks > 1 ? rc.ticks + ' ticks' : 'tick'}), so the terminal's rate and DPS are wrong. ${fix}.`);
+    }
   }
 
   const magsToLoad = safeInt(wMagsToLoad.value, 0);
