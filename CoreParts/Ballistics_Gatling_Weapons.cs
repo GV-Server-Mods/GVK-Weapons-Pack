@@ -154,7 +154,8 @@ namespace Scripts
 			DropTargetUntilLoaded = false,
 		};
 		// Kharak Arsenal's Sentinel only (hub GVK-Settings#864, #904): its public-changes.psd1 Members puts this in place of the
-		// block above. 120 shots, a 3.2 s pause, a near-instant reload: the vanilla 140-round box holds a whole burst.
+		// block above. Each burst is one vanilla 140-round box, then a reload, like Kharak's (hub GVK-Settings#909). The
+		// barrels spin down in a reload over 60 ticks and take 9 ticks to spin up, so 182 + 1 + 9 keeps the 192-tick (3.2 s) pause.
 		private LoadingDef Ballistics_Gatlings_Sentinel_Loading_Public = new LoadingDef
 		{
 			RateOfFire = 1800,
@@ -162,19 +163,19 @@ namespace Scripts
 			BarrelsPerShot = 1,
 			TrajectilesPerBarrel = 1,
 			SkipBarrels = 0,
-			ReloadTime = 4,
+			ReloadTime = 182,
 			DelayUntilFire = 0,
 			HeatPerShot = 0,
 			MaxHeat = 0,
 			Cooldown = 0f,
 			HeatSinkRate = 0,
 			DegradeRof = false,
-			ShotsInBurst = 120,
-			DelayAfterBurst = 192,
+			ShotsInBurst = 0,
+			DelayAfterBurst = 0,
 			FireFull = false,
 			GiveUpAfter = false,
 			DeterministicSpin = false,
-			MagsToLoad = 6, // 840 rounds = 7 whole bursts; 4 boxes (560) left 80, and a reload resets the burst count, so 200 ran on with no pause (hub GVK-Settings#909)
+			MagsToLoad = 1,
 			SpinFree = true,
 			StayCharged = false,
 			MaxActiveProjectiles = 0,
@@ -182,8 +183,8 @@ namespace Scripts
 			GoHomeToReload = false,
 			DropTargetUntilLoaded = false,
 		};
-		// Sentinel only (hub GVK-Settings#864): FireSoundNoBurst = false stops the firing loop in Kharak Arsenal's 3.2 s burst
-		// pause. Kharak's Sentinel has no bursts, so its reload stops the loop.
+		// Sentinel only (hub GVK-Settings#864): FireSoundNoBurst = false stops the firing loop in a burst pause. Neither
+		// Sentinel bursts now (hub GVK-Settings#909): the reload stops the loop.
 		private HardPointAudioDef Ballistics_Gatlings_Sentinel_Audio = new HardPointAudioDef
 		{
 			PreFiringSound = "",

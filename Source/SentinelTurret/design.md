@@ -55,14 +55,18 @@ WeaponCore reads the subpart names from the CoreParts entry and does all the mot
 4. Spin `SentinelBarrel`: the barrel cluster, spinning about its own Z (`RotateBarrelAxis` 3, `SpinFree`).
 
 Loading: 1800 rounds a minute, one round every 2 ticks, with `BarrelSpinRate` 1500 (hub GVK-Settings#909: the 1500 written
-before already fired 1800, since WeaponCore fires on whole ticks, and the spin rate keeps the old barrel spin). On Kharak, 4 boxes of 30 (120 rounds) and then a 3.2 s reload; Kharak Arsenal's Sentinel
-fires 120-shot bursts with a 3.2 s pause from the vanilla 140-round box, so both keep the same rhythm (hub GVK-Settings#864).
-It loads 6 boxes (840 rounds, 7 whole bursts) with a 4-tick reload that falls inside a pause: a reload resets WeaponCore's
-burst count, so the old 4 boxes (560) ended on 80 rounds that ran straight into a fresh 120, 200 with no pause, every fifth
-burst (hub GVK-Settings#909). Below 6 boxes in its inventory it loads what it has, so a nearly dry Sentinel can still run
-a short burst into a full one.
-Kharak dropped the bursts because bursts longer than a box run in WeaponCore's shot-delay mode, which never ends the
-firing state: the loop, flash and spin ran on through the pause whenever it fell between reloads (hub GVK-Settings#904).
+before already fired 1800, since WeaponCore fires on whole ticks, and the spin rate keeps the old barrel spin).
+Neither Sentinel uses WeaponCore bursts: each fires one load, then reloads. In a reload longer than 60 ticks the barrels
+spin down, and they take 9 ticks to spin up again (`SessionUpdate.cs:950`, `WeaponController.cs:424`).
+- On Kharak: 4 boxes of 30 (120 rounds), then a 192-tick reload, so 201 ticks (3.35 s) pass between bursts
+  (hub GVK-Settings#904). Bursts longer than a box run in WeaponCore's shot-delay mode, which never ends the firing
+  state, so the loop, flash and spin ran on through the pause.
+- Kharak Arsenal: 1 vanilla box of 140 rounds, then a 182-tick reload, so 192 ticks (3.2 s) pass between bursts. Its
+  sustained rate is 1,072 rounds a minute (1,787 DPS). The terminal reads 2.2% high, 1,096 rounds a minute, because it
+  leaves out the reload's start tick and the spin-up (owner, 2026-12-26, hub GVK-Settings#909). It replaced 120-round
+  bursts, which a reload cut short: the burst count resets on a reload, and a load that wasn't whole bursts ran on into
+  the next one, 200 rounds with no pause. With one box a load every burst is 140, however few boxes the inventory holds,
+  and a force-reload loses at most that one box.
 The export swaps in the public block (`public-changes.psd1` `Members`). `AimingTolerance` 30.
 
 ## Look
