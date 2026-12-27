@@ -25,7 +25,7 @@
 				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="ARYXHeavyFlakTurret"/>
 				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KhopeshTurret"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="LargeAutoCannonTurret"/>
-				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="AutoCannonTurret"/>
+				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="AutoCannonTurret"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="AutoCannonTurretType2"/>
 				<Block Type="MyObjectBuilder_SmallGatlingGun" Subtype="SmallBlockAutocannon"/>
 				<Block Type="MyObjectBuilder_SmallGatlingGun" Subtype="SmallBlockAutocannonType2"/>
@@ -252,7 +252,7 @@
 				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="ARYXHeavyFlakTurret_NPC"/>
 				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="KhopeshTurret_NPC"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="LargeAutoCannonTurret_NPC"/>
-				<Block Type="MyObjectBuilder_LargeMissileTurret" Subtype="AutoCannonTurret_NPC"/>
+				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="AutoCannonTurret_NPC"/>
 				<Block Type="MyObjectBuilder_LargeGatlingTurret" Subtype="AutoCannonTurretType2_NPC"/>
 				<Block Type="MyObjectBuilder_SmallGatlingGun" Subtype="SmallBlockAutocannon_NPC"/>
 				<Block Type="MyObjectBuilder_SmallGatlingGun" Subtype="SmallBlockAutocannonType2_NPC"/>
