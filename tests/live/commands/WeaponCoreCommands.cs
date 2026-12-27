@@ -244,6 +244,73 @@ namespace SETestKit
 			addMonitor((MyEntity)launcher, 0, count.Monitor);
 		}
 
+		// Which missiles turn back after a miss (hub GVK-Settings#953). A missile that came within 200 m of the watched grid and
+		// is then 100 m farther out than its nearest point has missed. Its turn is the largest angle between its heading at
+		// that nearest point and any heading after it.
+		class MissWatch
+		{
+			public IMyCubeGrid Grid;
+			public readonly HashSet<ulong> Live = new HashSet<ulong>();
+			// By missile: the nearest it came, its heading there, and once it has missed its turn in degrees.
+			public readonly Dictionary<ulong, double> Nearest = new Dictionary<ulong, double>(), Missed = new Dictionary<ulong, double>();
+			public readonly Dictionary<ulong, VRageMath.Vector3D> Heading = new Dictionary<ulong, VRageMath.Vector3D>();
+			public Action<long, int, ulong, long, VRageMath.Vector3D, bool> Monitor;
+		}
+
+		readonly Dictionary<long, MissWatch> misses = new Dictionary<long, MissWatch>();
+
+		MissWatch Misses(IMyTerminalBlock launcher)
+		{
+			MissWatch watch;
+			if (!misses.TryGetValue(launcher.EntityId, out watch)) throw new Exception("set " + launcher.CustomName + " missed=<grid> first");
+			return watch;
+		}
+
+		void WatchMisses(IMyTerminalBlock launcher, string grid)
+		{
+			if (addMonitor == null || projectileState == null) throw new Exception("WeaponCore's API did not answer");
+			MissWatch old;
+			if (misses.TryGetValue(launcher.EntityId, out old) && removeMonitor != null) removeMonitor((MyEntity)launcher, 0, old.Monitor);
+			var watch = new MissWatch { Grid = GridNamed(grid) };
+			watch.Monitor = (weapon, part, id, target, pos, alive) =>
+			{
+				lock (watch.Live)
+				{
+					if (alive) watch.Live.Add(id);
+					else watch.Live.Remove(id);
+				}
+			};
+			misses[launcher.EntityId] = watch;
+			addMonitor((MyEntity)launcher, 0, watch.Monitor);
+		}
+
+		void UpdateMisses()
+		{
+			foreach (var watch in misses.Values)
+			{
+				if (watch.Grid.Closed) continue;
+				lock (watch.Live)
+					foreach (var id in watch.Live)
+					{
+						var state = projectileState(id);
+						var distance = VRageMath.Vector3D.Distance(state.Item1, watch.Grid.WorldAABB.Center);
+						var heading = VRageMath.Vector3D.Normalize(state.Item2);
+						double turn, nearest;
+						if (watch.Missed.TryGetValue(id, out turn))
+						{
+							var cos = Math.Max(-1, Math.Min(1, VRageMath.Vector3D.Dot(heading, watch.Heading[id])));
+							watch.Missed[id] = Math.Max(turn, Math.Acos(cos) * 180 / Math.PI);
+						}
+						else if (!watch.Nearest.TryGetValue(id, out nearest) || distance < nearest)
+						{
+							watch.Nearest[id] = distance;
+							watch.Heading[id] = heading;
+						}
+						else if (nearest < 200 && distance > nearest + 100) watch.Missed[id] = 0;
+					}
+			}
+		}
+
 		class HandTrace
 		{
 			public MyEntity Tool;
@@ -263,6 +330,7 @@ namespace SETestKit
 		{
 			base.UpdateAfterSimulation();
 			simTick++;
+			if (projectileState != null) UpdateMisses();
 			if (handTrace == null || projectileState == null) return;
 			lock (handTrace.Live)
 			{
@@ -356,6 +424,13 @@ namespace SETestKit
 				block => Missiles(block).ShotDown);
 			Adds<IMyTerminalBlock>("missiles.ended", "of those, how many have ended: shot down, hit or expired",
 				block => Missiles(block).Ended);
+			Adds<IMyTerminalBlock>("missed", "missiles that passed within 200 m of a grid and flew on 100 m, since set <launcher> missed=<grid>",
+				block => Misses(block).Missed.Count,
+				WatchMisses);
+			Adds<IMyTerminalBlock>("missed.back", "of those, how many turned back: more than 120 degrees off their heading at the nearest point",
+				block => Misses(block).Missed.Values.Count(turn => turn > 120));
+			Adds<IMyTerminalBlock>("missed.turns", "each missile's largest turn after its miss, in degrees",
+				block => string.Join(",", Misses(block).Missed.Values.Select(turn => Math.Round(turn))));
 			Adds<IMyTerminalBlock>("fire", "the weapon's fire trigger through WeaponCore's API (fire=on sets shoot mode Key Toggle first)",
 				block => { bool on; return firing.TryGetValue(block.EntityId, out on) && on ? "on" : "off"; },
 				Fire);

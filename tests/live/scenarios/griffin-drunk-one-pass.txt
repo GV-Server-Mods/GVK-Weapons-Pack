@@ -1,0 +1,23 @@
+# Hub GVK-Settings#953: a Drunk Griffin that misses a small craft gives up and flies on; it does not circle back.
+# One 9-missile burst from a turret at a small-grid craft held still 300 m away, in space, where no missile ends early in the
+# ground. "missed" counts the missiles that passed the craft, "missed.back" those that then turned round (over 120 degrees).
+# Before the fix 2 to 4 of the 9 turned back, up to 171 degrees; with it the widest turn seen was 87.
+set player rep:SPRT=-1000
+build atk LargeBlockBatteryBlock ConveyorSorter/GVK_GriffinMissileTurret at=space
+set atk owner=player:None
+set atk/Griffin OnOff=false
+wait 1
+set atk/Griffin WC_PickAmmo=0
+wait 1
+set atk/Griffin item:AmmoMagazine/Missiles_Missile=9
+build craft SmallBlockBatteryBlock*2 at=atk/Griffin+0,60,-300 ship pin
+set craft owner=pirate
+wait 6
+set atk focus=craft
+set atk/Griffin missiles=0
+set atk/Griffin missed=craft
+set atk/Griffin OnOff=true
+until atk/Griffin missiles.ended=9 within=60
+expect atk/Griffin missiles=9
+expect atk/Griffin missed>=6
+expect atk/Griffin missed.back=0
