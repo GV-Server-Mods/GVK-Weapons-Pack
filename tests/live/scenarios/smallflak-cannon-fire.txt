@@ -1,5 +1,5 @@
 # Runbook G10 (hub GVK-Settings#845): the fixed small Flak Cannon (SmallBlockMediumCalibreGun, "Flak Cannon" in Ballistics_Flak_Weapons.cs),
-# which has no AI, fired through WeaponCore's API. 10-shell clip at 71 a minute: 10 shells over 9 x 60/71 s = 7.6 s, then a 180-tick (3 s) reload.
+# which has no AI, fired through WeaponCore's API. 10-shell clip at 72 a minute: 10 shells over 9 x 50 ticks = 7.5 s, then a 180-tick (3 s) reload.
 # Two clips' worth of shells (20), so it fires one burst, reloads, fires the second and stops.
 # Impact Flak, not Proximity Flak: Proximity is Smart ammo, which WeaponCore holds until the weapon has a target
 # (AmmoConstants.cs:454 RequiresTarget; a player's own trigger skips that). Both use MediumCalibreAmmo; the clip, rate and reload are the weapon's.

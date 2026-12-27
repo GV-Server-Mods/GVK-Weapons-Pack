@@ -1,5 +1,5 @@
 # Runbook G10 (hub GVK-Settings#845): Tuukka HE, one 19-missile load, 1 a second, at a small-grid 9x9 armour wall 2,200 m away.
-# Defended by one small-grid Flak Turret (SmallBlockMediumCalibreTurret, Proximity Flak, 10-shell clip at 71 a minute) on top, holding a full 1.0 m3 of shells, with fire distribution on.
+# Defended by one small-grid Flak Turret (SmallBlockMediumCalibreTurret, Proximity Flak, 10-shell clip at 72 a minute) on top, holding a full 1.0 m3 of shells, with fire distribution on.
 # Passes when it shoots down all 19 missiles, as it did in every engine run on the values the owner chose (hub GVK-Settings#845, 2026-12-06); the old 5-shell clip at 60 a minute shot down 10 and lost the turret.
 # The launcher sits past the flak's 2,000 m reach, so the defender spends nothing on it. WeaponCore ignores an ammo pick until the launcher is ready, hence the waits around WC_PickAmmo.
 set player rep:SPRT=-1000

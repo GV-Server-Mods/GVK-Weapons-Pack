@@ -162,7 +162,7 @@ check('Khopesh inlined loading: reloadTime === 90', bKhopesh && bKhopesh.reloadT
 check('Khopesh inlined hardware: rotateRate === 0.025', bKhopesh && bKhopesh.rotateRate === 0.025, bKhopesh && bKhopesh.rotateRate);
 
 const bThrasher = built.weapons.find((w) => w.subtypeId === 'ARYXHeavyFlakTurret');
-check('Thrasher rateOfFire === 480', bThrasher && bThrasher.rateOfFire === 480, bThrasher && bThrasher.rateOfFire);
+check('Thrasher rateOfFire === 514', bThrasher && bThrasher.rateOfFire === 514, bThrasher && bThrasher.rateOfFire);
 
 // HardwareDef.CriticalReaction.Enable (WC warhead flag) -> weapon.criticalReaction
 const detSubs = built.weapons.filter((w) => w.criticalReaction).map((w) => w.subtypeId).sort();

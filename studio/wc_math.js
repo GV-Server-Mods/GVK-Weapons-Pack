@@ -511,7 +511,24 @@ function fragmentHitFraction(p) {
   return Math.min(1, Math.max(0, (thetaMax - R) / half));
 }
 
-const WcMath = { TICKS_PER_SEC, GRID_SIZE_M, energy, heatConstants, simulateFire, barrelSpinStepTicks, flightTime, fragmentHitFraction, aoeRings, aoeDamage, weaponPattern, blockDamageScale, penetration, pdHitsToKill, isHitscan };
+/// <summary>
+/// Whether a written RateOfFire is what WeaponCore fires (hub GVK-Settings#909). Weapon.UpdateRof()
+/// (WeaponController.cs:370-372) waits (uint)(3600f / RateOfFire) ticks, so a rate fires 3600 / that a minute:
+/// feasible when int(3600 / int(3600 / rate)) equals the rate. below/above are the nearest feasible rates
+/// (above is what an infeasible rate really fires). Over 3600 the wait is 0 ticks and 3600 is the most it fires.
+/// </summary>
+function rateOfFireCheck(rof) {
+  const r = Math.floor(num(rof));
+  if (r < 1) return { rate: r, feasible: false, ticks: 3600, fires: 1, below: null, above: 1 };
+  if (r > 3600) return { rate: r, feasible: false, ticks: 0, fires: 3600, below: 3600, above: null };
+  const ticks = Math.floor(f32(3600 / r));
+  const fires = 3600 / ticks;
+  const feasible = Math.floor(fires) === r;
+  return { rate: r, feasible, ticks, fires,
+    below: feasible ? r : Math.floor(3600 / (ticks + 1)), above: feasible ? r : Math.floor(fires) };
+}
+
+const WcMath = { TICKS_PER_SEC, GRID_SIZE_M, energy, heatConstants, simulateFire, rateOfFireCheck, barrelSpinStepTicks, flightTime, fragmentHitFraction, aoeRings, aoeDamage, weaponPattern, blockDamageScale, penetration, pdHitsToKill, isHitscan };
 if (typeof module !== 'undefined' && module.exports) module.exports = WcMath;
 root.WcMath = WcMath;
 if (typeof window !== 'undefined' && window !== root) window.WcMath = WcMath;

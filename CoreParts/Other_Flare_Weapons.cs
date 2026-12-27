@@ -194,7 +194,7 @@ namespace Scripts {
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 140,
+                    RateOfFire = 144,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 0, // Instant box swap; DelayAfterBurst paces the flares.
