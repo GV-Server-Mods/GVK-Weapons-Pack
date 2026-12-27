@@ -84,7 +84,7 @@
 			<DisplayName>*Sidearm* Hydra Rocket Launcher</DisplayName>
 			<Icon>Textures\GUI\Icons\WeaponRocketLauncher_Regular.dds</Icon>
 			<Description>A shoulder fired Hydra Rocket Launcher.
-				[1000m Range]
+				[1200m Range]
 				[Uses Hydra HE x1]</Description>
 			<Size>
 				<X>0.8</X>
@@ -134,7 +134,7 @@
             <DisplayName>*Flare* Decoy Flare Pistol</DisplayName>
             <Icon>Textures\GUI\Icons\FlareGun.dds</Icon>
 			<Description>A handheld launcher for firing flares.
-				[500m Range]
+				[1500m Range]
 				[Uses Decoy Flare x4]</Description>
             <Size>
                 <X>0.27</X>
