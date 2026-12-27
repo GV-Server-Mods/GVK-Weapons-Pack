@@ -1,0 +1,6 @@
+# Description quotes that disagree with the weapon definition, read by the "Weapon descriptions" pull request check
+# (GV-Server-Mods/.github weapon-descriptions/README.md). One line per quote: <SubtypeId>: <quote>  # why
+# A line fails once its quote matches the definition again or is gone, so fixing one means deleting its line.
+# The lines below already disagreed when the check started (2026-12-27).
+BasicHandHeldLauncherItem: [1000m Range]  # the Hydra rocket's MaxTrajectory is 1200 m (Missiles_Rocket)
+FlareGunItem: [500m Range]                # the flare's MaxTrajectory is 1500 m (FlareWC)
