@@ -99,7 +99,7 @@ check('Headline unchanged where Heavy Armor is already best: 155 AP 15,882; Inte
 check('155 HE does a third of AP against Heavy Armor: 5,294 (hub GVK-Settings#761)', r.he155 === 5294, r.he155);
 check('Flak expected hits: 15 m 4,876, 30 m 9,779, 3 m 974, every fragment 13,483 DPS; magazine 3,255',
   r.flak.join() === [4876, 9779, 974, 13483].join() && r.flakMag === 3255, { flak: r.flak, mag: r.flakMag });
-check('Small-grid flak 15 m 3,095 DPS (10-shell clip at 71/min, hub #845)', r.flakSg === 3095, r.flakSg);
+check('Small-grid flak 15 m 3,095 DPS (10-shell clip at 72/min, hub #845)', r.flakSg === 3095, r.flakSg);
 check('Longsword SRBM expected hits: 15 m 11,006, 30 m 22,041, every fragment 37,763; magazine 49,551',
   r.srbm.join() === [11006, 22041, 37763].join() && r.srbmMag === 49551, { srbm: r.srbm, mag: r.srbmMag });
 check('Avenger (NATO 25mm): 3,987 DPS across 15 m, 30 m, and 3 m targets', r.avenger.join() === [3987, 3987, 3987].join(), r.avenger);

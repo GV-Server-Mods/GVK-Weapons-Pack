@@ -207,7 +207,7 @@ namespace Scripts
 				Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 480, // 240
+                    RateOfFire = 514, // 240
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,
@@ -309,7 +309,7 @@ namespace Scripts
 				Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 480, // 240
+                    RateOfFire = 514, // 240
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     SkipBarrels = 0,

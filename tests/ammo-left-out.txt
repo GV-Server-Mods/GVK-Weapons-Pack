@@ -1,0 +1,10 @@
+# Ammo players can make that GVK_Derelicts' stores or loot leave out, read by the "Ammo in stores and loot" pull request
+# check (GV-Server-Mods/.github ammo-coverage/README.md). One line per ammo: <magazine> = <stores|loot|both>: <why>.
+# A new ammo goes into the stores and loot first, or here with its reason. A line fails once it no longer applies.
+Ballistics_HeavyCannon = stores: relic ammo, not sold on purpose (owner, 2026-12-27)
+SmallRailgunAmmo       = stores: relic ammo, not sold on purpose (owner, 2026-12-27)
+LargeRailgunAmmo       = stores: relic ammo, not sold on purpose (owner, 2026-12-27)
+Torpedo_Heavy          = stores: relic ammo, not sold on purpose (owner, 2026-12-27)
+Missiles_Siege         = stores: relic ammo, not sold on purpose (owner, 2026-12-27)
+Lasers_Plasma          = stores: relic ammo, not sold on purpose (owner, 2026-12-27)
+Others_Drone_Falcon    = stores: relic ammo, not sold on purpose (owner, 2026-12-27)

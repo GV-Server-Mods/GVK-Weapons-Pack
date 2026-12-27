@@ -264,7 +264,7 @@ WeaponCore starts one looping effect per drawn round and moves it with the round
 4. Set `<DistanceMax>` lower for faster guns.
 5. Keep `Distance scaling factor` at 0.001. Larger values make streaks grow absurdly long at range.
 
-**Cost:** one emitter place per drawn round near the camera. The 25 mm, listed at 1,500 rounds a minute, fires 30 a second: WeaponCore fires on whole ticks, one round every 2 (`EntityComp/Parts/Weapon/WeaponController.cs:372`). With `VisualProbability` 0.7 and 1,000 m/s it holds about 13 places for rounds within 500 m, counting the 0.1 s the sparks outlive each round. The light on the 30 mm costs more than its sparks, because each light shades every pixel it reaches; the gatling's was removed for that reason. Don't add lights to fast guns.
+**Cost:** one emitter place per drawn round near the camera. The 25 mm fires 1,800 rounds a minute, 30 a second: WeaponCore fires on whole ticks, one round every 2 (`EntityComp/Parts/Weapon/WeaponController.cs:372`). With `VisualProbability` 0.7 and 1,000 m/s it holds about 13 places for rounds within 500 m, counting the 0.1 s the sparks outlive each round. The light on the 30 mm costs more than its sparks, because each light shades every pixel it reaches; the gatling's was removed for that reason. Don't add lights to fast guns.
 
 ## Hit particles and ricochet
 

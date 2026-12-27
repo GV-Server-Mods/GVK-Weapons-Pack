@@ -1,0 +1,4 @@
+# Description quotes that disagree with the weapon definition, read by the "Weapon descriptions" pull request check
+# (GV-Server-Mods/.github weapon-descriptions/README.md). One line per quote: <SubtypeId>: <quote>  # why
+# A line fails once its quote matches the definition again or is gone, so fixing one means deleting its line.
+# The lines below already disagreed when the check started (2026-12-27).

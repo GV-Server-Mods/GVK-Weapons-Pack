@@ -33,7 +33,6 @@ Cubes/Large/odin/*              = other mod: L.Y.N.X Industries - Weaponry by L.
 Cubes/Large/missileBattery01/*  = other mod: Tuukka by Akiad
 Cubes/Large/Designator/*        = other mod: Oki Reskin Weapons by Oki, Chipstix and Ash Like Snow
 Cubes/Small/122mm*              = other mod: Oki Reskin Weapons by Oki, Chipstix and Ash Like Snow
-Cubes/Small/AutocannonTurret_*  = other mod: WeaponCore, which dropped these models on 2026-10-19
 
 # Made for GVK by Consty, on commission
 Cubes/Large/HWK_*               = other mod: commissioned from Consty

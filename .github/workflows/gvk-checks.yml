@@ -1,0 +1,13 @@
+# Pull request checks shared from GV-Server-Mods/.github (its README lists them).
+name: GVK checks
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  weapons-tests:
+    uses: GV-Server-Mods/.github/.github/workflows/weapons-tests.yml@main
+  weapon-descriptions:
+    uses: GV-Server-Mods/.github/.github/workflows/weapon-descriptions.yml@main
+  ammo-coverage:
+    uses: GV-Server-Mods/.github/.github/workflows/ammo-coverage.yml@main

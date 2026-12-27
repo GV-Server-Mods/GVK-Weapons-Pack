@@ -35,21 +35,41 @@ check('one WeaponCore definition, "Sentinel Turret", mounts the player, NPC and 
 
 // Kharak's Sentinel reloads instead of bursting (hub GVK-Settings#904): bursts longer than its 30-round box run in
 // WeaponCore's shot-delay mode, which keeps the firing effects on through the pause. Kharak Arsenal swaps in the
-// _Public block (its public-changes.psd1 Members), whose bursts fit the vanilla 140-round box.
+// _Public block (its public-changes.psd1 Members), which fires the vanilla 140-round box the same way.
 const gatlingCs = Object.values(src.cs).join('\n');
 const loading = (name) => {
   const m = gatlingCs.match(new RegExp('LoadingDef ' + name + ' = new LoadingDef\\s*\\{([^}]*)\\}'));
   const field = (f) => m && Number((m[1].match(new RegExp('\\b' + f + '\\s*=\\s*(\\d+)')) || [])[1]);
-  return m && { reload: field('ReloadTime'), burst: field('ShotsInBurst'), delay: field('DelayAfterBurst'), mags: field('MagsToLoad') };
+  return m && { rof: field('RateOfFire'), spin: field('BarrelSpinRate'), reload: field('ReloadTime'), burst: field('ShotsInBurst'),
+    delay: field('DelayAfterBurst'), mags: field('MagsToLoad') };
 };
 const kharakLoading = loading('Ballistics_Gatlings_Sentinel_Loading');
 const publicLoading = loading('Ballistics_Gatlings_Sentinel_Loading_Public');
 check('the Sentinel on Kharak loads 4 boxes, then reloads for 192 ticks, with no bursts (hub GVK-Settings#904)',
   /Loading = Ballistics_Gatlings_Sentinel_Loading,/.test(gatlingCs) && kharakLoading && kharakLoading.reload === 192 && kharakLoading.burst === 0 && kharakLoading.delay === 0 && kharakLoading.mags === 4,
   kharakLoading);
-check('Kharak Arsenal\'s Sentinel block keeps the 120-shot bursts with a 192-tick pause and a 4-tick reload (hub GVK-Settings#864)',
-  publicLoading && publicLoading.burst === 120 && publicLoading.delay === 192 && publicLoading.reload === 4 && publicLoading.mags === 4,
+check('Kharak Arsenal\'s Sentinel block loads 1 box, then reloads for 182 ticks, with no bursts (hub GVK-Settings#909)',
+  publicLoading && publicLoading.burst === 0 && publicLoading.delay === 0 && publicLoading.reload === 182 && publicLoading.mags === 1,
   publicLoading);
+// One 140-round box per load, so a short inventory can't make a longer run. The barrels spin down in a reload over
+// 60 ticks and take 9 ticks to spin up; the reload starts the tick after the last shot, so 182 + 1 + 9 = 192 ticks (3.2 s).
+const WM = require('../studio/wc_math.js');
+const publicFire = WM.simulateFire({ rof: publicLoading.rof, magSize: 140, mags: publicLoading.mags, reloadTicks: publicLoading.reload,
+  barrelSpin: true, trace: 6000,
+  spinStepTicks: WM.barrelSpinStepTicks({ rof: publicLoading.rof, barrelSpinRate: publicLoading.spin, muzzleCount: 1 }) });
+const publicRuns = [], publicGaps = [];
+for (let i = 1, n = 1; i < publicFire.trace.length; i++) {
+  const gap = publicFire.trace[i] - publicFire.trace[i - 1];
+  if (gap > 2) { publicRuns.push(n); publicGaps.push(gap); n = 1; } else n++;
+}
+check('Kharak Arsenal\'s Sentinel fires every burst as exactly 140 rounds, then pauses 192 ticks (tick replica, 25+ bursts)',
+  publicRuns.length >= 25 && publicRuns.every((r) => r === 140) && publicGaps.every((g) => g === 192),
+  publicRuns.slice(0, 8).join(' ') + ' / ' + publicGaps.slice(0, 8).join(' '));
+// AmmoConstants.GetShotsPerSecond counts (shots - 1) x ticks per shot + ReloadTime per load. It leaves out the reload's
+// start tick and the 9-tick spin-up, so the terminal reads 2.2% above the real rate (1,096 against 1,072 a minute).
+const terminalPerSec = 140 / ((139 * Math.floor(3600 / publicLoading.rof) + publicLoading.reload) / 60);
+check('the terminal shows the Sentinel 10 ticks a load faster than it fires (2.2% high, tick replica)',
+  Math.abs(terminalPerSec / publicFire.roundsPerSec - 470 / 460) < 0.001, [terminalPerSec * 60, publicFire.roundsPerSec * 60]);
 
 const proto = (b) => (b.components || []).filter((c) => c.name === 'PrototechMachinery').reduce((n, c) => n + c.count, 0);
 const gatlingSbc = src.sbc.cubeBlocks['CubeBlocks_Ballistics_Gatlings.sbc'];
