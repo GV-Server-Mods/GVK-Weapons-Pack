@@ -54,7 +54,7 @@ namespace Scripts
                 Other = Common_Weapons_Hardpoint_Other_Handhelds,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 650,
+                    RateOfFire = 720,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 216,
@@ -133,7 +133,7 @@ namespace Scripts
                 Other = Common_Weapons_Hardpoint_Other_Handhelds,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 500,
+                    RateOfFire = 514,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 144,

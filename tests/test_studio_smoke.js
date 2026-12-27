@@ -273,7 +273,7 @@ check('Thor Magazine Damage is one magazine, not both loaded ones (1 rd * 80k = 
 check('Thor sustained DPS reflects 80k payload (> 14,000 DPS)', lcReport.hurSustainedDps > 14000);
 check('Thor has 2.0x heavy armor multiplier', lcReport.hurArmorMult === 2.0);
 check('Khopesh has inlined rateOfFire 360 RPM', lcReport.khoRof === 360);
-check('Thrasher has rateOfFire 480 RPM', lcReport.thrRof === 480);
+check('Thrasher has rateOfFire 514 RPM (7 ticks a shot, hub GVK-Settings#909)', lcReport.thrRof === 514);
 check('Thrasher sustained DPS (~4500) > Khopesh sustained DPS (~2400)', lcReport.thrDps > lcReport.khoDps);
 check('All weapon icons resolve to icons/ paths (0 missing)', lcReport.missingIcons === 0);
 
@@ -424,7 +424,7 @@ studio.run(`
     const av = weaponsDb.find((w) => w.subtypeId === 'KharakArsenal_AvengerTurret');
     selectWeapon(av.id);
     const rof = document.getElementById('wRateOfFire');
-    rof.value = '1500';
+    rof.value = '1800';
     wcWriteBinding(bind('wRateOfFire'), rof);
     const ui = document.getElementById('wUiEnableOverload');
     ui.checked = true;
@@ -444,9 +444,9 @@ studio.run(`
     wcRefreshAmmoShape();
     __rtReport({
       defs: seen.size + Object.keys(ammosDb).length, lost,
-      rofEdited: /RateOfFire = 1500,/.test(edited),
+      rofEdited: /RateOfFire = 1800,/.test(edited),
       uiDetached: /Ui = new UiDef/.test(edited) && /EnableOverload = true/.test(edited) && helperUntouched,
-      revertedRef: /Ui = Common_Weapons_Hardpoint_Ui_FullDisable,/.test(reverted) && /RateOfFire = 1000,/.test(reverted),
+      revertedRef: /Ui = Common_Weapons_Hardpoint_Ui_FullDisable,/.test(reverted) && /RateOfFire = 1200,/.test(reverted),
       shapeDamage, newField: /DragPerSecond = 12.5f,/.test(ammoCs), restoredDamage: activeAmmo.baseDamage,
     });
   })();

@@ -96,10 +96,11 @@ namespace Scripts
 			CheckInflatedBox = false,
 			CheckForAnyWeapon = false,
 		};
-		private LoadingDef Ballistics_Gatlings_Hardpoint_Loading = new LoadingDef 
+		// The Gatlings fire every 2 ticks, so 1800 is the rate written as 1500 before (hub GVK-Settings#909); BarrelSpinRate 1500 keeps the old spin.
+		private LoadingDef Ballistics_Gatlings_Hardpoint_Loading = new LoadingDef
 		{
-			RateOfFire = 1500,
-			BarrelSpinRate = 0,
+			RateOfFire = 1800,
+			BarrelSpinRate = 1500,
 			BarrelsPerShot = 1,
 			TrajectilesPerBarrel = 1,
 			SkipBarrels = 0,
@@ -127,8 +128,8 @@ namespace Scripts
 		// run in WeaponCore's shot-delay mode, which never ends the firing state, so the loop, flash and spin ran on through the pause.
 		private LoadingDef Ballistics_Gatlings_Sentinel_Loading = new LoadingDef
 		{
-			RateOfFire = 1500,
-			BarrelSpinRate = 0,
+			RateOfFire = 1800,
+			BarrelSpinRate = 1500,
 			BarrelsPerShot = 1,
 			TrajectilesPerBarrel = 1,
 			SkipBarrels = 0,
@@ -156,8 +157,8 @@ namespace Scripts
 		// block above. 120 shots, a 3.2 s pause, a near-instant reload: the vanilla 140-round box holds a whole burst.
 		private LoadingDef Ballistics_Gatlings_Sentinel_Loading_Public = new LoadingDef
 		{
-			RateOfFire = 1500,
-			BarrelSpinRate = 0,
+			RateOfFire = 1800,
+			BarrelSpinRate = 1500,
 			BarrelsPerShot = 1,
 			TrajectilesPerBarrel = 1,
 			SkipBarrels = 0,
@@ -1009,7 +1010,7 @@ namespace Scripts
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1000,
+                    RateOfFire = 1200,
                     BarrelSpinRate = 0,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
@@ -1112,7 +1113,7 @@ namespace Scripts
                 Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 1000,
+                    RateOfFire = 1200,
                     BarrelSpinRate = 0,
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,

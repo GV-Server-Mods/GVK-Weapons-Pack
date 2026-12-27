@@ -167,7 +167,7 @@ A block that survives costs the pool $D_{\text{block}} / M$; a block that dies c
 
 #### 5. Sustained Fire Rate & Combat Cycle
 Positioned directly beneath the three hero pillar cards to explain sustained fire rate and duty cycle without repeating redundant cycle formulas in the hero card:
-- **Inlined Loading Rate of Fire**: Evaluates exact `LoadingDef.RateOfFire` values parsed per weapon (e.g. Khopesh Turret at 360 RPM, Thrasher Autocannon at 480 RPM, Thor Heavy Cannon at 120 RPM), preventing inverted DPS readings across similar weapon families.
+- **Inlined Loading Rate of Fire**: Evaluates exact `LoadingDef.RateOfFire` values parsed per weapon (e.g. Khopesh Turret at 360 RPM, Thrasher Autocannon at 514 RPM, Thor Heavy Cannon at 120 RPM), preventing inverted DPS readings across similar weapon families.
 - **Duty Cycle Percentage**: Real-time ratio of firing uptime vs reload downtime.
 - **Consumption Rate**:
   - **Physical Munitions**: Computes exact magazine burn rate ($\text{mags/min}$).

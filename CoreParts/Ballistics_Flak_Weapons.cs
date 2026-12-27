@@ -258,7 +258,7 @@ namespace Scripts
 				Other = Common_Weapons_Hardpoint_Other_NoRestrictionRadius,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 71, // 60 -> 71 with the 10-shell clip: same grid damage per minute at 0.751 damage per shell (hub #845)
+                    RateOfFire = 72, // 60 -> 71 with the 10-shell clip (hub #845); 71 already fired 72 on whole ticks (hub #909)
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 180,
@@ -366,7 +366,7 @@ namespace Scripts
 				Other = Common_Weapons_Hardpoint_Other_NoRestrictionOrLosCheck,
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 71, // 60 -> 71 with the 10-shell clip: same grid damage per minute at 0.751 damage per shell (hub #845)
+                    RateOfFire = 72, // 60 -> 71 with the 10-shell clip (hub #845); 71 already fired 72 on whole ticks (hub #909)
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 180,

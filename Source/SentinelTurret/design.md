@@ -54,7 +54,8 @@ WeaponCore reads the subpart names from the CoreParts entry and does all the mot
    dummy `Sentinelmuzzle_1` at the uppermost barrel's tip, so the dummy does not spin.
 4. Spin `SentinelBarrel`: the barrel cluster, spinning about its own Z (`RotateBarrelAxis` 3, `SpinFree`).
 
-Loading: 1500 rounds a minute. On Kharak, 4 boxes of 30 (120 rounds) and then a 3.2 s reload; Kharak Arsenal's Sentinel
+Loading: 1800 rounds a minute, one round every 2 ticks, with `BarrelSpinRate` 1500 (hub GVK-Settings#909: the 1500 written
+before already fired 1800, since WeaponCore fires on whole ticks, and the spin rate keeps the old barrel spin). On Kharak, 4 boxes of 30 (120 rounds) and then a 3.2 s reload; Kharak Arsenal's Sentinel
 fires 120-shot bursts with a 3.2 s pause from the vanilla 140-round box, so both keep the same rhythm (hub GVK-Settings#864).
 Kharak dropped the bursts because bursts longer than a box run in WeaponCore's shot-delay mode, which never ends the
 firing state: the loop, flash and spin ran on through the pause whenever it fell between reloads (hub GVK-Settings#904).
