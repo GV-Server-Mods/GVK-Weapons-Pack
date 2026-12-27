@@ -148,7 +148,7 @@ const WC_BINDINGS = [
   ['weapon', 'wOffsetX', 'HardPoint.HardWare.Offset', 'vec:x'],
   ['weapon', 'wOffsetY', 'HardPoint.HardWare.Offset', 'vec:y'],
   ['weapon', 'wOffsetZ', 'HardPoint.HardWare.Offset', 'vec:z'],
-  ['weapon', 'wRateOfFire', 'HardPoint.Loading.RateOfFire', 'num', 1000],
+  ['weapon', 'wRateOfFire', 'HardPoint.Loading.RateOfFire', 'num', 1200],
   ['weapon', 'wBarrelsPerShot', 'HardPoint.Loading.BarrelsPerShot', 'num', 1],
   ['weapon', 'wTrajectilesPerBarrel', 'HardPoint.Loading.TrajectilesPerBarrel', 'num', 1],
   ['weapon', 'wSkipBarrels', 'HardPoint.Loading.SkipBarrels', 'num', 0],

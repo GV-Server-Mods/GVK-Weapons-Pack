@@ -3053,7 +3053,7 @@ function populateWeaponWorkbench() {
   wAimLeading.value = activeWeapon.aimLeadingPrediction || 'Advanced';
   wDelayCeaseFire.value = activeWeapon.delayCeaseFire || 0;
 
-  wRateOfFire.value = activeWeapon.rateOfFire || 1000;
+  wRateOfFire.value = activeWeapon.rateOfFire || 1200;
   wBarrelsPerShot.value = activeWeapon.barrelsPerShot || 1;
   wReloadTime.value = activeWeapon.reloadTime || 0;
   wMagsToLoad.value = activeWeapon.magsToLoad || 1;
@@ -5870,12 +5870,15 @@ function runWeaponCoreLinter() {
   const rof = safeInt(wRateOfFire.value, 0);
   if (rof <= 0) {
     criticalErrors.push("RateOfFire must be > 0 (Gun cannot cycle shots).");
+  } else if (rof > 3600) {
+    // WeaponController.cs:372,412: the wait is 0 ticks, and the heat rate divides by it
+    criticalErrors.push(`RateOfFire ${rof} is over 3600 (WeaponCore fires at most once a tick and divides by the 0-tick wait). Write 3600.`);
   } else {
     // WeaponCore waits whole ticks between shots (hub GVK-Settings#909), so only some rates fire as written
     const rc = WcMath.rateOfFireCheck(rof);
     if (!rc.feasible) {
       const fires = Math.round(rc.fires * 10) / 10;
-      const fix = rc.above === null ? `Write ${rc.below}` : `Write ${rc.above}, or ${rc.below} to fire slower`;
+      const fix = `Write ${rc.above}, or ${rc.below} to fire slower`;
       warnings.push(`RateOfFire ${rof} really fires ${fires.toLocaleString()} a minute (a shot every ${rc.ticks > 1 ? rc.ticks + ' ticks' : 'tick'}), so the terminal's rate and DPS are wrong. ${fix}.`);
     }
   }

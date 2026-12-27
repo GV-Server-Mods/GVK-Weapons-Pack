@@ -40,7 +40,8 @@ const gatlingCs = Object.values(src.cs).join('\n');
 const loading = (name) => {
   const m = gatlingCs.match(new RegExp('LoadingDef ' + name + ' = new LoadingDef\\s*\\{([^}]*)\\}'));
   const field = (f) => m && Number((m[1].match(new RegExp('\\b' + f + '\\s*=\\s*(\\d+)')) || [])[1]);
-  return m && { reload: field('ReloadTime'), burst: field('ShotsInBurst'), delay: field('DelayAfterBurst'), mags: field('MagsToLoad') };
+  return m && { rof: field('RateOfFire'), spin: field('BarrelSpinRate'), reload: field('ReloadTime'), burst: field('ShotsInBurst'),
+    delay: field('DelayAfterBurst'), mags: field('MagsToLoad') };
 };
 const kharakLoading = loading('Ballistics_Gatlings_Sentinel_Loading');
 const publicLoading = loading('Ballistics_Gatlings_Sentinel_Loading_Public');
@@ -54,8 +55,9 @@ check('Kharak Arsenal\'s Sentinel block keeps the 120-shot bursts with a 192-tic
 // into a fresh 120: 4 boxes of 140 fired 120, 120, 120, 120, then 200 with no pause (hub GVK-Settings#909)
 const WM = require('../studio/wc_math.js');
 const publicRuns = (() => {
-  const s = WM.simulateFire({ rof: 1800, magSize: 140, mags: publicLoading.mags, reloadTicks: publicLoading.reload,
-    shotsInBurst: publicLoading.burst, delayAfterBurst: publicLoading.delay, barrelSpin: true, trace: 6000 });
+  const s = WM.simulateFire({ rof: publicLoading.rof, magSize: 140, mags: publicLoading.mags, reloadTicks: publicLoading.reload,
+    shotsInBurst: publicLoading.burst, delayAfterBurst: publicLoading.delay, barrelSpin: true, trace: 6000,
+    spinStepTicks: WM.barrelSpinStepTicks({ rof: publicLoading.rof, barrelSpinRate: publicLoading.spin, muzzleCount: 1 }) });
   const runs = []; let n = 1;
   for (let i = 1; i < s.trace.length; i++) { if (s.trace[i] - s.trace[i - 1] >= publicLoading.delay) { runs.push(n); n = 1; } else n++; }
   return runs;
