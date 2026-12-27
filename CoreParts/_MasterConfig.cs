@@ -30,7 +30,6 @@ namespace Scripts
 							LargeBlockArtillery_NPC,
 							SmallBlockAutocannon,
 							AutoCannonTurret,
-							AutoCannonTurretType2,
 							LargeAutoCannonTurret,
 							LargeBlockAssaultCannonTurret,
 							SmallBlockAssaultCannon,
