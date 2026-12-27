@@ -132,6 +132,12 @@ namespace Scripts
                         Color = Color(red: 22, green: 32, blue: 50, alpha: 1),
                         Textures = new[] {"WeaponLaser",},
                     },
+                    OffsetEffect = new OffsetEffectDef
+                    {
+                        MaxOffset = 5,
+                        MinLength = 0.2f,
+                        MaxLength = 5,
+                    },
                 },
                 AdvancedLines = Railgun50mmTrail(start: RailStart),
             },
@@ -410,6 +416,12 @@ namespace Scripts
                         VisualFadeStart = 0,
                         VisualFadeEnd = 0,
                         Textures = new[] {"WeaponLaser",},
+                    },
+                    OffsetEffect = new OffsetEffectDef
+                    {
+                        MaxOffset = 3,
+                        MinLength = 0.2f,
+                        MaxLength = 10,
                     },
                 },
                 AdvancedLines = SoftTrail(start: RailStart, every: 1, flight: 105, fade: 50, color: Color(red: 11, green: 16, blue: 25, alpha: 1), width: 0.25f, back: 17),
