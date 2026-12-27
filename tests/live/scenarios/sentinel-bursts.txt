@@ -21,7 +21,8 @@ wait 1
 set gun/Sentinel shots=0
 until gun/Sentinel shots>=300 within=60
 wait 5
-# Measured 2026-12-12 with the old bursts: both pauses 201 ticks (3.35 s); a 192-tick reload should land the same.
+# Measured 2026-12-12 with the old bursts: both pauses 201 ticks (3.35 s). The 192-tick reload gives 202 (3.37 s):
+# the reload starts the tick after the last shot, then the barrels take 9 ticks to spin up (tick replica).
 expect gun/Sentinel shots=300 shots.runs=120,120,60
 expect gun/Sentinel shots.gap>3.1 shots.gap<3.6
 expect gun/Sentinel item:AmmoMagazine/NATO_25x184mm=0

@@ -58,7 +58,7 @@ Loading: 1800 rounds a minute, one round every 2 ticks, with `BarrelSpinRate` 15
 before already fired 1800, since WeaponCore fires on whole ticks, and the spin rate keeps the old barrel spin).
 Neither Sentinel uses WeaponCore bursts: each fires one load, then reloads. In a reload longer than 60 ticks the barrels
 spin down, and they take 9 ticks to spin up again (`SessionUpdate.cs:950`, `WeaponController.cs:424`).
-- On Kharak: 4 boxes of 30 (120 rounds), then a 192-tick reload, so 201 ticks (3.35 s) pass between bursts
+- On Kharak: 4 boxes of 30 (120 rounds), then a 192-tick reload, so 202 ticks (3.37 s) pass between bursts
   (hub GVK-Settings#904). Bursts longer than a box run in WeaponCore's shot-delay mode, which never ends the firing
   state, so the loop, flash and spin ran on through the pause.
 - Kharak Arsenal: 1 vanilla box of 140 rounds, then a 182-tick reload, so 192 ticks (3.2 s) pass between bursts. Its
