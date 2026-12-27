@@ -57,6 +57,10 @@ WeaponCore reads the subpart names from the CoreParts entry and does all the mot
 Loading: 1800 rounds a minute, one round every 2 ticks, with `BarrelSpinRate` 1500 (hub GVK-Settings#909: the 1500 written
 before already fired 1800, since WeaponCore fires on whole ticks, and the spin rate keeps the old barrel spin). On Kharak, 4 boxes of 30 (120 rounds) and then a 3.2 s reload; Kharak Arsenal's Sentinel
 fires 120-shot bursts with a 3.2 s pause from the vanilla 140-round box, so both keep the same rhythm (hub GVK-Settings#864).
+It loads 6 boxes (840 rounds, 7 whole bursts) with a 4-tick reload that falls inside a pause: a reload resets WeaponCore's
+burst count, so the old 4 boxes (560) ended on 80 rounds that ran straight into a fresh 120, 200 with no pause, every fifth
+burst (hub GVK-Settings#909). Below 6 boxes in its inventory it loads what it has, so a nearly dry Sentinel can still run
+a short burst into a full one.
 Kharak dropped the bursts because bursts longer than a box run in WeaponCore's shot-delay mode, which never ends the
 firing state: the loop, flash and spin ran on through the pause whenever it fell between reloads (hub GVK-Settings#904).
 The export swaps in the public block (`public-changes.psd1` `Members`). `AimingTolerance` 30.

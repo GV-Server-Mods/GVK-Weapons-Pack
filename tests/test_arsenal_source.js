@@ -47,9 +47,21 @@ const publicLoading = loading('Ballistics_Gatlings_Sentinel_Loading_Public');
 check('the Sentinel on Kharak loads 4 boxes, then reloads for 192 ticks, with no bursts (hub GVK-Settings#904)',
   /Loading = Ballistics_Gatlings_Sentinel_Loading,/.test(gatlingCs) && kharakLoading && kharakLoading.reload === 192 && kharakLoading.burst === 0 && kharakLoading.delay === 0 && kharakLoading.mags === 4,
   kharakLoading);
-check('Kharak Arsenal\'s Sentinel block keeps the 120-shot bursts with a 192-tick pause and a 4-tick reload (hub GVK-Settings#864)',
-  publicLoading && publicLoading.burst === 120 && publicLoading.delay === 192 && publicLoading.reload === 4 && publicLoading.mags === 4,
+check('Kharak Arsenal\'s Sentinel block keeps the 120-shot bursts with a 192-tick pause and a 4-tick reload of 6 boxes (hub GVK-Settings#864, #909)',
+  publicLoading && publicLoading.burst === 120 && publicLoading.delay === 192 && publicLoading.reload === 4 && publicLoading.mags === 6,
   publicLoading);
+// A reload resets WeaponCore's burst count (WeaponReload.cs), so a load that isn't whole bursts ran its last part straight
+// into a fresh 120: 4 boxes of 140 fired 120, 120, 120, 120, then 200 with no pause (hub GVK-Settings#909)
+const WM = require('../studio/wc_math.js');
+const publicRuns = (() => {
+  const s = WM.simulateFire({ rof: 1800, magSize: 140, mags: publicLoading.mags, reloadTicks: publicLoading.reload,
+    shotsInBurst: publicLoading.burst, delayAfterBurst: publicLoading.delay, barrelSpin: true, trace: 6000 });
+  const runs = []; let n = 1;
+  for (let i = 1; i < s.trace.length; i++) { if (s.trace[i] - s.trace[i - 1] >= publicLoading.delay) { runs.push(n); n = 1; } else n++; }
+  return runs;
+})();
+check('Kharak Arsenal\'s Sentinel fires every burst as exactly 120 rounds, then pauses 3.2 s (tick replica, 40+ bursts)',
+  publicRuns.length >= 40 && publicRuns.every((r) => r === 120), publicRuns.slice(0, 12).join(' '));
 
 const proto = (b) => (b.components || []).filter((c) => c.name === 'PrototechMachinery').reduce((n, c) => n + c.count, 0);
 const gatlingSbc = src.sbc.cubeBlocks['CubeBlocks_Ballistics_Gatlings.sbc'];

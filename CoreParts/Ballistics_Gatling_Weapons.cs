@@ -174,7 +174,7 @@ namespace Scripts
 			FireFull = false,
 			GiveUpAfter = false,
 			DeterministicSpin = false,
-			MagsToLoad = 4,
+			MagsToLoad = 6, // 840 rounds = 7 whole bursts; 4 boxes (560) left 80, and a reload resets the burst count, so 200 ran on with no pause (hub GVK-Settings#909)
 			SpinFree = true,
 			StayCharged = false,
 			MaxActiveProjectiles = 0,
