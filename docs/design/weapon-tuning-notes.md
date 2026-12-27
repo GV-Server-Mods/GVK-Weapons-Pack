@@ -55,6 +55,17 @@ The Tuukka HE, Longsword MIRV, Griffin HE (all three: block, Straight, handheld)
 
 History (hub GVK-Settings#893, #896): Workshop WeaponCore `0b0b547`/`edc89ad` (2026-12-20) briefly read `MaxLateralThrust` as radians per tick and drew the nose on the thrust, which snapped noses; `4da52ab` (2026-12-21 15:59 UTC) reverted that, and its speed-cap slip (Smart rounds dropped to 1 m/s at top speed, `Projectiles/Projectile.cs:924`) was fixed in the Workshop upload of 2026-12-21 17:30 UTC. `DegreesPerSecLimit` (field 29, new in `4da52ab`) is not used: it turns the nose at a fixed rate apart from the velocity, so the nose can point off the path, and it holds course within about 7.6 degrees of the command.
 
+## Drunk Griffin: one pass
+
+A Drunk Griffin (`Griffin HE`) that misses drops its target and flies on until its range runs out (hub GVK-Settings#953). Straight and handheld Griffins keep chasing. Two approach stages in `Missiles_Missile_OnePass` do it, and neither changes the steering:
+
+1. **On the way in:** ends once the missile is within 200 m of its target and has flown for 1 s.
+2. **The pass:** ends 300 m from the target, or after 2 s for a slow missile circling closer than that. `ForceRetarget` then counts a second target, which is over `MaxTargets = 1`, so WeaponCore clears the target.
+
+`TargetLossDegree` can't do this. WeaponCore turns the angle into a cosine and reads 0 or less as off, so 90 (these missiles) and 100 (Tuukka, Longsword, Harpoon) never trigger. Below 90 it would drop the target of any missile launched sideways or upward, before it had turned onto it.
+
+Known limit: from about 150 m, fewer missiles hit a large target, since a second pass no longer counts. `griffin-drunk-one-pass` and `griffin-launch-away` (setk) test the flight.
+
 ## Shared definitions
 
 - **Rocket turrets and launcher** (`Missiles_Rocket_Weapons.cs`): `ARYXHydraTurret`, `LargeMissileTurret` and `SmallMissileTurret` share `Missiles_Rocket_Targeting`; `LargeMissileLauncher` uses the shared fixed no-targeting definition.
