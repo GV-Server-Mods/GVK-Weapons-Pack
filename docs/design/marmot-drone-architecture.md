@@ -65,5 +65,3 @@ With perfect aim from Strike's circle, about 630 m from the target, 45% of the s
 | Hangar `MaxActiveProjectiles` | 3 | same | Drones in the air per bay. |
 | Hangar `ClosestFirst`, `TopTargets` | true, 0 | same | Always the closest hostile, no random shuffle. |
 | Hangar `TrackTargets`, `AllowNoTargetFiring` | true, true | same | Tracks targets for its drones, and can launch without one. |
-
-`Others_Drone_Gunship` is still in the file, but no weapon uses it.

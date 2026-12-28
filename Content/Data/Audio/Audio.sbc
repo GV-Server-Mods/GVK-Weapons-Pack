@@ -100,35 +100,6 @@
 		<Sound>
 			<Id>
 				<TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-				<SubtypeId>DOK_GunshipExplosion</SubtypeId>
-			</Id>
-			<Category>WEP_EXPL</Category>
-			<MaxDistance>3000</MaxDistance>
-			<PitchVariation>200</PitchVariation>
-			<PreventSynchronization>5</PreventSynchronization>
-			<DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
-			<DynamicMusicAmount>3</DynamicMusicAmount>
-			<SoundLimit>15</SoundLimit>
-			<Volume>2</Volume>
-			<Loopable>false</Loopable>
-			<Waves>
-				<Wave Type="D3">
-					<Start>Audio\DOK\sfx_expl_bomber_01.xwm</Start>
-				</Wave>
-				<Wave Type="D3">
-					<Start>Audio\DOK\sfx_expl_bomber_02.xwm</Start>
-				</Wave>
-				<Wave Type="D3">
-					<Start>Audio\DOK\sfx_expl_bomber_03.xwm</Start>
-				</Wave>
-				<Wave Type="D3">
-					<Start>Audio\DOK\sfx_expl_bomber_04.xwm</Start>
-				</Wave>
-			</Waves>
-		</Sound>
-		<Sound>
-			<Id>
-				<TypeId>MyObjectBuilder_AudioDefinition</TypeId>
 				<SubtypeId>DOK_MarmotDroneFire</SubtypeId>
 			</Id>
 			<Category>SHOT</Category>
