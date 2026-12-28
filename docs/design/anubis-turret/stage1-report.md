@@ -55,4 +55,4 @@ LODs, collision, build stages, mount points, the icon, the export (with decal sn
 
 ## Before merging
 
-The branch carries about 1.2 GB of work renders committed before the owner's 2026-12-14 rule on design files; they are now deleted from the branch, and a squash merge keeps them out of `main`'s history. `build-log.md` is the turn-by-turn log; it moves to the reference folder when the task closes.
+The branch carries about 1.2 GB of work renders committed before the owner's 2026-12-14 rule on design files; they are now deleted from the branch, and a squash merge keeps them out of `main`'s history.
