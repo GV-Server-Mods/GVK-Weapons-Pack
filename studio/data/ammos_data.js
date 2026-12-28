@@ -6876,7 +6876,7 @@ const BUNDLED_AMMOS_DATA = {
       "enable": true,
       "ammoRound": "AutocannonClip_Drone",
       "fragments": 1,
-      "degrees": 0.3,
+      "degrees": 1,
       "reverse": false,
       "dropVelocity": false,
       "ignoreArming": true,
@@ -6894,7 +6894,7 @@ const BUNDLED_AMMOS_DATA = {
         "pointAtTarget": true,
         "pointType": "Lead",
         "directAimCone": 180,
-        "groupSize": 25,
+        "groupSize": 20,
         "groupDelay": 171
       }
     },
@@ -7042,7 +7042,7 @@ const BUNDLED_AMMOS_DATA = {
       "enable": true,
       "ammoRound": "AutocannonClip_Drone",
       "fragments": 1,
-      "degrees": 0.3,
+      "degrees": 1,
       "reverse": false,
       "dropVelocity": false,
       "ignoreArming": true,
@@ -7060,7 +7060,7 @@ const BUNDLED_AMMOS_DATA = {
         "pointAtTarget": true,
         "pointType": "Lead",
         "directAimCone": 180,
-        "groupSize": 25,
+        "groupSize": 20,
         "groupDelay": 111
       }
     },

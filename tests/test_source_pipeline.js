@@ -163,10 +163,9 @@ check('Khopesh inlined hardware: rotateRate === 0.025', bKhopesh && bKhopesh.rot
 
 const bThrasher = built.weapons.find((w) => w.subtypeId === 'ARYXHeavyFlakTurret');
 check('Thrasher rateOfFire === 514', bThrasher && bThrasher.rateOfFire === 514, bThrasher && bThrasher.rateOfFire);
-const droneSpread = ['Others_Drone_Offense_Advanced', 'Others_Drone_Defense_Main'].map((k) => built.ammos[k].fragment.degrees);
 // WeaponCore halves Fragment.Degrees but not DeviateShotAngle
-const bSentinel = built.weapons.find((w) => w.subtypeId === 'KharakArsenal_SentinelTurret');
-check('Marmot shots spread as wide as the Sentinel\'s', bSentinel && droneSpread.every((d) => d / 2 === bSentinel.deviateShotAngle), droneSpread);
+const droneSpread = ['Others_Drone_Offense_Advanced', 'Others_Drone_Defense_Main'].map((k) => built.ammos[k].fragment.degrees / 2);
+check('Marmot shots go up to 0.5 degrees off aim, both modes', droneSpread.every((d) => d === 0.5), droneSpread);
 
 // WeaponCore never re-mixes a travel sound in flight, so the drones' engine must fade out by itself
 const audio = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'Audio', 'Audio.sbc'), 'utf8');

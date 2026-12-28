@@ -87,7 +87,7 @@ namespace Scripts
 			{
 				AmmoRound = "AutocannonClip_Drone",
 				Fragments = 1,
-				Degrees = 0.3f, // the gatlings' spread: WeaponCore halves this one, not DeviateShotAngle
+				Degrees = 1f, // up to 0.5 degrees off aim: WeaponCore halves this one
 				Reverse = false,
 				DropVelocity = false,
 				Offset = 1.645f, // the muzzle
@@ -106,7 +106,7 @@ namespace Scripts
 					PointAtTarget = true,
 					PointType = Lead,
 					DirectAimCone = 180f,
-					GroupSize = 25,
+					GroupSize = 20,
 					GroupDelay = 171,
 				},
 			},
@@ -187,7 +187,7 @@ namespace Scripts
 
 						Start1Value = 1,
 						Start2Value = 0,
-						End1Value = 625,
+						End1Value = 640, // whole bursts, or it dives in the middle of one
 						End2Value = 3500,
 						End3Value = 720,
 						End4Value = 0,
@@ -373,7 +373,7 @@ namespace Scripts
 			{
 				AmmoRound = "AutocannonClip_Drone",
 				Fragments = 1,
-				Degrees = 0.3f, // the gatlings' spread: WeaponCore halves this one, not DeviateShotAngle
+				Degrees = 1f, // up to 0.5 degrees off aim: WeaponCore halves this one
 				Reverse = false,
 				DropVelocity = false,
 				Offset = 1.645f, // the muzzle
@@ -392,7 +392,7 @@ namespace Scripts
 					PointAtTarget = true,
 					PointType = Lead,
 					DirectAimCone = 180f,
-					GroupSize = 25,
+					GroupSize = 20,
 					GroupDelay = 111,
 				},
 			},

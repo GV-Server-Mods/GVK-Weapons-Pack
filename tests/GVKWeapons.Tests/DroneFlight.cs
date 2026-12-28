@@ -29,6 +29,19 @@ namespace GVKWeapons.Tests
         }
 
         [Fact]
+        public void An_Offense_drone_dives_after_whole_bursts_with_time_to_spare()
+        {
+            var drone = Defs.Ammo("Offense Marmot V2");
+            var gun = drone.Fragment.TimedSpawns;
+            var circle = drone.Trajectory.Approaches[0];
+            Assert.Equal("RelativeSpawns", circle.EndCondition1.ToString());
+            Assert.Equal(0, circle.End1Value % gun.GroupSize);
+            Assert.InRange(circle.End1Value, 1, gun.MaxSpawns);
+            var burst = (gun.GroupSize - 1) * (gun.Interval + 1) + gun.GroupDelay;
+            Assert.InRange(circle.End1Value / gun.GroupSize * burst, 1, drone.Trajectory.MaxLifeTime * 0.75);
+        }
+
+        [Fact]
         public void The_dive_is_plain_flight_at_the_target()
         {
             var dive = Defs.Ammo("Offense Marmot V2").Trajectory.Approaches.Last();
