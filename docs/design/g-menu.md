@@ -4,7 +4,7 @@ covers:
   - Content/Data/BlockVariantGroups.sbc
   - Content/Data/BlockCategories.sbc
   - Content/Data/BlockPositions.sbc
-checked: 2026-12-21
+checked: 2026-12-28
 ---
 
 # G menu layout
