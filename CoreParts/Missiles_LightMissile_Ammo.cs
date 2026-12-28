@@ -106,7 +106,7 @@ namespace Scripts
             Trajectory = new TrajectoryDef 
 			{
                 Guidance = Smart,
-                TargetLossDegree = 90f,
+                TargetLossDegree = 90f, // never triggers: WeaponCore reads 90 or more as off
                 TargetLossTime = 30,
                 MaxLifeTime = 1200,
                 AccelPerSec = 300f,
@@ -143,6 +143,7 @@ namespace Scripts
                     NoTargetApproach = false,
                     AltNavigation = true,
                 },
+                Approaches = Missiles_Missile_OnePass,
             },
             AmmoGraphics = new GraphicDef 
 			{
@@ -290,9 +291,54 @@ namespace Scripts
                 missile.Trajectory.Smarts.OffsetRatio = 0f;
                 missile.Trajectory.Smarts.OffsetTime = 0;
                 missile.Trajectory.Smarts.OffsetMinRange = 0;
+                missile.Trajectory.Approaches = null; // Straight keeps chasing after a miss
                 return missile;
             }
         }
+
+        // The Drunk Griffin gets one pass, then drops its target and flies on (hub GVK-Settings#953). Neither stage changes the steering.
+        private ApproachDef[] Missiles_Missile_OnePass => new[]
+        {
+            new ApproachDef // on the way in: never starts, ends near the target
+            {
+                Operators = StartOr_EndAnd,
+                StartCondition1 = Ignore, // with "or", Ignore is never true
+                StartCondition2 = Ignore,
+                EndCondition1 = DistanceFromTarget,
+                End1Value = 200,
+                EndCondition2 = Lifetime, // a launch away from a close target gets time to turn round
+                End2Value = 60,
+                RestartCondition = MoveToNext,
+                EndEvent = DoNothing,
+                PositionB = Target,
+                PositionC = Target,
+                Elevation = Nothing,
+                AdjustPositionB = true,
+                AdjustPositionC = true,
+                AccelMulti = 1,
+                SpeedCapMulti = 1,
+            },
+            new ApproachDef // the pass: homes as usual until it has missed
+            {
+                Operators = StartEnd_Or,
+                StartCondition1 = Spawn,
+                StartCondition2 = Ignore,
+                EndCondition1 = DistanceToTarget,
+                End1Value = 300,
+                EndCondition2 = RelativeLifetime, // a slow missile can circle inside 300 m
+                End2Value = 120,
+                RestartCondition = Wait,
+                StartEvent = DoNothing,
+                EndEvent = ForceRetarget, // MaxTargets 1: the second pick drops the target instead
+                PositionB = Target,
+                PositionC = Target,
+                Elevation = Nothing,
+                AdjustPositionB = true,
+                AdjustPositionC = true,
+                AccelMulti = 1,
+                SpeedCapMulti = 1,
+            },
+        };
 
         /*private AmmoDef Missiles_Missile_NPC
         {
