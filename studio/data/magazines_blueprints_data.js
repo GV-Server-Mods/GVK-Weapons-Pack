@@ -1050,9 +1050,9 @@ const MAGAZINES_BLUEPRINTS_DATA = [
   {
     "subtypeId": "Others_Drone_Falcon",
     "blueprintSubtype": "015_Others_Drone_Falcon",
-    "displayName": "*Drone* Falcon Gunship",
+    "displayName": "*Drone* Marmot Gunship",
     "category": "Missiles, Rockets & Torpedoes",
-    "icon": "Textures\\GUI\\Icons\\ammo\\AWE_Drone_Falcon.dds",
+    "icon": "Textures\\GUI\\Icons\\ammo\\AWE_Drone_Marmot.dds",
     "localIcon": "icons/ammo_Others_Drone_Falcon.png",
     "capacity": 1,
     "volume": 1150,
@@ -1120,8 +1120,8 @@ const MAGAZINES_BLUEPRINTS_DATA = [
         "subtypeId": "Gold"
       }
     ],
-    "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>Others_Drone_Falcon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Drone* Falcon Gunship</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\AWE_Drone_Falcon.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>1</X>\n\t\t\t\t<Y>2</Y>\n\t\t\t\t<Z>0.5</Z>\n\t\t\t</Size>\n\t\t\t<Mass>1730</Mass>\n\t\t\t<Volume>1150</Volume>\n\t\t\t<Model>Models\\AWE_Ammo\\ARYX_SidekickDroneItem.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"Blank_Falcon\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
-    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>015_Others_Drone_Falcon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Drone* Falcon Gunship x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\AWE_Drone_Falcon.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"266.8\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"95.8\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"957.5\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"2.4\" TypeId=\"Ingot\" SubtypeId=\"Platinum\"/>\n\t\t\t\t<Item Amount=\"95.8\" TypeId=\"Ingot\" SubtypeId=\"Silicon\"/>\n\t\t\t\t<Item Amount=\"7.2\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>268</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Others_Drone_Falcon\"/>\n\t\t</Blueprint>"
+    "sbcXml": "<AmmoMagazine>\n\t\t\t<Id>\n\t\t\t\t<TypeId>AmmoMagazine</TypeId>\n\t\t\t\t<SubtypeId>Others_Drone_Falcon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Drone* Marmot Gunship</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\AWE_Drone_Marmot.dds</Icon>\n\t\t\t<Size>\n\t\t\t\t<X>1</X>\n\t\t\t\t<Y>2</Y>\n\t\t\t\t<Z>0.5</Z>\n\t\t\t</Size>\n\t\t\t<Mass>1730</Mass>\n\t\t\t<Volume>1150</Volume>\n\t\t\t<Model>Models\\GVK_MarmotDrone\\GVK_MarmotDrone_Boxed.mwm</Model>\n\t\t\t<PhysicalMaterial>Ammo</PhysicalMaterial>\n\t\t\t<Capacity>1</Capacity>\n\t\t\t<AmmoDefinitionId Subtype=\"Blank_Marmot\"/>\n\t\t\t<MinimalPricePerUnit>1</MinimalPricePerUnit>\n\t\t\t<CanPlayerOrder>true</CanPlayerOrder>\n\t\t\t<Health>99999999</Health>\n\t\t\t<DepositAllEnabled>true</DepositAllEnabled>\n\t\t</AmmoMagazine>",
+    "bpXml": "<Blueprint>\n\t\t\t<Id>\n\t\t\t\t<TypeId>BlueprintDefinition</TypeId>\n\t\t\t\t<SubtypeId>015_Others_Drone_Falcon</SubtypeId>\n\t\t\t</Id>\n\t\t\t<DisplayName>*Drone* Marmot Gunship x1</DisplayName>\n\t\t\t<Icon>Textures\\GUI\\Icons\\ammo\\AWE_Drone_Marmot.dds</Icon>\n\t\t\t<Prerequisites>\n\t\t\t\t<Item Amount=\"266.8\" TypeId=\"Ingot\" SubtypeId=\"GVK_RUs\"/>\n\t\t\t\t<Item Amount=\"95.8\" TypeId=\"Ingot\" SubtypeId=\"Magnesium\"/>\n\t\t\t\t<Item Amount=\"957.5\" TypeId=\"Ingot\" SubtypeId=\"Iron\"/>\n\t\t\t\t<Item Amount=\"2.4\" TypeId=\"Ingot\" SubtypeId=\"Platinum\"/>\n\t\t\t\t<Item Amount=\"95.8\" TypeId=\"Ingot\" SubtypeId=\"Silicon\"/>\n\t\t\t\t<Item Amount=\"7.2\" TypeId=\"Ingot\" SubtypeId=\"Gold\"/>\n\t\t\t</Prerequisites>\n\t\t\t<BaseProductionTimeInSeconds>268</BaseProductionTimeInSeconds>\n\t\t\t<Result Amount=\"1\" TypeId=\"AmmoMagazine\" SubtypeId=\"Others_Drone_Falcon\"/>\n\t\t</Blueprint>"
   },
   {
     "subtypeId": "FlareClip",

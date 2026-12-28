@@ -408,8 +408,8 @@
 				<TypeId>AmmoMagazine</TypeId>
 				<SubtypeId>Others_Drone_Falcon</SubtypeId>
 			</Id>
-			<DisplayName>*Drone* Falcon Gunship</DisplayName>
-			<Icon>Textures\GUI\Icons\ammo\AWE_Drone_Falcon.dds</Icon>
+			<DisplayName>*Drone* Marmot Gunship</DisplayName>
+			<Icon>Textures\GUI\Icons\ammo\AWE_Drone_Marmot.dds</Icon>
 			<Size>
 				<X>1</X>
 				<Y>2</Y>
@@ -417,10 +417,10 @@
 			</Size>
 			<Mass>1730</Mass>
 			<Volume>1150</Volume>
-			<Model>Models\AWE_Ammo\ARYX_SidekickDroneItem.mwm</Model>
+			<Model>Models\GVK_MarmotDrone\GVK_MarmotDrone_Boxed.mwm</Model>
 			<PhysicalMaterial>Ammo</PhysicalMaterial>
 			<Capacity>1</Capacity>
-			<AmmoDefinitionId Subtype="Blank_Falcon"/>
+			<AmmoDefinitionId Subtype="Blank_Marmot"/>
 			<MinimalPricePerUnit>1</MinimalPricePerUnit>
 			<CanPlayerOrder>true</CanPlayerOrder>
 			<Health>99999999</Health>

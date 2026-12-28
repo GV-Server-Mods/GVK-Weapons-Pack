@@ -24,7 +24,7 @@ The weapons of the **GV: Deserts of Kharak (GVK)** server: custom WeaponCore bal
 | A WeaponCore server override | the server's WeaponCore config, not this repo (GVK sets none on other mods' weapons) |
 
 ## For other modders
-Read these design docs in `docs/design/`: why standard approach settings failed for drone orbits and what worked ([drone orbit terrain following](docs/design/drone-orbit-terrain-following.md)); how a two-mode combat drone is built ([Falcon architecture](docs/design/falcon-drone-architecture.md)); and the WeaponCore ModAPI quirks found along the way ([WeaponCore quirks](docs/design/weaponcore-quirks.md)). The Studio's source pipeline (`studio/source_pipeline.js`) is a working example of parsing WeaponCore definitions outside the game.
+Read these design docs in `docs/design/`: why standard approach settings failed for drone orbits and what worked ([drone orbit terrain following](docs/design/drone-orbit-terrain-following.md)); how a two-mode combat drone is built ([Marmot architecture](docs/design/marmot-drone-architecture.md)); and the WeaponCore ModAPI quirks found along the way ([WeaponCore quirks](docs/design/weaponcore-quirks.md)). The Studio's source pipeline (`studio/source_pipeline.js`) is a working example of parsing WeaponCore definitions outside the game.
 
 ## Folder map
 | Path | What is in it |

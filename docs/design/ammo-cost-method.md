@@ -36,7 +36,7 @@ Where they differ, and which wins:
 | Topic | Workbook | Studio | Method |
 |---|---|---|---|
 | Damage per round | Its own simple model (base + detonation, fragments × count) from typed-in values | Parsed from CoreParts: area damage on a solid hull, TimedSpawns drones, anti-missile blasts not counted | **Studio**: it reads the definitions the server runs, and the workbook's typed values have gone stale (5.56 mm, Longsword) |
-| Hit chance (`ChanceToHit`) | Weights each round's own damage and its fragments' damage | Dropped in the 2026-09-30 port with no recorded reason | **Workbook**: restored in the Studio as Hit Chance and Fragment Hit Chance. The live Hydra, Griffin, flak and Falcon blueprints match only with it |
+| Hit chance (`ChanceToHit`) | Weights each round's own damage and its fragments' damage | Dropped in the 2026-09-30 port with no recorded reason | **Workbook**: restored in the Studio as Hit Chance and Fragment Hit Chance. The live Hydra, Griffin, flak and Marmot blueprints match only with it |
 | Volume, mass, craft time | Volume = damage ÷ a typed damage density; craft time = ROUND(volume^0.75) | Baseline curves on damage × a per-magazine multiplier seeded from the SBC | **Studio**: the 2026-09-30 rework replaced the densities and the craft-time override on purpose (Weapon Studio design document, Workspace 3). The workbook formula matches 6 of 15 live craft times; the Studio matches all 15 |
 
 ## Inputs
@@ -60,7 +60,7 @@ Excel rounding throughout: `ROUND` rounds half away from zero, and a negative di
 
 1. **Priced Damage** (per magazine) = (own damage × Hit Chance + fragment damage × Fragment Hit Chance) × rounds per magazine.
    - Own damage is the round's direct plus area damage on a large-grid hull; fragment damage counts every fragment hitting. An area blast that only harms missiles (1 hp or less per block, with a `HealthHitModifier`) counts 0.
-   - Hit Chance: Hydra and Griffin 0.75, because point defence can stop them. Fragment Hit Chance: flak shrapnel 0.25, Falcon guns 0.5. Everything else is 1.
+   - Hit Chance: Hydra and Griffin 0.75, because point defence can stop them. Fragment Hit Chance: flak shrapnel 0.25, Marmot guns 0.5. Everything else is 1.
 2. **Baseline price** = 1,500 SC × Priced Damage ÷ 3,000 × (0.75 if hybrid).
 3. **Server Price** = Baseline price × Price Tier, rounded to two significant figures: `ROUND(x, 2 − (1 + INT(LOG10(x))))`.
 4. **Recipe Budget** = Baseline price × Price Tier × 3, rounded at the same place as the Server Price (the second significant figure of the price, not of the budget). The server's assembler efficiency cuts ingot use to a third, so the recipe is inflated to cancel it; players still pay the Server Price.
@@ -83,7 +83,7 @@ One per ammo family, as the Studio computes them. Each matches its live blueprin
 
 **Missile with a Hit Chance: Griffin HE.** Own damage 12,001 (1 direct + 12,000 blast) × 0.75 = 9,000.75. Baseline price 4,500.4; × 1.25 = 5,625.5, so the Server Price is 5,600 SC; the budget 16,876.4 rounds at the hundreds to 16,900 SC. Mg 8.3, Fe 83, Pt 0.2, Si 8.3, Au 0.6. Assembly 22.5 s × 1.5099 = 34 s.
 
-**Fragments with a Fragment Hit Chance: Falcon Gunship drone.** Own damage 20,001 + fragment damage 650,000 × 0.5 = 345,001. Baseline price 172,500.5; × 1.5 = 258,750.75, so the Server Price is 260,000 SC and the budget 780,000 SC. RUs 266.8 (585,076 SC); ingots on 194,924 SC: Mg 95.8, Fe 957.5, Pt 2.4, Si 95.8, Au 7.2. Assembly 139.4 s × 1.9224 = 268 s.
+**Fragments with a Fragment Hit Chance: Marmot Gunship drone.** Own damage 20,001 + fragment damage 650,000 × 0.5 = 345,001. Baseline price 172,500.5; × 1.5 = 258,750.75, so the Server Price is 260,000 SC and the budget 780,000 SC. RUs 266.8 (585,076 SC); ingots on 194,924 SC: Mg 95.8, Fe 957.5, Pt 2.4, Si 95.8, Au 7.2. Assembly 139.4 s × 1.9224 = 268 s.
 
 ## Where the live blueprints differ
 
@@ -99,7 +99,7 @@ The flak shell is priced on Impact Flak. Clip option C3 (PR GVK-Weapons-Pack #67
 
 The owner settled the five questions on hub GVK-Settings#852 and the flak clip on hub GVK-Settings#845 (2026-12-06):
 
-1. **Hit chances**: kept (Hydra and Griffin 0.75, flak shrapnel 0.25, Falcon guns 0.5). The live blueprints were priced with them; the Studio port had dropped them.
+1. **Hit chances**: kept (Hydra and Griffin 0.75, flak shrapnel 0.25, Marmot guns 0.5). The live blueprints were priced with them; the Studio port had dropped them.
 2. **Which flak mode prices the shell**: Impact. Both modes fire the same shell, so it has one price, and Curation sets the shell's Reference Ammo to `Ballistics_Flak_HE` (`referenceAmmo`). The workbook had priced it on Proximity, counting that shell's own 1,000 damage, which deals nothing to grids. The clip is option C3 (grid damage per shell × 0.751), merged in PR GVK-Weapons-Pack #67.
 3. **The MAC's Price Tier**: 1.0. The blueprint, exported at 1.1 (about 827,000 SC), is repriced to 750,000 SC.
 4. **RUs**: "Relic ammos cost should be 75% RU and 25% remaining components by SC or dollar value." The workbook counted RUs at the CU value (21,929.4), ten times the RU value they are costed at, so they made up only about 7.5% of a relic recipe. The method now counts them at the RU value, and every relic blueprint is repriced to it.

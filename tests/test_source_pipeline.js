@@ -163,6 +163,19 @@ check('Khopesh inlined hardware: rotateRate === 0.025', bKhopesh && bKhopesh.rot
 
 const bThrasher = built.weapons.find((w) => w.subtypeId === 'ARYXHeavyFlakTurret');
 check('Thrasher rateOfFire === 514', bThrasher && bThrasher.rateOfFire === 514, bThrasher && bThrasher.rateOfFire);
+// WeaponCore halves Fragment.Degrees but not DeviateShotAngle
+const droneSpread = ['Others_Drone_Offense_Advanced', 'Others_Drone_Defense_Main'].map((k) => built.ammos[k].fragment.degrees / 2);
+check('Marmot shots go up to 0.5 degrees off aim, both modes', droneSpread.every((d) => d === 0.5), droneSpread);
+
+// WeaponCore never re-mixes a travel sound in flight, so the drones' engine must fade out by itself
+const audio = fs.readFileSync(path.join(__dirname, '..', 'Content', 'Data', 'Audio', 'Audio.sbc'), 'utf8');
+for (const k of ['Others_Drone_Offense_Advanced', 'Others_Drone_Defense_Main']) {
+  const cue = (audio.match(/<Sound>[\s\S]*?<\/Sound>/g) || []).find((s) => s.includes(`<SubtypeId>${built.ammos[k].audio.travelSound}</SubtypeId>`)) || '';
+  const loop = (cue.match(/<Loop>(.*?)<\/Loop>/) || [])[1];
+  check(`${k}: the engine fades out to 2 km on one loop`,
+    /<MaxDistance>2000</.test(cue) && /<VolumeCurve>Poly2</.test(cue) && !cue.includes('DistantSound')
+      && !!loop && fs.existsSync(path.join(__dirname, '..', 'Content', loop.replace(/\\/g, '/'))), cue);
+}
 
 // HardwareDef.CriticalReaction.Enable (WC warhead flag) -> weapon.criticalReaction
 const detSubs = built.weapons.filter((w) => w.criticalReaction).map((w) => w.subtypeId).sort();

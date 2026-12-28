@@ -135,7 +135,7 @@ $$\text{Total Lifetime Damage} = \text{BaseDamage} + \text{AreaOfDamage} + \sum_
     $$\text{LoiterDPS} = \frac{\text{TotalLifetimeDamage}}{\Delta T_{\text{delivery}}}$$
     $$\text{MaxConcurrent} = \min\left(\text{MagsToLoad}, \max\left(1.0, \frac{\Delta T_{\text{delivery}}}{\text{CycleSec}}\right)\right)$$
     $$\text{Sustained DPS} = \text{LoiterDPS} \times \text{MaxConcurrent}$$
-  - Guarantees the **MAC Gun** ($2,000,001\text{ Alpha}$) remains the server's undisputed top Alpha weapon, while loitering summons (e.g. Falcon Drone at $45,001\text{ Alpha}$, $26,447\text{ DPS}$) scale realistically.
+  - Guarantees the **MAC Gun** ($2,000,001\text{ Alpha}$) remains the server's undisputed top Alpha weapon, while loitering summons (e.g. Marmot Drone at $45,001\text{ Alpha}$, $26,447\text{ DPS}$) scale realistically.
 
 #### 4. Target Damage & Multiplier Matrix (`.target-matrix-card`)
 Renders authentic weapon-to-target lethality across 4 key combat target profiles:
@@ -290,7 +290,7 @@ Every output starts from a baseline curve that scales with the magazine's damage
 - The Size/Mass/Craft multipliers in the Curation (`data/curation.js`) were seeded from the Shipped SBC, so the Shipped levers reproduce every tracked magazine's current volume, mass and craft time exactly. Because they're stored, a damage change moves all four outputs along the curves while each magazine keeps its character. A magazine without stored multipliers reads them back from its SBC values.
 - This replaces the sheet's Damage Density, Ammo Density, the Volume Buff and the craft-time override. The size reduction from commit `351d2af` and Plasma's hand-set 72 s are now just those magazines' Size × and Craft × values.
 - **Two-way levers**: Volume, Mass, Craft Time and Server Price each show `× multiplier → target`. Typing a target solves the multiplier (4 decimals) from the curve value; leaving the field shows the value the rounding lands on. The Server Price **Price Tier** dropdown (Standard 1.0, AP 1.1, Railgun 1.2, Missiles 1.25, MIRV 1.5, Custom) sets the multiplier.
-- "dmg" in these curves is the magazine's **Priced Damage**: each round's own damage × **Hit Chance** plus its fragment damage × **Fragment Hit Chance** (the sheet's ChanceToHit; Curation sets Hydra and Griffin 0.75, flak shrapnel 0.25, Falcon guns 0.5, everything else 1). The full pricing method, with worked examples and where the live blueprints differ from it, is in [design/ammo-cost-method.md](design/ammo-cost-method.md).
+- "dmg" in these curves is the magazine's **Priced Damage**: each round's own damage × **Hit Chance** plus its fragment damage × **Fragment Hit Chance** (the sheet's ChanceToHit; Curation sets Hydra and Griffin 0.75, flak shrapnel 0.25, Marmot guns 0.5, everything else 1). The full pricing method, with worked examples and where the live blueprints differ from it, is in [design/ammo-cost-method.md](design/ammo-cost-method.md).
 - **Damage Basis** card: Reference Ammo (which AmmoDef supplies the damage per round; its default is Curation's `referenceAmmo`, which prices the flak shell on Impact Flak), Hit Chance and Fragment Hit Chance levers, `dmg/hit × capacity = dmg/mag` (hover for base / area / fragment parts), the ratio to the Baseline Magazine and the three curve values at that ratio. **✎ Edit damage in Workbench** opens a player weapon firing that AmmoDef with BaseDamage in view; the Baseline Magazine and curve settings link into the Balance Matrix.
 - Other levers:
   - **Hybrid Round**: defaults to the WC `HybridRound` value.

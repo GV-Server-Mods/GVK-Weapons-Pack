@@ -129,7 +129,7 @@
 		<Sound>
 			<Id>
 				<TypeId>MyObjectBuilder_AudioDefinition</TypeId>
-				<SubtypeId>DOK_FalconDroneFire</SubtypeId>
+				<SubtypeId>DOK_MarmotDroneFire</SubtypeId>
 			</Id>
 			<Category>SHOT</Category>
 			<MaxDistance>1000</MaxDistance>
@@ -1912,6 +1912,30 @@
 			<DistantSounds>
 				<DistantSound DistanceCrossfade="10" Distance="200" Sound="MXA_Archer_Travel_Distant"/>
 			</DistantSounds>
+			<Waves>
+				<Wave Type="D3">
+					<Loop>Audio\MXA\ArcherMissile_Travel.wav</Loop>
+				</Wave>
+			</Waves>
+		</Sound>
+		<!-- The Marmot's engine: MXA_Archer_Travel's loop fading over 2 km. No DistantSounds: WeaponCore only picks near or far when the sound starts. -->
+		<Sound>
+			<Id>
+				<TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+				<SubtypeId>MD_MarmotEngine</SubtypeId>
+			</Id>
+			<Category>SHOT</Category>
+			<Loopable>true</Loopable>
+			<MaxDistance>2000</MaxDistance>
+			<VolumeCurve>Poly2</VolumeCurve>
+			<VolumeVariation>0.05</VolumeVariation>
+			<Pitch>1</Pitch>
+			<PitchVariation>2</PitchVariation>
+			<PreventSynchronization>30</PreventSynchronization>
+			<SoundLimit>6</SoundLimit>
+			<DynamicMusicCategory>HeavyFight</DynamicMusicCategory>
+			<DynamicMusicAmount>3</DynamicMusicAmount>
+			<Volume>0.5</Volume>
 			<Waves>
 				<Wave Type="D3">
 					<Loop>Audio\MXA\ArcherMissile_Travel.wav</Loop>

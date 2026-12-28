@@ -259,8 +259,8 @@
 				<TypeId>BlueprintDefinition</TypeId>
 				<SubtypeId>015_Others_Drone_Falcon</SubtypeId>
 			</Id>
-			<DisplayName>*Drone* Falcon Gunship x1</DisplayName>
-			<Icon>Textures\GUI\Icons\ammo\AWE_Drone_Falcon.dds</Icon>
+			<DisplayName>*Drone* Marmot Gunship x1</DisplayName>
+			<Icon>Textures\GUI\Icons\ammo\AWE_Drone_Marmot.dds</Icon>
 			<Prerequisites>
 				<Item Amount="266.8" TypeId="Ingot" SubtypeId="GVK_RUs"/>
 				<Item Amount="95.8" TypeId="Ingot" SubtypeId="Magnesium"/>

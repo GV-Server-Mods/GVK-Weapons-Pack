@@ -46,7 +46,7 @@ namespace Scripts
                     "muzzle_projectile_3",
                 },
                 Ejector = "",
-                Scope = "muzzle_projectile_1",
+                Scope = "scope",
             },
             Targeting = new TargetingDef
             {
@@ -69,7 +69,7 @@ namespace Scripts
             HardPoint = new HardPointDef
             {
                 PartName = "Drone Hangar",
-                DeviateShotAngle = 1f,
+                DeviateShotAngle = 0f,
                 AimingTolerance = 180f,
                 AimLeadingPrediction = Off,
                 DelayCeaseFire = 30,
@@ -103,20 +103,21 @@ namespace Scripts
                 },
                 Loading = new LoadingDef
                 {
-                    RateOfFire = 30,
+                    RateOfFire = 60, // a shot may take no longer than DelayUntilFire, or the slid-out drone vanishes before the flying one is there
                     BarrelsPerShot = 1,
                     TrajectilesPerBarrel = 1,
                     ReloadTime = 600,
                     MagsToLoad = 3,
-                    DelayUntilFire = 0,
-                    FireFull = false,
-                    GiveUpAfter = true,
+                    DelayUntilFire = 72, // the slide out, BurrowLaunchTicks
+                    ShotsInBurst = 1,
+                    FireFull = true,
+                    GiveUpAfter = false,
                     MaxActiveProjectiles = 3,
                 },
                 Audio = new HardPointAudioDef
                 {
                     PreFiringSound = "",
-                    FiringSound = "DOK_FalconDroneFire",
+                    FiringSound = "DOK_MarmotDroneFire",
                     FiringSoundPerShot = true,
                     ReloadSound = "",
                     NoAmmoSound = "",
@@ -129,7 +130,7 @@ namespace Scripts
 			{
 				Others_Drone_Offense_Advanced,
 				Others_Drone_Defense_Main,
-				Others_Drone_Gunship,
+				AutocannonClip_Drone,
             },
             Animations = AryxSmallHangarAnimations,
         };
