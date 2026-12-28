@@ -26,27 +26,11 @@ The tracers of the 25 mm gatling round (`NATO_25x184mm`, `CoreParts/Ballistics_G
 | 30 mm | 1 | one per shown round within 800 m: sparks and a light |
 | Handguns | 1 | one per round within 200 m: sparks only |
 
-**Emitter places.** The game has 1,024 (`MyGPUEmitters.MAX_LIVE_EMITTERS`), one per part of each effect. They decide which effects show, not the frame rate. A one-shot effect holds its places for `DurationMin` plus each part's particle `Life`, so a long duration wastes them: `DurationMin` only has to cover the longest `Life var` and any light fade, and 0 would never end. One 25 mm gatling with every shown round hitting holds about 53 (35 hit effects, 13 in-flight sparks, 5 muzzle flash), so 19 fit; with the hits at 3 s it held 162 and 6 fitted. A handheld's hits, at its full fire rate with every round hitting, hold at most 11 (pistol), 27 (MR-30E), 38 (MR-50) and 32 (Interior Turret); at 3 s they held 43, 111, 155 and 129. The Avenger (40 rounds a second, two muzzles) holds 74, so 13 fit. Each shown round is also one of the game's 32,768 billboards. Fire rates here are what WeaponCore really fires: it rounds the wait between shots down to whole ticks. All worked out from the files and the game's code, not measured.
+**Emitter places.** The game has 1,024 (`MyGPUEmitters.MAX_LIVE_EMITTERS`), one per part of each effect. They decide which effects show, not the frame rate. A one-shot effect holds its places for `DurationMin` plus each part's particle `Life`, so a long duration wastes them: `DurationMin` only has to cover the longest `Life var` and any light fade, and 0 would never end. One 25 mm gatling with every shown round hitting holds about 53 (35 hit effects, 13 in-flight sparks, 5 muzzle flash), so 19 fit; with the hits at 3 s it held 162 and 6 fitted. A handheld's hits, at its full fire rate with every round hitting, hold at most 11 (pistol), 27 (MR-30E), 38 (MR-50) and 32 (Interior Turret); at 3 s they held 43, 111, 155 and 129. The working is in `docs/design/tracers/HANDOFF.md`, "Limits and costs".
 
 **Muzzle smoke.** The `Smoke` part of `MD_Muzzle_Flash_Vulcan`, on every 25 mm gun, makes 20 puffs a second that live 2 s (±0.5) and grow to 10 m (owner, 2026-12-22, hub GVK-Settings#908; before: 30, 3 s, 15 m). That is 40 puffs alive per firing gun instead of 90, and about a fifth of the painted area, worked out and not timed. It holds one emitter place either way.
 
 All of it is drawn by each player's game only, never by the server. The gatling still shows 70 % of rounds (`VisualProbability` 0.7, unchanged); a hidden round draws nothing, not even its spark effect, hit sparks or sound. The spark effect breaks the original "no particle emitters on gatling rounds" rule; the owner asked for it (2026-12-21), and `DistanceMax` keeps it to the rounds near the camera.
-
-## A tracer on another round
-
-- `Length` = `DesiredSpeed` / 40. Set `VisualProbability` 1 except on gatlings; handhelds also set `DropParentVelocity = false`.
-- Leave `Trail`, `Segmentation` and `OffsetEffect` off: a working `OffsetEffect` replaces the tracer (`AudioVisual/RunAv.cs:748`).
-- Weave: a gun changes it by the frames it lists, at least eight. Nearly straight: 0, 14. Subtle: 1, 3, 8, 9, 10, 13. Larger: 2, 4, 5, 6, 7, 11, 12, 15. Frames 3, 4, 5, 10, 11, 12 and 14 light over 80 % of the strip.
-- Spark effect: a new `Subtype` and `ParticleId`, `Emitter size` Z = -0.8 x `Length` (turret) or -0.4 x `Length` (handheld), two `Color` keys in the tracer's hue (the second darker), a lower `DistanceMax` for a faster gun.
-- Hit effect: a new `Subtype` and `ParticleId`, `Ricochet` `Velocity` and `Velocity var` = 0.3 x `DesiredSpeed`, `Sparks` intensity 1.869 x the `Ricochet`'s. For colour, linear(c) = ((c + 0.055) / 1.055) ^ 2.4; scale the three linear channels so the brightest is 10 for `Ricochet` (1 for `Sparks`); `Ricochet` intensity = 2000 x the brightest / linear(33.79).
-- WeaponCore finds a particle by `Subtype`, but the game replaces an effect that shares a `ParticleId`, so both must be unique.
-
-## Sharing with another mod
-
-The owner offers the tracer look to other servers. The set is the 16 `GVK_Tracer_N` textures and materials, the five `MD_TracerSparks*` effects, the five `MD_*_Hit` effects and the `AmmoGraphics` fields of the rounds above (never a whole ammo definition: damage and audio are this pack's). The other mod renames every material SubtypeId, particle `Subtype` and `ParticleId`, or the two mods overwrite each other.
-
-- Origins: textures, materials and spark effects are the owner's own work (the 30 mm's light is a smaller copy of this pack's `MD_BulletGlowMedRed`, origin unrecorded). `MD_25_Hit` and `MD_30_Hit` began as vanilla effects the owner reworked, and the handheld hits are built from `MD_25_Hit`. `Atlas_E_01` and `Atlas_D_01` are vanilla. Curve values were not compared with three credited mods that were not installed (Workshop 2286546132, 2481720426, 1381114389).
-- Not part of the set: `ballistic_tracer.dds` and `AryxBallisticTracer` (AWE Weapons by Camina, Workshop 2530716039: needs its author's permission), `MD_BallisticTracer.dds` and `Content/Audio/MD/Bullet_Ricochet_*.xwm` (origin unrecorded).
 
 ## Textures
 
@@ -56,10 +40,5 @@ The owner offers the tracer look to other servers. The set is the 16 `GVK_Tracer
 
 - First build, tuned by numbers only: setk can't draw billboards, so the look waits for the owner's in-game check (GVK wiki season 11 test runbook). Tune `Color`, `Length` and `Width` in the ammo files; tune `MD_TracerSparks25`/`30` and `Ricochet` in Digi's particle editor.
 - Kharak Arsenal (Sentinel, Avenger) takes this with its next export, once the look passes.
-- WeaponCore has no ricochet, deflection or impact angle: the ricochet is a picture only.
-- A round that passes through blocks shows at most one hit effect a tick, needs more than 4 ticks without a hit before the next, rolls `VisualProbability` and `HitPlayChance` once for the whole flight, shows no exit effect, and plays its ricochet even as it carries on.
-- A tracer never fades with range: it is full brightness until it vanishes.
-- Far tracers stop thinning: WeaponCore holds a width of at least `0.1 x tan(FOV / 2) x distance / 100` (`AudioVisual/AvShot.cs:754`), which the pistol's 0.08 reaches at about 115 m and the 25 mm's 0.25 at about 360 m (70 degree view).
-- `AudioVisual/` and `Projectiles/` line numbers are WeaponCore commit `6e01748`.
 - Ricochet as a fragment (the owner's first idea, 2026-12-22) is the fallback if the particle falls short. A fragment would fly a real tracer streak for hundreds of metres, but in WeaponCore (`Projectile.cs` `SpawnShrapnel`, `ProjectileTypes.cs` `Fragments.Init`) it flies in a cone around the round's own path or straight back (`Reverse`), never mirrored off the surface it hit; it also spawns when a round reaches the end of its range, unless an `EndOfLife` area effect with `ArmOnlyOnHit` limits it to hits; and each one is a full projectile with its own hit checks, damage and hit effect, adding up to one projectile per hit at the gatling's rate of fire.
 - No 155 ricochet (owner, 2026-12-22). The HE explodes on its first block, so it has nothing to ricochet with. A ricochet only makes sense for the AP, and it was drafted and then pulled. A dirt-only version can't follow the shot: `VoxelHit` is aimed by gravity, its Up axis points into the ground on a planet, and its heading is fixed by the hit's position (`RunAv.cs:183-212`). A fragment ricochet would spawn in mid-air when an over-penetrating shell reaches the end of its range.

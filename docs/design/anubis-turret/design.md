@@ -129,7 +129,7 @@ Icon: `Content/Textures/GUI/Icons/GVK_AnubisTurret.dds`, made in SE Icon Studio;
 
 - The boom corners leave the block on the diagonals; the booms, radome and barrel have no collision.
 - Keen's Neon Colorable Surface skin blanks the `#27` hinges and paintable `#36` recesses, as on Keen's own blocks. Left as is (owner): a renamed material would lose other skin finishes.
-- Style warnings the owner accepted: paintable share about 30 % (under Keen's band), much dark metal, plain big faces on the gun, one 300 mm CAUTION sign in the pit, and the large plain-`Emissive` barrel glow.
+- Style warnings the owner accepted: paintable share about 30 % (under Keen's band), much dark metal, plain big faces on the gun, one 300 mm CAUTION sign in the pit, `Metal_Dull` at only 3 %, and the large plain-`Emissive` barrel glow.
 - Turned down by the owner, don't propose again: a raised gun or longer pedestal, armoured pedestal plating, an 8-sided footplate, a thicker or wider nose, raised deck strips, scope tubes by the radome.
 
 ## References
