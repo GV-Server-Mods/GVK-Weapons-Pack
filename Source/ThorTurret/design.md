@@ -2,9 +2,8 @@
 
 The Thor's model, the Hurricane's GVK turret on a new platform base. It began as an alternate base, built so the
 owner could compare it with the Hurricane's first plinth (owner, 2026-11-08). The turret, disc, ports, keypads and
-service gear are the Hurricane model's. Only the plinth is new: the vanilla 5x5x1 Structural Platform Conveyor
-(`Structural_5_platformConveyor`), dressed in the
-3x3x1 Heavy Turret Mount's style (`Source/HeavyTurretMount`).
+service gear are the Hurricane model's. The plinth matches the 5x5x1 Heavy Turret Mount (Heavy-Turret-Mounts
+`Source/HeavyTurretMounts/heavy-turret-mount-5x5.blend`), with the Thor's own deck and ports.
 
 ## Name and ids (hub GVK-Settings#876)
 
@@ -19,7 +18,7 @@ folders and model names follow the new name too; only the server's save-referenc
 | NPC copy | `KharakArsenal_ThorTurret_NPC`, "*NPC-H.Cannon* Thor Turret" |
 | Legacy | `ARYXHurricaneCannon`, hidden, "*H.Cannon* Legacy Turret", until a season wipe; `ARYXHurricaneCannon_NPC` is gone |
 | CoreParts | `ThorTurret` (PartName "Thor Turret"), `ThorTurretAnims`, muzzle particle `MD_480_Muzzle_Thor` |
-| Model files | `Models\GVK_ThorTurret\*` and `GVK_ThorTurret.png`, renamed from `GVK_HurricaneTurret` on 2026-12-20 by rewriting the names inside the shipped `.mwm` files (LOD paths, subpart links), not by a re-export: the geometry is the 2026-11 export's, byte for byte (Subparts, last item) |
+| Model files | `Models\GVK_ThorTurret\*` and `GVK_ThorTurret.png`, re-exported from `ThorTurret.blend` on 2026-12-28 (hub GVK-Settings#970) |
 
 To rename it again, replace `ThorTurret`, `Thor Turret` and `MD_480_Muzzle_Thor` in GVK_Weapons (CubeBlocks, BlockCategories,
 BlockPositions, BlockVariantGroups, BlueprintClasses, CoreParts, Studio curation and icons, tests) and in the repos that place it
@@ -36,11 +35,12 @@ BlockPositions, BlockVariantGroups, BlueprintClasses, CoreParts, Studio curation
 
 ## Base (`Platform`)
 
-- **Sides**: the vanilla platform's side walls, trusses and ports. The corner posts are widened by 12 cm
-  so they match the mount's heavier corners, and a darker doubler plate (top and bottom strip) runs along each
-  truss bay and on across the centre bay to the port's frame. Each post ends under the side band in vanilla's
-  rounded bevel and a cap, rebuilt on the widened outline (owner, 2026-11-09: "broken surfaces at the top of the
-  side edges on all 4 corners").
+- **Matched to the mount** (owner, 2026-12-28, hub GVK-Settings#970: "update its plinth to match the newest heavy turret mount
+  style", then "B, with 8 tie-down loops"): the sides from 1 m either side of each port to the corners, the painted
+  rim round the deck, its trough and the whole underside are the 5x5x1 mount's own geometry. The Thor keeps its deck
+  inside the trough, its hatch, placard, service gear, ring trench and the centre bay round each port, which joins the
+  mount's bands at 1 m. Two loops stand on each side, 4 m from its middle, in the mount's pads; behind each hinge the
+  deck slopes into the pocket as on the mount. Joints share vertices, and no two faces lie in one plane.
 - **Port surround** (owner's mockup, 2026-11-08: a dark border round the port, the centre bay one paintable
   field, and the truss members run on to the border):
   - The four side ports have no grey shroud (owner, 2026-11-09). The dark border is built into the wall in the
@@ -137,7 +137,11 @@ BlockPositions, BlockVariantGroups, BlueprintClasses, CoreParts, Studio curation
   2026-11-09). Each cheek's seam runs on below the embrasure, down the corner with the chin to the glacis' bottom
   seam (owner, 2026-11-09). Its rivets are Keen's sunken head (Atlas3 14) at 65 mm, in place of the 90 mm domes
   (owner, 2026-11-09: "sunken head at 65mm"). The gunhouse uses only Keen's atlases; the GVK rivet atlas is gone
-  (owner, 2026-11-09).
+  (owner, 2026-11-09). The roof stencil reads THOR 480MM (owner, 2026-12-28).
+- **Welds** (owner, 2026-12-28: "no welds between dark metal and painted metal, also make sure they are mitered
+  correctly at joints"): `tools/welds.py` lays every bead of the chin and the bustle as one network, 5 cm wide
+  (Paneling piece 55). Beads run only where two dark plates meet, meet on the mitre at every joint, and end rounded 2 cm
+  short of painted metal and of the grille box. A bead also rings the sensor dome's flange.
 - **Roof seam joins** (owner, 2026-11-09: "fix some seam miters on the gunhouse roof in multiple places around the
   large chrome panels"): every T-join on the roof ends in a point on the line it meets and draws over it, in
   Blender as in game. At the two front corners the glacis edge line runs on up the rounded corner to the dark
@@ -211,13 +215,12 @@ BlockPositions, BlockVariantGroups, BlueprintClasses, CoreParts, Studio curation
 - `subpart_MissileTurretBase1` is turned 180 degrees about Z (2026-12-16, hub GVK-Settings#876), so its dummy's
   forward is the block's forward. The G-menu ghost draws the main model's first-level subparts at their dummy's full
   matrix, while the placed turret keeps only its position, so the unturned empty showed the gunhouse backward in the
-  ghost only (the Sentinel's fault, fixed 2026-12-14; Kharak Arsenal's `tests/check_models.js` catches it). The
-  exported `GVK_ThorTurret.mwm` had only that dummy's matrix turned in place: a full export stops on older check
-  findings in this file (flat-face tilt on `Platform`, `Pl_Disc` and `Pl_FeedBox`, a z-fight on `Pl_FeedWheels`,
-  decal snap design faults, detector targets without `_section` names), which the next re-export must fix first.
-  For the same reason the 2026-12-20 rename (hub GVK-Settings#876) rewrote only the names inside the shipped files:
-  a forced export of this .blend comes out different (the main model 73 triangles fewer, faces missing on `_Az` and
-  `_LOD2`), so these findings are still open.
+  ghost only (the Sentinel's fault, fixed 2026-12-14; Kharak Arsenal's `tests/check_models.js` catches it).
+- **Export**: `ThorTurret.blend` exports with no findings (se-dev-blender `export_scenes.py`, 2026-12-28). The meshes that
+  the detectors light up carry `_section_1` names; without them the ports and keypads showed no outline. The `KB_*` and
+  `Scene` scenes are references, never exported.
+- After a change to the plinth or the turret: `tools/build_stages.py`, `tools/lods.py`, then export. LOD1 keeps the
+  gauges and the dome's flange whole, or their dials and weld sink into them.
 
 ## Remaining steps (plan, 2026-11-09)
 
@@ -252,8 +255,7 @@ distances, the build stage rules and the SBC changes; these steps apply them to 
    materials lost are dropped decals and tiny parts at LOD3. The empties stay in Main. Each switch, rendered at
    the game's pixel size, changes at most 1.9% of the model's pixels. The feed tube stays at 24 sides (owner: "Skip tube").
 6. **Build stages** BS1 to BS3 at 0.33, 0.66 and 1.00 in the main scene, each the whole outline with the guns at
-   rest. The base from Keen's own `Structural_5_platformConveyorConstruction_1..3` (SEUT import, as the base came
-   from his platform), with the posts widened as in `build_platform.py`. The head from frame proxies of the disc,
+   rest. The base is the 5x5x1 mount's own stage meshes (`Mount5x5_BS1..3` in the .blend). The head from frame proxies of the disc,
    bearing ring, gunhouse, bustle, drum, cones and barrels, with the load path from deck to gunhouse so nothing
    floats (se-dev-seut `block-scenes.md`, "Designing the stages"). Built 2026-11-10 (`tools/build_stages.py`,
    build log), waiting for the owner's sign-off: **29,720 / 23,816 / 14,324** triangles, most of them Keen's base
@@ -261,10 +263,10 @@ distances, the build stage rules and the SBC changes; these steps apply them to 
    bustle, with the roof and front left open. No stage LODs.
 7. **Collision** in the main scene, convex shapes with their points in block space, just inside the bounding box:
    the base box (12.5 x 12.5 x 2.5 m), the disc cylinder (9.2 m, deck to 2.85 m), the gunhouse cylinder (r 4.5 m,
-   2.85 to 6.8 m), and a box each for the pressure box and the power cabinet so players cannot walk through them.
+   2.85 to 6.8 m). The pressure box and the power cabinet have none (owner, 2026-12-28).
    Check: the scope (`muzzle_projectile_1`) stays outside every shape from -10 to +45 degrees. Built 2026-11-10
-   (`tools/collision.py`, build log), waiting for the owner's sign-off: 5 shapes, the disc and gunhouse as 24-sided
-   Convex Hull prisms (block z -1.25 to -0.9, and -0.9 to the roof at 3.1), the boxes cover the pipes beside them.
+   (`tools/collision.py`, build log), 3 shapes, the disc and gunhouse as 24-sided
+   Convex Hull prisms (block z -1.25 to -0.9, and -0.9 to the roof at 3.1).
    The scope stays at least 4.97 m clear at every elevation and azimuth.
 8. **Mount points and interaction points.** Mount points unchanged (whole bottom face and the bottom row of each
    side), in the hand-written SBC; no mirroring. The 5 conveyor detectors sit in their cells facing out; the 4
@@ -272,8 +274,8 @@ distances, the build stage rules and the SBC changes; these steps apply them to 
    2026-11-10 (`tools/interaction_check.py`, build log): the base fills every mount face, all 5 conveyors connect
    outward, every detector covers its mesh; the conveyor detectors were widened 1 to 3 cm to do so.
 9. **Icon**: SEUT's icon render, with the subpart collections instanced by hand and the preview window left open,
-   saved as `Textures\GUI\Icons\GVK_ThorTurret.png`. Done 2026-11-10 (`tools/icon.py`, build log), in full
-   colour (owner, 2026-11-10: "Full colour").
+   saved as `Textures\GUI\Icons\GVK_ThorTurret.png`. Now se-dev-blender `icon_render_bg.py --subparts --fit 0.87` from
+   35 degrees up and 45 around, full colour (owner, 2026-11-10: "Full colour"), brightened 1.27 times to match Keen's.
 10. **SBC and WeaponCore** (Hurricane design, "SBC and WeaponCore changes"): model, build stages, icon,
     `EmissiveColorPreset` `Default`, elevation -10 to +45 in both, azimuth -180 to 180, `AiEnabled` false, and the
     description without "Manufactured by AWE.". Export with `export_sbc_type = 'none'`. Remove the AWE Hurricane

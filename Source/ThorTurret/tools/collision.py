@@ -6,7 +6,7 @@ the origin with its points in block space (the exported shapes ignore the object
 - Collision_Disc: 24-sided hull prism, 4.6 m radius, deck to the disc top
 - Collision_Gunhouse: 24-sided hull prism on the azimuth axis, 4.5 m radius, disc top to the roof; the same at every
   azimuth, between the gunhouse sides (4.4 m) and its bustle (6.2 m). The roof gear and barrels get none.
-- Collision_FeedBox, Collision_PowerBox: boxes over the deck's pressure box and power box, with their pipes
+The deck's pressure box and power box get none (owner, 2026-12-28).
 Hull prisms rather than Cylinder shapes: a fitted cylinder may follow a flat part's longest dimension and lie on its
 side (se-dev-blender modeling-rules.md, "Collision").
     ns = {}; exec(open(path).read(), ns); ns["build"](); report = ns["check"]()
@@ -32,15 +32,6 @@ def world(o):
     return world(o.parent) @ m if o.parent else m
 
 
-def part_box(names):
-    """(min, max) of main-scene parts, from the deck up."""
-    pts = [world(o) @ v.co for o in (bpy.data.objects[n] for n in names) for v in o.data.vertices]
-    lo = Vector([min(p[i] for p in pts) for i in range(3)])
-    hi = Vector([max(p[i] for p in pts) for i in range(3)])
-    lo.z = DECK
-    return lo, hi
-
-
 def prism(r, z0, z1, n=SIDES):
     pts = [(r * math.cos(2 * math.pi * (i + 0.5) / n), r * math.sin(2 * math.pi * (i + 0.5) / n)) for i in range(n)]
     bm = bmesh.new()
@@ -62,14 +53,10 @@ def box(lo, hi):
 
 
 def shapes():
-    feed = part_box(("Pl_FeedBox", "Pl_FeedGauges", "Pl_FeedPipes", "Pl_FeedWheels"))
-    power = part_box(("Pl_PowerBox", "Pl_PowerConduits", "Pl_PowerRings"))
     return [
         ("Collision_Base", box(Vector((-6.25, -6.25, -3.75)), Vector((6.25, 6.25, DECK))), "BOX"),
         ("Collision_Disc", prism(4.6, DECK, DISC_TOP), "CONVEX_HULL"),
         ("Collision_Gunhouse", prism(4.5, DISC_TOP, ROOF), "CONVEX_HULL"),
-        ("Collision_FeedBox", box(*feed), "BOX"),
-        ("Collision_PowerBox", box(*power), "BOX"),
     ]
 
 

@@ -33,10 +33,11 @@ LEVELS = {
     3: dict(dist=300, ratio=0.06, floor=24, part=0.4, decal=None, drop=()),
 }
 # parts whose thin frames the decimation breaks at the level's own ratio: their ratio per level. The yellow port
-# frame lost its crossbars at LOD2 and folded into a V at LOD3; Keen's platform sides bent their braces and showed
-# pale patches below 0.5 (welding the split mesh first, or locking its UV seams, made it worse).
-RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Pl_PortFrame_": {2: 0.5, 3: 0.25}, "Platform": {2: 0.5, 3: 0.3},
-         "Pl_Disc": {3: 0.3}}
+# frame lost its crossbars at LOD2 and folded into a V at LOD3; the platform's sides bent their braces and showed
+# pale patches below 0.5 (welding the split mesh first, or locking its UV seams, made it worse). The
+# gauges and the dome's flange stay whole in LOD1: the dials and the weld round the dome sank into them.
+RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Platform": {2: 0.5, 3: 0.3},
+         "Pl_Disc": {3: 0.3}, "Pl_FeedGauges": {1: 1.0}, "SensorDomeFlange": {1: 1.0}}
 # a part whose triangles average this much area (m2) is already coarse and stays whole unless RATIO names it:
 # the gunhouse shell (454 triangles of flat panels) folded its dark roof strip into a long sliver at 0.2
 COARSE = 0.09
