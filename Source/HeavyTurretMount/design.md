@@ -23,7 +23,7 @@ The public mod Heavy Turret Mounts (`source/repos/MDK2 Mods/Heavy-Turret-Mounts`
 
 `GVK_HeavyTurretMount_3x3x1.blend` is the model's only source. The look is frozen (owner, 2026-12-25), so ask before changing a shape. Edit the file, then export with se-dev-blender's `export_scenes.py -- --sbc none`; the block definition is kept by hand.
 
-The scripts in `tools/` built the first version and are retired: running one would undo the 2026-12-25 finish. They stay because the Thor's `tools/build_platform.py` and `tools/port_surround.py` read `build_sides_optionA.py`. The vanilla parts they cut from are in this .blend at commit `3eba6ef3`. The Avenger and Thor bases were built from the mount's earlier version and keep that look; rebuilding one from this .blend would bring in the new braces.
+The scripts in `tools/` built the first version and are retired: running one would undo the 2026-12-25 finish. The Thor's first build read `build_sides_optionA.py`; that build is retired too. The vanilla parts they cut from are in this .blend at commit `3eba6ef3`. The Avenger and Thor bases were built from the mount's earlier version and keep that look; rebuilding one from this .blend would bring in the new braces.
 
 ## Parts from Keen's models
 

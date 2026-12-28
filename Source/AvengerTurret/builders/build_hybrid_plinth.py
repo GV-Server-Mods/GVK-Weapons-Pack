@@ -7,7 +7,8 @@ version of the heavy turret mount", only the trough and cargo-style ports changi
   (plinth_surround.py), with a backing plate behind the port; the Thor's cargo ports and keypads go in it.
 - Top: the heavy mount's top port goes; a ring trench in the Thor's profile takes the azimuth coin
   (plinth_trench.py).
-- Bottom: the Thor's cargo port (Pl_Port_D) in the heavy mount's bottom port opening.
+- Bottom: the Thor's cargo port (Pl_Port_D_section_1) in the heavy mount's bottom port opening.
+The Thor's port keypads are gone from its .blend (2026-12-28); take them from commit c3f82190 to run this again.
 Run from tools/rebuild_plinth.py, then tools/split_subparts.py.
 """
 import math
@@ -173,13 +174,13 @@ def build_hybrid_plinth(col, d):
     rep["backing"] = _add_backing(body_ob)
     rep["merged_tris"] = _merge_flat(body_ob)
 
-    wanted = {"Pl_Port_D": (0.0, 0.0, 0.0)}
+    wanted = {"Pl_Port_D_section_1": (0.0, 0.0, 0.0)}
     for s, sh in PORTS.items():
         for pre in ("Pl_Port_", "Pl_Keypad_", "Pl_KeypadFrame_"):
-            wanted[pre + s] = sh
+            wanted[pre + s + ("" if pre == "Pl_KeypadFrame_" else "_section_1")] = sh
     loaded = _append_objects(THOR_BLEND, list(wanted), col)
     for name, obj in loaded.items():
-        obj.name = name
+        obj.name = name.removesuffix("_section_1")
         _bake_shift(obj, Vector(wanted[name]))
         obj["part"] = "Base"
         _remap_materials_to_library(obj)

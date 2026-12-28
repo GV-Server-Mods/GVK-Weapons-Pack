@@ -3,7 +3,9 @@
 Each bead follows the edge between two plates. At a node its two halves stop on the line they share with the next
 bead (or bare crease) on that plate, and both beads take the same surface points there, so joints close exactly.
 Dark plates only (owner, 2026-12-28: "no welds between dark metal and painted metal"): a bead ends rounded, FREE short
-of painted metal. Run it again after a change to those plates; it replaces the beads:
+of painted metal. None on the gun slot's black back wall (owner, 2026-12-28: "I don't like the new welds between the gun
+slot and the dark armor"); the beads that reach it end FREE short of it.
+Run it again after a change to those plates; it replaces the beads:
     blender -b ThorTurret.blend --python tools/welds.py
 """
 from __future__ import annotations
@@ -142,7 +144,7 @@ def normal(net: Net, c: V, q: V) -> V:
     return acc.normalized()
 
 
-CONCAVE={frozenset(x):-1 for x in (("N","ap"),("N","am"),("N","bp"),("N","bm"),("N","E"),("TOP","E"),("ap","E"),("am","E"),("bp","E"),("bm","E"))}
+CONCAVE={frozenset(x):-1 for x in (("N","ap"),("N","am"),("N","bp"),("N","bm"))}
 
 
 def bvh(*names: str) -> BVHTree:
@@ -150,7 +152,7 @@ def bvh(*names: str) -> BVHTree:
     for n in names:
         o=D.objects[n]; k=len(vs); vs+=[o.matrix_world@v.co for v in o.data.vertices]; ps+=[[k+i for i in p.vertices] for p in o.data.polygons]
     return BVHTree.FromPolygons(vs,ps)
-FREE=.02      # gap a bead keeps from painted metal
+FREE=.02      # gap a bead keeps from painted metal and the slot's back wall
 
 
 def bustle() -> Net:
@@ -181,9 +183,9 @@ def chin() -> Net:
         n.edge(S,"FR",m(S,"FR","TOP"),row[7 if g>0 else 0]); n.edge(S,"FR",row[7 if g>0 else 0],m(S,"FR","FL")); n.edge(S,"FL",m(S,"FR","FL"),m(S,"FL","BOT"))
         n.edge(S,"BOT",m(S,"FL","BOT"),on(P,S,"BOT",1,3.285)); n.edge(S,"TOP",m(S,"FR","TOP"),on(P,S,"TOP",1,2.89))
         for w in (A,B):
-            n.edge(w,"FR",m(w,"FR","TOP"),m(w,"FR","N")); n.edge(w,"N",m(w,"FR","N"),m(w,"N","E")); n.edge(w,"TOP",m(w,"FR","TOP"),m(w,"TOP","E")); n.edge(w,"E",m(w,"N","E"),m(w,"TOP","E"))
-        n.edge("N","E",m(A,"N","E"),m(B,"N","E")); n.edge("TOP","FR",m(B,"FR","TOP"),m(S,"FR","TOP"))
-        n.edge("TOP","E",m(B,"TOP","E"),on(P,"TOP","E",0,g*3.16)); n.edge("TOP","E",m(A,"TOP","E"),on(P,"TOP","E",0,g*.64))
+            n.edge(w,"FR",m(w,"FR","TOP"),m(w,"FR","N"))
+            for f in ("N","TOP"): n.edge(w,f,m(w,"FR",f),on(P,w,f,1,m(w,f,"E").y+FREE))   # E, the slot's back wall, takes no bead
+        n.edge("TOP","FR",m(B,"FR","TOP"),m(S,"FR","TOP"))
     n.edge("TOP","FR",m("am","TOP","FR"),m("ap","TOP","FR")); return n
 
 

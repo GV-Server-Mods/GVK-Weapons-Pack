@@ -1,4 +1,4 @@
-"""Build stages BS1 to BS3 for the Thor turret (design.md step 6; se-dev-blender block-scenes.md, "Designing the
+"""Build stages BS1 to BS3 for the Thor turret (se-dev-blender block-scenes.md, "Designing the
 stages"). One mesh per stage, <SubtypeId>_BSn in BSn (GVK_ThorTurret), in block space, the guns at rest.
 
 - Base: the 5x5x1 heavy turret mount's own stage n (mesh Mount5x5_BSn, a fake-user copy of
@@ -13,7 +13,7 @@ stages"). One mesh per stage, <SubtypeId>_BSn in BSn (GVK_ThorTurret), in block 
   - BS2: the disc turns solid; inside the still-framed gunhouse the mechanisms appear as solids: drum, cones,
     barrels, side boxes, the deck's feed and power boxes, the rear hatch and feed tube, the sensor dome's base.
   - BS3: gunhouse and bustle solid, except the roof and the front, which stay open frame so the drum shows; the
-    muzzle brakes, ridges, periscope, sensor dome, deck pipes and the keypads.
+    muzzle brakes, ridges, periscope, sensor dome, deck pipes and the terminal console.
 Run inside ThorTurret.blend:
     ns = {}; exec(open(path).read(), ns); report = ns["build_all"]()
 Running it again replaces the stage meshes.
@@ -321,8 +321,7 @@ def head(n):
     if n == 3:
         # not RearPipes: the hull of its hose loop filled the loop into a half-moon plate
         for names in (("Ridge_L",), ("Ridge_R",), ("Periscope",), ("Pl_FeedPipes",),
-                      ("Pl_PowerConduits",), ("Pl_KeypadFrame_F",), ("Pl_KeypadFrame_B",), ("Pl_KeypadFrame_L",),
-                      ("Pl_KeypadFrame_R",)):
+                      ("Pl_PowerConduits",), ("Pl_TopConsole",), ("Pl_KeypadFrame_Top",)):
             merge(bm, hull(names, 0.03))
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     return bm

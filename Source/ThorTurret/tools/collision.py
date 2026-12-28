@@ -1,4 +1,4 @@
-"""Collision for the Thor turret (design.md step 7; Hurricane design.md, "Collision (base model only)").
+"""Collision for the Thor turret.
 
 Turret subparts get no physics, so every shape is in the main scene's `Collision - Main` collection, each object at
 the origin with its points in block space (the exported shapes ignore the object's location), with real UVs:

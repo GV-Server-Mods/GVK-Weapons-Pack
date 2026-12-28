@@ -1,4 +1,4 @@
-"""LODs for the Thor turret (design.md step 5; owner, 2026-11-10: LOD2 and LOD3 drop the panel lines).
+"""LODs for the Thor turret (owner, 2026-11-10: LOD2 and LOD3 drop the panel lines).
 
 Each scene's LODn collection gets one mesh, <SubtypeId>_LODn, built from its Main meshes in scene space:
 - decals: kept by material and by size per level (LEVELS); panel lines only in LOD1, none in LOD3

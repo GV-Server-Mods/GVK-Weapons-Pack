@@ -1,4 +1,4 @@
-"""Icon for the Thor turret (design.md step 9), lit to match Keen's full colour icons and the Avenger's.
+"""Icon for the Thor turret, lit to match Keen's full colour icons and the Avenger's.
 
     python icon.py <out.png>
 
