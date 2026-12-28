@@ -31,7 +31,7 @@ BlockPositions, BlockVariantGroups, BlueprintClasses, CoreParts, Studio curation
 | Scene | `GVK_ThorTurret` and its four subpart scenes (Subparts, below) in `ThorTurret.blend` (was `HurricanePlatform.blend`, a copy of `HurricaneTurret.blend`, removed 2026-12-03, in git history); `GVK_HurricanePlatform` until the split, `GVK_HurricaneTurret` until 2026-12-20 |
 | Size | 5 x 5 x 3 large cells, the same as the Aryx Hurricane. The base is the bottom cell (z -3.75 to -1.25). |
 | Preview block | `CargoContainer/GVK_HurricanePlatformPreview` in the local `GVK_HurricanePreview` mod, look only, with the one-scene model from before the split; removed 2026-11-11 after the server test |
-| Model | `Models\GVK_ThorTurret\GVK_ThorTurret.mwm` and its subparts, exported 2026-11-10 with LODs (40 / 120 / 300 m), build stages, collision and icon; both Thor blocks use it; tested on the server 2026-11-11 (owner) |
+| Model | `Models\GVK_ThorTurret\GVK_ThorTurret.mwm` and its subparts, exported 2026-12-28 with LODs (40 / 120 / 300 m), build stages, collision and icon; every Thor block uses it |
 
 ## Base (`Platform`)
 
