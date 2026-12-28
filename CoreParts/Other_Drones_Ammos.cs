@@ -386,9 +386,9 @@ namespace Scripts
 					Enable = true,
 					Interval = 2,
 					StartTime = 0,
-					MaxSpawns = 1300, // twice Offense's, about 3 minutes of fire; an empty drone circles on
+					MaxSpawns = 1300, // twice Offense's, about 3 minutes of fire
 					Proximity = 2000, // as far as the round flies
-					ParentDies = false,
+					ParentDies = true, // an empty drone still in the air would keep the bay from launching a new one
 					PointAtTarget = true,
 					PointType = Lead,
 					DirectAimCone = 180f,

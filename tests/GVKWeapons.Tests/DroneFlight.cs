@@ -42,7 +42,7 @@ namespace GVKWeapons.Tests
         }
 
         [Fact]
-        public void A_Defense_drone_has_twice_the_rounds_and_runs_dry_after_three_minutes_of_fire()
+        public void A_Defense_drone_has_twice_the_rounds_and_blows_up_after_three_minutes_of_fire()
         {
             var drone = Defs.Ammo("Defense Marmot Mode");
             var gun = drone.Fragment.TimedSpawns;
@@ -50,7 +50,7 @@ namespace GVKWeapons.Tests
             Assert.Equal(0, gun.MaxSpawns % gun.GroupSize);
             var burst = (gun.GroupSize - 1) * (gun.Interval + 1) + gun.GroupDelay;
             Assert.InRange(gun.MaxSpawns / gun.GroupSize * burst / 3600d, 2.9, 3.1);
-            Assert.False(gun.ParentDies);
+            Assert.True(gun.ParentDies && drone.AreaOfDamage.EndOfLife.Enable && !drone.AreaOfDamage.EndOfLife.ArmOnlyOnHit);
             Assert.Equal(drone.Trajectory.MaxLifeTime, drone.Trajectory.Approaches[0].End1Value);
         }
 
