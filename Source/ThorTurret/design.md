@@ -273,9 +273,8 @@ distances, the build stage rules and the SBC changes; these steps apply them to 
    terminal detectors and `detector_inventory_1` cover their meshes. All stay in Main, on fixed parts. Checked
    2026-11-10 (`tools/interaction_check.py`, build log): the base fills every mount face, all 5 conveyors connect
    outward, every detector covers its mesh; the conveyor detectors were widened 1 to 3 cm to do so.
-9. **Icon**: SEUT's icon render, with the subpart collections instanced by hand and the preview window left open,
-   saved as `Textures\GUI\Icons\GVK_ThorTurret.png`. Now se-dev-blender `icon_render_bg.py --subparts --fit 0.87` from
-   35 degrees up and 45 around, full colour (owner, 2026-11-10: "Full colour"), brightened 1.27 times to match Keen's.
+9. **Icon**: `tools/icon.py` writes `Textures\GUI\Icons\GVK_ThorTurret.png` from a background Blender: 35 degrees up and
+   45 around, full colour (owner, 2026-11-10: "Full colour"), lit to match the Avenger's icon.
 10. **SBC and WeaponCore** (Hurricane design, "SBC and WeaponCore changes"): model, build stages, icon,
     `EmissiveColorPreset` `Default`, elevation -10 to +45 in both, azimuth -180 to 180, `AiEnabled` false, and the
     description without "Manufactured by AWE.". Export with `export_sbc_type = 'none'`. Remove the AWE Hurricane

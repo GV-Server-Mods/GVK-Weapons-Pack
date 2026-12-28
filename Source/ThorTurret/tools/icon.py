@@ -1,89 +1,68 @@
-"""Icon for the Thor turret (design.md step 9): SEUT's icon render of the assembled turret, full colour
-(owner, 2026-11-10: "Full colour"), 128 px PNG, written as <out>\GVK_ThorTurret.png.
-    ns = {}; exec(open(path).read(), ns); ns["render"](r"<folder containing Textures>\Textures\GUI\Icons")
-SEUT's renderer shows the main scene's Main collection only, so the subparts are instanced by hand for the shot,
-with the first subpart turned a half turn (vanilla-type subpart content is turned in its scene and the game turns
-it back), and undone afterwards. The .blend is saved before, never while instanced. The preview window stays open
-for the owner to close (se-dev-blender bpy-recipes.md, icons).
+"""Icon for the Thor turret (design.md step 9), lit to match Keen's full colour icons and the Avenger's.
+
+    python icon.py <out.png>
+
+Renders ThorTurret.blend in a background Blender through se-dev-blender's icon_render_bg.py, with that skill's
+Keen lighting (bpy-recipes/icons.md, "Full colour that matches Keen's icons") in place of SEUT's lift for blue icons;
+the fill light and exposure are higher than there, set against GVK_AvengerTurret.dds.
+Rendered at 4 times the size and shrunk, so decals and edges stay crisp at 128 px. The .blend is never written.
+BLENDER and SE_DEV_BLENDER name other installs of Blender and the skill.
 """
-import math
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
 
-import bpy
-from mathutils import Matrix
+SUBTYPE = "GVK_ThorTurret"
+SIZE = 128
+OVERSAMPLE = 4
+FILL = 0.87
+BLEND = Path(__file__).resolve().parent.parent / "ThorTurret.blend"
+BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
+SKILL = Path(os.environ.get("SE_DEV_BLENDER", Path.home() / ".agents/skills/se-dev-blender"))
 
-P = "GVK_ThorTurret"
-STATE = "_icon_rig"
-FRAME = dict(renderZoom=35, renderDistance=1.55, renderEmptyLocation=(-0.7, -2.7, -1.3),
-             renderEmptyRotation=(math.radians(-20), 0.0, math.radians(45)))
-
-
-def main_col(scene):
-    return next(c for c in scene.collection.children_recursive if c.name.startswith("Main"))
-
-
-def links():
-    out = []
-    for name in [s.name for s in bpy.data.scenes if s.name.startswith(P)]:
-        for o in list(bpy.data.scenes[name].objects):
-            if o.type == "EMPTY" and o.seut.linkedScene is not None:
-                out.append((name, o.name, o.seut.linkedScene.name))
-    return out
-
-
-def on():
-    sc = bpy.data.scenes[P]
-    saved = {}
-    for scene, empty, linked in links():
-        e = bpy.data.objects[empty]
-        saved[empty] = [list(r) for r in e.matrix_basis]
-        e.instance_type = "COLLECTION"
-        e.instance_collection = main_col(bpy.data.scenes[linked])
-        if scene == P:
-            e.matrix_basis = e.matrix_basis @ Matrix.Rotation(math.pi, 4, "Z")
-    sc[STATE] = repr(saved)
-    return list(saved)
+ANGLE = f"""
+import bpy, math
+bpy.data.scenes["{SUBTYPE}"].seut.renderEmptyRotation = (math.radians(-35), 0.0, math.radians(45))
+"""
+LIGHTING = """
+sc.view_settings.view_transform, sc.view_settings.look = "Standard", "None"
+sc.view_settings.exposure = 2.2
+gains[2].default_value = gains[3].default_value = 1.0
+bc.inputs[1].default_value, bc.inputs[2].default_value = 0.0, 0.25
+for light in (o.data for o in col.objects if o.type == "LIGHT"):
+    if light.name.startswith("Key"):
+        light.energy *= 1.6
+        light.color = (1.0, 0.95, 0.95)
+    elif light.name.startswith("Fill"):
+        light.energy *= 0.35
+"""
+FINAL_RENDER = "r.use_compositing = True\n"
 
 
-def off():
-    sc = bpy.data.scenes[P]
-    saved = eval(sc.get(STATE, "{}"))
-    for scene, empty, linked in links():
-        e = bpy.data.objects[empty]
-        e.instance_type = "NONE"
-        e.instance_collection = None
-        if empty in saved:
-            e.matrix_basis = Matrix(saved[empty])
-    if STATE in sc:
-        del sc[STATE]
-    return list(saved)
+def driver() -> str:
+    """The skill's renderer with the Thor's angle first and the lighting just before its final render."""
+    source = (SKILL / "scripts/icon_render_bg.py").read_text(encoding="utf-8")
+    if source.count(FINAL_RENDER) != 1:
+        sys.exit("icon_render_bg.py changed: find its final render again")
+    return ANGLE + source.replace(FINAL_RENDER, LIGHTING + FINAL_RENDER)
 
 
-def view3d():
-    win = next(w for w in bpy.context.window_manager.windows if w.screen.name != "temp")
-    area = next(a for a in win.screen.areas if a.type == "VIEW_3D")
-    region = next(r for r in area.regions if r.type == "WINDOW")
-    return dict(window=win, area=area, region=region, scene=bpy.data.scenes[P])
+def render(out: Path) -> None:
+    from PIL import Image
+
+    with tempfile.TemporaryDirectory() as folder:
+        script, large = Path(folder) / "driver.py", Path(folder) / "large.png"
+        script.write_text(driver(), encoding="utf-8")
+        run = subprocess.run([BLENDER, "-b", str(BLEND), "--python-exit-code", "1", "--python", str(script), "--",
+                              str(large), str(SIZE * OVERSAMPLE), SUBTYPE, "--subparts", "--fit", str(FILL)],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if run.returncode or not large.exists():
+            sys.exit(run.stdout[-2000:] + run.stderr[-2000:])
+        with Image.open(large) as image:
+            image.convert("RGBA").resize((SIZE, SIZE), Image.Resampling.LANCZOS).save(out)
 
 
-def render(out):
-    sc = bpy.data.scenes[P]
-    cam = sc.camera
-    sc.render.filepath = out.rstrip("\\") + "\\"
-    s = sc.seut
-    s.render_output_type, s.renderResolution, s.renderColorOverlay = "png", 128, True
-    for k, v in FRAME.items():
-        setattr(s, k, v)
-    bpy.ops.wm.save_mainfile()
-    ov = view3d()
-    on()
-    try:
-        with bpy.context.temp_override(**ov):
-            s.renderToggle = "on"
-            bpy.ops.scene.icon_render_preview()
-    finally:
-        with bpy.context.temp_override(**ov):
-            s.renderToggle = "off"
-        off()
-        sc.camera = cam
-    bpy.ops.wm.save_mainfile()
-    return sc.render.filepath + P + ".png"
+if __name__ == "__main__":
+    render(Path(sys.argv[1]))
