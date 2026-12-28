@@ -50,6 +50,8 @@ The loose ammo is the folded drone in a battered cardboard box, open at the nose
 
 Only the first drone is animated. As the second and third leave, it takes their place unseen, so they can be plain models in one piece.
 
+In the air, an Offense drone fires 640 rounds in about two minutes and then dives into its target. A Defense drone patrols round the bay's grid for 6 minutes with 1,300 rounds, about three minutes of steady fire. Once empty it circles on unarmed until its time is up, then blows up where it is.
+
 The engine sound (`MD_MarmotEngine`) is one loop that fades evenly out to 2 km. WeaponCore can't blend in a distant recording as a drone flies.
 
 ## Values
@@ -99,6 +101,7 @@ The concept pictures are someone else's art, so they stay out of this public rep
 - As the wings open they cut through the doorway's edges and the open upper door for about a quarter of a second, and the latch's claws pass through their bars as the doors shut.
 - A launch more than 8 km from the viewer isn't animated; the flying drone just appears.
 - An Offense drone launched straight away from its target flies far before it turns.
+- A bay has at most three drones in the air, and an empty Defense drone counts as one until its 6 minutes are up.
 - Over dunes a drone sometimes banks past 90 degrees. On a full reversal it slides sideways for 2 to 4 s.
 - Other players still see the doors of a switched-off bay open: WeaponCore plays that animation only for whoever used the switch.
 - A bay switched off in the middle of a launch leaves that drone's place empty until the next launch or reload.
