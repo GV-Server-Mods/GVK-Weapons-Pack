@@ -1,6 +1,6 @@
 """Find faces that would flicker in game: two of one moving piece lying within a hair of each other. Read-only.
 
-    blender -b DroneBay.blend --python zfight_scan.py -- [--packed] [--all]
+    blender -b BurrowDroneBay.blend --python zfight_scan.py -- [--packed] [--all]
 
 Every face is probed at its triangles' centres and 15% in from their corners; a probe counts only straight over the
 other face. SAME: within 0.3 mm, facing the same way. FLUSH: the same within 1.5 mm, decals left out (they stand

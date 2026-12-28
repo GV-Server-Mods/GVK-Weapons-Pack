@@ -3,7 +3,7 @@ title: Marmot combat drone architecture (`AryxSmallFighterHangar`)
 covers:
   - CoreParts/Other_Drones_Weapons.cs
   - CoreParts/Other_Drones_Ammos.cs
-checked: 2026-12-24
+checked: 2026-12-28
 ---
 
 # Marmot combat drone architecture (`AryxSmallFighterHangar`)
@@ -33,20 +33,21 @@ These were comments next to the values in `Other_Drones_Ammos.cs` and `Other_Dro
 
 | Value | Strike | CAP | Why |
 | :--- | :--- | :--- | :--- |
-| Round | `AutocannonClip_Drone` | same | The pack's 30mm with its armor bonus and hit sound (1,000 damage, x1.5 on armor, 900 m/s, 2,000 m), since 2026-12-23; `Others_Drone_Gunship` (2,500 damage, 500 m/s, 1,500 m) before. Owner: "Increase ROF so DPS and cost is the same", then "Give it the sounds and armor scales too". Since 2026-12-24 it fires with the old round's sound (`MD_GatlingBlisterFire`) and a yellower tracer, both owner's calls after hearing and seeing it. |
-| `Fragment.Degrees` | 0.15 | same | Thrasher accuracy: WeaponCore spreads a drone's shots by up to half of this, a gun's by up to its full `DeviateShotAngle` (0.075). 4 before 2026-12-24, which put shots up to 22 m wide at 630 m. |
+| Round | `AutocannonClip_Drone` | same | The pack's 30mm with its armor bonus and hit sound (1,000 damage, x1.5 on armor, 900 m/s, 2,000 m), since 2026-12-23; `Others_Drone_Gunship` (2,500 damage, 500 m/s, 1,500 m) before; that one is still in the file, but no weapon uses it. Owner: "Increase ROF so DPS and cost is the same", then "Give it the sounds and armor scales too". Since 2026-12-24 it fires with the old round's sound (`MD_GatlingBlisterFire`) and a yellower tracer, both owner's calls after hearing and seeing it. |
+| `Fragment.Degrees` | 0.3 | same | The Sentinel's and CIWS's accuracy, up to 0.15° off aim (1.6 m at 630 m): WeaponCore spreads a drone's shots by up to half of this, a gun's by up to its full `DeviateShotAngle`. 4 before 2026-12-24 (up to 22 m wide at 630 m), then 0.15 until 2026-12-26 (owner: "decrease accuracy just a tad"). |
+| Damage that lands | see right | | The damage per second on paper is the old drones', but far more shots hit. On Strike's circle, 630 m from the target and with perfect aim, the old spread put 11% of the shots on a target 5 m across, 23% on 10 m and 68% on 30 m; now all of them hit. That is 8.8, 4.4 and 1.5 times the damage, and half again on armor (`WcMath.fragmentHitFraction`). A full bay does 19,619 DPS (Strike) or 24,770 (CAP) if every shot hits, 29,136 or 37,072 on armor; the MAC does 27,771 and the Thor 30,428 on armor (Studio, 2026-12-28). |
 | `Interval` / `GroupSize` / `GroupDelay` | 2 / 25 / 171 | 2 / 25 / 111 | Shots 3 ticks apart; 2.9 s (Strike) or 1.9 s (CAP) between bursts. A burst cycle lasts 243 or 183 ticks and does 25,000 damage before the armor bonus (37,500 on armor), the pace and base damage of the old 6 / 10 / 180 and 6 / 10 / 120. |
 | `Fragment.Offset`, `AdvOffset` (round) | 1.645, y -0.126 | same | The nose gun's muzzle. WeaponCore adds `Offset` before it aims and the round's own `AdvOffset` after, so the forward part sits on the drone and the drop on the round. |
 | Hangar `DelayUntilFire`, `RateOfFire`, `ShotsInBurst`, `FireFull` | 72, 60, 1, true | | The 1.2 s slide out of the bay (see [drone-bay/design.md](drone-bay/design.md)). A shot may take no longer than the slide (3600 / `RateOfFire` ticks), or the drone vanishes before the flying one is there. One shot per burst gives each drone its own slide; `FireFull` finishes a launch once it has begun. |
-| `MaxSpawns`, `ParentDies` | 650, false | 12500, false | Strike: 650,000 base damage per drone, which prices the magazine (260,000 SC). CAP: enough rounds for the whole patrol; the drone stays up after its ammo runs out. |
+| `MaxSpawns`, `ParentDies` | 650, false | 12500, false | Strike: 650,000 base damage per drone, which prices the magazine (260,000 SC). CAP: more than it can fire, about 2,950 rounds in 6 minutes, so up to 2,950,000 base damage for the same magazine price, as before 2026-12-23; the drone stays up after its ammo runs out. |
 | `MaxLifeTime` | 10800 (3 min) | 21600 (6 min) | Strike: room for pursuit, gun run and dive. CAP: the patrol length; the orbit's end condition matches it and `EndEvent = EndProjectile` detonates it. |
 | `MaxTrajectory` | 30000 | - | Total distance flown, enough for a long chase of a 90 m/s rover. |
 | `SteeringLimit`, `Aggressiveness`, `MaxLateralThrust` | 150, 2.5, 0.8 | same | Smooth banking turns and tracking, with enough lateral thrust to climb over terrain. |
-| `TrackingDelay` | 60 | 60 | Lets the drone climb out of the hangar before homing starts. |
+| `TrackingDelay` | 20 | 20 | Metres past the slide before homing starts, so its first turn shows 45 to 50 m from the bay. 60 before 2026-12-24 (owner: "can the drones start guidance sooner"); sooner than 20, and it slides sideways through that turn. |
 | `MaxChaseTime` | 0 | 180 | Strike keeps its first target until it dies; CAP re-picks the closest hostile every 3 s. |
 | `OverideTarget`, `CheckFutureIntersection` | true, true | true, true | Picks its own target when launched without one; avoids terrain and obstacles. |
 | `NoTargetExpire`, `Roam` | true, true | - | Roams after losing its target and self-destructs if it never had one. The orbit ends after 12 s without a target (`End3Value = 720`). |
-| `AccelPerSec`, stages' `AccelMulti` | 300, 0.6667 | same | WeaponCore starts a shot at a 60th of `AccelPerSec`, so 200 dropped the drone behind the 15 m/s slide out of the bay for two frames; 300 never does. The stages hold the turning at the 200 m/s² the flight was tuned with. The first 60 m are flown straight in either case. |
+| `AccelPerSec`, stages' `AccelMulti` | 300, 0.6667 | same | WeaponCore starts a shot at a 60th of `AccelPerSec`, so 200 dropped the drone behind the 15 m/s slide out of the bay for two frames; 300 never does. The stages hold the turning at the 200 m/s² the flight was tuned with. The first 20 m are flown straight in either case. |
 | `OffsetRatio` | 0.05 | 0.05 | Slight drift so flight looks less mechanical. |
 | Orbit `OffsetMinRadius` / `OffsetMaxRadius`, `OffsetTime` | 4, 180 | same | Shifts the circle's middle at random. The drone steers at a point 9 degrees round the circle, only 100 m ahead on Strike's and 50 m on CAP's, so a small shift is a big swerve. At the old 50 m every second both swung either way (CAP 185 degrees a second at worst, on a path 93 m wide; Strike 94 and 84 m). At 4 m every 3 s CAP turns 5 to 48 degrees a second on a path 8 m wide, Strike 0 to 28 on 9 m. Owner, 2026-12-24, of CAP: it "shifts its trajectory way too much with its offsets"; then yes to the same for Strike. |
 | `ScanRange` | 3000 | 3000 | Matches the hangar's 3 km targeting range. |

@@ -2,7 +2,7 @@
 title: Burrow Drone Bay and Marmot drone model
 covers:
   - Source/BurrowDroneBay/**
-checked: 2026-12-26
+checked: 2026-12-28
 ---
 
 # Burrow Drone Bay and Marmot drone model
@@ -15,7 +15,7 @@ New model for the Burrow Drone Bay block (`ARYX_Small_Sidekick_Hangar` and its `
 ![The bay shut](hero_shut.png)
 ![The drone, from the concept's camera](hero_drone.png)
 
-Every part is built by script. Rebuild: `blender -b --factory-startup --python Source/BurrowDroneBay/builders/build_all.py -- <out>.blend`. The build reads the cardboard box's pictures; draw them first with `python Source/BurrowDroneBay/tools/carton_sheet.py <folder>` (`carton.py` reads them from `Source/BurrowDroneBay/Textures/Models`). The way from there to the game's files is under "From the build to the game". `Source/BurrowDroneBay/BurrowDroneBay.blend` holds the finished models, one scene each, as exported to the game; `BurrowDroneBay_frozen_build.blend` is the frozen, trimmed build that `finalize.py` starts from. The concept pictures (someone else's art, so not in this public repo) are in `C:\Users\blayl\source\reference\GVK_Weapons\drone-bay\`.
+Every part is built by script. Rebuild: `blender -b --factory-startup --python Source/BurrowDroneBay/builders/build_all.py -- <out>.blend`. The build reads the cardboard box's pictures; draw them first with `python Source/BurrowDroneBay/tools/carton_sheet.py <folder>` (`carton.py` reads them from `Source/BurrowDroneBay/Textures/Models`). The way from there to the game's files is under "From the build to the game". `Source/BurrowDroneBay/BurrowDroneBay.blend` holds the finished models, one scene each, as exported to the game; `BurrowDroneBay_frozen_build.blend` is the frozen, trimmed build that `finalize.py` starts from. The concept pictures (someone else's art, so not in this public repo) are in `C:\Users\blayl\source\reference\GVK_Weapons\drone-bay\refs`; `FirstDrone.blend` beside them is the first drone design, kept for the second kind of drone (hub GVK-Settings#917). The drones' flight and gun values are in [Marmot combat drone architecture](../marmot-drone-architecture.md).
 
 ## Decisions
 
