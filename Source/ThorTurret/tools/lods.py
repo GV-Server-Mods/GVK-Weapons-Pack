@@ -41,10 +41,11 @@ RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Platform": {2: 0.5, 3: 0.3},
 # a part whose triangles average this much area (m2) is already coarse and stays whole unless RATIO names it:
 # the gunhouse shell (454 triangles of flat panels) folded its dark roof strip into a long sliver at 0.2
 COARSE = 0.09
-# the deck screen: LOD1 keeps it, its frame and its hole; from this level on the rim closes over it
+# the deck screen and its housing: LOD1 keeps them; from this level on only the rim's dip shows. The rim's faces
+# within DIP (m) of the housing stay whole at every level: decimated, they tore the rim open along the whole side
 POCKET, POCKET_FROM = "Pl_ScreenPocket", 2
 SCREEN = "Pl_Screen_section_1"
-DECK = "Platform"     # the mesh with the rim the hole is in
+DIP = 0.09
 GLOW = ("Emissive",)  # lamp faces stay in every level, however small: they show the turret's state at range
 LOCK = 0.012          # a decal point this close to a shell face locks that face's vertices
 INSIDE = 0.03         # a decimated corner's shading is read this far inside its face
@@ -222,45 +223,17 @@ def sampler(co, polys):
     return take
 
 
-def rim(scene):
-    """The corners of the hole the deck screen's frame sits in, in scene space: where the frame meets the deck.
-    Empty in scenes without it."""
-    named = {o.name: o for o in main_col(bpy.data.scenes[scene]).all_objects}
-    if POCKET not in named:
-        return []
-    frame, deck = ([world(named[n]) @ v.co for v in named[n].data.vertices] for n in (POCKET, DECK))
-    return [p for p in frame if any((p - q).length < 1e-4 for q in deck)]
-
-
-def close_hole(co, polys, corners):
-    """Undo the screen's cut: the rim pieces round the hole become one face again, without the cut's vertices, so
-    the rim decimates as an uncut one (left in pieces, an earlier hole sank the Avenger's deck in LOD3)."""
-    rim_ids = {min(range(len(co)), key=lambda i: (co[i] - p).length) for p in corners}
-    cut = [p for p in polys if rim_ids & set(p[0]) and p[2][0].z > 0.9]
-    edges = {(a, b) for vs, _, _, _ in cut for a, b in zip(vs, vs[1:] + vs[:1])}
-    after = {a: b for a, b in edges if (b, a) not in edges and not {a, b} <= rim_ids}
-    corner = {v: (uv, n) for vs, uvs, ns, _ in cut for v, uv, n in zip(vs, uvs, ns)}
-    loop = [next(iter(after))]
-    while after[loop[-1]] != loop[0]:
-        loop.append(after[loop[-1]])
-    assert len(loop) == len(after), "the rim round the screen is not one outline"
-    kept = {v for p in polys if p not in cut for v in p[0]}
-    turn = [(co[v] - co[loop[i - 1]]).normalized().cross((co[loop[(i + 1) % len(loop)]] - co[v]).normalized()).length
-            for i, v in enumerate(loop)]
-    loop = [v for v, t in zip(loop, turn) if t > 1e-3 or v in kept]
-    face = (loop, [corner[v][0] for v in loop], [corner[v][1] for v in loop], cut[0][3])
-    polys[:] = [p for p in polys if p not in cut] + [face]
-    used = sorted({v for p in polys for v in p[0]})
-    new = {v: i for i, v in enumerate(used)}
-    co[:] = [co[v] for v in used]
-    polys[:] = [([new[v] for v in vs], uvs, ns, m) for vs, uvs, ns, m in polys]
+def dip_box(objs):
+    """The housing's bounds grown by DIP, in scene space; None in scenes without it."""
+    pts = [world(o) @ v.co for o in objs if o.name == POCKET for v in o.data.vertices]
+    return pts and [(min(p[i] for p in pts) - DIP, max(p[i] for p in pts) + DIP) for i in range(3)]
 
 
 def build(scene, n):
     L = LEVELS[n]
     sc = bpy.data.scenes[scene]
     objs = [o for o in list(main_col(sc).all_objects) if o.type == "MESH"]
-    hole = rim(scene)
+    box = dip_box(objs)
     if n >= POCKET_FROM:
         objs = [o for o in objs if o.name not in (POCKET, SCREEN)]
     decal_parts, shells, rep = [], [], defaultdict(int)
@@ -293,11 +266,9 @@ def build(scene, n):
     out = list(decal_parts)
     for name, (co, polys) in shells:
         locked = set()
-        if name == DECK and hole:
-            if n >= POCKET_FROM:
-                close_hole(co, polys, hole)
-            else:
-                locked.update(i for i, c in enumerate(co) if any((c - p).length < 1e-4 for p in hole))
+        if box:
+            near = {i for i, c in enumerate(co) if all(a <= x <= b for x, (a, b) in zip(c, box))}
+            locked.update(v for p in polys if near & set(p[0]) for v in p[0])
         t = tris(polys)
         if pts:
             bvh = BVHTree.FromPolygons([tuple(c) for c in co], [p[0] for p in polys])
