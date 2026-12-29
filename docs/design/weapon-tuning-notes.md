@@ -15,7 +15,7 @@ covers:
   - CoreParts/Other_Drones_Ammos.cs
   - CoreParts/Other_Flare_Weapons.cs
   - CoreParts/Other_Warheads_Ammos.cs
-checked: 2026-12-28
+checked: 2026-12-29
 ---
 
 # Weapon tuning notes
