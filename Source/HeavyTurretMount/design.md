@@ -23,7 +23,7 @@ The public mod Heavy Turret Mounts (`source/repos/MDK2 Mods/Heavy-Turret-Mounts`
 
 `GVK_HeavyTurretMount_3x3x1.blend` is the model's only source. The look is frozen (owner, 2026-12-25), so ask before changing a shape. Edit the file, then export with se-dev-blender's `export_scenes.py -- --sbc none`; the block definition is kept by hand.
 
-The scripts in `tools/` built the first version and are retired: running one would undo the 2026-12-25 finish. The Thor's first build read `build_sides_optionA.py`; that build is retired too. The vanilla parts they cut from are in this .blend at commit `3eba6ef3`. The Avenger and Thor bases were built from the mount's earlier version and keep that look; rebuilding one from this .blend would bring in the new braces.
+The scripts that first built it were removed on 2026-12-29; they are in git at commit `2d8c0dcb`, and the vanilla parts they cut from are in this .blend at commit `3eba6ef3`. Running one would undo the finished look. The Avenger's plinth sides are this .blend's own faces, cut at its port plates, and the Thor's are the 5x5x1 mount's: a change to the mount's sides goes to them too.
 
 ## Parts from Keen's models
 
@@ -35,7 +35,8 @@ The scripts in `tools/` built the first version and are retired: running one wou
 
 - **Braces:** a mirrored W on each side at 45 degrees, 479 mm wide against Keen's 354 mm (owner, 2026-12-25: "stronger and more distinct look from the keen platforms"). The joint plates grew to match.
 - **Trough:** 35 mm deep round the deck, painted walls and dark floor (owner, 2026-12-25), with a joint block over each of vanilla's rim joints.
-- **Deck** (owner, 2026-11-07, "layout A"): the port's collar and the deck plate each have a closed outline, with 8 seams between them, 8 tie-down cleats and corner plates with 4 bolts. The first deck's extra hatches and vents looked "shotgun blasted" and are gone.
+- **Deck** (owner, 2026-11-07, "layout A"): the port's collar and the deck plate each have a closed outline, with 8 seams between them, 8 tie-down cleats and four corner plates. The first deck's extra hatches and vents looked "shotgun blasted" and are gone.
+- **Corners:** the corner plate is Keen's Structural Platform one, line for line (owner, 2026-12-29: "match keen's seam better"). The seam meets the block's edge 0.98 m from the corner, runs straight for 0.35 m, then cuts across at 45 degrees with rounded bends, so four blocks meeting at a corner complete Keen's octagon. Five bolts sit where Keen's do, the seam carries on down the rim's side, and it clears the trough by 88 mm. Top and underside are the same.
 - **Underside:** the same layout as the top (owner, 2026-11-29).
 - **Riveted bands down the corners and joints were rejected** (owner, 2026-11-07: "randomly stuck onto the sides"). Leave them off.
 
@@ -49,13 +50,13 @@ The scripts in `tools/` built the first version and are retired: running one wou
 
 | Model | Triangles | From |
 | --- | --- | --- |
-| Finished | 8,945 | |
-| Distance 1 / 2 / 3 | 5,672 / 3,492 / 1,332 | 10 / 45 / 90 m |
-| Stage 1, 2, 3 | 3,982 / 4,926 / 8,412 | up to 33 / 66 / 100% built |
+| Finished | 9,214 | |
+| Distance 1 / 2 / 3 | 5,644 / 3,480 / 1,332 | 10 / 45 / 90 m |
+| Stage 1, 2, 3 | 3,982 / 4,926 / 8,662 | up to 33 / 66 / 100% built |
 
 - The first distance model keeps every decal, the second keeps the seams and dark panels, and the third has none.
 - Each stage has its own three distance models, at the finished block's distances. On stages 1 and 2 the middle one is the near one without its small loose parts. Stage 3 is the finished shape in bare steel.
-- Faces nobody can see are cut from every model (2026-12-25): 330 close views before and after the cut matched exactly.
+- Faces nobody can see are cut from every model.
 
 ## Known limits
 

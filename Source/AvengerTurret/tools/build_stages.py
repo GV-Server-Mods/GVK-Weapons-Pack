@@ -1,8 +1,8 @@
 """Build stages BS1 to BS3 for the frozen Avenger (stage 10; an editor; se-dev-blender block-scenes.md, "Designing the
 stages"). One mesh per stage, GVK_AvengerTurret_BSn in BSn (GVK_AvengerTurret), in block space, guns at rest.
 
-- Plinth: BS1 and BS2 are the Heavy Turret Mount's own stages (vanilla's platform stages cut to 3 x 3 cells,
-  HeavyTurretMount/tools/build_stages.py), moved down to the plinth cell. BS3 is the plinth's finished model in
+- Plinth: BS1 and BS2 are the Heavy Turret Mount's own stages (vanilla's platform stages cut to 3 x 3 cells), read
+  from its .blend and moved down to the plinth cell. BS3 is the plinth's finished model in
   Construction, its Atlas4 lines in Atlas4_Chrome, other decals dropped (as the mount's BS3).
 - Head: low-poly proxies of the finished parts in Construction, read from the last builder output
   (AvengerTurret_before_freeze.blend), where every part sits in block space at rest. The X-frame legs, the azimuth
@@ -22,10 +22,11 @@ stages"). One mesh per stage, GVK_AvengerTurret_BSn in BSn (GVK_AvengerTurret), 
   - BS3: radome solid but for its dome, which stays open frame; the drives' fins, cowls and caps, the pods' armour
     and fittings, chute, drum hatch, front arm plates, sight drum and bearing, flash hiders.
 
-    blender -b AvengerTurret_before_freeze.blend --python tools/build_stages.py
+    blender -b AvengerTurret_before_freeze.blend --python tools/build_stages.py [-- <stage> ...]
 
-It reads the parts there, then opens AvengerTurret.blend, writes the three stage meshes, snaps BS3's decals and
-saves. Running it again replaces the stage meshes.
+It reads the parts there, then opens AvengerTurret.blend, writes the named stage meshes or all three, snaps BS3's
+decals and saves. Running it again replaces the stage meshes. The mount's stages 1 and 2 have since dropped its side
+ports (hub GVK-Settings#745), which the Avenger has: rebuild its BS1 and BS2 only with ports put back.
 """
 import math
 import os
@@ -35,11 +36,10 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(HERE), "builders"))
-import common as C   # noqa: E402
-
-SRC = os.path.join(C.REPO_DIR, "Source")
+ITEM = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # Source/AvengerTurret
+SRC = os.path.dirname(ITEM)
+BLEND_PATH = os.path.join(ITEM, "AvengerTurret.blend")
+MATERIALS_BLEND = r"C:\SE_Assets\Materials\Materials.blend"
 H = {"__name__": "stages_hurricane"}
 exec(open(os.path.join(SRC, "ThorTurret", "tools", "build_stages.py"), encoding="utf-8").read(), H)
 H["pose"] = lambda o: o.matrix_world            # the freeze file holds every part in block space at rest
@@ -261,7 +261,7 @@ def flat(bm):
 def linked(name):
     m = next((m for m in bpy.data.materials if m.name == name and m.library), None)
     if m is None:
-        with bpy.data.libraries.load(C.MATERIALS_BLEND, link=True) as (src, dst):
+        with bpy.data.libraries.load(MATERIALS_BLEND, link=True) as (src, dst):
             dst.materials = [name]
         m = next(m for m in bpy.data.materials if m.name == name and m.library)
     return m
@@ -287,10 +287,12 @@ def plinth_vanilla(n):
 
 
 def plinth_bs3():
-    """The plinth's finished model: opaque faces in Construction, Atlas4 lines in Atlas4_Chrome, the rest dropped."""
+    """The plinth's finished model: opaque faces in Construction, Atlas4 lines in Atlas4_Chrome, the rest dropped.
+    The deck screen and its housing are left out; the rim's dip under them stays."""
     col = next(c for c in bpy.data.collections if c.name == "Main (%s)" % P)
     parts, con = [], linked("Construction")
-    for o in sorted((o for o in col.all_objects if o.type == "MESH"), key=lambda o: o.name):
+    for o in sorted((o for o in col.all_objects if o.type == "MESH"
+                    and o.name not in (L["POCKET"], L["SCREEN"])), key=lambda o: o.name):
         me = o.data
         names = [m.name.split(".")[0] if m else "" for m in me.materials]
         tech = [getattr(m.seut, "technique", "") if m else "" for m in me.materials]
@@ -300,8 +302,8 @@ def plinth_bs3():
             continue
         co, polys = L["extract"](me, keep, H["world"](o) if "world" in H else o.matrix_world)
         out = []
-        for (vs, uv, ns, m), fi in zip(polys, keep):
-            nm = names[me.polygons[fi].material_index]
+        for vs, uv, ns, m in polys:
+            nm = m.name.split(".")[0] if m else ""
             out.append((vs, uv, ns, linked(BS3_MAP[nm]) if nm in BS3_MAP else con))
         parts.append((co, out))
     return parts
@@ -331,14 +333,15 @@ def write(n, plinth, head_part):
 
 
 if __name__ == "__main__":
+    stages = [int(a) for a in sys.argv[sys.argv.index("--") + 1:]] if "--" in sys.argv else [1, 2, 3]
     heads = {}
-    for n in (1, 2, 3):
+    for n in stages:
         bm = head(n)
         heads[n] = flat(bm)
         bm.free()
-    bpy.ops.wm.open_mainfile(filepath=C.BLEND_PATH)
+    bpy.ops.wm.open_mainfile(filepath=BLEND_PATH)
     rep = {}
-    for n in (1, 2, 3):
+    for n in stages:
         plinth = plinth_bs3() if n == 3 else [plinth_vanilla(n)]
         rep[n] = write(n, plinth, heads[n])
     ds = {"__name__": "decal_snap"}
