@@ -1,9 +1,8 @@
-"""Build stages BS1 to BS3 for the Thor turret (design.md step 6; se-dev-blender block-scenes.md, "Designing the
+"""Build stages BS1 to BS3 for the Thor turret (se-dev-blender block-scenes.md, "Designing the
 stages"). One mesh per stage, <SubtypeId>_BSn in BSn (GVK_ThorTurret), in block space, the guns at rest.
 
-- Base: Keen's Structural_5_platformConveyorConstruction_n (scenes KB_BS1..3, SEUT import), moved down to the plinth
-  cell, its corner posts widened as build_platform.py widens the finished ones. Its top-centre port pieces (the
-  separate .001 objects) are left out: the disc covers that spot.
+- Base: the 5x5x1 heavy turret mount's own stage n (mesh Mount5x5_BSn, a fake-user copy of
+  GVK_HeavyTurretMount_5x5x1_BSn from the Heavy-Turret-Mounts repo), moved down to the plinth cell.
 - Head: low-poly proxies of the finished parts in Construction (box UVs, flat shading). A framed part is its proxy
   with each face inset STRIP, the face removed and the strips solidified THICK; a solid part is the proxy as it is.
   Every stage fills the whole outline; only the detail grows. Load path in every stage: deck -> disc (spokes under
@@ -14,7 +13,7 @@ stages"). One mesh per stage, <SubtypeId>_BSn in BSn (GVK_ThorTurret), in block 
   - BS2: the disc turns solid; inside the still-framed gunhouse the mechanisms appear as solids: drum, cones,
     barrels, side boxes, the deck's feed and power boxes, the rear hatch and feed tube, the sensor dome's base.
   - BS3: gunhouse and bustle solid, except the roof and the front, which stay open frame so the drum shows; the
-    muzzle brakes, ridges, periscope, sensor dome, deck pipes and the keypads.
+    muzzle brakes, ridges, periscope, sensor dome, deck pipes.
 Run inside ThorTurret.blend:
     ns = {}; exec(open(path).read(), ns); report = ns["build_all"]()
 Running it again replaces the stage meshes.
@@ -31,8 +30,7 @@ HERE = os.path.join(REPO, "Source", "ThorTurret", "tools") + "\\"
 P = "GVK_ThorTurret"
 STRIP, THICK = 0.07, 0.02
 UV = 0.5                                    # box UVs per metre
-PLINTH = Matrix.Translation((0, 0, -2.5))   # Keen's stages are one cell centred on 0; the plinth is the bottom cell
-POST_IN, POST_X = 0.12, 6.16                # as build_platform.py: corner post 0.18 m wide, widened to 0.30
+PLINTH = Matrix.Translation((0, 0, -2.5))   # the mount is one cell centred on 0; the plinth is the bottom cell
 TURN = Matrix.Rotation(math.pi, 4, "Z")
 # Subpart poses at rest, as the game places them: the azimuth part (linked from the main scene) turns half a turn;
 # a subpart linked from a subpart scene keeps its parent's frame (se-dev-blender modeling-rules.md, "Which way a
@@ -218,48 +216,10 @@ def span(poly, axis, c, pad=0.03):
     return (min(hits) + pad, max(hits) - pad) if len(hits) >= 2 else None
 
 
-# --- the base: Keen's stage n ---
-def side_of(c):
-    """Which side a point belongs to, as k quarter turns from the -Y side."""
-    x, y = c[0], c[1]
-    if -y >= abs(x):
-        return 0
-    if x >= abs(y):
-        return 1
-    if y >= abs(x):
-        return 2
-    return 3
-
-
-def widen_posts(co, polys):
-    """Corner post faces (on the side wall, by the corner, between the rails) get their own corners, and those
-    inside POST_X move POST_IN towards the middle, as build_platform.py widens the finished posts."""
-    moved = 0
-    for i, (vs, uv, ns, mat) in enumerate(polys):
-        c = sum((co[v] for v in vs), Vector()) / len(vs)
-        k = side_of(c)
-        R = Matrix.Rotation(k * math.pi / 2, 3, "Z")
-        q = R.transposed() @ c
-        if not (abs(q.x) > 6.0 and q.y < -6.12 and -0.40 < q.z + 2.5 < 0.73):
-            continue
-        new = []
-        for v in vs:
-            p = R.transposed() @ co[v]
-            if abs(p.x) < POST_X:
-                p.x -= math.copysign(POST_IN, p.x)
-            co.append(R @ p)
-            new.append(len(co) - 1)
-        polys[i] = (new, uv, ns, mat)
-        moved += 1
-    return moved
-
-
+# --- the base: the mount's stage n ---
 def base(n):
-    o = next(o for o in bpy.data.scenes["KB_BS%d" % n].objects if o.type == "MESH" and o.parent is None)
-    me = o.data
-    co, polys = L["extract"](me, range(len(me.polygons)), PLINTH @ o.matrix_world)
-    polys = [(vs, uv, ns, lib(m.name.split(".")[0]) if m else lib("Construction")) for vs, uv, ns, m in polys]
-    return co, polys, widen_posts(co, polys)
+    me = bpy.data.meshes["Mount5x5_BS%d" % n]
+    return L["extract"](me, range(len(me.polygons)), PLINTH)
 
 
 def to_part(bm, mat):
@@ -361,8 +321,7 @@ def head(n):
     if n == 3:
         # not RearPipes: the hull of its hose loop filled the loop into a half-moon plate
         for names in (("Ridge_L",), ("Ridge_R",), ("Periscope",), ("Pl_FeedPipes",),
-                      ("Pl_PowerConduits",), ("Pl_KeypadFrame_F",), ("Pl_KeypadFrame_B",), ("Pl_KeypadFrame_L",),
-                      ("Pl_KeypadFrame_R",)):
+                      ("Pl_PowerConduits",)):
             merge(bm, hull(names, 0.03))
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     return bm
@@ -373,7 +332,7 @@ def bs_col(n):
 
 
 def build(n):
-    co, polys, posts = base(n)
+    co, polys = base(n)
     hb = head(n)
     hco, hpolys = to_part(hb, lib("Construction"))
     hb.free()
@@ -390,7 +349,7 @@ def build(n):
             bpy.data.meshes.remove(old)
     me.name = name
     xs, ys, zs = ([v.co[i] for v in me.vertices] for i in range(3))
-    return dict(base=L["tris"](polys), head=L["tris"](hpolys), posts=posts,
+    return dict(base=L["tris"](polys), head=L["tris"](hpolys),
                 bounds=[round(min(xs), 2), round(max(xs), 2), round(min(ys), 2), round(max(ys), 2),
                         round(min(zs), 2), round(max(zs), 2)])
 

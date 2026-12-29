@@ -15,8 +15,8 @@ Decal faces keep their normals and take no part.
   gets the rule, or, where its fan runs into one of Keen's shaded corners, that corner's normal (the nearest, if
   there are several), so the new pieces join his without a seam.
 - The parts the scripts built (disc, service gear, hatch pocket, placard): every corner gets the rule.
-- The kitbashed vanilla parts (ports, the bottom port's frame, keypads and their housings) keep Keen's normals.
-Run it after finish.py, which restores Platform's normals from before its snap:
+- The kitbashed vanilla parts (ports, the bottom port's frame) keep Keen's normals.
+Run it after a change to the base:
     ns = {}; exec(open(path).read(), ns); report = ns["shade"]()
 Running it again changes nothing.
 """
@@ -31,7 +31,7 @@ POWER = 3.0
 FLAT = math.radians(0.5)     # a corner whose normal is its face's own is flat
 PLAT = "Platform"
 TURRET = "mk_Az"
-VANILLA = ("Pl_Port_", "Pl_PortFrame_", "Pl_Keypad_", "Pl_KeypadFrame_")
+VANILLA = ("Pl_Port_", "Pl_PortFrame_")
 DEC = {"DECAL", "DECAL_NOPREMULT", "DECAL_CUTOUT"}
 
 

@@ -1,7 +1,7 @@
 """Stage 3: Kitbash real vanilla large conveyor port (bottom Cell 3) and expose SEUT highlight empty helper.
 
 Appends clean pre-remapped vanilla bottom port from Source/ThorTurret/ThorTurret.blend:
-  - Pl_Port_D (1.361 x 1.361 x 0.300 m, slimmed inside hidden back collar to 0.23 m height)
+  - Pl_Port_D_section_1 (1.361 x 1.361 x 0.300 m, slimmed inside hidden back collar to 0.23 m height)
 Preserves Keen's exact custom normals (never runs shade_smooth_by_angle on kitbashed meshes) and wires
 SEUT highlight empty (`detector_conveyor_1`). Terminal access (`TerminalPanel_R_section_1` +
 `detector_terminal_1`) is built flush on the right capacitor box flank with ButtonsAtlas_Darker #1.
@@ -19,7 +19,7 @@ if THIS_DIR not in sys.path:
 from common import REPO_DIR, link_vanilla_materials, z_from_h
 
 THOR_BLEND = os.path.join(REPO_DIR, "Source", "ThorTurret", "ThorTurret.blend")
-DONOR_NAMES = ("Pl_Port_D",)
+DONOR_NAMES = ("Pl_Port_D_section_1",)
 
 
 def _append_donors(col):
@@ -116,7 +116,7 @@ def build_kitbash(sc, col, root, d):
     ym = d["y_mount"]        # +2.50 (Cell 3 center)
 
     # 1. Bottom Large Conveyor Port (Cell 3, Z=-1.25..-1.02 -> slimmed to 0.23 m interior height!)
-    port = donors["Pl_Port_D"]
+    port = donors["Pl_Port_D_section_1"]
     mw = _world_matrix(port)
     port.parent = None
     delta_port = Matrix.Translation((0.0, ym, 2.50)) @ mw

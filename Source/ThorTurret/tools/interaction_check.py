@@ -1,4 +1,4 @@
-"""Mount faces and interaction points of the Thor turret (design.md step 8). Changes nothing.
+"""Mount faces and interaction points of the Thor turret. Changes nothing.
     ns = {}; exec(open(path).read(), ns); report = ns["check"]()
 - mount: how far the base mesh falls short of each mount face (bottom row of each side, the whole bottom), per face
 - conveyors: each detector_conveyor_* by the game's rule (MyConveyorLine.GetBlockLinePositions): the cell that holds

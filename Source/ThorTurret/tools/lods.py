@@ -1,4 +1,4 @@
-"""LODs for the Thor turret (design.md step 5; owner, 2026-11-10: LOD2 and LOD3 drop the panel lines).
+"""LODs for the Thor turret (owner, 2026-11-10: LOD2 and LOD3 drop the panel lines).
 
 Each scene's LODn collection gets one mesh, <SubtypeId>_LODn, built from its Main meshes in scene space:
 - decals: kept by material and by size per level (LEVELS); panel lines only in LOD1, none in LOD3
@@ -33,16 +33,24 @@ LEVELS = {
     3: dict(dist=300, ratio=0.06, floor=24, part=0.4, decal=None, drop=()),
 }
 # parts whose thin frames the decimation breaks at the level's own ratio: their ratio per level. The yellow port
-# frame lost its crossbars at LOD2 and folded into a V at LOD3; Keen's platform sides bent their braces and showed
-# pale patches below 0.5 (welding the split mesh first, or locking its UV seams, made it worse).
-RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Pl_PortFrame_": {2: 0.5, 3: 0.25}, "Platform": {2: 0.5, 3: 0.3},
-         "Pl_Disc": {3: 0.3}}
+# frame lost its crossbars at LOD2 and folded into a V at LOD3; the platform's sides bent their braces and showed
+# pale patches below 0.5 (welding the split mesh first, or locking its UV seams, made it worse). The
+# gauges and the dome's flange stay whole in LOD1: the dials and the weld round the dome sank into them.
+RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Platform": {2: 0.5, 3: 0.3},
+         "Pl_Disc": {3: 0.3}, "Pl_FeedGauges": {1: 1.0}, "SensorDomeFlange": {1: 1.0}}
 # a part whose triangles average this much area (m2) is already coarse and stays whole unless RATIO names it:
 # the gunhouse shell (454 triangles of flat panels) folded its dark roof strip into a long sliver at 0.2
 COARSE = 0.09
+# the deck screen and its housing: LOD1 keeps them; from this level on only the rim's dip shows. The rim's faces
+# within DIP (m) of the housing stay whole at every level: decimated, they tore the rim open along the whole side
+POCKET, POCKET_FROM = "Pl_ScreenPocket", 2
+SCREEN = "Pl_Screen_section_1"
+DIP = 0.09
 GLOW = ("Emissive",)  # lamp faces stay in every level, however small: they show the turret's state at range
 LOCK = 0.012          # a decal point this close to a shell face locks that face's vertices
 INSIDE = 0.03         # a decimated corner's shading is read this far inside its face
+FLAT = 0.9998         # shading this close to the face normal counts as flat
+FLAT_SHARE = 0.75     # over this share of flat corners, the whole face is shaded flat
 SHADE = {}
 exec(open(HERE + "shade_pass.py").read(), SHADE)
 
@@ -169,14 +177,31 @@ def decimate(co, polys, target, locked):
     rule, _ = SHADE["corner_normals"](red)
     take = sampler(co, polys)
     cn = list(rule)
+    # a face the decimation kept whole keeps its own shading: read INSIDE a chamfer that is narrower than that, a
+    # corner took the side's shading instead
+    spot = lambda c: tuple(round(x, 4) for x in c)
+    own = {frozenset(spot(co[v]) for v in vs): {spot(co[v]): Vector(n) for v, n in zip(vs, ns)}
+           for vs, _, ns, _ in polys if locked.issuperset(vs)}
     for p in red.polygons:
+        at = [spot(red.vertices[v].co) for v in p.vertices]
+        kept = own.get(frozenset(at))
+        if kept and all(kept[c].dot(p.normal) > 0.2 for c in at):
+            for li, c in zip(p.loop_indices, at):
+                cn[li] = kept[c]
+            continue
         mid = p.center
+        read = []
         for li, vi in zip(p.loop_indices, p.vertices):
             v = red.vertices[vi].co
             q = v + (mid - v) * min(0.25, INSIDE / max(1e-6, (mid - v).length))
-            got = take(q, p.normal)
-            if got is not None:
-                cn[li] = got
+            read.append((li, take(q, p.normal)))
+        # a face the full part shades flat at nearly every corner is flat: a corner or two read off the bevel beside
+        # it put a bright wedge across the deck's corner plate
+        known = [got.dot(p.normal) > FLAT for _, got in read if got is not None]
+        flat = sum(known) > FLAT_SHARE * len(known)
+        for li, got in read:
+            if flat or got is not None:
+                cn[li] = p.normal.copy() if flat else got
     out = extract(red, range(len(red.polygons)), Matrix(), cn)
     if red.users == 0:
         bpy.data.meshes.remove(red)
@@ -209,10 +234,19 @@ def sampler(co, polys):
     return take
 
 
+def dip_box(objs):
+    """The housing's bounds grown by DIP, in scene space; None in scenes without it."""
+    pts = [world(o) @ v.co for o in objs if o.name == POCKET for v in o.data.vertices]
+    return pts and [(min(p[i] for p in pts) - DIP, max(p[i] for p in pts) + DIP) for i in range(3)]
+
+
 def build(scene, n):
     L = LEVELS[n]
     sc = bpy.data.scenes[scene]
     objs = [o for o in list(main_col(sc).all_objects) if o.type == "MESH"]
+    box = dip_box(objs)
+    if n >= POCKET_FROM:
+        objs = [o for o in objs if o.name not in (POCKET, SCREEN)]
     decal_parts, shells, rep = [], [], defaultdict(int)
     for o in objs:
         me, M = o.data, world(o)
@@ -242,8 +276,11 @@ def build(scene, n):
     pts += [sum((co[v] for v in vs), Vector()) / len(vs) for co, polys in decal_parts for vs, _, _, _ in polys]
     out = list(decal_parts)
     for name, (co, polys) in shells:
-        t = tris(polys)
         locked = set()
+        if box:
+            near = {i for i, c in enumerate(co) if all(a <= x <= b for x, (a, b) in zip(c, box))}
+            locked.update(v for p in polys if near & set(p[0]) for v in p[0])
+        t = tris(polys)
         if pts:
             bvh = BVHTree.FromPolygons([tuple(c) for c in co], [p[0] for p in polys])
             for q in pts:
