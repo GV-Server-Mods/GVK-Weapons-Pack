@@ -11,7 +11,7 @@
 			<Icon>Textures\GUI\Icons\GVK_BurrowDroneBay.dds</Icon>
 			<Description>A compact hangar bay capable of launching Aryx-brand drones. Drones cannot be recalled, and cannot travel more than 3km away from the launcher grid.
 				OFFENSE = 3 minute flight time. 
-				DEFENSE = 5 minute flight time.
+				DEFENSE = 6 minute flight time.
 				[Uses MARMOT Drones]
 			</Description>
 			<CubeSize>Large</CubeSize>
