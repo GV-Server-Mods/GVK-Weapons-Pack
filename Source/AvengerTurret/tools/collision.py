@@ -8,7 +8,7 @@ on the azimuth axis, the same at every azimuth:
 - Collision_Body: 24-sided hull, r 2.2 (the pods' outer faces) from the coin top to z 0.66, then in to r 1.3 at z 0.90
 - Collision_Radome: 24-sided hull through the radome's profile, widened to r 1.3 from the plate (z 0.92) to z 2.10
 
-The sight's line of sight sets the shapes [HARD, HANDOFF.md, "Line of sight from the sight"; WC AiTargeting.cs]:
+The sight's line of sight sets the shapes [HARD, design.md, "How it aims"; WC AiTargeting.cs]:
 WC casts its LOS rays from `scope_sight` (aiming never uses it), and a ray that starts in or crosses the turret's own
 collision drops the target. The sight sits inside Collision_Radome, under the radome's overhang, so `scope_sight` is
 on the sight 1.22 m ahead of its tilt axis (0.95 m past `muzzle_sight`): the shortest arm that stays 5 cm clear of

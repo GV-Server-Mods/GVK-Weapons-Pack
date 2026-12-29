@@ -23,7 +23,7 @@ The public mod Heavy Turret Mounts (`source/repos/MDK2 Mods/Heavy-Turret-Mounts`
 
 `GVK_HeavyTurretMount_3x3x1.blend` is the model's only source. The look is frozen (owner, 2026-12-25), so ask before changing a shape. Edit the file, then export with se-dev-blender's `export_scenes.py -- --sbc none`; the block definition is kept by hand.
 
-The scripts in `tools/` built the first version and are retired: running one would undo the 2026-12-25 finish. The Thor's first build read `build_sides_optionA.py`; that build is retired too. The vanilla parts they cut from are in this .blend at commit `3eba6ef3`. The Avenger's plinth sides are this .blend's own faces, cut at its port plates, and the Thor's are the 5x5x1 mount's: a change to the mount's sides goes to them too.
+The scripts that first built it were removed on 2026-12-29; they are in git at commit `2d8c0dcb`, and the vanilla parts they cut from are in this .blend at commit `3eba6ef3`. Running one would undo the finished look. The Avenger's plinth sides are this .blend's own faces, cut at its port plates, and the Thor's are the 5x5x1 mount's: a change to the mount's sides goes to them too.
 
 ## Parts from Keen's models
 
@@ -56,7 +56,7 @@ The scripts in `tools/` built the first version and are retired: running one wou
 
 - The first distance model keeps every decal, the second keeps the seams and dark panels, and the third has none.
 - Each stage has its own three distance models, at the finished block's distances. On stages 1 and 2 the middle one is the near one without its small loose parts. Stage 3 is the finished shape in bare steel.
-- Faces nobody can see are cut from every model (2026-12-25): 330 close views before and after the cut matched exactly.
+- Faces nobody can see are cut from every model.
 
 ## Known limits
 

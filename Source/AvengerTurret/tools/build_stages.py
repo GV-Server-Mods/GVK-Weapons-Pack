@@ -1,8 +1,8 @@
 """Build stages BS1 to BS3 for the frozen Avenger (stage 10; an editor; se-dev-blender block-scenes.md, "Designing the
 stages"). One mesh per stage, GVK_AvengerTurret_BSn in BSn (GVK_AvengerTurret), in block space, guns at rest.
 
-- Plinth: BS1 and BS2 are the Heavy Turret Mount's own stages (vanilla's platform stages cut to 3 x 3 cells,
-  HeavyTurretMount/tools/build_stages.py), moved down to the plinth cell. BS3 is the plinth's finished model in
+- Plinth: BS1 and BS2 are the Heavy Turret Mount's own stages (vanilla's platform stages cut to 3 x 3 cells), read
+  from its .blend and moved down to the plinth cell. BS3 is the plinth's finished model in
   Construction, its Atlas4 lines in Atlas4_Chrome, other decals dropped (as the mount's BS3).
 - Head: low-poly proxies of the finished parts in Construction, read from the last builder output
   (AvengerTurret_before_freeze.blend), where every part sits in block space at rest. The X-frame legs, the azimuth
@@ -36,11 +36,10 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(HERE), "builders"))
-import common as C   # noqa: E402
-
-SRC = os.path.join(C.REPO_DIR, "Source")
+ITEM = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # Source/AvengerTurret
+SRC = os.path.dirname(ITEM)
+BLEND_PATH = os.path.join(ITEM, "AvengerTurret.blend")
+MATERIALS_BLEND = r"C:\SE_Assets\Materials\Materials.blend"
 H = {"__name__": "stages_hurricane"}
 exec(open(os.path.join(SRC, "ThorTurret", "tools", "build_stages.py"), encoding="utf-8").read(), H)
 H["pose"] = lambda o: o.matrix_world            # the freeze file holds every part in block space at rest
@@ -262,7 +261,7 @@ def flat(bm):
 def linked(name):
     m = next((m for m in bpy.data.materials if m.name == name and m.library), None)
     if m is None:
-        with bpy.data.libraries.load(C.MATERIALS_BLEND, link=True) as (src, dst):
+        with bpy.data.libraries.load(MATERIALS_BLEND, link=True) as (src, dst):
             dst.materials = [name]
         m = next(m for m in bpy.data.materials if m.name == name and m.library)
     return m
@@ -340,7 +339,7 @@ if __name__ == "__main__":
         bm = head(n)
         heads[n] = flat(bm)
         bm.free()
-    bpy.ops.wm.open_mainfile(filepath=C.BLEND_PATH)
+    bpy.ops.wm.open_mainfile(filepath=BLEND_PATH)
     rep = {}
     for n in stages:
         plinth = plinth_bs3() if n == 3 else [plinth_vanilla(n)]
