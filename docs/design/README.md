@@ -9,9 +9,9 @@ How the GVK weapons pack is built, one file per topic, next to the files it desc
 | Doc | Covered files | Checked |
 | --- | --- | --- |
 | [Ammo cost method](ammo-cost-method.md) | 5 | 2026-12-23 |
-| [Drone orbit terrain following](drone-orbit-terrain-following.md) | 2 | 2026-12-28 |
+| [Drone orbit terrain following](drone-orbit-terrain-following.md) | 2 | 2026-12-29 |
 | [G menu layout (Home tab, GVK tabs, variant groups)](g-menu.md) | 3 | 2026-12-28 |
 | [Marmot combat drone architecture (`AryxSmallFighterHangar`)](marmot-drone-architecture.md) | 2 | 2026-12-28 |
-| [Weapon tuning notes](weapon-tuning-notes.md) | 14 | 2026-12-28 |
-| [WeaponCore ModAPI discoveries and engine quirks](weaponcore-quirks.md) | 2 | 2026-12-28 |
+| [Weapon tuning notes](weapon-tuning-notes.md) | 14 | 2026-12-29 |
+| [WeaponCore ModAPI discoveries and engine quirks](weaponcore-quirks.md) | 2 | 2026-12-29 |
 <!-- /GENERATED:design-docs -->
