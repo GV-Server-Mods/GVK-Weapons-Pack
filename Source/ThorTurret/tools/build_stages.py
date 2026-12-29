@@ -261,7 +261,10 @@ def head(n):
         merge(bm, loft([(ring(12, 0.45), -1.25), (ring(12, 0.45), -0.9)]))
     else:
         merge(bm, disc)
-    merge(bm, annulus(24, 2.32, 2.7, -0.96, -0.59))          # bearing ring
+    collar = annulus(24, 2.72, 3.1, -0.96, -0.59)            # bearing ring
+    if n == 3:                              # the solid gunhouse floor and disc hide all but its outer wall
+        drop(collar, lambda f: abs(f.normal.z) > 0.5 or f.normal.dot(f.calc_center_median()) < 0)
+    merge(bm, collar)
 
     gh = hull(GUNHOUSE)
     floor = max((f for f in gh.faces if f.normal.z < -0.99), key=lambda f: f.calc_area())

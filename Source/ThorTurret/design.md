@@ -24,7 +24,7 @@ It took the name Thor on joining Kharak Arsenal, whose guns keep no other author
 | Size | 5 x 5 x 3 large cells; the plinth is the bottom cell (z -3.75 to -1.25), the deck is its top |
 | Mount points | the whole bottom face and the bottom row of each side; no mirroring |
 | Movement | elevation -10 to +45 degrees, full azimuth; the gunhouse sweeps a radius of 7.3 m |
-| Triangles | 83,454; LOD1 57,114 at 40 m, LOD2 21,552 at 120 m, LOD3 9,580 at 300 m |
+| Triangles | 82,946; LOD1 56,862 at 40 m, LOD2 21,484 at 120 m, LOD3 9,626 at 300 m |
 | Build stages | BS1 to BS3 at 0.33, 0.66 and 1.00, each the whole outline with the guns at rest |
 | Collision | three convex shapes: base box, disc (4.6 m radius), gunhouse (4.5 m radius); none on the service boxes, the terminal, the roof gear or the barrels |
 
@@ -41,6 +41,7 @@ It took the name Thor on joining Kharak Arsenal, whose guns keep no other author
 
 ## Turret
 
+- **Bearing collar** (owner, 2026-12-29): one straight dark face, 6.20 m across, from the gunhouse floor down to the disc. That is 8 cm short of where the painted floor ends at the chin, and about 6.3 m is the most that fits. Keen's slanted pocket band (`Atlas4_Darker` piece 1) runs round it, 28 slots 180 mm tall. The disc's raised rim hides the collar's foot, so the slots sit higher than its middle: from a low side view they show 66 mm of face above and below. A recessed gap under the face was turned down. The collar has no inner wall or foot, and the disc under it carries no seams, rivets or cap where nobody can see them.
 - **Centre brace:** a bolted, paintable housing round the middle of the drum. Its front stands forward of the gun slot, and its top runs back level into the slot's black wall, so no gap shows behind it. It belongs to the gunhouse and stays still while the guns elevate.
 - **Gunhouse:** dark and paintable plates with silver bands, the roof stencil THOR 480MM, a periscope, a sensor dome and side boxes. The embrasure behind the drum is `BlackMetal`. Rivets are Keen's sunken head at 65 mm.
 - **Welds** run only where two dark plates meet, mitred at every joint and ending rounded 2 cm short of painted metal. None runs where the dark armour or the centre brace meets the gun slot's black back wall.
