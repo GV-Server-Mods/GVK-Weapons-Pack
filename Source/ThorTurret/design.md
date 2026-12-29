@@ -24,14 +24,14 @@ It took the name Thor on joining Kharak Arsenal, whose guns keep no other author
 | Size | 5 x 5 x 3 large cells; the plinth is the bottom cell (z -3.75 to -1.25), the deck is its top |
 | Mount points | the whole bottom face and the bottom row of each side; no mirroring |
 | Movement | elevation -10 to +45 degrees, full azimuth; the gunhouse sweeps a radius of 7.3 m |
-| Triangles | 83,164; LOD1 56,656 at 40 m, LOD2 21,679 at 120 m, LOD3 9,603 at 300 m |
+| Triangles | 83,259; LOD1 56,714 at 40 m, LOD2 21,727 at 120 m, LOD3 9,646 at 300 m |
 | Build stages | BS1 to BS3 at 0.33, 0.66 and 1.00, each the whole outline with the guns at rest |
 | Collision | three convex shapes: base box, disc (4.6 m radius), gunhouse (4.5 m radius); none on the service boxes, the terminal, the roof gear or the barrels |
 
 ## Plinth
 
-- **Sides, rim, trough and underside** are the 5x5x1 Heavy Turret Mount's own geometry, so the two match side by side, with 8 tie-down loops, two on each side 4 m from its middle. The centre bay round each port is the Thor's and joins the mount's bands at 1 m.
-- **Port surround:** a dark border in a 2 m chamfered outline. The jambs stand 1.2 cm over the 45 degree braces beside them, and a 4 cm bevel leads down to the yellow port. No grey shroud and no keypad: the jambs are plain. The bottom port keeps its paintable frame.
+- **Sides, rim, trough and underside** are the 5x5x1 Heavy Turret Mount's own geometry, so the two match side by side, with 8 tie-down loops, two on each side 4 m from its middle. The centre bay round each port is the Thor's and joins the mount's bands 0.91 m from the port's centre.
+- **Port surround:** a dark border, its sides as narrow as the Avenger's (22.5 cm from the yellow port, 0.91 m from its centre) so more of the braces shows (owner, 2026-12-28). The jambs stand 1.2 cm over the 45 degree braces beside them, and a 4 cm bevel leads down to the yellow port. No grey shroud and no keypad: the jambs are plain. The bottom port keeps its paintable frame.
 - **Deck:** the mount's deck pattern stretched to 5x5 round the slew disc. One planar paint map runs over every plate, trench and bevel, so the wear runs one way. A sunken rivet sits in every plate corner and nowhere else.
 - **Trenches:** one runs round the disc, as wide as the mount's trough floor (18.2 cm), and one under each service box joins it to the trough.
 - **Service gear:** pressure box with gauges, valves and pipes on one side, power cabinet and conduits on the other, power socket in one corner. The boxes stand 17 cm above the trench floor.
