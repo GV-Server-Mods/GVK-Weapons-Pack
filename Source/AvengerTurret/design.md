@@ -64,8 +64,9 @@ The sight drum, recessed in the radome's front, is the aim weapon; the two guns 
 - **Terminal:** the Thor's screen in the same place, with no keypads beside the ports (owner, 2026-12-28). A 22 x 14 cm
   screen sits on top of the rear rim, just outboard of the trough, centred behind the guns (0, 3.59) (owner, 2026-12-29).
   The whole width of the rim dips for it, after Keen's Prototech drill ("Whole rim dips", owner, 2026-12-29): a flat
-  floor 36 cm long, 24 mm down, between two slopes that drop over 30 mm each, with the rim's rounded edge carried round
-  every corner. A dark metal housing 28 x 17 cm stands on the floor, its top 8 mm below the rim, with a screw in each
+  floor 36 cm long, 24 mm down, between two slopes that drop over 30 mm each. The top and foot of each slope and both
+  long sides carry the rim edge's own 14 mm chamfer and smooth shading, so the dip reads as one piece with the rim (owner,
+  2026-12-29). A dark metal housing 28 x 17 cm stands on the floor, its top 8 mm below the rim, with a screw in each
   corner; the screen lies 14 mm below the rim. The picture is the blue ring display of the vanilla
   `CockpitFighter_Interior`, upright for a player behind the turret facing the guns. The detector box covers the
   housing and reaches 18 mm above the rim, because the collision stays flat at the rim's height over the dip and the use
