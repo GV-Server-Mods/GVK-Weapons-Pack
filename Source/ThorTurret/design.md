@@ -3,7 +3,7 @@
 A twin 480 mm turret on a 5x5 heavy mount: a wide angular gunhouse with a rear bustle, two long barrels on an open trunnion drum, and a truss-sided plinth whose deck carries the turret's service gear. The look is frozen: every change is an edit of `ThorTurret.blend`, and an edit that moves a surface lays its decals again in the same step.
 
 ![From the front](hero_front.jpg)
-![From behind, with the terminal on the near corner](hero_rear.jpg)
+![From behind, with the terminal screen in the deck's rear trough](hero_rear.jpg)
 
 ## Name and ids
 
@@ -24,7 +24,7 @@ It took the name Thor on joining Kharak Arsenal, whose guns keep no other author
 | Size | 5 x 5 x 3 large cells; the plinth is the bottom cell (z -3.75 to -1.25), the deck is its top |
 | Mount points | the whole bottom face and the bottom row of each side; no mirroring |
 | Movement | elevation -10 to +45 degrees, full azimuth; the gunhouse sweeps a radius of 7.3 m |
-| Triangles | 83,822; LOD1 57,149 at 40 m, LOD2 21,845 at 120 m, LOD3 9,679 at 300 m |
+| Triangles | 83,164; LOD1 56,656 at 40 m, LOD2 21,679 at 120 m, LOD3 9,603 at 300 m |
 | Build stages | BS1 to BS3 at 0.33, 0.66 and 1.00, each the whole outline with the guns at rest |
 | Collision | three convex shapes: base box, disc (4.6 m radius), gunhouse (4.5 m radius); none on the service boxes, the terminal, the roof gear or the barrels |
 
@@ -36,12 +36,13 @@ It took the name Thor on joining Kharak Arsenal, whose guns keep no other author
 - **Trenches:** one runs round the disc, as wide as the mount's trough floor (18.2 cm), and one under each service box joins it to the trough.
 - **Service gear:** pressure box with gauges, valves and pipes on one side, power cabinet and conduits on the other, power socket in one corner. The boxes stand 17 cm above the trench floor.
 - **Cargo hatch and placard:** in the +X -Y field, a pocket with a hinged lid (0.91 x 1.36 m), and beside it a raised ammunition placard of the same width.
-- **Terminal:** a low sloped console on the rear corner plate at -X +Y, facing the turret, with the vanilla keypad on its 28 degree face. It stands 7.83 to 8.43 m from the slew axis, outside the gunhouse's sweep, and is 0.35 m tall. The barrels pass more than a metre over it at full depression.
+- **Terminal:** a 22 x 14 cm screen sunk in the floor of the rear trough, on the centreline behind the turret (0, 5.84). It lies 16 mm under the trough floor in a pocket of the trough's own dark metal, with a 3 mm bevel at the mouth and no frame or lip. It is subtle on purpose: players who know it is there will appreciate it. The picture is the blue ring display of the vanilla `CockpitFighter_Interior`, turned to face a player standing behind the turret. The detector box reaches 15 mm above the deck, so the use ray meets it before the deck or the trough's edge.
 
 ## Turret
 
+- **Centre brace:** a bolted, paintable housing round the middle of the drum. Its front stands forward of the gun slot, and its top runs back level into the slot's black wall, so no gap shows behind it. It belongs to the gunhouse and stays still while the guns elevate.
 - **Gunhouse:** dark and paintable plates with silver bands, the roof stencil THOR 480MM, a periscope, a sensor dome and side boxes. The embrasure behind the drum is `BlackMetal`. Rivets are Keen's sunken head at 65 mm.
-- **Welds** run only where two dark plates meet, mitred at every joint and ending rounded 2 cm short of painted metal. None runs where the dark armour meets the gun slot's black back wall.
+- **Welds** run only where two dark plates meet, mitred at every joint and ending rounded 2 cm short of painted metal. None runs where the dark armour or the centre brace meets the gun slot's black back wall.
 - **Panel lines** are Keen's Atlas4 piece 3 in the variant of the paint under them. Corners are mitred, and a stem ends in a point on the line it meets.
 - **Shading:** edges up to 65 degrees are smooth, 90 degree corners hard, and large flat faces stay flat. Keen's own parts keep their normals.
 
@@ -50,7 +51,7 @@ It took the name Thor on joining Kharak Arsenal, whose guns keep no other author
 | Detector | Lights up | Use |
 |---|---|---|
 | `detector_conveyor_1` to `_5` | the four side ports and the bottom port | conveyor connection; F opens the inventory, K the terminal |
-| `detector_terminal_1` | `Pl_Keypad_Top_section_1`, the deck terminal | terminal |
+| `detector_terminal_1` | `Pl_Screen_section_1`, the screen in the rear trough | terminal |
 | `detector_inventory_1` | `Pl_CargoHatch_section_1`, the hatch pocket | inventory |
 
 A mesh that a detector lights up needs a name ending in `_section_<n>`, or it shows no outline in game. All detectors stay on the fixed base, since the game ignores them in subparts.
@@ -87,6 +88,8 @@ The scripts that first built the model were removed on 2026-12-28; they are in g
 
 ## Known limits
 
-- At some angles the gunhouse's overhang passes over the cargo hatch. The deck terminal is always clear.
-- The keypad faces the deck, so a player uses it from on top of the plinth. From the ground they use a port.
+- At some angles the gunhouse's overhang passes over the cargo hatch.
+- The gunhouse hangs over the screen while the guns point within about 48 degrees of straight ahead, with 1.77 m of room at straight ahead and 0.65 m at the lowest. K still works then, since the game tests the fixed base before the turning parts.
+- The screen lies in the deck, 2.5 m above the plinth's foot. With the plinth sunk level with a hull, K works from up to about 1.5 m behind it; with the turret on top of a hull, a player climbs onto the plinth or uses a port.
+- The screen is in the finished model and LOD1 only: the build stages have none, and past 120 m the trough floor closes over it.
 - 29 small decal triangles on the gunhouse's LOD1 lie under their surface, out of sight past 40 m.

@@ -41,9 +41,14 @@ RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Platform": {2: 0.5, 3: 0.3},
 # a part whose triangles average this much area (m2) is already coarse and stays whole unless RATIO names it:
 # the gunhouse shell (454 triangles of flat panels) folded its dark roof strip into a long sliver at 0.2
 COARSE = 0.09
+# the trough screen: LOD1 keeps it and its hole; from this level on the trough floor closes over it
+POCKET, POCKET_FROM = "Pl_ScreenPocket", 2
+SCREEN = "Pl_Screen_section_1"
 GLOW = ("Emissive",)  # lamp faces stay in every level, however small: they show the turret's state at range
 LOCK = 0.012          # a decal point this close to a shell face locks that face's vertices
 INSIDE = 0.03         # a decimated corner's shading is read this far inside its face
+FLAT = 0.9998         # shading this close to the face normal counts as flat
+FLAT_SHARE = 0.75     # over this share of flat corners, the whole face is shaded flat
 SHADE = {}
 exec(open(HERE + "shade_pass.py").read(), SHADE)
 
@@ -172,12 +177,18 @@ def decimate(co, polys, target, locked):
     cn = list(rule)
     for p in red.polygons:
         mid = p.center
+        read = []
         for li, vi in zip(p.loop_indices, p.vertices):
             v = red.vertices[vi].co
             q = v + (mid - v) * min(0.25, INSIDE / max(1e-6, (mid - v).length))
-            got = take(q, p.normal)
-            if got is not None:
-                cn[li] = got
+            read.append((li, take(q, p.normal)))
+        # a face the full part shades flat at nearly every corner is flat: a corner or two read off the bevel beside
+        # it put a bright wedge across the deck's corner plate
+        known = [got.dot(p.normal) > FLAT for _, got in read if got is not None]
+        flat = sum(known) > FLAT_SHARE * len(known)
+        for li, got in read:
+            if flat or got is not None:
+                cn[li] = p.normal.copy() if flat else got
     out = extract(red, range(len(red.polygons)), Matrix(), cn)
     if red.users == 0:
         bpy.data.meshes.remove(red)
@@ -210,10 +221,33 @@ def sampler(co, polys):
     return take
 
 
+def rim(scene):
+    """The corners of the hole the trough screen sits in, in scene space; empty in scenes without it."""
+    o = next((o for o in main_col(bpy.data.scenes[scene]).all_objects if o.name == POCKET), None)
+    if o is None:
+        return []
+    M = world(o)
+    pts = [M @ v.co for v in o.data.vertices]
+    top = max(p.z for p in pts)
+    return [p for p in pts if p.z > top - 1e-4]
+
+
+def close_hole(co, polys, corners):
+    """Fill the screen's hole with a floor face on the hole's own vertices."""
+    mid = sum(corners, Vector()) / len(corners)
+    corners = sorted(corners, key=lambda p: math.atan2(p.y - mid.y, p.x - mid.x))
+    ids = [min(range(len(co)), key=lambda i: (co[i] - p).length) for p in corners]
+    near = next(p for p in polys if ids[0] in p[0] and p[2][p[0].index(ids[0])].z > 0.9)
+    polys.append((ids, [near[1][near[0].index(ids[0])]] * len(ids), [Vector((0, 0, 1))] * len(ids), near[3]))
+
+
 def build(scene, n):
     L = LEVELS[n]
     sc = bpy.data.scenes[scene]
     objs = [o for o in list(main_col(sc).all_objects) if o.type == "MESH"]
+    hole = rim(scene)
+    if n >= POCKET_FROM:
+        objs = [o for o in objs if o.name not in (POCKET, SCREEN)]
     decal_parts, shells, rep = [], [], defaultdict(int)
     for o in objs:
         me, M = o.data, world(o)
@@ -243,8 +277,13 @@ def build(scene, n):
     pts += [sum((co[v] for v in vs), Vector()) / len(vs) for co, polys in decal_parts for vs, _, _, _ in polys]
     out = list(decal_parts)
     for name, (co, polys) in shells:
-        t = tris(polys)
         locked = set()
+        if name == "Platform" and hole:
+            if n >= POCKET_FROM:
+                close_hole(co, polys, hole)
+            else:
+                locked.update(i for i, c in enumerate(co) if any((c - p).length < 1e-4 for p in hole))
+        t = tris(polys)
         if pts:
             bvh = BVHTree.FromPolygons([tuple(c) for c in co], [p[0] for p in polys])
             for q in pts:
