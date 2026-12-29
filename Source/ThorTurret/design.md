@@ -24,14 +24,14 @@ It took the name Thor on joining Kharak Arsenal, whose guns keep no other author
 | Size | 5 x 5 x 3 large cells; the plinth is the bottom cell (z -3.75 to -1.25), the deck is its top |
 | Mount points | the whole bottom face and the bottom row of each side; no mirroring |
 | Movement | elevation -10 to +45 degrees, full azimuth; the gunhouse sweeps a radius of 7.3 m |
-| Triangles | 82,981; LOD1 56,840 at 40 m, LOD2 21,476 at 120 m, LOD3 9,499 at 300 m |
+| Triangles | 83,045; LOD1 56,977 at 40 m, LOD2 21,476 at 120 m, LOD3 9,499 at 300 m |
 | Build stages | BS1 to BS3 at 0.33, 0.66 and 1.00, each the whole outline with the guns at rest |
 | Collision | three convex shapes: base box, disc (4.6 m radius), gunhouse (4.5 m radius); none on the service boxes, the terminal, the roof gear or the barrels |
 
 ## Plinth
 
 - **Sides, rim, trough and underside** are the 5x5x1 Heavy Turret Mount's own geometry, so the two match side by side, with 8 tie-down loops, two on each side 4 m from its middle. The centre bay round each port is the Thor's and joins the mount's bands 0.91 m from the port's centre. The rim meets the dark bands above and below in a flush joint under one panel line, dark on the band and paintable on the rim, which runs unbroken along every side, stops only at the tie-down brackets and turns the corners on a mitre. Each band and rim face carries one texture map end to end, so the wear doesn't jump.
-- **Port surround:** the Avenger's dark plate: it ends 0.91 m from the port's centre on every side, the rim runs straight across above and below it, and four rivets run down each side (owner, 2026-12-28). The jambs stand 1.2 cm over the 45 degree braces beside them, and a 4 cm bevel leads down to the yellow port. No grey shroud and no keypad. The bottom port keeps its paintable frame.
+- **Port surround:** the Avenger's dark plate: it ends 0.91 m from the port's centre on every side, the rim runs straight across above and below it. Like the brace gussets, it has a seam 38 mm in from its edge and their triangle vent in each corner, the right angle toward the corner; four rivets run down each side, inside the seam and between the vents (owner, 2026-12-29). The jambs stand 1.2 cm over the 45 degree braces beside them, and a 4 cm bevel leads down to the yellow port. No grey shroud and no keypad. The bottom port keeps its paintable frame.
 - **Deck:** the mount's deck pattern stretched to 5x5 round the slew disc. One planar paint map runs over every plate, trench and bevel, so the wear runs one way. A sunken rivet sits in every plate corner and nowhere else.
 - **Trenches:** one runs round the disc, as wide as the mount's trough floor (18.2 cm), and one under each service box joins it to the trough.
 - **Service gear:** pressure box with gauges, valves and pipes on one side, power cabinet and conduits on the other, power socket in one corner. The boxes stand 17 cm above the trench floor.
