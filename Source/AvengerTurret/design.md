@@ -57,7 +57,8 @@ The sight drum, recessed in the radome's front, is the aim weapon; the two guns 
   wall and girders, cut at the port plate's edge 0.91 m from the port's centre. The last build stage has the same sides. The
   port plates carry the gussets' seam 38 mm in from the edge, rounded at the corners on their 10 mm radius, their
   triangle vent in each corner and two rivets on each of the four sides, evenly between the vents, as on the Thor
-  (owner, 2026-12-29); the last build stage shows the seam. The
+  (owner, 2026-12-29); the last build stage shows the seam. The corner plates, top and underside, carry Keen's Structural
+  Platform seam and five bolts, so four blocks meeting at a corner complete Keen's octagon (owner, 2026-12-29). The
   walls of the deck's troughs and ring trench are painted and their floors dark, as on the mount and the Thor (owner,
   2026-12-29). The
   azimuth ring sits low in the trench, with no stepped barbette; a taller body raises the barrels instead.
