@@ -41,10 +41,10 @@ RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Platform": {2: 0.5, 3: 0.3},
 # a part whose triangles average this much area (m2) is already coarse and stays whole unless RATIO names it:
 # the gunhouse shell (454 triangles of flat panels) folded its dark roof strip into a long sliver at 0.2
 COARSE = 0.09
-# the trough screen: LOD1 keeps it and its hole; from this level on the trough floor closes over it
+# the deck screen: LOD1 keeps it, its frame and its hole; from this level on the rim closes over it
 POCKET, POCKET_FROM = "Pl_ScreenPocket", 2
 SCREEN = "Pl_Screen_section_1"
-DECK = "Platform"     # the mesh with the trough floor the hole is in
+DECK = "Platform"     # the mesh with the rim the hole is in
 GLOW = ("Emissive",)  # lamp faces stay in every level, however small: they show the turret's state at range
 LOCK = 0.012          # a decal point this close to a shell face locks that face's vertices
 INSIDE = 0.03         # a decimated corner's shading is read this far inside its face
@@ -223,19 +223,18 @@ def sampler(co, polys):
 
 
 def rim(scene):
-    """The corners of the hole the trough screen sits in, in scene space; empty in scenes without it."""
-    o = next((o for o in main_col(bpy.data.scenes[scene]).all_objects if o.name == POCKET), None)
-    if o is None:
+    """The corners of the hole the deck screen's frame sits in, in scene space: where the frame meets the deck.
+    Empty in scenes without it."""
+    named = {o.name: o for o in main_col(bpy.data.scenes[scene]).all_objects}
+    if POCKET not in named:
         return []
-    M = world(o)
-    pts = [M @ v.co for v in o.data.vertices]
-    top = max(p.z for p in pts)
-    return [p for p in pts if p.z > top - 1e-4]
+    frame, deck = ([world(named[n]) @ v.co for v in named[n].data.vertices] for n in (POCKET, DECK))
+    return [p for p in frame if any((p - q).length < 1e-4 for q in deck)]
 
 
 def close_hole(co, polys, corners):
-    """Undo the screen's cut: the floor pieces round the hole become one face again, without the cut's vertices, so
-    the floor decimates as an uncut one (left in pieces, it sank the Avenger's deck onto the trough floor in LOD3)."""
+    """Undo the screen's cut: the rim pieces round the hole become one face again, without the cut's vertices, so
+    the rim decimates as an uncut one (left in pieces, an earlier hole sank the Avenger's deck in LOD3)."""
     rim_ids = {min(range(len(co)), key=lambda i: (co[i] - p).length) for p in corners}
     cut = [p for p in polys if rim_ids & set(p[0]) and p[2][0].z > 0.9]
     edges = {(a, b) for vs, _, _, _ in cut for a, b in zip(vs, vs[1:] + vs[:1])}
@@ -244,7 +243,7 @@ def close_hole(co, polys, corners):
     loop = [next(iter(after))]
     while after[loop[-1]] != loop[0]:
         loop.append(after[loop[-1]])
-    assert len(loop) == len(after), "the floor round the screen is not one outline"
+    assert len(loop) == len(after), "the rim round the screen is not one outline"
     kept = {v for p in polys if p not in cut for v in p[0]}
     turn = [(co[v] - co[loop[i - 1]]).normalized().cross((co[loop[(i + 1) % len(loop)]] - co[v]).normalized()).length
             for i, v in enumerate(loop)]
