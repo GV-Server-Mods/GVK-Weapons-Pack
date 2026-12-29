@@ -19,12 +19,12 @@ The model, the weapon and ammo definitions and every firing value stayed the sam
 |---|---|
 | Type | `ConveyorSorter`, large grid, 3 x 3 x 3 cells (7.5 m cube) |
 | Mount points | Bottom 3 x 3; the four sides' lower row, 3 x 1 |
-| Interaction | 5 large conveyor ports (bottom and each side's lower centre), 4 keypads beside the side ports |
+| Interaction | 5 large conveyor ports (bottom and each side's lower centre): F opens the inventory, K the terminal. 1 terminal screen in the deck's rear trough: K |
 | Inventory | 0.144 m3 |
 | Mirroring | `MirroringY` Z, `MirroringZ` Y |
 | Models | `Models\GVK_AvengerTurret\`: Main with LOD1 to LOD3, BS1 to BS3 and collision; subparts `_Azimuth`, `_ElevCenter`, `_MantletL`, `_MantletR`, `_Sight`, `_Barrel`, each with LOD1 to LOD3 |
 | LODs | 30 / 90 / 220 m (`tools/lods.py`) |
-| Icon | `Textures\GUI\Icons\Cubes\GVK_AvengerTurret.dds` (owner, SE Icon Studio) |
+| Icon | `Textures\GUI\Icons\Cubes\GVK_AvengerTurret.dds` (`tools/icon.py`, the Thor's lighting) |
 | Heights | Barrel pivot 4.05 m above the mount face (the old Avenger's 4.08 m); top 6.91 m (old 6.96 m) |
 
 ## How it aims
@@ -52,8 +52,13 @@ The sight drum, recessed in the radome's front, is the aim weapon; the two guns 
 
 ## Owner decisions
 
-- **Plinth:** the Heavy Turret Mount's body with the Thor's ports, crossbars, keypads and ring trench. The
+- **Plinth:** the Heavy Turret Mount's body with the Thor's ports, crossbars and ring trench. The
   azimuth ring sits low in the trench, with no stepped barbette; a taller body raises the barrels instead.
+- **Terminal:** the Thor's screen in the same place (owner, 2026-12-28), with no keypads beside the ports. A 22 x 14 cm
+  screen lies 16 mm under the rear trough's floor, centred behind the guns (0, 3.34), in a pocket of the trough's own
+  dark metal with a 3 mm bevel at the mouth and no frame. The picture is the blue ring display of the vanilla
+  `CockpitFighter_Interior`, upright for a player behind the turret facing the guns. The detector box reaches 15 mm
+  above the deck, so the use ray meets it before the deck or the trough's edge.
 - **Frame:** open braced X frames, legs inward, never boxed-in walls.
 - **Guns:** the Sentinel's barrels, flash hiders and mantlets 1:1, barrels 0.75 m longer and set 0.20 m into the
   mantlet. Octagonal pods 0.86 x 0.98 x 1.20 m, the gun axis 6 cm above the pod axis. Kept off: cooling fins, cheek
@@ -73,14 +78,20 @@ The sight drum, recessed in the radome's front, is the aim weapon; the two guns 
 |---|---|---|
 | Radome, plinth outer plates, gun pods and their armour, front armour plate and its wings | `PaintedMetal_Colorable` | yes (pods, plate and wings since 2026-12-14, owner; the plate's X stays dark) |
 | Plinth frame, azimuth collar, collar plate, mantlets | `PaintedMetal_Darker`; worn `PaintedMetalScratched_Darker` only on the X legs, base flanges, outrigger braces, coin rim and equipment box | no |
-| Turret core, race and clamp rings, keypad bezels, inner pockets | `PaintedMetal_VeryDark` | no |
+| Turret core, race and clamp rings, inner pockets | `PaintedMetal_VeryDark` | no |
 | Barrels, clamp rings, flash hiders | `BlackMetal` | no |
 | Bearing hubs, slew gear, conduits, port bars | `Metal_Dull` | no |
 | Conveyor ports | `PaintedMetal_Yellow`, `Conveyor` | no |
-| Keypads | `Terminal` | no |
+| Terminal screen | `CockpitFighter_Interior` | no |
 
 ## Known limits
 
 - Past 15 degrees of toe-in the barrels pass through the radome at high pitch; +-20 is the owner's setting for now.
+- With the guns straight, a barrel passes over the screen while the turret points 25 to 39 degrees to either side of
+  straight back, at least 0.6 m above the deck (0.45 m at full toe-in). Pointing straight back, the barrels lie either
+  side of it. K still works under a barrel, since the game tests the fixed base before the turning parts.
+- The screen lies in the deck, 2.5 m above the plinth's foot. With the plinth sunk level with a hull, K works from up to
+  about 1.5 m behind it; with the turret on top of a hull, a player climbs onto the plinth or uses a port.
+- The screen is in the finished model and LOD1 only; past 90 m and in the build stages the trough floor closes over it.
 - Only the Main model has collision (4 convex shapes); subparts have none.
 - The model is frozen: the builders are retired, and edits go through the editors in `HANDOFF.md` §4.

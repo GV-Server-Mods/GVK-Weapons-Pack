@@ -7,12 +7,13 @@ run with the Avenger's levels. Per scene and level, one mesh <scene>_LODn in the
   `floor` triangles kept whole
 - decimated corners take the full part's shading under them (sampler)
 
-    blender -b AvengerTurret.blend --python tools/lods.py
+    blender -b AvengerTurret.blend --python tools/lods.py [-- <scene> ...]
 
-Running it again replaces the LOD meshes. Switch distances 30 / 90 / 220 m: LOD1 (bevels, bolts, small parts) near
+Running it again replaces the LOD meshes of the named scenes, or of all. Switch distances 30 / 90 / 220 m: LOD1 (bevels, bolts, small parts) near
 vanilla's 20 m, the later ones pushed out for a block three cells wide (se-dev-blender block-scenes.md, LODs).
 """
 import os
+import sys
 
 import bpy
 
@@ -25,8 +26,7 @@ LEVELS = {
     3: dict(dist=220, ratio=0.06, floor=24, part=0.4, decal=None, drop=()),
 }
 # Kitbashed vanilla parts whose thin frames or seam-split meshes break at the level's own ratio (Thor, 2026-11).
-RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Pl_PortFrame_": {2: 0.5, 3: 0.25}, "Pl_Keypad": {2: 0.5, 3: 0.3},
-         "Base_PlinthBody": {2: 0.5, 3: 0.3}}
+RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Pl_PortFrame_": {2: 0.5, 3: 0.25}, "Base_PlinthBody": {2: 0.5, 3: 0.3}}
 
 
 def load():
@@ -35,7 +35,7 @@ def load():
     assert patched != src, "ThorTurret/tools/lods.py changed: the decimate scene line was not found"
     L = {"__name__": "lods_hurricane"}
     exec(patched, L)
-    L["LEVELS"], L["RATIO"] = LEVELS, RATIO
+    L["LEVELS"], L["RATIO"], L["DECK"] = LEVELS, RATIO, "Base_PlinthBody"
     return L
 
 
@@ -46,7 +46,8 @@ def scenes():
 
 if __name__ == "__main__":
     L = load()
-    rep = L["build_all"](levels=(1, 2, 3), scenes=scenes())
+    named = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    rep = L["build_all"](levels=(1, 2, 3), scenes=named or scenes())
     for (s, n), r in rep.items():
         print("LOD %-30s %d %s" % (s, n, {k: r[k] for k in sorted(r)}))
     for n in (1, 2, 3):

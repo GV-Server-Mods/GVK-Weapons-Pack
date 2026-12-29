@@ -7,7 +7,7 @@
 
 ## 1. State
 
-- **Frozen** 2026-12-01, **exported** 2026-12-02 and committed: 31 `.mwm` in `Content/Models/GVK_AvengerTurret/` (the main model with `LOD1..3`, `BS1..3` and collision; `_Azimuth`, `_ElevCenter`, `_MantletL`, `_MantletR`, `_Sight` and `_Barrel` with `LOD1..3` each) and the icon `Content/Textures/GUI/Icons/Cubes/GVK_AvengerTurret.dds` (owner, SE Icon Studio). Both SBC entries name them.
+- **Frozen** 2026-12-01, **exported** 2026-12-28 and committed: 31 `.mwm` in `Content/Models/GVK_AvengerTurret/` (the main model with `LOD1..3`, `BS1..3` and collision; `_Azimuth`, `_ElevCenter`, `_MantletL`, `_MantletR`, `_Sight` and `_Barrel` with `LOD1..3` each) and the icon `Content/Textures/GUI/Icons/Cubes/GVK_AvengerTurret.dds` (`tools/icon.py`). Both SBC entries name them.
 - **Source:** `AvengerTurret.blend`, the split SEUT scenes with modifiers applied. Change it only with editors (section 4). The builders (`builders/`, `tools/rebuild_upper.py`, `tools/rebuild_plinth.py`, `tools/split_subparts.py`) are retired: rerunning one rebuilds from numbers and throws away every edit since the freeze. To see the whole turret in one scene, open `AvengerTurret_before_freeze.blend` (`tools/build_stages.py` reads it too); the split file's main scene shows only the plinth.
 - **Owner workflow:** while iterating on the look, export only LOD0 of the changed scenes and copy those `.mwm` into the deployed `Models\GVK_AvengerTurret\` for Reload Models. The full export, build and Studio pass (section 5) wait for the owner's yes on the look.
 
@@ -17,7 +17,7 @@
 
 - **Block:** `MyObjectBuilder_ConveyorSorterDefinition`, `3×3×3` large grid (`7.50 m` cube, `x,y,z ∈ [-3.75, +3.75]`), `MirroringY = Z`, `MirroringZ = Y`, `MountPoints`: bottom `3×3`, the four sides' lower row `3×1`.
 - **Heights (from the bottom face, `z = -3.75`):** barrel pivot `≈ 4.05 m` (`z = +0.30`, the old Avenger's `4.08 m`); total `<= 6.96 m` (now `6.91 m`, `z_top = +3.16`).
-- **Interaction points (Main):** 5 large cargo ports `Pl_Port_L/R/B/F/D_section_1..5` (`detector_conveyor_1..5`); 4 right-jamb keypads `Pl_Keypad_F/B/L/R_section_1..4` (`detector_terminal_1..4`).
+- **Interaction points (Main):** 5 large cargo ports `Pl_Port_L/R/B/F/D_section_1..5` (`detector_conveyor_1..5`); the deck terminal screen `Pl_Screen_section_1` in `Pl_ScreenPocket`, in the rear trough (`detector_terminal_1`).
 - **Subparts (Main faces `-Y`; the 5 subpart scenes face `+Y`, turned `180°` about Z):**
   - `GVK_AvengerTurret` → `subpart_AvengerAzimuth` at `(0, 0, -1.25)`, `rot = (0, 0, pi)` → `GVK_AvengerTurret_Azimuth`.
   - `_Azimuth` → `subpart_AvengerElevCenter` at `(0, 0, +1.55)` → `_ElevCenter` (shaft and both pods; `muzzle_center`, `scope_center`).
@@ -38,7 +38,7 @@
 ## 3. Owner decisions that bind any edit
 
 Details and dates in the build log.
-- **Plinth:** the Heavy Turret Mount's body with the Thor's 5 cargo ports, crossbars, 4 keypads and ring trench. Port surrounds: the mount's band and bevel run straight over and under each port; jambs at 1.00 m with four bracket screws and no warning markings; top brackets at 1.75 m.
+- **Plinth:** the Heavy Turret Mount's body with the Thor's 5 cargo ports, crossbars and ring trench, and its deck terminal screen in the rear trough; no keypads beside the ports (owner, 2026-12-28). Port surrounds: the mount's band and bevel run straight over and under each port; jambs at 1.00 m with four bracket screws and no warning markings; top brackets at 1.75 m.
 - **Guns:** the Sentinel's barrels, flash hiders and mantlets 1:1, barrels extended 0.75 m and recessed 0.20 m into the mantlet. Octagonal pods `0.86 × 0.98 × 1.20 m`, the gun axis 6 cm above the pod axis. Removed and staying out: cooling fins, the cheek plate, the rear scoop, the old sensor housing, hazard arcs round the well, the breech cover, the ammo door, the hatch decal, AMMUNITION, CAUTION MOVING PARTS, the status lamps, the single gas cylinder.
 - **Frame:** open braced X frames, legs inward (about 2.28 m), never boxed-in walls.
 - **Power boxes:** the Sentinel's rounded box with its fins, the window a 6 cm recess with a `BlackMetal` floor.

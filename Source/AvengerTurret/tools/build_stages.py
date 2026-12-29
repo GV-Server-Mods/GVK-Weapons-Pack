@@ -22,10 +22,11 @@ stages"). One mesh per stage, GVK_AvengerTurret_BSn in BSn (GVK_AvengerTurret), 
   - BS3: radome solid but for its dome, which stays open frame; the drives' fins, cowls and caps, the pods' armour
     and fittings, chute, drum hatch, front arm plates, sight drum and bearing, flash hiders.
 
-    blender -b AvengerTurret_before_freeze.blend --python tools/build_stages.py
+    blender -b AvengerTurret_before_freeze.blend --python tools/build_stages.py [-- <stage> ...]
 
-It reads the parts there, then opens AvengerTurret.blend, writes the three stage meshes, snaps BS3's decals and
-saves. Running it again replaces the stage meshes.
+It reads the parts there, then opens AvengerTurret.blend, writes the named stage meshes or all three, snaps BS3's
+decals and saves. Running it again replaces the stage meshes. The mount's stages 1 and 2 have since dropped its side
+ports (hub GVK-Settings#745), which the Avenger has: rebuild its BS1 and BS2 only with ports put back.
 """
 import math
 import os
@@ -287,10 +288,12 @@ def plinth_vanilla(n):
 
 
 def plinth_bs3():
-    """The plinth's finished model: opaque faces in Construction, Atlas4 lines in Atlas4_Chrome, the rest dropped."""
+    """The plinth's finished model: opaque faces in Construction, Atlas4 lines in Atlas4_Chrome, the rest dropped.
+    The deck screen is left out and the trough floor closed over it."""
     col = next(c for c in bpy.data.collections if c.name == "Main (%s)" % P)
-    parts, con = [], linked("Construction")
-    for o in sorted((o for o in col.all_objects if o.type == "MESH"), key=lambda o: o.name):
+    parts, con, hole = [], linked("Construction"), L["rim"](P)
+    for o in sorted((o for o in col.all_objects if o.type == "MESH"
+                    and o.name not in (L["POCKET"], L["SCREEN"])), key=lambda o: o.name):
         me = o.data
         names = [m.name.split(".")[0] if m else "" for m in me.materials]
         tech = [getattr(m.seut, "technique", "") if m else "" for m in me.materials]
@@ -299,9 +302,11 @@ def plinth_bs3():
         if not keep:
             continue
         co, polys = L["extract"](me, keep, H["world"](o) if "world" in H else o.matrix_world)
+        if o.name == "Base_PlinthBody" and hole:
+            L["close_hole"](co, polys, hole)
         out = []
-        for (vs, uv, ns, m), fi in zip(polys, keep):
-            nm = names[me.polygons[fi].material_index]
+        for vs, uv, ns, m in polys:
+            nm = m.name.split(".")[0] if m else ""
             out.append((vs, uv, ns, linked(BS3_MAP[nm]) if nm in BS3_MAP else con))
         parts.append((co, out))
     return parts
@@ -331,14 +336,15 @@ def write(n, plinth, head_part):
 
 
 if __name__ == "__main__":
+    stages = [int(a) for a in sys.argv[sys.argv.index("--") + 1:]] if "--" in sys.argv else [1, 2, 3]
     heads = {}
-    for n in (1, 2, 3):
+    for n in stages:
         bm = head(n)
         heads[n] = flat(bm)
         bm.free()
     bpy.ops.wm.open_mainfile(filepath=C.BLEND_PATH)
     rep = {}
-    for n in (1, 2, 3):
+    for n in stages:
         plinth = plinth_bs3() if n == 3 else [plinth_vanilla(n)]
         rep[n] = write(n, plinth, heads[n])
     ds = {"__name__": "decal_snap"}
