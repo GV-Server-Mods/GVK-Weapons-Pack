@@ -3,7 +3,7 @@ title: Drone orbit terrain following
 covers:
   - CoreParts/Other_Drones_Weapons.cs
   - CoreParts/Other_Drones_Ammos.cs
-checked: 2026-12-28
+checked: 2026-12-29
 ---
 
 # Drone orbit terrain following
