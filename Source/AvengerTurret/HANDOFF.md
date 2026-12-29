@@ -17,7 +17,7 @@
 
 - **Block:** `MyObjectBuilder_ConveyorSorterDefinition`, `3×3×3` large grid (`7.50 m` cube, `x,y,z ∈ [-3.75, +3.75]`), `MirroringY = Z`, `MirroringZ = Y`, `MountPoints`: bottom `3×3`, the four sides' lower row `3×1`.
 - **Heights (from the bottom face, `z = -3.75`):** barrel pivot `≈ 4.05 m` (`z = +0.30`, the old Avenger's `4.08 m`); total `<= 6.96 m` (now `6.91 m`, `z_top = +3.16`).
-- **Interaction points (Main):** 5 large cargo ports `Pl_Port_L/R/B/F/D_section_1..5` (`detector_conveyor_1..5`); the deck terminal screen `Pl_Screen_section_1` in `Pl_ScreenPocket`, in the rear trough (`detector_terminal_1`).
+- **Interaction points (Main):** 5 large cargo ports `Pl_Port_L/R/B/F/D_section_1..5` (`detector_conveyor_1..5`); the deck terminal screen `Pl_Screen_section_1` in its frame `Pl_ScreenPocket`, on top of the rear rim (`detector_terminal_1`).
 - **Subparts (Main faces `-Y`; the 5 subpart scenes face `+Y`, turned `180°` about Z):**
   - `GVK_AvengerTurret` → `subpart_AvengerAzimuth` at `(0, 0, -1.25)`, `rot = (0, 0, pi)` → `GVK_AvengerTurret_Azimuth`.
   - `_Azimuth` → `subpart_AvengerElevCenter` at `(0, 0, +1.55)` → `_ElevCenter` (shaft and both pods; `muzzle_center`, `scope_center`).
@@ -38,7 +38,7 @@
 ## 3. Owner decisions that bind any edit
 
 Details and dates in the build log.
-- **Plinth:** the Heavy Turret Mount's body with the Thor's 5 cargo ports, crossbars and ring trench, and its deck terminal screen in the rear trough; no keypads beside the ports (owner, 2026-12-28). Port surrounds: the mount's band and bevel run straight over and under each port; jambs at 0.91 m, as wide as the band over the port, so more of the braces shows (owner, 2026-12-28), with four bracket screws and no warning markings; top brackets at 1.75 m.
+- **Plinth:** the finished 3x3 Heavy Turret Mount's body and sides (owner, 2026-12-29) with the Thor's 5 cargo ports, crossbars and ring trench, and its framed deck terminal screen on the rear rim; no keypads beside the ports (owner, 2026-12-28). Port surrounds: the mount's band and bevel run straight over and under each port; jambs at 0.91 m, as wide as the band over the port, so more of the braces shows (owner, 2026-12-28), with four bracket screws and no warning markings; top brackets at 1.75 m.
 - **Guns:** the Sentinel's barrels, flash hiders and mantlets 1:1, barrels extended 0.75 m and recessed 0.20 m into the mantlet. Octagonal pods `0.86 × 0.98 × 1.20 m`, the gun axis 6 cm above the pod axis. Removed and staying out: cooling fins, the cheek plate, the rear scoop, the old sensor housing, hazard arcs round the well, the breech cover, the ammo door, the hatch decal, AMMUNITION, CAUTION MOVING PARTS, the status lamps, the single gas cylinder.
 - **Frame:** open braced X frames, legs inward (about 2.28 m), never boxed-in walls.
 - **Power boxes:** the Sentinel's rounded box with its fins, the window a 6 cm recess with a `BlackMetal` floor.
