@@ -55,17 +55,21 @@ The sight drum, recessed in the radome's front, is the aim weapon; the two guns 
 - **Plinth:** the Heavy Turret Mount's body with the Thor's ports, crossbars and ring trench. Its sides are the finished
   3x3 mount's own geometry (owner, 2026-12-29): the wide 45 degree braces, joint and corner plates with their vents, back
   wall and girders, cut at the port plate's edge 0.91 m from the port's centre. The last build stage has the same sides. The
-  port plates carry the gussets' seam 38 mm in from the edge, their triangle vent in each corner and four rivets down each
-  side between the vents, as on the Thor (owner, 2026-12-29); the last build stage shows the seam. The
+  port plates carry the gussets' seam 38 mm in from the edge, rounded at the corners on their 10 mm radius, their
+  triangle vent in each corner and two rivets on each of the four sides, evenly between the vents, as on the Thor
+  (owner, 2026-12-29); the last build stage shows the seam. The
   walls of the deck's troughs and ring trench are painted and their floors dark, as on the mount and the Thor (owner,
   2026-12-29). The
   azimuth ring sits low in the trench, with no stepped barbette; a taller body raises the barrels instead.
 - **Terminal:** the Thor's screen in the same place, with no keypads beside the ports (owner, 2026-12-28). A 22 x 14 cm
-  screen sits on top of the rear rim, just outboard of the trough, centred behind the guns (0, 3.59) (owner, 2026-12-29:
-  "with a simple recess and framing"). A dark metal frame 28 x 20 cm with clipped corners stands 7 mm over the rim, and
-  the screen lies 8 mm under it. The picture is the blue ring display of the vanilla
-  `CockpitFighter_Interior`, upright for a player behind the turret facing the guns. The detector box reaches 18 mm
-  above the deck, so the use ray meets it before the deck.
+  screen sits on top of the rear rim, just outboard of the trough, centred behind the guns (0, 3.59) (owner, 2026-12-29).
+  The whole width of the rim dips for it, after Keen's Prototech drill ("Whole rim dips", owner, 2026-12-29): a flat
+  floor 36 cm long, 24 mm down, between two slopes that drop over 30 mm each, with the rim's rounded edge carried round
+  every corner. A dark metal housing 28 x 17 cm stands on the floor, its top 8 mm below the rim, with a screw in each
+  corner; the screen lies 14 mm below the rim. The picture is the blue ring display of the vanilla
+  `CockpitFighter_Interior`, upright for a player behind the turret facing the guns. The detector box covers the
+  housing and reaches 18 mm above the rim, because the collision stays flat at the rim's height over the dip and the use
+  ray must meet the detector first.
 - **Frame:** open braced X frames, legs inward, never boxed-in walls.
 - **Guns:** the Sentinel's barrels, flash hiders and mantlets 1:1, barrels 0.75 m longer and set 0.20 m into the
   mantlet. Octagonal pods 0.86 x 0.98 x 1.20 m, the gun axis 6 cm above the pod axis. Kept off: cooling fins, cheek
@@ -99,6 +103,7 @@ The sight drum, recessed in the radome's front, is the aim weapon; the two guns 
   side of it. K still works under a barrel, since the game tests the fixed base before the turning parts.
 - The screen lies in the deck, 2.5 m above the plinth's foot. With the plinth sunk level with a hull, K works from up to
   about 4 m behind it, anywhere on the screen; with the turret on top of a hull, a player climbs onto the plinth or uses a port.
-- The screen is in the finished model and LOD1 only; past 90 m and in the build stages the rim closes over it.
+- The screen is in the finished model and LOD1 only: past 90 m the housing and screen are left out and the dip stays, as
+  in the last build stage.
 - Only the Main model has collision (4 convex shapes); subparts have none.
 - The model is frozen: the builders are retired, and edits go through the editors in `HANDOFF.md` §4.

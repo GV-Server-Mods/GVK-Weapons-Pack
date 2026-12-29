@@ -35,7 +35,7 @@ def load():
     assert patched != src, "ThorTurret/tools/lods.py changed: the decimate scene line was not found"
     L = {"__name__": "lods_hurricane"}
     exec(patched, L)
-    L["LEVELS"], L["RATIO"], L["DECK"] = LEVELS, RATIO, "Base_PlinthBody"
+    L["LEVELS"], L["RATIO"] = LEVELS, RATIO
     return L
 
 

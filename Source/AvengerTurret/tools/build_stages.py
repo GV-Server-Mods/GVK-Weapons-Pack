@@ -289,9 +289,9 @@ def plinth_vanilla(n):
 
 def plinth_bs3():
     """The plinth's finished model: opaque faces in Construction, Atlas4 lines in Atlas4_Chrome, the rest dropped.
-    The deck screen is left out and the trough floor closed over it."""
+    The deck screen and its housing are left out; the rim's dip under them stays."""
     col = next(c for c in bpy.data.collections if c.name == "Main (%s)" % P)
-    parts, con, hole = [], linked("Construction"), L["rim"](P)
+    parts, con = [], linked("Construction")
     for o in sorted((o for o in col.all_objects if o.type == "MESH"
                     and o.name not in (L["POCKET"], L["SCREEN"])), key=lambda o: o.name):
         me = o.data
@@ -302,8 +302,6 @@ def plinth_bs3():
         if not keep:
             continue
         co, polys = L["extract"](me, keep, H["world"](o) if "world" in H else o.matrix_world)
-        if o.name == "Base_PlinthBody" and hole:
-            L["close_hole"](co, polys, hole)
         out = []
         for vs, uv, ns, m in polys:
             nm = m.name.split(".")[0] if m else ""
