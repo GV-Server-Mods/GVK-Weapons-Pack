@@ -21032,7 +21032,7 @@ const BUNDLED_WEAPONS_DATA = [
     "displayName": "*Drone* Burrow Drone Bay",
     "gridSize": "Large",
     "cubeSize": "Large",
-    "description": "A compact hangar bay capable of launching Aryx-brand drones. Drones cannot be recalled, and cannot travel more than 3km away from the launcher grid.\n\t\t\t\tOFFENSE = 3 minute flight time. \n\t\t\t\tDEFENSE = 5 minute flight time.\n\t\t\t\t[Uses MARMOT Drones]",
+    "description": "A compact hangar bay capable of launching Aryx-brand drones. Drones cannot be recalled, and cannot travel more than 3km away from the launcher grid.\n\t\t\t\tOFFENSE = 3 minute flight time. \n\t\t\t\tDEFENSE = 6 minute flight time.\n\t\t\t\t[Uses MARMOT Drones]",
     "criticalComponent": "Computer",
     "size": {
       "x": 3,
