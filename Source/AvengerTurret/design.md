@@ -55,6 +55,8 @@ The sight drum, recessed in the radome's front, is the aim weapon; the two guns 
 - **Plinth:** the Heavy Turret Mount's body with the Thor's ports, crossbars and ring trench. Its sides are the finished
   3x3 mount's own geometry (owner, 2026-12-29): the wide 45 degree braces, joint and corner plates with their vents, back
   wall and girders, cut at the port plate's edge 0.91 m from the port's centre. The last build stage has the same sides. The
+  walls of the deck's troughs and ring trench are painted and their floors dark, as on the mount and the Thor (owner,
+  2026-12-29). The
   azimuth ring sits low in the trench, with no stepped barbette; a taller body raises the barrels instead.
 - **Terminal:** the Thor's screen in the same place, with no keypads beside the ports (owner, 2026-12-28). A 22 x 14 cm
   screen sits on top of the rear rim, just outboard of the trough, centred behind the guns (0, 3.59) (owner, 2026-12-29:
