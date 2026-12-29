@@ -5,7 +5,7 @@ A 3x3x3 large-grid point-defence turret: twin six-barrel gatlings on open braced
 ![From the front](hero_front.jpg)
 ![From behind, with the terminal screen in the deck's rear rim](hero_rear.jpg)
 
-Reference pictures: `ref_avenger_high3q.jpg`, `ref_avenger_low3q.png`, `ref_avenger_side.png`.
+The reference pictures are another game's art, so they stay out of this public repo: `C:\Users\blayl\source\reference\GVK_Weapons\AvengerTurret`.
 
 ## Name and ids
 
