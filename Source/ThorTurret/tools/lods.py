@@ -177,7 +177,18 @@ def decimate(co, polys, target, locked):
     rule, _ = SHADE["corner_normals"](red)
     take = sampler(co, polys)
     cn = list(rule)
+    # a face the decimation kept whole keeps its own shading: read INSIDE a chamfer that is narrower than that, a
+    # corner took the side's shading instead
+    spot = lambda c: tuple(round(x, 4) for x in c)
+    own = {frozenset(spot(co[v]) for v in vs): {spot(co[v]): Vector(n) for v, n in zip(vs, ns)}
+           for vs, _, ns, _ in polys if locked.issuperset(vs)}
     for p in red.polygons:
+        at = [spot(red.vertices[v].co) for v in p.vertices]
+        kept = own.get(frozenset(at))
+        if kept and all(kept[c].dot(p.normal) > 0.2 for c in at):
+            for li, c in zip(p.loop_indices, at):
+                cn[li] = kept[c]
+            continue
         mid = p.center
         read = []
         for li, vi in zip(p.loop_indices, p.vertices):

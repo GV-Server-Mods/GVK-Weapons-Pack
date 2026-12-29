@@ -24,7 +24,7 @@ It took the name Thor on joining Kharak Arsenal, whose guns keep no other author
 | Size | 5 x 5 x 3 large cells; the plinth is the bottom cell (z -3.75 to -1.25), the deck is its top |
 | Mount points | the whole bottom face and the bottom row of each side; no mirroring |
 | Movement | elevation -10 to +45 degrees, full azimuth; the gunhouse sweeps a radius of 7.3 m |
-| Triangles | 83,118; LOD1 57,043 at 40 m, LOD2 21,520 at 120 m, LOD3 9,548 at 300 m |
+| Triangles | 83,150; LOD1 57,098 at 40 m, LOD2 21,552 at 120 m, LOD3 9,580 at 300 m |
 | Build stages | BS1 to BS3 at 0.33, 0.66 and 1.00, each the whole outline with the guns at rest |
 | Collision | three convex shapes: base box, disc (4.6 m radius), gunhouse (4.5 m radius); none on the service boxes, the terminal, the roof gear or the barrels |
 
@@ -36,7 +36,7 @@ It took the name Thor on joining Kharak Arsenal, whose guns keep no other author
 - **Trenches:** one runs round the disc, as wide as the mount's trough floor (18.2 cm), and one under each service box joins it to the trough.
 - **Service gear:** pressure box with gauges, valves and pipes on one side, power cabinet and conduits on the other, power socket in one corner. The boxes stand 17 cm above the trench floor.
 - **Cargo hatch and placard:** in the +X -Y field, a pocket with a hinged lid (0.91 x 1.36 m), and beside it a raised ammunition placard of the same width.
-- **Terminal:** a 22 x 14 cm screen on top of the rear rim, just outboard of the trough, on the centreline behind the turret (0, 6.09) (owner, 2026-12-29). The whole width of the rim dips for it, as the hull of Keen's Prototech drill does round its screen ("Whole rim dips", owner, 2026-12-29): a flat floor 36 cm long lies 24 mm down, between two slopes that drop over 30 mm each, with the rim's own rounded edge carried round every corner. A dark metal housing 28 x 17 cm stands on the floor, its top 8 mm below the rim, with a screw in each corner; the screen lies 14 mm below the rim. The picture is the blue ring display of the vanilla `CockpitFighter_Interior`, turned to face a player standing behind the turret. The detector box covers the housing and reaches 18 mm above the rim, because the collision stays flat at the rim's height over the dip and the use ray must meet the detector first.
+- **Terminal:** a 22 x 14 cm screen on top of the rear rim, just outboard of the trough, on the centreline behind the turret (0, 6.09) (owner, 2026-12-29). The whole width of the rim dips for it, as the hull of Keen's Prototech drill does round its screen ("Whole rim dips", owner, 2026-12-29): a flat floor 36 cm long lies 24 mm down, between two slopes that drop over 30 mm each. The top and foot of each slope and both long sides carry the rim edge's own 14 mm chamfer and smooth shading, so the dip reads as one piece with the rim (owner, 2026-12-29). A dark metal housing 28 x 17 cm stands on the floor, its top 8 mm below the rim, with a screw in each corner; the screen lies 14 mm below the rim. The picture is the blue ring display of the vanilla `CockpitFighter_Interior`, turned to face a player standing behind the turret. The detector box covers the housing and reaches 18 mm above the rim, because the collision stays flat at the rim's height over the dip and the use ray must meet the detector first.
 
 ## Turret
 
