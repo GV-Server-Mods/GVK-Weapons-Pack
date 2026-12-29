@@ -38,7 +38,7 @@
 ## 3. Owner decisions that bind any edit
 
 Details and dates in the build log.
-- **Plinth:** the Heavy Turret Mount's body with the Thor's 5 cargo ports, crossbars and ring trench, and its deck terminal screen in the rear trough; no keypads beside the ports (owner, 2026-12-28). Port surrounds: the mount's band and bevel run straight over and under each port; jambs at 1.00 m with four bracket screws and no warning markings; top brackets at 1.75 m.
+- **Plinth:** the Heavy Turret Mount's body with the Thor's 5 cargo ports, crossbars and ring trench, and its deck terminal screen in the rear trough; no keypads beside the ports (owner, 2026-12-28). Port surrounds: the mount's band and bevel run straight over and under each port; jambs at 0.91 m, as wide as the band over the port, so more of the braces shows (owner, 2026-12-28), with four bracket screws and no warning markings; top brackets at 1.75 m.
 - **Guns:** the Sentinel's barrels, flash hiders and mantlets 1:1, barrels extended 0.75 m and recessed 0.20 m into the mantlet. Octagonal pods `0.86 × 0.98 × 1.20 m`, the gun axis 6 cm above the pod axis. Removed and staying out: cooling fins, the cheek plate, the rear scoop, the old sensor housing, hazard arcs round the well, the breech cover, the ammo door, the hatch decal, AMMUNITION, CAUTION MOVING PARTS, the status lamps, the single gas cylinder.
 - **Frame:** open braced X frames, legs inward (about 2.28 m), never boxed-in walls.
 - **Power boxes:** the Sentinel's rounded box with its fins, the window a 6 cm recess with a `BlackMetal` floor.
