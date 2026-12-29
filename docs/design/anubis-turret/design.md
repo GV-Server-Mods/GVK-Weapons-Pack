@@ -135,7 +135,7 @@ Icon: `Content/Textures/GUI/Icons/GVK_AnubisTurret.dds`, made in SE Icon Studio;
 ## References
 
 - `concept-sheet-top-side-front.png` (the target; top and side views share a scale, the Osiris gun 12.45 m long) and `concept-sheet-base-only.png`. AI drawings, not to scale in places.
-- `aryx-radome-front.png`, `aryx-radome-side.png`: the Aryx turret's radome, the shape to match.
+- `aryx-radome-front.png`, `aryx-radome-side.png`: screenshots of the Aryx turret's radome, the shape to match. Kept on the owner's PC, not in this repo.
 - `refs/cone-clamps-concept-2026-12-13.png`, `refs/shroud-concept-2026-12-14.png`: concepts for the clamps and the nose shroud.
 - `refs/footplate-mockup-2026-12-12.png`: the owner's drawing of the footplate's lines and bolts. The builders' comments also name `footplate-markup-*` and `cone-clamp-markup-*` pictures: review drawings, no longer in the repo (git history has them).
 - The gun's own design: `../osiris-railgun/design.md`.
