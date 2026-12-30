@@ -103,7 +103,7 @@ The main scene faces -Y and the subpart scenes +Y.
 
 ## Changing and exporting
 
-After an edit, run the tools that apply, then export with se-dev-blender's `export_scenes.py -- --sbc none` (the block definitions are kept by hand). Render the icon last. Then regenerate Kharak Arsenal's copy.
+After an edit, run the tools that apply, then export with the Thor's `flush_export.py -- --sbc none`, which lays the plinth's side lines on the metal; a plain export leaves them 3 mm off (the block definitions are kept by hand). Check with the Thor's `side_line_check.py 3.75 <plinth models>`. Render the icon last. Then regenerate Kharak Arsenal's copy.
 
 | Tool | Does |
 |---|---|

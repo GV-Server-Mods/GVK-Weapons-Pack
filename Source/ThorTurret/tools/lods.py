@@ -37,7 +37,8 @@ LEVELS = {
 # pale patches below 0.5 (welding the split mesh first, or locking its UV seams, made it worse). The
 # gauges and the dome's flange stay whole in LOD1: the dials and the weld round the dome sank into them.
 RATIO = {"Pl_Port_": {2: 0.6, 3: 0.3}, "Platform": {2: 0.5, 3: 0.3},
-         "Pl_Disc": {3: 0.3}, "Pl_FeedGauges": {1: 1.0}, "SensorDomeFlange": {1: 1.0}}
+         "Pl_Disc": {3: 0.3}, "Pl_FeedGauges": {1: 1.0}, "SensorDomeFlange": {1: 1.0},
+         "BearingRing": {2: 0.5, 3: 0.25}}
 # a part whose triangles average this much area (m2) is already coarse and stays whole unless RATIO names it:
 # the gunhouse shell (454 triangles of flat panels) folded its dark roof strip into a long sliver at 0.2
 COARSE = 0.09
