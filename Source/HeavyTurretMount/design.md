@@ -21,7 +21,7 @@ The public mod Heavy Turret Mounts (`source/repos/MDK2 Mods/Heavy-Turret-Mounts`
 
 ## Source
 
-`GVK_HeavyTurretMount_3x3x1.blend` is the model's only source. The look is frozen (owner, 2026-12-25), so ask before changing a shape. Edit the file, then export with se-dev-blender's `export_scenes.py -- --sbc none`; the block definition is kept by hand.
+`GVK_HeavyTurretMount_3x3x1.blend` is the model's only source. The look is frozen (owner, 2026-12-25), so ask before changing a shape. Edit the file, then export with `../ThorTurret/tools/flush_export.py -- --sbc none`, which lays the side lines on the metal (a plain export leaves them 3 mm off), and check with `python ../ThorTurret/tools/side_line_check.py 3.75 <models>`. The block definition is kept by hand.
 
 The scripts that first built it were removed on 2026-12-29; they are in git at commit `2d8c0dcb`, and the vanilla parts they cut from are in this .blend at commit `3eba6ef3`. Running one would undo the finished look. The Avenger's plinth sides are this .blend's own faces, cut at its port plates, and the Thor's are the 5x5x1 mount's: a change to the mount's sides goes to them too.
 
@@ -51,10 +51,10 @@ The scripts that first built it were removed on 2026-12-29; they are in git at c
 | Model | Triangles | From |
 | --- | --- | --- |
 | Finished | 9,214 | |
-| Distance 1 / 2 / 3 | 5,644 / 3,480 / 1,332 | 10 / 45 / 90 m |
+| Distance 1 / 2 / 3 | 5,508 / 3,344 / 1,332 | 10 / 45 / 90 m |
 | Stage 1, 2, 3 | 3,982 / 4,926 / 8,662 | up to 33 / 66 / 100% built |
 
-- The first distance model keeps every decal, the second keeps the seams and dark panels, and the third has none.
+- The first distance model keeps every decal, the second keeps the seams and dark panels, and the third has none. The first two have flat sides with square corners, so their lines lie on the metal too.
 - Each stage has its own three distance models, at the finished block's distances. On stages 1 and 2 the middle one is the near one without its small loose parts. Stage 3 is the finished shape in bare steel.
 - Faces nobody can see are cut from every model.
 

@@ -1,15 +1,16 @@
-"""Export with se-dev-blender's export_scenes.py, with the side decals lying on the metal as on Keen's Structural Platform.
+"""Export with se-dev-blender's export_scenes.py, with the lines lying on the metal as on Keen's Structural Platform.
 
     blender -b <file>.blend --python flush_export.py -- [scene ...] --sbc none [--mod <mod folder>]
 
-The game stores positions 6 m from a block's centre in 5.9 mm steps, and the exporter's decal snap lifts every decal to
-the step above the metal, so none sinks. On the plinth's sides that is a 6 to 8 mm gap, and the lines looked like they
-floated (owner, 2026-12-29). Keen's sit on the metal's own step: the game draws a decal a little nearer the camera
+For the Thor, the Avenger and the 3x3x1 and 5x5x1 Heavy Turret Mounts; other scenes export as usual. The game stores
+positions 6 m from a block's centre in 5.9 mm steps (2.9 mm at 3 m), and the exporter's decal snap lifts every decal to
+the step above the metal, so none sinks. On flat sides that gap shows, and the lines looked like they floated (owner,
+2026-12-29). Keen's sit on the metal's own step: the game draws a decal a little nearer the camera
 (Shaders/Geometry/Passes/GBuffer/VertexStage.hlsli adds 0.0001 to its depth), so a flush one shows whole.
 
-After the snap, every decal facing sideways on the block's base goes to the lowest stored point near its built place that
-is not inside the metal: on it, or bridging a dip in it as Keen's do. FLUSH lines give the counts for each collection, and a buried face
-stops the export as before.
+After the snap, these decals go to the lowest stored point near their built place that is not inside the metal, on it or
+bridging a dip in it as Keen's do: on a base, all that face sideways; on the Thor's turning parts, the Atlas lines and
+plates, not its rivets or raised welds. FLUSH lines give the counts, and a buried face stops the export as before.
 """
 import os
 
@@ -23,7 +24,10 @@ FLAT = 0.98         # and over this, up or down
 TOUCH = 0.0003      # metres: nearer the metal than this is on it, deeper than this is buried
 PASSES = 8
 LOW = 5             # how much more a point's height off the metal counts than its distance along it
-HEADS = ("_Az", "_El")      # turning parts: smaller, so their step is under 3 mm and the snap's lift stays
+SLOPE = 1.5         # the same on a turning part's slanted metal, where a low point can lie well to the side
+SMALL = 0.2         # metres: on a turning part, a decal no longer than this (a rivet) stays: moved, it turns lumpy
+BASES = ("GVK_ThorTurret", "GVK_AvengerTurret", "GVK_HeavyTurretMount_5x5x1", "GVK_HeavyTurretMount_3x3x1")
+HEADS = ("GVK_ThorTurret_Az", "GVK_ThorTurret_El")
 ON = 0.00003        # metres of float noise on a stored plane
 
 
@@ -31,10 +35,10 @@ def positions(me, M):
     return np.array([M @ v.co for v in me.vertices], np.float32).reshape(-1, 3)
 
 
-def side_faces(faces, before):
-    """The faces looking sideways, and the slanted ones that carry a line on over a bevel, by index."""
+def side_faces(faces, before, every):
+    """The faces looking sideways, and the slanted ones that carry a line on over a bevel, by index; or every face."""
     at = {v: tuple(np.round(before[v] * 1e5).astype(np.int64)) for corners, _ in faces.values() for v in corners}
-    chosen = {i for i, (_, n) in faces.items() if abs(n.z) < LEVEL}
+    chosen = {i for i, (_, n) in faces.items() if every or abs(n.z) < LEVEL}
     slanted = {i for i, (_, n) in faces.items() if LEVEL <= abs(n.z) < FLAT}
     while True:
         spots = {at[v] for i in chosen for v in faces[i][0]}
@@ -44,13 +48,44 @@ def side_faces(faces, before):
         chosen |= more
 
 
+def weight(n, part):
+    if part in HEADS and max(abs(x) for x in n) < FLAT:
+        return SLOPE
+    return LOW if part in HEADS or abs(n.z) < LEVEL else 0
+
+
+def long_pieces(faces, before):
+    """The faces of decals longer than SMALL, taking faces that share a point as one decal."""
+    group = {}
+
+    def root(k):
+        while group.setdefault(k, k) != k:
+            k = group[k]
+        return k
+
+    keys = {i: [tuple(np.round(before[v] * 1e4).astype(int)) for v in corners] for i, (corners, _) in faces.items()}
+    for spots in keys.values():
+        for k in spots[1:]:
+            group[root(k)] = root(spots[0])
+    pieces = {}
+    for i, spots in keys.items():
+        pieces.setdefault(root(spots[0]), []).append(i)
+    long = set()
+    for members in pieces.values():
+        points = before[[v for i in members for v in faces[i][0]]]
+        if np.linalg.norm(np.ptp(points, axis=0)) > SMALL:
+            long |= set(members)
+    return {i: f for i, f in faces.items() if i in long}
+
+
 def flush(ns, col, built):
     """Put the sideways decals of one collection on the metal; built: {object: positions before the snap}.
 
-    Returns {object: triangles still buried}, or None for a turning part, which it leaves alone.
+    Returns {object: triangles still buried}, or None for a part it leaves alone.
     """
     metal, _, decals = ns["surfaces"](col)
-    if any(head in col.name for head in HEADS):
+    part = col.name[col.name.index("(") + 1:-1]
+    if part not in BASES + HEADS:
         return None
     count = bridging = 0
     buried = {}
@@ -59,8 +94,11 @@ def flush(ns, col, built):
         turn, back = M.inverted_safe().transposed().to_3x3(), M.inverted_safe()
         now, before = positions(me, M), built[o.name]
         shading = [tuple(c.vector) for c in me.corner_normals]
-        side, at = side_faces({p.index: (tuple(p.vertices), (turn @ p.normal).normalized()) for p in me.polygons
-                               if kind(p.material_index) in ns["DEC"]}, before)
+        faces = {p.index: (tuple(p.vertices), (turn @ p.normal).normalized()) for p in me.polygons if kind(p.material_index) in ns["DEC"]
+                 and (part in BASES or me.materials[p.material_index].name.startswith("Atlas"))}
+        if part in HEADS:
+            faces = long_pieces(faces, before)
+        side, at = side_faces(faces, before, part in HEADS)
         spots = {}
         for corners, n in side.values():
             middle = before[list(corners)].mean(0)
@@ -68,7 +106,7 @@ def flush(ns, col, built):
                 spot = spots.setdefault(at[v], [set(), [], 0.0, 0])
                 spot[0].add(v)
                 spot[1].append((n, before[v] + (middle - before[v]) * 0.02))
-                spot[3] = LOW if abs(n.z) < LEVEL else spot[3]      # a tip curled over an edge stays nearest its built place
+                spot[3] = max(spot[3], weight(n, part))      # a tip curled over an edge stays nearest its built place
         todo = set(spots)
         for _ in range(PASSES):
             for key in todo:
@@ -103,7 +141,7 @@ def flush(ns, col, built):
         buried[o.name] = len(bad) + len(rest) if side else len(rest)
         count, bridging = count + len(side), bridging + (bridges if side else 0)
     if count:
-        print("FLUSH %s: %d side decal faces laid on the metal, %d of them bridge a dip in it, %d buried" % (
+        print("FLUSH %s: %d decal faces laid on the metal, %d of them bridge a dip in it, %d buried" % (
             col.name, count, bridging, sum(buried.values())))
     return buried
 

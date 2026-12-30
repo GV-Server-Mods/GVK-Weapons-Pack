@@ -24,7 +24,7 @@ It took the name Thor on joining Kharak Arsenal, whose guns keep no other author
 | Size | 5 x 5 x 3 large cells; the plinth is the bottom cell (z -3.75 to -1.25), the deck is its top |
 | Mount points | the whole bottom face and the bottom row of each side; no mirroring |
 | Movement | elevation -10 to +45 degrees, full azimuth; the gunhouse sweeps a radius of 7.3 m |
-| Triangles | 82,924; LOD1 56,840 at 40 m, LOD2 21,484 at 120 m, LOD3 9,626 at 300 m |
+| Triangles | 82,902; LOD1 56,822 at 40 m, LOD2 21,484 at 120 m, LOD3 9,626 at 300 m |
 | Build stages | BS1 to BS3 at 0.33, 0.66 and 1.00, each the whole outline with the guns at rest |
 | Collision | three convex shapes: base box, disc (4.6 m radius), gunhouse (4.5 m radius); none on the service boxes, the terminal, the roof gear or the barrels |
 
@@ -74,7 +74,7 @@ A mesh that a detector lights up needs a name ending in `_section_<n>`, or it sh
 
 ## Changing and exporting
 
-After an edit, run the tools that apply, then export with `tools/flush_export.py -- --sbc none`, which runs se-dev-blender's `export_scenes.py` and lays the base's side lines on the metal; a plain export leaves them 6 mm off (the block definitions are kept by hand). Check with `tools/side_line_check.py`. Render the icon last. Then regenerate Kharak Arsenal's copy.
+After an edit, run the tools that apply, then export with `tools/flush_export.py -- --sbc none`, which runs se-dev-blender's `export_scenes.py` and lays the lines on the metal; a plain export leaves the base's 6 mm off and the turret's 1 to 3 mm. Name the scenes `GVK_ThorTurret GVK_ThorTurret_Az GVK_ThorTurret_El` to export the base, gunhouse and gun cradle (the block definitions are kept by hand). Check with `tools/side_line_check.py`. Render the icon last. Then regenerate Kharak Arsenal's copy.
 
 | Tool | Does |
 |---|---|
@@ -84,8 +84,8 @@ After an edit, run the tools that apply, then export with `tools/flush_export.py
 | `tools/lods.py` | LOD1 to LOD3: panel lines only in LOD1, no decals in LOD3, lamps in every level. The Avenger and Sentinel run it too |
 | `tools/collision.py` | the collision shapes |
 | `tools/interaction_check.py` | checks mount faces, conveyor directions and detector cover |
-| `tools/flush_export.py` | the export; keep it the same as the Heavy Turret Mounts copy |
-| `tools/side_line_check.py` | fails when a line on the base's sides floats or sinks in the built models: `python side_line_check.py 6.25 <models>` |
+| `tools/flush_export.py` | the export, for the Avenger and the 3x3x1 mount too. It leaves the gunhouse's rivets, which turn lumpy when moved, and its raised welds. Keep it the same as the Heavy Turret Mounts copy |
+| `tools/side_line_check.py` | fails when a line floats or sinks in the built models: `python side_line_check.py 6.25 <base models>`, and `all <gunhouse and cradle models>` |
 | `tools/icon.py` | the block icon, lit to match the other turrets |
 
 The scripts that first built the model were removed on 2026-12-28; they are in git at commit `c3f82190`.
